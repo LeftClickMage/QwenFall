@@ -29,6 +29,8 @@
     open Notes and move it to the right side of the screen  -> opened first
     open this link in Helium | move this page from Safari to Chrome
                                -> the page's address, opened in the other browser (passing.py; macOS only)
+    play my video in picture in picture mode | put it in PiP | close picture in picture
+                               -> the item in the video's own menu (floating.py; macOS only)
     click | double click | right click   -> at the pointer
     type <text>                -> type "<text>"
     type exactly this: <words> -> type "<words>", all of them as heard, whatever they say
@@ -52,7 +54,7 @@ import math
 import re
 from dataclasses import dataclass
 
-from . import passing, placing, wordings
+from . import floating, passing, placing, wordings
 from .act.keys import parse_combo
 from .commands import MAX_OPEN_CHARS as MAX_LINK_CHARS
 from .commands import MAX_TYPE_CHARS, app_name, quote
@@ -581,8 +583,8 @@ class InstantError(ValueError):
 
 @dataclass(frozen=True)
 class Intent:
-    kind: str  # open | quit | new | scroll | press | click | type | repeat | video | volume | place | pass
-    text: str = ""  # open, quit and new: the app's name; type: the text; video, volume, place and pass: what it is to do
+    kind: str  # open | quit | new | scroll | press | click | type | repeat | video | volume | place | pass | float
+    text: str = ""  # open, quit and new: the app's name; type: the text; video, volume, place, pass and float: what it is to do
     keys: tuple[str, ...] = ()
     dx: int = 0
     dy: int = 0
@@ -735,6 +737,8 @@ def _match(text, last_scroll, now, platform, app) -> Intent | None:
     low = s.lower()
     if resolve_platform(platform) == "macos" and (volume := volume_asked(low)):
         return Intent("volume", text=volume)
+    if resolve_platform(platform) == "macos" and (small := floating.asked(low, is_browser)):
+        return Intent("float", text=small)
     if resolve_platform(platform) == "macos" and (place := to_place(low, app)):
         return Intent("place", text=place)
     if resolve_platform(platform) == "macos" and (page := passing.asked(low, is_browser, app or "")):

@@ -17,7 +17,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from .. import details, draw, filejobs, files, instant, leading, passing, placing, volume
+from .. import details, draw, filejobs, files, floating, instant, leading, passing, placing, volume
 from ..app_notes import AppNotes
 from ..audio.early import EarlyTranscriber, early_enabled
 from ..audio.live_words import LiveWords
@@ -95,6 +95,7 @@ BY_MAC = {
     "volume": ("The volume can only be changed on a Mac.", "Dry run, the volume was not changed"),
     "place": ("Windows can only be moved on a Mac.", "Dry run, nothing was moved"),
     "pass": ("A page can only be passed to another browser on a Mac.", "Dry run, no page was opened"),
+    "float": ("Picture in picture only works on a Mac.", "Dry run, the video stays where it is"),
 }
 _GO_ON = re.compile(
     r"(?:(?:ok|okay|now|yes|please|and|you can|done)[\s,.]+)*(?:go on|go ahead|continue|keep going|carry on|resume|next|done|i(?:'ve| have)? (?:just )?(?:picked|did|chose|done|filled|typed|entered|attached|uploaded|ticked|checked|added|put|signed)(?: (?:it|one|them|that|my resume|the box(?:es)?|the resume))?(?: (?:in|out|myself|now))*)[\s.!]*(?:with (?:it|the exam))?[\s.!]*",
@@ -2065,8 +2066,17 @@ class Session:
         front = self.state.get("frontmost_app")
         return passing.change(want, front if isinstance(front, str) else "")
 
+    def _float(self, want):
+        """The video in picture in picture; in Private mode only that of the shared app."""
+        front, target = self.state.get("frontmost_app"), self.target_app
+        if target:
+            if not instant.is_browser(target) or want.partition(" in ")[2] not in ("", target.lower(), *target.lower().split()):
+                raise placing.PlacingError(f"In Private mode only {target} can be used.")
+            want = f"{want.partition(' in ')[0]} in {target.lower()}"
+        return floating.change(want, front if isinstance(front, str) else "")
+
     async def run_by_mac(self, t, intent):
-        """ "Volume half", "move this window to the left", "open this page in Helium": macOS does it, so no picture is waited for and nothing is sent to the app."""
+        """ "Volume half", "move this window to the left", "open this page in Helium", "my video in PiP": macOS does it, so no picture is waited for and nothing is sent to the app."""
         summary, (elsewhere, dry) = None, BY_MAC[intent.kind]
         try:
             if self.mode == "guide":
@@ -2076,7 +2086,7 @@ class Session:
             if self.mode == "dry-run":
                 summary = dry
             else:
-                does = {"volume": volume.change, "place": self._place, "pass": self._pass}[intent.kind]
+                does = {"volume": volume.change, "place": self._place, "pass": self._pass, "float": self._float}[intent.kind]
                 summary = await asyncio.to_thread(does, intent.text)
             self.tasks.note(f"instant: {summary}", t.id)
         except (volume.VolumeError, placing.PlacingError) as exc:

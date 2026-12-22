@@ -273,26 +273,32 @@ def _address(app) -> str | None:
     return _wait(read, 1.5)  # WebKit lists nothing the first time that it is asked
 
 
-def main(to: str, source: str = "", front: str = "") -> str:
+def open_browsers(front: str = "") -> tuple[list[tuple[str, str]], list]:
+    """The browsers on this Mac, (name, path); and those that are open, the one
+    whose window is furthest in front first, and `front` before them all."""
     import AppKit
-    import ApplicationServices as AS
     import Quartz
 
-    if not AS.AXIsProcessTrusted():
-        raise PlacingError("Allow Accessibility for QwenFall first: Settings > Permissions.")
     space = AppKit.NSWorkspace.sharedWorkspace()
     paths = [str(u.path()) for u in space.URLsForApplicationsToOpenURL_(AppKit.NSURL.URLWithString_("https://example.com"))]
     installed = [(p.rsplit("/", 1)[-1].removesuffix(".app"), p) for p in paths]
-    target = pick(to, installed)
-    if target is None:
-        raise PlacingError(f"There is no browser called {to.title()} on this Mac.")
-
-    # The open browsers, the one whose window is furthest in front first.
     names = {called for called, _ in installed}
     running = {a.processIdentifier(): a for a in space.runningApplications() if a.activationPolicy() == 0 and a.localizedName() in names}
     seen = Quartz.CGWindowListCopyWindowInfo(Quartz.kCGWindowListOptionOnScreenOnly | Quartz.kCGWindowListExcludeDesktopElements, 0) or []
     order = [w.get("kCGWindowOwnerPID") for w in seen if w.get("kCGWindowLayer") == 0]
     browsers = sorted(running.values(), key=lambda a: order.index(a.processIdentifier()) if a.processIdentifier() in order else len(order))
+    return installed, sorted(browsers, key=lambda a: a.localizedName() != front)
+
+
+def main(to: str, source: str = "", front: str = "") -> str:
+    import ApplicationServices as AS
+
+    if not AS.AXIsProcessTrusted():
+        raise PlacingError("Allow Accessibility for QwenFall first: Settings > Permissions.")
+    installed, browsers = open_browsers(front)
+    target = pick(to, installed)
+    if target is None:
+        raise PlacingError(f"There is no browser called {to.title()} on this Mac.")
     if source:
         wanted = pick(source, [(a.localizedName(), "") for a in browsers])
         if wanted is None:
@@ -301,7 +307,6 @@ def main(to: str, source: str = "", front: str = "") -> str:
     else:
         # Helium may be in front already: then the page of the browser behind it is meant.
         browsers = [a for a in browsers if a.localizedName() != target[0]]
-        browsers.sort(key=lambda a: a.localizedName() != front)
     if not browsers:
         raise PlacingError(f"No other browser is open to take the page from. {target[0]} is where it would go.")
     here = browsers[0].localizedName()
