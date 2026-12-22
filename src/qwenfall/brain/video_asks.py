@@ -95,9 +95,8 @@ class VideoAsk:
     loose: bool = False  # only about the video if one is open: "how much did he pay?"
     stage: str = "start"
     screens: int = 0
-    menu: bool = False  # looked for Ask behind the three dots
-    dots: tuple = ()  # where those are, and their name
-    closed: bool = False  # their menu was still open, and they were pressed once more
+    presses: int = 0  # of the Ask button
+    shuts: bool = False  # the last of them closed a panel that was open
     opened: bool = False  # the description is unfolded
     tab: bool = False  # the panel's Transcript tab was pressed
     asked: bool = False  # Gemini got the question

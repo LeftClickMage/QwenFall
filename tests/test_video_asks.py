@@ -215,12 +215,6 @@ class Page(steps.Steps):
     async def controls(self, frame):
         if not self.video:
             return [el("Reload", 10, 10)]
-        if self.state == "menu":
-            return [
-                *ROW,
-                *([el("Ask", 900, 700, "AXMenuItem")] if self.ask == "menu" else []),
-                el("Report", 900, 750, "AXMenuItem"),
-            ]
         row = [*ROW, *([el("Ask", 760, 600)] if self.ask == "row" else [])] if self.depth < 500 else []
         row += [el("...more", 900, 800)] if self.state == "page" and self.depth < 500 else []
         row += (
@@ -258,9 +252,8 @@ class Page(steps.Steps):
         raise AssertionError(self.ran)
 
     def act(self, cmd, line):
-        if cmd.verb == "scroll" and self.state == "menu":
-            pass  # YouTube does not scroll under an open menu
-        elif cmd.verb == "scroll":
+        assert "More actions" not in line  # its menu has only Report (the owner, 21 December)
+        if cmd.verb == "scroll":
             self.depth = max(0, self.depth + cmd.args["dy"])
         elif cmd.verb == "type" and self.state == "panel":
             self.question = cmd.args["text"]
@@ -270,13 +263,12 @@ class Page(steps.Steps):
             self.state = "page"
         elif cmd.verb == "click":
             for name, state in (
-                ("More actions", "menu"),
                 ('"Ask"', "panel"),
                 ("more", "unfolded"),
                 ("Show transcript", "lines"),
             ):
                 if name in line:
-                    self.state = "page" if state == self.state == "menu" else state  # the dots again close it
+                    self.state = "page" if state == self.state == "panel" else state  # Ask again closes it
                     return
 
 
@@ -285,9 +277,8 @@ def run(*a, **kw):
     return asyncio.run(page.go()), page
 
 
-@pytest.mark.parametrize("where", ["row", "menu"])
-def test_gemini_is_asked_first(where):
-    end, page = run("Summarize this video", Model("no"), ask=where)
+def test_gemini_is_asked_first():
+    end, page = run("Summarize this video", Model("no"), ask="row")
     assert page.question == "summarize video in a concise way" and not page.provider.asked
     # It is in Gemini's panel: not a second time in a bubble (the owner, 20 December).
     assert end == f'done "{steps.GEMINI_SUMMED}"' and not [r for r in page.ran if r.startswith("answer")]
@@ -753,10 +744,12 @@ def test_in_theater_mode_it_scrolls_to_the_panel(monkeypatch):
     assert len(scrolls) == 1 and page.depth > 0  # it stays at the summary
 
 
-def test_a_panel_that_is_open_is_not_closed_by_ask():
-    """The second question of 21:44 pressed Ask again."""
+def test_an_open_panel_out_of_sight_is_not_left_closed():
+    """The second question of 21:44 pressed Ask again, and that closed it. Now a second press opens it anew."""
     end, page = theater("Skip to where he compares this new model of AI to the old ones.", open_already=True)
-    assert end == 'done "Skipped to 3:10"' and page.clicks == 0 and page.question.startswith("At what time")
+    assert (
+        end == 'done "Skipped to 3:10"' and page.clicks == 2 and page.open and page.question.startswith("At what time")
+    )
     assert page.depth == 0 and page.ran[-2].startswith("scroll")  # back up at the video
 
 

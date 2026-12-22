@@ -1,5 +1,5 @@
 """YouTube on the evening of 21 December 2026: the views of a video, the Ask
-panel that was scrolled past, the menu that kept the page still, theater mode."""
+panel that was scrolled past, the star and the flag, theater mode."""
 
 import asyncio
 from types import SimpleNamespace
@@ -13,7 +13,7 @@ from qwenfall.brain.views import Views, asks_views, of_the_open_one, views_for, 
 from qwenfall.commands import parse_line
 from qwenfall.server.session import Session
 from test_failed_runs_dec19 import _live, as_brain_host
-from test_video_asks import LINES, Model, el, run
+from test_video_asks import LINES, Model, Page, el, run
 
 SCREEN = SimpleNamespace(width=1568, height=1018, seq=1)
 INF = float("inf")
@@ -131,17 +131,84 @@ def test_skip_to_what_is_a_moment(said):
     assert va.video_ask(said).kind == "moment"
 
 
-def test_the_menu_is_closed_before_the_transcript_is_looked_for():
-    """22:07: the page did not scroll under the open menu, and "no transcript" was the answer."""
+def test_without_the_star_the_three_dots_are_left_alone():
+    """The owner: "sometimes the star isn't there, and it presses the flag" (Report, behind the dots)."""
     end, page = run("Summarize this video", Model("It is about words."))
-    dots = [i for i, r in enumerate(page.ran) if "More actions" in r]
-    first = next(i for i, r in enumerate(page.ran) if r.startswith("scroll") and i > dots[0])
-    assert (
-        len(dots) == 2
-        and dots[1] < first
-        and "Answered from the transcript" in end
-        and LINES[1] in page.provider.asked[-1]
-    )
+    assert "Answered from the transcript" in end and LINES[1] in page.provider.asked[-1]
+    assert not [r for r in page.ran if "More actions" in r or "Report" in r or r == "press escape"]
+
+
+PRICE = "Skip to where he talks about the price"
+
+
+class Open(Page):
+    """The Ask panel is open from the request before. `chip`: a suggested question
+    lies half under its field. `lost`: the field is not in sight until the panel
+    is opened anew. `below`: theater mode, the panel is under the video. `deaf`:
+    the first press does nothing."""
+
+    def __init__(self, chip=False, lost=False, below=False, deaf=False):
+        super().__init__(PRICE, Model("no"), ask="row")
+        self.state, self.chip, self.lost, self.below, self.deaf = "page" if deaf else "panel", chip, lost, below, deaf
+
+    async def controls(self, frame):
+        got = [c for c in await super().controls(frame) if c["role"] != "AXTextField"]
+        if self.state == "panel" and not self.lost and (not self.below or self.depth >= 250):
+            got.append(dict(role="AXTextArea", title="Ask a question...", x=1000, y=703, w=374, h=35, enabled=True))
+        if self.state == "panel":  # it leaves the page
+            got.append(dict(role="AXLink", title="Ask Gemini", x=1100, y=560, w=93, h=21, enabled=True))
+        return got + (
+            [dict(role="AXButton", title="How is it set up?", x=1010, y=694, w=241, h=33)] if self.chip else []
+        )
+
+    async def page_text(self):
+        texts, buttons = await super().page_text()
+        return texts + (["AI can make mistakes, so double-check it."] if self.state == "panel" else []), buttons
+
+    def act(self, cmd, line):
+        if '"Ask"' in line and self.deaf:
+            self.deaf = False
+            return
+        self.lost = self.lost and '"Ask"' not in line
+        super().act(cmd, line)
+
+
+def opened(**kw):
+    page = Open(**kw)
+    end = asyncio.run(page.go())
+    assert end == 'done "Skipped to 3:10"' and page.question.startswith("At what time")
+    assert not [r for r in page.ran if "Ask Gemini" in r]
+    down = [r for r in page.ran if r.startswith("scroll") and int(r.split()[-1]) > 0]
+    return [r for r in page.ran if '"Ask"' in r], down, page
+
+
+@pytest.mark.parametrize("chip", [False, True])
+def test_an_open_panel_is_used_and_the_page_stays(chip):
+    """23:10: "Skip to where he talks about the price" scrolled away from the open panel."""
+    stars, scrolls, page = opened(chip=chip)
+    assert not stars and not scrolls
+    y = int(page.ran[0].split()[2]) * 900 / 1000
+    assert 703 < y < 738 and (not chip or y >= 727)  # in the field, not on the question over it
+
+
+def test_the_star_is_pressed_again_until_the_panel_is_there():
+    stars, scrolls, _ = opened(lost=True)  # the first press closes it, the second opens it
+    assert len(stars) == 2 and not scrolls
+    stars, scrolls, _ = opened(deaf=True)
+    assert len(stars) == 2 and not scrolls
+
+
+def test_below_the_video_it_scrolls_once():
+    stars, scrolls, _ = opened(below=True)
+    assert len(stars) == 2 and len(scrolls) == 1
+
+
+def test_it_never_scrolls_on_and_on_for_the_field():
+    page = Open(below=True)
+    page.act = lambda cmd, line: None if cmd.verb == "scroll" and cmd.args["dy"] > 0 else Open.act(page, cmd, line)
+    asyncio.run(page.go())
+    first = next(i for i, r in enumerate(page.ran) if "-9000" in r)  # given up: back up, and to the transcript
+    assert len([r for r in page.ran[:first] if r.startswith("scroll")]) == 2
 
 
 # Theater mode ----------------------------------------------------------------

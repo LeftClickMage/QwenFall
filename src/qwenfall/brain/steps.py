@@ -84,22 +84,19 @@ COMMENT_SCREENS = 5
 GEMINI_SUMMED = "Summary's up in the Ask panel"
 TRANSCRIPT_SCREENS = 6
 GEMINI_WAIT_S = 45.0
-PANEL_SCROLLS = 3  # to the Ask panel below the video
-PANEL_SCROLLS_OPEN = 6  # ... when the page says that it is open: a long chat in it puts the field far down
+PANEL_SCROLLS = 2  # to the Ask panel below the video, in theater mode
+ASK_PRESSES = 3  # of the Ask button: one, and two more when the panel was open already or did not open
 _PANEL = re.compile(r"\bAI can make mistakes\b", re.I)  # the line above the panel's field
 # YouTube's controls, by their names (looked up on the page, 20 December).
 _VIDEO_PAGE = re.compile(
     r".*\b(?:dislike this video|theater mode|cinema mode)\b.*|(?:pause|play)\W+(?:keyboard shortcut\W+)?k\W*|show transcript",
     re.I,
 )
-_VIDEO_ROW = re.compile(r"^(?:dislike this video|share)$", re.I)
 _ASK = re.compile(
     r"\W*ask(?:\s+(?:ai|gemini|youtube|questions?|about\s+(?:this|the)\s+video|(?:a\s+)?questions?\s+about\s+(?:this|the)\s+video))?\W*",
     re.I,
 )
 _ASK_FIELD = re.compile(r"\W*ask\b.{0,60}", re.I)
-_DOTS = re.compile(r"\W*more actions\W*", re.I)
-_IN_THE_MENU = re.compile(r"\W*report\W*", re.I)  # the menu behind the dots always has this
 _MORE = re.compile(r"\W*(?:show )?more\W*", re.I)
 _TRANSCRIPT = re.compile(r"\W*(?:show|open) transcript\W*", re.I)
 
@@ -988,15 +985,19 @@ class Steps:
             await asyncio.sleep(0.4)
         return None
 
+    async def _star(self) -> tuple[int, int, str] | None:
+        """YouTube's Ask button. Not the link "Ask Gemini" in its open panel,
+        which leaves the page: that is what was found at 23:10 on 21 December."""
+        return await self._named(_ASK, links=False)
+
     async def _named(
-        self, names: re.Pattern, roles: set[str] | None = None, beside: re.Pattern | None = None
+        self, names: re.Pattern, roles: set[str] | None = None, links: bool = True
     ) -> tuple[int, int, str] | None:
-        """The topmost control with this name on the screen as it is now.
-        `beside`: in one row with a control named so."""
+        """The topmost control with this name on the screen as it is now. With
+        `roles`, a text field: a click in any free part of it will do."""
         frame = self.ring.newest()
         controls = (await self.controls(frame) if self.controls is not None and frame is not None else None) or []
         usable = [el for el in controls if el.get("role") not in TEXT_ROLES and _usable(el)]
-        rows = [el["y"] + el["h"] // 2 for el in usable if beside and beside.search(name_of(el))]
         found = []
         for el in usable:
             x, y = el["x"] + el["w"] // 2, el["y"] + el["h"] // 2
@@ -1005,11 +1006,20 @@ class Steps:
                 if roles and not names.fullmatch(name_of(el))
                 else name_of(el)
             )
+            role = el.get("role")
             if (
-                names.fullmatch(name) and (roles is None or el.get("role") in roles) and 0 < x < frame.width and 0 < y < frame.height
-                and not covered(el, x, y, controls, frame.height) and (beside is None or any(abs(y - r) <= 30 for r in rows))
-            ):  # fmt: skip
-                found.append((y, x, name))
+                not names.fullmatch(name)
+                or (roles is not None and role not in roles)
+                or (role == "AXLink" and not links)
+            ):
+                continue
+            # 21 December, 23:10: a suggested question had scrolled half under the Ask panel's field. Its
+            # middle passed for covered, and the page was scrolled away from the open panel.
+            spots = [y, el["y"] + el["h"] * 5 // 6, el["y"] + el["h"] // 6] if roles else [y]
+            for y in spots:
+                if 0 < x < frame.width and 0 < y < frame.height and not covered(el, x, y, controls, frame.height):
+                    found.append((y, x, name))
+                    break
         if not found:
             return None
         y, x, name = min(found)
@@ -1061,34 +1071,21 @@ class Steps:
             if hit := await self._named(_ASK_FIELD, FIELD_ROLES):
                 v.stage = "type"
                 return self._click(*hit[:2], self.ring.newest() or frame, "Ask a question")
-            if hit := await self._named(_ASK):
-                v.stage, v.ask_y = "panel", round(hit[1] * 1000 / frame.height)
-                if await self._panel_open():
-                    return self._to_panel(v)  # another click on Ask would close it
-                return self._click(*hit[:2], self.ring.newest() or frame, hit[2])
+            if hit := await self._star():
+                return await self._press_ask(v, hit, frame)
             if not v.screens:
                 # The buttons are under the video. 20 December: scrolled down by
                 # an earlier request, a "Share" further down passed for that row.
                 v.screens = 1
                 return self._scroll(-9000)
-            read = await self.page_text() if self.page_text is not None and v.downs < 3 else None
+            read = await self.page_text() if self.page_text is not None and v.downs < PANEL_SCROLLS else None
             if read and any(_ASK.fullmatch(" ".join(b.split())) for b in read[1]):
                 return self._to_panel(v)  # theater mode: the row of buttons is below the screen
-            if not v.menu and (hit := await self._named(_DOTS, beside=_VIDEO_ROW)):
-                v.menu, v.stage, v.dots = True, "menu", hit
-                return self._click(*hit[:2], self.ring.newest() or frame, hit[2])
+            if hit := await self._until(lambda: self._star(), 1.5):  # a page that is still loading
+                return await self._press_ask(v, hit, frame)
+            # No Ask button: the transcript. The three dots beside it are left alone: in none of the
+            # runs was Ask in their menu, and what is there is Report (the owner, 21 December).
             v.stage, v.screens = "transcript", 0
-        if v.stage == "menu":
-            if hit := await self._until(lambda: self._named(_ASK), 1.5):
-                v.stage = "panel"
-                return self._click(*hit[:2], self.ring.newest() or frame, hit[2])
-            v.stage, v.screens = "transcript", 0
-            if await self._menu_open():
-                return self._click(
-                    *v.dots[:2], self.ring.newest() or frame, v.dots[2]
-                )  # once more on the dots closes it
-            self._fresh_step()
-            return "press escape"
         if v.stage == "panel":
 
             async def there():
@@ -1096,15 +1093,27 @@ class Steps:
                     return hit
                 return "below" if await self._panel_open() else None
 
-            hit = await self._until(there, 6.0)
+            if v.shuts:  # it was open, so that press closed it: pressed again below
+                v.shuts = False
+
+                async def settled():
+                    return "closed" if (now := await there()) is None else now if now != "below" else None
+
+                hit = await self._until(settled, 1.5) or "below"
+            else:
+                hit = await self._until(there, 4.0)
             if hit == "below":  # it may only be about to come: once more
                 hit = await self._until(lambda: self._named(_ASK_FIELD, FIELD_ROLES), 1.2) or hit
-            if hit and hit != "below":
+            if hit and hit not in ("below", "closed"):
                 v.stage = "type"
                 return self._click(*hit[:2], self.ring.newest() or frame, "Ask a question")
-            if v.downs < (PANEL_SCROLLS_OPEN if hit else PANEL_SCROLLS) and not self._stopping():
+            if self._stopping():
+                return ""
+            if hit == "below" and v.downs < PANEL_SCROLLS:
                 self._log("ask_panel_below", ask_y=v.ask_y, scrolls=v.downs)
                 return self._to_panel(v)
+            if hit != "below" and v.presses < ASK_PRESSES and (ask := await self._star()):
+                return await self._press_ask(v, ask, frame)
             v.stage, v.screens = "transcript", 0
             if v.down:
                 v.down = 0
@@ -1134,11 +1143,6 @@ class Steps:
             if not v.opened and (hit := await self._named(_MORE)):
                 v.opened = True
                 return self._click(*hit[:2], self.ring.newest() or frame, hit[2])
-            if v.dots and not v.closed and await self._menu_open():
-                # 21 December, 22:07: with the menu open YouTube does not scroll. Six scrolls did nothing, and
-                # "more" and the transcript in the description were never on the screen.
-                v.closed = True
-                return self._click(*v.dots[:2], self.ring.newest() or frame, v.dots[2])
             if v.screens < TRANSCRIPT_SCREENS:
                 v.screens += 1
                 return self._scroll(READ_SCROLL)
@@ -1150,11 +1154,15 @@ class Steps:
             return self._click(*hit[:2], self.ring.newest() or frame, hit[2])
         return "" if self._stopping() else self._no_transcript(v)
 
-    async def _menu_open(self) -> bool:
-        """The menu behind the three dots under the video is open."""
-        frame = self.ring.newest()
-        controls = (await self.controls(frame) if self.controls is not None and frame is not None else None) or []
-        return any(_usable(el) and _IN_THE_MENU.fullmatch(name_of(el)) for el in controls)
+    async def _press_ask(self, v: va.VideoAsk, hit: tuple[int, int, str], frame: Frame) -> str:
+        """The star under the video. It opens the panel, and closes an open one:
+        with an open panel whose field is not in sight it is pressed twice, so
+        that the panel is there anew (the owner, 21 December)."""
+        v.shuts = await self._panel_open()
+        v.downs = v.downs if v.presses else 0  # those were to the button
+        v.stage, v.presses, v.ask_y = "panel", v.presses + 1, round(hit[1] * 1000 / frame.height)
+        self._log("ask_pressed", presses=v.presses, was_open=v.shuts)
+        return self._click(*hit[:2], self.ring.newest() or frame, hit[2])
 
     async def _panel_open(self) -> bool:
         """The Ask panel is open somewhere in the window, also below the screen."""
