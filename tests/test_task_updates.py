@@ -7,9 +7,9 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from freefall.config import Config
-from freefall.live.agent import LiveAgent
-from freefall.server.session import Session
+from qwenfall.config import Config
+from qwenfall.live.agent import LiveAgent
+from qwenfall.server.session import Session
 
 
 @asynccontextmanager
@@ -156,5 +156,29 @@ def test_routine_payload_goes_out_even_after_done_was_sent():
             assert row["task_id"] == t.id and row["routine"] == {"steps": ["click 1 2"]}
             await s.publish_tasks()
             assert take_updates(s) == []
+
+    asyncio.run(run())
+
+
+def test_a_task_that_ends_with_a_question_tells_the_app_to_keep_it_up():
+    """21 December: "The page asks you something ... say: go on" was gone
+    before it was read. A run that ends "asked" sends waits, also without a
+    summary, and once only; other runs never send it."""
+
+    async def run():
+        async with session() as s:
+            asked = s.tasks.add("do the exam questions")
+            s.tasks.done(asked.id)
+            await s.publish_tasks(asked.id, None, None, True)
+            (row,) = take_updates(s)
+            assert row["state"] == "done" and row["waits"] is True and "summary" not in row
+            await s.publish_tasks()
+            assert take_updates(s) == []
+
+            plain = s.tasks.add("open Safari")
+            s.tasks.done(plain.id)
+            await s.publish_tasks(plain.id, None, "Opened Safari")
+            (row,) = take_updates(s)
+            assert row["summary"] == "Opened Safari" and "waits" not in row
 
     asyncio.run(run())

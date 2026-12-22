@@ -6,8 +6,8 @@ from io import BytesIO, TextIOWrapper
 
 import pytest
 
-from freefall.cli import main
-from freefall.telemetry import read_run
+from qwenfall.cli import main
+from qwenfall.telemetry import read_run
 from test_routines import app
 
 

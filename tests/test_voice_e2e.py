@@ -17,11 +17,11 @@ from pathlib import Path
 import httpx
 import pytest
 
-from freefall.audio import read_wav
-from freefall.audio.sources import resample
-from freefall.audio.utterance import clean_transcript, heard_speech, is_stop
-from freefall.config import Config
-from freefall.providers.fake import FakeProvider
+from qwenfall.audio import read_wav
+from qwenfall.audio.sources import resample
+from qwenfall.audio.utterance import clean_transcript, heard_speech, is_stop
+from qwenfall.config import Config
+from qwenfall.providers.fake import FakeProvider
 
 from brain_host import as_brain_host
 from test_voice_local import offline, whisper  # noqa: F401  (fixtures)
@@ -74,6 +74,50 @@ def test_noise_tags_are_not_a_request():
 
 
 @pytest.mark.parametrize(
+    "heard, text",
+    [
+        ("Hey QwenFall, open Safari.", "Hey QwenFall, open Safari."),
+        # What Parakeet wrote for twelve voices.
+        ("Hey Quinfall, open safari.", "Hey QwenFall, open safari."),
+        ("Hey Quin Fool, open Safari.", "Hey QwenFall, open Safari."),
+        ("Hey Quinn 4, Open Safari", "Hey QwenFall, Open Safari"),
+        ("Hey Queen Fall, Open Safari!", "Hey QwenFall, Open Safari!"),
+        ("Hey Chuen Fall, what time is it?", "Hey QwenFall, what time is it?"),
+        ("Que full, open notes", "QwenFall, open notes"),
+        ("when fall, open notes", "QwenFall, open notes"),
+        ("Queen 4, open notes", "QwenFall, open notes"),
+        ("Quental, open notes", "QwenFall, open notes"),
+        ("Quit when full", "Quit QwenFall"),
+        ("Quit Queen Fall.", "Quit QwenFall."),
+        ("Open Quinfall settings", "Open QwenFall settings"),
+        ("ask quen fall about it", "ask QwenFall about it"),
+        ("Gwen fall.", "QwenFall."),
+        # Not its name: Qwen alone (the owner, 18 December), and what it was called before.
+        ("Qwen, open Safari.", "Qwen, open Safari."),
+        ("Hey Quinn, open Safari.", "Hey Quinn, open Safari."),
+        ("Hey QwenFall, open Safari.", "Hey QwenFall, open Safari."),
+        ("Pow, open Safari.", "Pow, open Safari."),
+        # The words themselves stay.
+        ("When fall comes, remind me to rake.", "When fall comes, remind me to rake."),
+        ("What is Qwen 3.5?", "What is Qwen 3.5?"),
+        ("Qwen 4 models under 10 GB", "Qwen 4 models under 10 GB"),
+        ("The queen fell down.", "The queen fell down."),
+        ("Did Quinn fall?", "Did Quinn fall?"),
+        ("Find a powerful laptop.", "Find a powerful laptop."),
+    ],
+)
+def test_the_name_as_speech_to_text_writes_it(heard, text):
+    assert clean_transcript(heard) == text
+
+
+def test_a_command_after_the_misheard_name_is_instant():
+    from qwenfall import instant
+
+    assert instant.match(clean_transcript("Queen 4, scroll down.")) == instant.match("scroll down")
+    assert is_stop("Queen 4, stop.")
+
+
+@pytest.mark.parametrize(
     "text",
     [
         "Stop.",
@@ -81,7 +125,7 @@ def test_noise_tags_are_not_a_request():
         "STOP!",
         "Stop, stop.",
         "please stop",
-        "Freefall, stop.",
+        "QwenFall, stop.",
         "stop it",
         "Cancel.",
         "never mind",
@@ -160,7 +204,7 @@ class Client:
             pass
 
     async def speak(self, name):
-        from freefall.server.session import HEADER
+        from qwenfall.server.session import HEADER
 
         pcm = pcm24(name)
         step = int(24000 * 0.04) * 2
@@ -200,11 +244,11 @@ def wire(cfg, body, monkeypatch):
     from websockets.asyncio.client import connect
     from websockets.asyncio.server import serve
 
-    from freefall.server import Hub
-    from freefall.server.session import HEADER
+    from qwenfall.server import Hub
+    from qwenfall.server.session import HEADER
 
     planner = FakeProvider("scripted", SCRIPT)
-    monkeypatch.setattr("freefall.server.session.get_provider", lambda *_a, **_k: planner)
+    monkeypatch.setattr("qwenfall.server.session.get_provider", lambda *_a, **_k: planner)
     buf = io.BytesIO()
     Image.new("RGB", (320, 200), "white").save(buf, "JPEG")
 
@@ -330,7 +374,7 @@ def test_noise_starts_nothing_and_the_session_still_answers(name, offline, whisp
 
 def test_a_very_fast_speaker_does_not_crash_the_session(offline, whisper, monkeypatch):  # noqa: F811
     """Check 5: whisper mishears a 480 wpm request; it is planned like any
-    other request (push to talk is addressed to Freefall) and nothing breaks."""
+    other request (push to talk is addressed to QwenFall) and nothing breaks."""
     as_brain_host(monkeypatch, "macos")
     whisper.text = RECORDED["en_fast"]
 
@@ -349,7 +393,7 @@ def test_cloud_speech_names_openai_and_sends_the_audio_once(offline, monkeypatch
     the audio goes to OpenAI (doctor, before anything is sent), reports
     voice_local false, and transcribes each request with one call."""
     as_brain_host(monkeypatch, "macos")
-    from freefall.cli import voice_check
+    from qwenfall.cli import voice_check
 
     posts = []
 
@@ -358,7 +402,7 @@ def test_cloud_speech_names_openai_and_sends_the_audio_once(offline, monkeypatch
         return httpx.Response(200, json={"text": RECORDED["en_open_type"]})
 
     monkeypatch.setattr(
-        "freefall.audio.stt.client", lambda base_url="": httpx.AsyncClient(transport=httpx.MockTransport(handler))
+        "qwenfall.audio.stt.client", lambda base_url="": httpx.AsyncClient(transport=httpx.MockTransport(handler))
     )
     monkeypatch.setenv("OPENAI_API_KEY", "sk-test-0000000000000000")
     cfg = Config(provider="fake:scripted", decider="local", stt="openai:gpt-4o-mini-transcribe", stt_language="en")

@@ -1,15 +1,15 @@
 #!/bin/sh
-# From a fresh clone to a working Freefall.app in one command.
+# From a fresh clone to a working QwenFall.app in one command.
 #
-#   scripts/install.sh            Python brain in .venv + Freefall.app (release build)
+#   scripts/install.sh            Python brain in .venv + QwenFall.app (release build)
 #   scripts/install.sh --debug    faster debug build of the app
 #   scripts/install.sh --brain    only the Python brain (no Swift build)
-#   scripts/install.sh --open     open Freefall.app when done
+#   scripts/install.sh --open     open QwenFall.app when done
 #
 # Needs macOS 14+, the Command Line Tools (Swift 6) and Python 3.11+ (or uv,
 # which fetches Python for you). Installs pinned dependencies only, into
 # .venv inside this folder. Writes one small file that tells the app where
-# its brain lives: ~/Library/Application Support/Freefall/brain.json.
+# its brain lives: ~/Library/Application Support/QwenFall/brain.json.
 # Nothing is installed system-wide and no key is asked for here.
 set -eu
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -19,7 +19,7 @@ APP_BUILD=1
 OPEN=0
 for arg in "$@"; do
   case "$arg" in
-    --debug) FREEFALL_CONFIG=debug; export FREEFALL_CONFIG ;;
+    --debug) QWENFALL_CONFIG=debug; export QWENFALL_CONFIG ;;
     --brain) APP_BUILD=0 ;;
     --open) OPEN=1 ;;
     -h|--help) sed -n '2,13p' "$0"; exit 0 ;;
@@ -31,14 +31,15 @@ step() { printf '\n==> %s\n' "$1"; }
 fail() { printf '\nerror: %s\n' "$1" >&2; exit 1; }
 START=$(date +%s)
 
-[ "$(uname -s)" = Darwin ] || fail "Freefall runs on macOS only."
+[ "$(uname -s)" = Darwin ] || fail "QwenFall runs on macOS only."
 MACOS_MAJOR=$(sw_vers -productVersion | cut -d. -f1)
-[ "$MACOS_MAJOR" -ge 14 ] || fail "Freefall needs macOS 14 or newer (this Mac has $(sw_vers -productVersion))."
+[ "$MACOS_MAJOR" -ge 14 ] || fail "QwenFall needs macOS 14 or newer (this Mac has $(sw_vers -productVersion))."
 
 # ---------------------------------------------------------------- Python brain
 step "Python brain (.venv)"
 VENV="$ROOT/.venv"
 UV="$(command -v uv || true)"
+[ -n "$UV" ] || [ ! -x "$ROOT/.tools/uv" ] || UV="$ROOT/.tools/uv"
 pick_python() {
   for name in python3.13 python3.12 python3.11 python3; do
     p="$(command -v "$name" || true)"
@@ -49,11 +50,19 @@ pick_python() {
   done
   return 1
 }
+# A Mac comes without a new enough Python. uv fetches one for this folder only:
+# nothing is installed system-wide and no shell profile is changed.
+if [ -z "$UV" ] && [ ! -x "$VENV/bin/python" ] && ! pick_python >/dev/null; then
+  echo "    no Python 3.11 or newer here: getting one for this folder (uv, https://docs.astral.sh/uv/)"
+  curl -LsSf https://astral.sh/uv/install.sh | env UV_UNMANAGED_INSTALL="$ROOT/.tools" sh >/dev/null 2>&1 || true
+  [ ! -x "$ROOT/.tools/uv" ] || UV="$ROOT/.tools/uv"
+fi
 if [ ! -x "$VENV/bin/python" ] || ! "$VENV/bin/python" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)' 2>/dev/null; then
   rm -rf "$VENV"
   if [ -n "$UV" ]; then
     # On-device speech has no wheels for 3.14 yet: prefer 3.12 or 3.13 if one is here.
     "$UV" venv --quiet --no-python-downloads --python ">=3.12,<3.14" "$VENV" 2>/dev/null \
+      || "$UV" venv --quiet --python 3.13 "$VENV" 2>/dev/null \
       || "$UV" venv --quiet --python ">=3.11" "$VENV"
   else
     PY="$(pick_python)" || fail "Python 3.11 or newer is missing. Install uv (https://docs.astral.sh/uv/) or Python from python.org or Homebrew (brew install python)."
@@ -73,11 +82,11 @@ if [ -n "$UV" ]; then
 else
   "$VENV/bin/python" -m pip install --quiet --disable-pip-version-check -e "$TARGET"
 fi
-"$VENV/bin/python" -m freefall.cli --version >/dev/null || fail "the brain did not import; see the pip output above"
+"$VENV/bin/python" -m qwenfall.cli --version >/dev/null || fail "the brain did not import; see the pip output above"
 echo "    brain installed (pinned dependencies)"
 
 # Tell the app where its brain is. Paths only, never keys.
-SUPPORT="$HOME/Library/Application Support/Freefall"
+SUPPORT="$HOME/Library/Application Support/QwenFall"
 mkdir -p "$SUPPORT"
 "$VENV/bin/python" -c 'import json, sys; json.dump({"python": sys.argv[1], "root": sys.argv[2]}, open(sys.argv[3], "w"), indent=2)' \
   "$VENV/bin/python" "$ROOT" "$SUPPORT/brain.json"
@@ -85,7 +94,7 @@ echo "    recorded in $SUPPORT/brain.json"
 
 # ---------------------------------------------------------------- Swift app
 if [ "$APP_BUILD" = 1 ]; then
-  step "Freefall.app (Swift)"
+  step "QwenFall.app (Swift)"
   command -v swift >/dev/null 2>&1 || fail "Swift is missing. Install the Command Line Tools: xcode-select --install"
   SWIFT_VERSION=$(swift --version 2>/dev/null | sed -n 's/.*Swift version \([0-9]*\)\..*/\1/p' | head -1)
   [ "${SWIFT_VERSION:-0}" -ge 6 ] || fail "Swift 6 or newer is needed (found: $(swift --version 2>&1 | head -1)). Update the Command Line Tools."
@@ -96,10 +105,10 @@ fi
 END=$(date +%s)
 step "Ready in $((END - START)) s"
 if [ "$APP_BUILD" = 1 ]; then
-  echo "    open app/build/Freefall.app     the app starts its brain by itself"
+  echo "    open app/build/QwenFall.app     the app starts its brain by itself"
 fi
 echo "    make doctor                     check permissions and keys, with fixes in plain words"
 echo "    make brain                      run the brain by hand (for the CLI or another client)"
 if [ "$OPEN" = 1 ] && [ "$APP_BUILD" = 1 ]; then
-  open "$ROOT/app/build/Freefall.app"
+  open "$ROOT/app/build/QwenFall.app"
 fi

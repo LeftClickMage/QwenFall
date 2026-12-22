@@ -12,6 +12,49 @@ import sys
 
 import pytest
 
+
+@pytest.fixture(autouse=True)
+def no_gpu_helper(monkeypatch):
+    """No test starts the helper that pauses a real model on this Mac."""
+    monkeypatch.setattr("qwenfall.gpu_limit.GpuLimit._say", lambda self, word: None)
+
+
+@pytest.fixture(autouse=True)
+def each_number_once(monkeypatch):
+    """The app drops a command whose number it has run already. So did no
+    test client, and a click that never ran passed (20 December)."""
+    from qwenfall.server.session import Session
+
+    emit = Session.emit
+
+    async def checked(self, kind, *a, **data):
+        if kind == "computer.commands":
+            sent = self.__dict__.setdefault("_numbers_sent", set())
+            for c in data.get("cmds", []):
+                assert c["cmd_id"] not in sent, f"{c['line']} was sent under a number that was used before"
+                sent.add(c["cmd_id"])
+        return await emit(self, kind, *a, **data)
+
+    monkeypatch.setattr(Session, "emit", checked)
+
+
+def _no_trash(path):
+    raise AssertionError(f"a test would have put {path} in the Trash")
+
+
+@pytest.fixture(autouse=True)
+def no_real_files(monkeypatch, tmp_path_factory):
+    """No test looks at, moves or shows a file of the person who runs it."""
+    home = tmp_path_factory.mktemp("home")
+    for name in ("Desktop", "Documents", "Downloads", "Pictures"):
+        (home / name).mkdir()
+    monkeypatch.setattr("qwenfall.files.HOME", home)
+    monkeypatch.setattr("qwenfall.files.show_in_finder", lambda *a, **k: None)
+    monkeypatch.setattr("qwenfall.files.ask_finder", lambda script: [home / "Desktop"])
+    monkeypatch.setattr("qwenfall.files.trash_one", _no_trash)
+    monkeypatch.setattr("qwenfall.cards.disks", lambda: [])
+
+
 ISSUE = "issue #63"
 
 POSIX_UID = "the ChatGPT plan provider calls os.getuid, so it cannot run on Windows"
@@ -92,8 +135,8 @@ GATE_TESTS = ("tests/test_gate_", "tests/test_hold_", "tests/test_safety_tasks_c
 def _tests_do_not_depend_on_the_host(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch):
     import brain_host
 
-    from freefall.safety import gate
-    from freefall.safety.gate import SafetyGate
+    from qwenfall.safety import gate
+    from qwenfall.safety.gate import SafetyGate
 
     gate_test = request.node.nodeid.replace("\\", "/").startswith(GATE_TESTS)
     if gate_test:

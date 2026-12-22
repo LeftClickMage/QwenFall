@@ -1,4 +1,4 @@
-from freefall.commands import Command, LineParser, Rejected, parse_all, parse_line
+from qwenfall.commands import Command, LineParser, Rejected, parse_all, parse_line
 
 
 def cmd(line, **kw):
@@ -90,3 +90,33 @@ def test_code_fences_and_flush():
     out = parse_all(text)
     assert [c.verb for c in out] == ["click", "press", "done"]
     assert [c.index for c in out] == [0, 1, 2]
+
+
+def feed(text, size=7):
+    p = LineParser(width=1280, height=800)
+    out = [c for i in range(0, len(text), size) for c in p.feed(text[i : i + size])] + p.flush()
+    return [c.reason if isinstance(c, Rejected) else (c.verb, c.args.get("text", c.args.get("keys"))) for c in out]
+
+
+def test_quoted_text_may_run_over_several_lines():
+    assert feed('type "One.\n\nTwo "quoted" words."\ndone "ok"\n') == [
+        ("type", "One.\n\n"),
+        ("type", 'Two "quoted" words.'),
+        ("done", "ok"),
+    ]
+
+
+def test_a_command_line_ends_text_whose_closing_quote_is_missing():
+    assert feed('type "One.\n\nTwo.\npress return\n') == [("type", "One.\n\n"), ("type", "Two."), ("press", ["return"])]
+
+
+def test_a_reply_cut_off_inside_a_paragraph_keeps_the_whole_ones():
+    first, cut = feed('type "One.\n\nTwo is not fin')
+    assert first == ("type", "One.\n\n") and "cut off" in cut
+
+
+def test_long_text_is_split_between_paragraphs():
+    paragraph = "word " * 180
+    out = feed('type "' + (paragraph + "\\n\\n") * 4 + '"\n')
+    assert len(out) == 2 and "".join(t for _, t in out) == (paragraph + "\n\n") * 4
+    assert all(len(t) <= 2000 for _, t in out)

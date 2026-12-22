@@ -20,11 +20,11 @@ import json
 
 import pytest
 
-from freefall.commands import parse_line
-from freefall.decide.fake import FakeDecider
-from freefall.elements import parse_table
-from freefall.providers.fake import FakeProvider
-from freefall.safety.gate import SafetyGate
+from qwenfall.commands import parse_line
+from qwenfall.decide.fake import FakeDecider
+from qwenfall.elements import parse_table
+from qwenfall.providers.fake import FakeProvider
+from qwenfall.safety.gate import SafetyGate
 
 from brain_host import as_brain_host
 from test_elements import client, payload
@@ -50,9 +50,9 @@ async def replay(monkeypatch, elements, script, task="Tidy up.", focus=None, mod
     """Run `task`; the fake planner writes `script`, every risk question
     scores 0.1, and the client reports `focus` as its ax_focus. Returns the
     lines the client ran and the confirmation summaries, refusing each one."""
-    monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", json.dumps({"risk": LOW, "step_done": 1.0}))
+    monkeypatch.setenv("QWENFALL_FAKE_ANSWERS", json.dumps({"risk": LOW, "step_done": 1.0}))
     planner = FakeProvider(script=[script])
-    monkeypatch.setattr("freefall.server.session.get_provider", lambda *_: planner)
+    monkeypatch.setattr("qwenfall.server.session.get_provider", lambda *_: planner)
     ran, asked = [], []
     as_brain_host(monkeypatch, platform)
     async with client(decider="fake", mode=mode, platform=platform) as (ws, s):

@@ -7,9 +7,9 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from freefall.brain import RunResult
-from freefall.config import Config
-from freefall.server.session import Session, failure_message
+from qwenfall.brain import RunResult
+from qwenfall.config import Config
+from qwenfall.server.session import Session, failure_message
 
 
 def finish(result=None, raises=None, monkeypatch=None):
@@ -25,7 +25,11 @@ def finish(result=None, raises=None, monkeypatch=None):
             return result
 
         try:
-            await session.plan(SimpleNamespace(run=fake_run, cfg=SimpleNamespace(guide=False), said=[]), task)
+            cfg = SimpleNamespace(guide=False, dry_run=False)
+            brain = SimpleNamespace(
+                run=fake_run, cfg=cfg, said=[], answer="", ran=[], answered=False, done_summary=None
+            )
+            await session.plan(brain, task)
             errors = [c.kwargs for c in session.emit.await_args_list if c.args == ("error",)]
             return errors, session.tasks.notes(task.id), session.describe(session.tasks.get(task.id))["state"]
         finally:

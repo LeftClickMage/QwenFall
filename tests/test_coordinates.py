@@ -10,12 +10,12 @@ import asyncio
 
 import pytest
 
-from freefall.brain import Brain, BrainConfig, system_prompt
-from freefall.capture.ring import FrameRing
-from freefall.clock import SessionClock
-from freefall.act.executor import Executor
-from freefall.act.quartz import DryRunBackend
-from freefall.commands import (
+from qwenfall.brain import Brain, BrainConfig, system_prompt
+from qwenfall.capture.ring import FrameRing
+from qwenfall.clock import SessionClock
+from qwenfall.act.executor import Executor
+from qwenfall.act.quartz import DryRunBackend
+from qwenfall.commands import (
     NORM1000,
     PIXELS,
     Command,
@@ -25,13 +25,13 @@ from freefall.commands import (
     parse_all,
     parse_line,
 )
-from freefall.config import Config
-from freefall.decide.fake import FakeDecider
-from freefall.providers import get_provider
-from freefall.providers.fake import FakeProvider
-from freefall.safety.gate import SafetyGate
-from freefall.safety.killswitch import KillSwitch
-from freefall.types import Frame
+from qwenfall.config import Config
+from qwenfall.decide.fake import FakeDecider
+from qwenfall.providers import get_provider
+from qwenfall.providers.fake import FakeProvider
+from qwenfall.safety.gate import SafetyGate
+from qwenfall.safety.killswitch import KillSwitch
+from qwenfall.types import Frame
 from brain_host import as_brain_host
 
 
@@ -212,7 +212,7 @@ def test_prompt_names_the_grid_only_for_grid_models():
 
 def test_prompt_uses_menus_by_keyboard_and_its_keys_parse(monkeypatch):
     from types import SimpleNamespace
-    from freefall import platforms
+    from qwenfall import platforms
 
     monkeypatch.setattr(platforms, "sys", SimpleNamespace(platform="darwin"))
     for space in (PIXELS, NORM1000):

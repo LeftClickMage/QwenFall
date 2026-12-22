@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleDisplayName</key>
+	<string>QwenFall</string>
+	<key>CFBundleExecutable</key>
+	<string>QwenFall</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>CFBundleIdentifier</key>
+	<string>ai.qwenfall.app</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>QwenFall</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.2.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.productivity</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.0</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSPrincipalClass</key>
+	<string>NSApplication</string>
+	<key>NSScreenCaptureUsageDescription</key>
+	<string>QwenFall looks at your screen so it can see what you ask about and check its own work.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>QwenFall listens while you hold the talk key so you can ask for things with your voice.</string>
+	<key>NSDesktopFolderUsageDescription</key>
+	<string>QwenFall finds and moves files on your Desktop when you ask it to.</string>
+	<key>NSDocumentsFolderUsageDescription</key>
+	<string>QwenFall finds and moves files in Documents when you ask it to.</string>
+	<key>NSDownloadsFolderUsageDescription</key>
+	<string>QwenFall finds and moves files in Downloads when you ask it to.</string>
+	<key>NSRemovableVolumesUsageDescription</key>
+	<string>QwenFall copies files from an SD card or USB drive when you ask it to.</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>QwenFall uses Apple Events to control apps on your Mac when you ask it to.</string>
+	<key>NSAccessibilityUsageDescription</key>
+	<string>QwenFall uses Accessibility to press buttons and type in apps for you, and to stop the moment you touch the mouse or keyboard.</string>
+	<key>NSHumanReadableCopyright</key>
+	<string>MIT License</string>
+</dict>
+</plist>

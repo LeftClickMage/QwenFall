@@ -477,72 +477,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3e44f110d1777dc6559a51e7d45083945ded4f1bf3305494350f693b6d20b9c8"
 
 [[package]]
-name = "freefall-client-core"
-version = "0.2.0"
-dependencies = [
- "freefall-protocol",
- "serde",
- "serde_json",
- "tungstenite",
-]
-
-[[package]]
-name = "freefall-gate"
-version = "0.2.0"
-dependencies = [
- "fancy-regex",
- "freefall-lines",
- "freefall-pycompat",
- "regex",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "freefall-lines"
-version = "0.2.0"
-dependencies = [
- "freefall-pycompat",
- "serde_json",
-]
-
-[[package]]
-name = "freefall-linux"
-version = "0.2.0"
-dependencies = [
- "freefall-client-core",
- "jpeg-encoder",
- "pipewire",
- "serde",
- "serde_json",
- "x11rb",
- "zbus",
-]
-
-[[package]]
-name = "freefall-protocol"
-version = "0.2.0"
-dependencies = [
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "freefall-pycompat"
-version = "0.2.0"
-dependencies = [
- "fancy-regex",
-]
-
-[[package]]
-name = "freefall-windows"
-version = "0.2.0"
-dependencies = [
- "freefall-client-core",
- "windows",
-]
-
-[[package]]
 name = "futures-core"
 version = "0.3.34"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -924,6 +858,72 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001"
 dependencies = [
  "proc-macro2",
+]
+
+[[package]]
+name = "qwenfall-client-core"
+version = "0.2.0"
+dependencies = [
+ "qwenfall-protocol",
+ "serde",
+ "serde_json",
+ "tungstenite",
+]
+
+[[package]]
+name = "qwenfall-gate"
+version = "0.2.0"
+dependencies = [
+ "fancy-regex",
+ "qwenfall-lines",
+ "qwenfall-pycompat",
+ "regex",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "qwenfall-lines"
+version = "0.2.0"
+dependencies = [
+ "qwenfall-pycompat",
+ "serde_json",
+]
+
+[[package]]
+name = "qwenfall-linux"
+version = "0.2.0"
+dependencies = [
+ "jpeg-encoder",
+ "pipewire",
+ "qwenfall-client-core",
+ "serde",
+ "serde_json",
+ "x11rb",
+ "zbus",
+]
+
+[[package]]
+name = "qwenfall-protocol"
+version = "0.2.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "qwenfall-pycompat"
+version = "0.2.0"
+dependencies = [
+ "fancy-regex",
+]
+
+[[package]]
+name = "qwenfall-windows"
+version = "0.2.0"
+dependencies = [
+ "qwenfall-client-core",
+ "windows",
 ]
 
 [[package]]

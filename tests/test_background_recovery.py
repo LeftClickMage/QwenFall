@@ -17,32 +17,36 @@ import asyncio
 
 import pytest
 
-from freefall.brain.prompt import BACKGROUND_HINT, system_prompt
-from freefall.decide.fake import FakeDecider
-from freefall.providers.fake import FakeProvider
-from freefall.server.dispatch import CLIPBOARD_NOTICE, MAX_RECOVERIES, RECOVERY_HINTS, recoverable
-from freefall.server.session import HISTORY_END, HISTORY_START, HISTORY_TTL_S, history_hint
+from qwenfall.brain.prompt import BACKGROUND_HINT, system_prompt
+from qwenfall.decide.fake import FakeDecider
+from qwenfall.providers.fake import FakeProvider
+from qwenfall.server.dispatch import CLIPBOARD_NOTICE, MAX_RECOVERIES, RECOVERY_HINTS, recoverable
+from qwenfall.server.session import HISTORY_END, HISTORY_START, HISTORY_TTL_S, history_hint
 from brain_host import as_brain_host
-from test_server import ack, client, send, until
+from test_server import ack, client, frame, send, until
 
 import base64
 from io import BytesIO
 
 from PIL import Image
 
-from freefall.commands import GUIDE_VERBS, MUTATING, Command, grid_to_frame, parse_line
+from qwenfall.commands import GUIDE_VERBS, MUTATING, Command, grid_to_frame, parse_line
 
 
-def planner(monkeypatch, turns, seen):
-    """A planner that writes turns[i] on its i-th turn and records what it was sent."""
+def planner(monkeypatch, turns, seen, verdict="followup"):
+    """A planner that writes turns[i] on its i-th turn and records what it was sent.
+    `verdict`: what it says when asked whether a request follows up on the one before."""
 
     class Planner(FakeProvider):
         async def stream(self, messages, *a, **kw):
+            if "Reply with one word: followup or new" in messages[-1].content:
+                yield verdict
+                return
             seen.append((messages[0].content, messages[-1].content))
             for line in turns[min(len(seen), len(turns)) - 1]:
                 yield line + "\n"
 
-    monkeypatch.setattr("freefall.server.session.get_provider", lambda *_: Planner())
+    monkeypatch.setattr("qwenfall.server.session.get_provider", lambda *_: Planner())
     monkeypatch.setenv(
         "OPENROUTER_API_KEY", "test-key"
     )  # stand-in planner: no real key, but a task's start checks that one is set (missing_key)
@@ -127,7 +131,7 @@ def test_refusal_gets_a_retry_even_if_early_step_done_would_pass(monkeypatch, fi
     # known refusal, including one after a successful click in the same turn.
     seen, lines = [], []
     planner(monkeypatch, [first, ['open "Safari"', 'done "opened Safari"']], seen)
-    monkeypatch.setattr("freefall.server.session.get_decider", lambda *_: FakeDecider({"step_done": 0.95}))
+    monkeypatch.setattr("qwenfall.server.session.get_decider", lambda *_: FakeDecider({"step_done": 0.95}))
 
     async def request(key, kind, timeout, *, cmds):
         line = cmds[0]["line"]
@@ -176,7 +180,7 @@ def test_refusals_in_a_row_are_capped(monkeypatch):
         ("background", "something new"),
     ],
 )
-def test_everything_else_still_stops_the_task(monkeypatch, mode, error):
+def test_everything_else_still_stops_the_task(monkeypatch, capsys, mode, error):
     as_brain_host(monkeypatch, "macos")
     seen = []
     planner(monkeypatch, [["press cmd+l"], ['done "x"']], seen)
@@ -191,6 +195,9 @@ def test_everything_else_still_stops_the_task(monkeypatch, mode, error):
 
     asyncio.run(run())
     assert len(seen) == 1
+    # brain.log says why, by the code alone.
+    err = capsys.readouterr().err
+    assert f"step failed: press: {error.split(':')[0]}\n" in err and "steal the foreground" not in err
 
 
 def test_recoverable_table_and_prompts():
@@ -204,6 +211,10 @@ def test_recoverable_table_and_prompts():
     assert recoverable("background_focus: x", "drive") is None  # never in Drive: fail closed
     for mode in ("drive", "guide"):
         assert recoverable("no_target_app", mode) is None
+    # The one refusal that does not end a Drive task: nothing was clicked or typed.
+    assert recoverable("open_not_found", "drive") == RECOVERY_HINTS["open_not_found"]
+    assert recoverable("open_not_found", "guide") is None
+    assert [e for e in RECOVERY_HINTS if recoverable(e, "drive")] == ["open_not_found"]
     for error in ("stale_target", "open_failed", "", None, "deny"):
         assert recoverable(error, "background") is None
     # The terminal runner has no open command: its prompt is unchanged.
@@ -352,7 +363,7 @@ def test_copy_sends_the_region_of_the_frame_as_a_picture(monkeypatch):
             img = Image.open(BytesIO(base64.b64decode(c["image"]["png"])))
             assert img.format == "PNG" and img.size == (50, 40) == (c["image"]["width"], c["image"]["height"])
             await ack(ws, c)
-            # The user's clipboard was replaced: Freefall says so.
+            # The user's clipboard was replaced: QwenFall says so.
             assert (await until(ws, "say"))["text"] == CLIPBOARD_NOTICE
             await ack(ws, (await until(ws, "computer.commands"))["cmds"][0])
             await until(ws, "task.updated", state="done")
@@ -404,7 +415,7 @@ def test_an_opened_apps_name_never_changes_the_shared_app_or_the_excluded_apps(m
     """A localized name only changes which app `open` targets. What the client
     reports back never touches the --exclude-app bundle list, the app Private
     mode shares, or what is captured; Background drops the name entirely."""
-    from freefall.server.dispatch import WireSink
+    from qwenfall.server.dispatch import WireSink
 
     as_brain_host(monkeypatch, "macos")
     seen, results = [], []
@@ -446,3 +457,149 @@ def test_an_opened_apps_name_never_changes_the_shared_app_or_the_excluded_apps(m
     opened = [r for r in results if r.command.verb == "open"]
     assert len(opened) == 1 and opened[0].error is None
     assert opened[0].opened_app == ("Other" if mode == "drive" else None)
+
+
+ANSWER = ['answer "The file takes 14 bytes."', 'done "Answer provided"']
+
+
+@pytest.mark.parametrize(
+    "then, verdict, age, changes, knows",
+    [
+        ("why so many?", "followup", 5, True, True),  # checked, and it is one
+        ("put that in my notes", "followup", 5, False, True),  # goes on from the answer, but has to act
+        ("find a table for two in Boston", "new", 5, False, False),  # checked: a fresh task, without the earlier ones
+        ("find a table for two in Boston", "", 5, False, False),  # refers to nothing: not asked
+        ("why so many?", "", 5, False, True),  # no verdict: as before
+        ("find a table for two in Boston", "new", 900, False, False),  # checked however long ago it was
+        ("find a table for two in Boston", "", 900, False, False),  # no verdict this late: not a follow-up
+        ("why so many?", "followup", 900, False, True),  # goes on from it, and may act
+        ("include the four tree bytes", "new", 36, True, True),  # only about the answer, however the check goes
+    ],
+)
+def test_a_request_right_after_an_answer_is_checked_first(monkeypatch, then, verdict, age, changes, knows):
+    """ "Include the encoded character bytes" after an answer clicked into the page and typed there."""
+    as_brain_host(monkeypatch, "macos")
+    seen, revising = [], []
+    planner(monkeypatch, [ANSWER, ['answer "It takes 18 bytes."', 'done "ok"']], seen, verdict)
+    from qwenfall.brain.loop import Brain
+
+    real = Brain.run
+
+    async def run_brain(self, task):
+        revising.append(self.revising)
+        return await real(self, task)
+
+    monkeypatch.setattr(Brain, "run", run_brain)
+
+    async def run():
+        async with client("background", platform="macos") as (ws, s):
+            s.capabilities.add("draw")
+            s.cfg.provider = "openrouter:test/planner"
+            await send(ws, "memory.set", text="x")
+            for text in ("how big is the file?", then):
+                await send(ws, "input.text.append", text=text)
+                await ack(ws, (await until(ws, "computer.commands"))["cmds"][0])
+                if text != then:
+                    await ack(ws, (await until(ws, "computer.commands"))["cmds"][0])
+                    await until(ws, "task.updated", state="done", title=text)
+                    await until(ws, "computer.label.updated", label="Listening")
+                    assert s.history[-1][1] == "answered: The file takes 14 bytes."
+                    h = s._history[-1]
+                    s._history[-1] = (h[0] - age, *h[1:])
+                    s.last_answer = (s.last_answer[0] - age, *s.last_answer[1:])
+
+    asyncio.run(run())
+    assert revising == [False, changes]
+    assert ("The file takes 14 bytes." in seen[1][1]) == knows
+    assert ("Do not click, type or" in seen[1][1]) == changes
+
+
+# ------------------------------------------------- a name that does not exist
+def opening(monkeypatch, mode, first, replies, *, change=None, **create):
+    """Runs `first` as the planner's first reply; replies: line -> error of the lines the client refuses.
+    Returns the lines sent, what the planner was told, and the session's final state."""
+    as_brain_host(monkeypatch, "macos")
+    seen, sent = [], []
+    planner(monkeypatch, [first, ['done "ok"']], seen)
+    if mode == "drive":
+        create["drive_consent"] = True
+    # One search on a website runs without the model: here the model gets it.
+    monkeypatch.setattr("qwenfall.instant.site_search", lambda _: None)
+
+    async def run():
+        async with client(mode, platform="macos", **create) as (ws, s):
+            s.cfg.provider = "openrouter:test/planner"
+            s.cfg.app_response_timeout_s = 0.01
+            s.SPOTLIGHT_WAIT_S, s.SPOTLIGHT_RESULTS_S = 0.3, 0.01
+            s.confirmations = False
+            seq = 18
+            await send(ws, "input.text.append", text="Open youtube, look up mrbeast")
+            while True:
+                c = (await until(ws, "computer.commands"))["cmds"][0]
+                sent.append(c["line"])
+                error = replies.get(c["line"])
+                await (refuse(ws, c, error) if error else ack(ws, c))
+                if c["line"] == "press cmd+space" and change:
+                    await ws.send(frame(seq, "gray"))
+                    await send(ws, "media.frame.meta", seq=seq, display=7, changed_rect=change)
+                if c["line"].startswith("done") or error and error != "open_not_found":
+                    break
+            await asyncio.wait_for(s.job, 5)
+            return bool(s.stopped)
+
+    return sent, seen, asyncio.run(run())
+
+
+# The task in these tests is one search, so its results open, not the front page.
+RESULTS = 'open "https://www.youtube.com/results?search_query=mrbeast"'
+
+
+@pytest.mark.parametrize("mode", ["drive", "background"])
+def test_a_website_named_like_an_app_opens_by_its_address(monkeypatch, mode):
+    """ "Open youtube, look up mrbeast" ended at open "YouTube" (17 December)."""
+    first = ['open "YouTube"', 'type "mrbeast"', "press return", 'done "searched"']
+    sent, seen, stopped = opening(monkeypatch, mode, first, {'open "YouTube"': "open_not_found"})
+    # The rest of the reply was written for an app: it never reaches the page.
+    assert sent == ['open "YouTube"', RESULTS, 'done "ok"'] and not stopped
+    told = seen[1][1]
+    assert 'No app or folder is called "YouTube": its website was opened instead' in told
+    assert "failed: open_not_found" not in told and "error: open_not_found" not in told
+
+
+def test_an_address_without_https_opens(monkeypatch):
+    sent, _, stopped = opening(
+        monkeypatch, "drive", ['open "youtube.com"', 'done "x"'], {'open "youtube.com"': "open_not_found"}
+    )
+    # done right after it stands: nothing of the reply was left out.
+    assert sent == ['open "youtube.com"', RESULTS, 'done "x"'] and not stopped
+
+
+def test_an_unknown_name_is_searched_in_spotlight(monkeypatch):
+    sent, seen, stopped = opening(
+        monkeypatch, "drive", ['open "Blorp"'], {'open "Blorp"': "open_not_found"}, change=[30, 30, 70, 10]
+    )
+    assert sent == ['open "Blorp"', "press cmd+space", 'type "Blorp"', "press return", 'done "ok"'] and not stopped
+    assert "searched in Spotlight" in seen[1][1] and "google.com/search?q=Blorp" in seen[1][1]
+
+
+def test_google_is_searched_when_spotlight_does_not_open(monkeypatch):
+    sent, seen, stopped = opening(monkeypatch, "drive", ['open "Blorp"'], {'open "Blorp"': "open_not_found"})
+    google = 'open "https://www.google.com/search?q=Blorp"'
+    assert sent == ['open "Blorp"', "press cmd+space", google, 'done "ok"'] and not stopped  # the name is never typed
+    assert "Google was searched for it instead" in seen[1][1]
+
+
+def test_a_website_that_does_not_open_in_drive_still_stops(monkeypatch):
+    refused = {'open "YouTube"': "open_not_found", RESULTS: "open_failed"}
+    sent, seen, stopped = opening(monkeypatch, "drive", ['open "YouTube"'], refused)
+    assert sent == list(refused) and stopped and len(seen) == 1
+
+
+def test_website_names():
+    from qwenfall.websites import google_search, website
+
+    for name in ("YouTube", "the youtube website", "youtube.com", "Gmail", "my Gmail", "Reddit app"):
+        assert website(name).startswith("https://"), name
+    for name in ("Notes", "Teams", "Outlook", "Word", "Notes.app", "/Applications", "~/x.com", "", "com.apple.Safari"):
+        assert website(name) is None, name
+    assert google_search("dune  part 3") == "https://www.google.com/search?q=dune+part+3"

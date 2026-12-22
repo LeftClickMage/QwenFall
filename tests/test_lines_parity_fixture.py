@@ -20,10 +20,10 @@ from pathlib import Path
 
 from brain_host import as_brain_host
 
-from freefall import commands as c
-from freefall import draw
-from freefall.act import keys
-from freefall.elements import ElementTable
+from qwenfall import commands as c
+from qwenfall import draw
+from qwenfall.act import keys
+from qwenfall.elements import ElementTable
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "clients/brain/lines/tests/fixtures/lines_cases.json"

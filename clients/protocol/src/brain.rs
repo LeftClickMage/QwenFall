@@ -29,6 +29,15 @@ pub enum Capture {
     App,
 }
 
+/// How long the brain waits for the screen between steps.
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum Pace {
+    Careful,
+    Normal,
+    Fast,
+}
+
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct Display {
@@ -65,6 +74,9 @@ pub struct SessionCreate {
     pub platform: Option<Platform>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub app_notes: Option<bool>,
+    /// Absent: normal.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pace: Option<Pace>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
@@ -227,6 +239,9 @@ pub struct AxElement {
     /// of the app ("menu", "popover", "sheet" or "dialog"); listed first.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub layer: Option<String>,
+    /// The element is the selected row, cell or tab, or sits in it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub selected: Option<bool>,
     pub x: i64,
     pub y: i64,
     pub w: i64,

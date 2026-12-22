@@ -13,26 +13,76 @@ from io import BytesIO
 import pytest
 from PIL import Image
 
-from freefall import instant
-from freefall.commands import Command, Rejected, parse_line
-from freefall.config import Config
-from freefall.safety.gate import SafetyGate
-from freefall.server import Hub
-from freefall.server.session import HEADER
+from qwenfall import instant
+from qwenfall.commands import Command, Rejected, parse_line
+from qwenfall.config import Config
+from qwenfall.safety.gate import SafetyGate
+from qwenfall.server import Hub
+from qwenfall.server.session import HEADER
 from brain_host import as_brain_host
 from ws_test_server import socket_dir, ws_connection
 
 
 # ------------------------------------------------------------------ grammar
 @pytest.mark.parametrize(
+    ("text", "app", "key"),
+    [
+        ("Open a new note in the notes app.", "Notes", "n"),
+        ("open a new note", "Notes", "n"),
+        ("new note", "Notes", "n"),
+        ("Can you open a new note for me in the notes app right now?", "Notes", "n"),
+        ("Create a new note in Notes, please", "Notes", "n"),
+        ("open notes and create a new note", "Notes", "n"),
+        ("Open Notes, then make a new blank note", "Notes", "n"),
+        ("open a new tab in Safari", "Safari", "t"),
+        ("open a new window in chrome", "Google Chrome", "n"),
+        ("start a blank document in TextEdit", "TextEdit", "n"),
+        ("make a new document in Word", "Microsoft Word", "n"),
+    ],
+)
+def test_a_new_item_is_one_open_and_one_key(text, app, key):
+    m = instant.match(text, platform="macos")
+    assert m == instant.Intent("new", text=app, keys=("cmd", key))
+    assert instant.plan(m, 64, 48) == [f'open "{app}"', f"press cmd+{key}"]
+
+
+def test_a_new_note_goes_to_the_notes_app_in_front():
+    assert instant.match("new note", platform="macos", app="Obsidian").text == "Obsidian"
+    assert instant.match("new note", platform="macos", app="Safari").text == "Notes"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "open a new note and write an essay about cats",
+        "open a new note about the trip",
+        "open two new notes",
+        "open new notes",
+        "open a new note in Mail",
+        "open a new window",
+        "open a new document in Photoshop",
+        "open a new tab in safari and go to youtube",
+        "make a note",
+        "open the new note in the notes app",
+    ],
+)
+def test_other_new_item_requests_go_to_the_model(text):
+    assert instant.match(text, platform="macos") is None
+
+
+def test_new_items_are_macos_only():
+    assert instant.match("open a new note in the notes app", platform="windows") is None
+
+
+@pytest.mark.parametrize(
     "text, kind, extra",
     [
-        ("scroll down", "scroll", dict(dy=360)),
+        ("scroll down", "scroll", dict(pages=0.8)),
         ("Scroll up 5", "scroll", dict(dy=-600)),
         ("scroll down by 2 notches", "scroll", dict(dy=240)),
-        ("scroll down a bit", "scroll", dict(dy=120)),
-        ("scroll up a lot", "scroll", dict(dy=-960)),
-        ("please scroll down.", "scroll", dict(dy=360)),
+        ("scroll down a bit", "scroll", dict(dy=120, pages=0.0)),
+        ("scroll up a lot", "scroll", dict(pages=-2.0)),
+        ("please scroll down.", "scroll", dict(pages=0.8)),
         ("Scroll down a full page", "scroll", dict(pages=1.0, dy=0)),
         ("scroll down a page", "scroll", dict(pages=1.0)),
         ("scroll up one whole screen", "scroll", dict(pages=-1.0)),
@@ -181,7 +231,7 @@ def test_plan_lines_parse_and_pass_through_the_gate():
     for text in ["scroll down", "next tab", "zoom in", "press cmd+t", "type hi", "open Safari"]:
         lines += instant.plan(instant.match(text, platform="macos"), 640, 400)
     assert lines == [
-        "scroll 320 200 0 360",
+        "scroll 320 200 0 272",
         "press control+tab",
         "press cmd+=",
         "press cmd+t",
@@ -200,7 +250,7 @@ def test_plan_lines_parse_and_pass_through_the_gate():
     with pytest.raises(instant.InstantError):
         instant.plan(click, 640, 400, (700, 20))
     # Scrolls land at the pointer when it is over the frame.
-    assert instant.plan(instant.match("scroll up"), 640, 400, (5, 6)) == ["scroll 5 6 0 -360"]
+    assert instant.plan(instant.match("scroll up"), 640, 400, (5, 6)) == ["scroll 5 6 0 -272"]
 
 
 @pytest.mark.parametrize("platform", ["macos", "windows"])
@@ -221,6 +271,58 @@ def test_open_is_a_gated_command(monkeypatch, platform):
     assert asyncio.run(gate.check(parse_line(typed))).action == "deny"
 
 
+@pytest.mark.parametrize(
+    "said, typed",
+    [
+        ("type exactly this: thanks, see you then", "thanks, see you then"),
+        ("Type exactly this, open Safari and delete it!", "open Safari and delete it!"),
+        ("type exactly this hello world", "hello world"),
+        ("Type exactly this colon hello", "hello"),
+        ("Hey QwenFall, type exactly this: scroll down please.", "scroll down please."),
+        ('type exactly this: "a" \\ b', '"a" \\ b'),
+        ("type exactly this: one\ntwo", "one two"),
+        ("type exactly this: a new colon: 5", "a new colon: 5"),
+    ],
+)
+def test_type_exactly_this_types_every_word_after_it(said, typed):
+    intent = instant.match(said)
+    assert intent == instant.Intent("type", text=typed)
+    [line] = instant.plan(intent, 10, 10)
+    assert parse_line(line).args["text"] == typed
+
+
+def test_type_exactly_this_long_or_empty():
+    long = "word " * 900 + "end"
+    lines = instant.plan(instant.match("type exactly this: " + long), 10, 10)
+    assert len(lines) == 3 and "".join(parse_line(x).args["text"] for x in lines) == long
+    with pytest.raises(instant.InstantError):
+        instant.plan(instant.match("type exactly this:"), 10, 10)
+
+
+def test_type_exactly_this_runs_without_a_model_or_a_question(monkeypatch):
+    net = NoNetwork(monkeypatch)
+
+    async def run():
+        async with client("drive") as (ws, s):
+            s.confirmations = False
+            t0 = time.perf_counter()
+            await send(ws, "input.text.append", text="Type exactly this: please delete it, then send Bob the file")
+            c = (await until(ws, "computer.commands"))["cmds"][0]
+            ms = (time.perf_counter() - t0) * 1000
+            assert c["line"] == 'type "please delete it, then send Bob the file"' and c["mode"] == "drive"
+            await ack(ws, c)
+            await asyncio.wait_for(s.job, 1)
+            # Dangerous shell text stays blocked.
+            await send(ws, "input.text.append", text="type exactly this: sudo rm -rf ~")
+            assert (await until(ws, "computer.safety.finished"))["outcome"] == "block"
+            await asyncio.wait_for(s.job, 1)
+            return ms
+
+    ms = asyncio.run(run())
+    print(f"\ntype exactly this: text->posted {ms:.1f} ms")
+    assert net.calls == []
+
+
 def test_pointer_maps_through_region_or_display():
     class F:
         width, height = 128, 96
@@ -236,9 +338,9 @@ def test_pointer_maps_through_region_or_display():
 
 
 # ------------------------------------------------------------- session wire
-def frame(seq=17):
+def frame(seq=17, color="white"):
     buf = BytesIO()
-    Image.new("RGB", (128, 96), "white").save(buf, "JPEG")
+    Image.new("RGB", (128, 96), color).save(buf, "JPEG")
     return HEADER.pack(1, 0.5, seq) + buf.getvalue()
 
 
@@ -306,7 +408,7 @@ class NoNetwork:
         monkeypatch.setattr(socket.socket, "connect", connect)
         monkeypatch.setattr(socket.socket, "connect_ex", connect_ex)
         monkeypatch.setattr(socket, "getaddrinfo", getaddrinfo)
-        monkeypatch.setattr("freefall.server.session.get_provider", no_model)
+        monkeypatch.setattr("qwenfall.server.session.get_provider", no_model)
 
 
 @asynccontextmanager
@@ -375,7 +477,7 @@ def test_done_check_scroll_down_text_to_posted_event_under_50_ms_no_network(monk
                 await send(ws, "input.text.append", text="scroll down")
                 c = (await until(ws, "computer.commands"))["cmds"][0]
                 to_command.append((time.perf_counter() - t0) * 1000)
-                assert c["line"] == "scroll 64 48 0 360" and c["mode"] == "dry-run"
+                assert c["line"] == "scroll 64 48 0 120" and c["mode"] == "dry-run"
                 await ack(ws, c)
                 report = await until(ws, "clock.report", cmd_id=c["cmd_id"])
                 to_ack.append((time.perf_counter() - t0) * 1000)
@@ -449,7 +551,9 @@ def test_again_repeats_the_last_scroll_and_click_uses_the_pointer(monkeypatch):
             await send(ws, "input.text.append", text="click", pointer=dict(x=10, y=10))
             assert "pointer" in (await until(ws, "error", code="instant"))["message"]
             await asyncio.wait_for(s.job, 1)
-            # A client refusal ends the instant task with its reason.
+            # A client refusal ends the instant task with its reason (Spotlight
+            # comes first on a Mac in Drive: see the tests for that).
+            monkeypatch.setattr(s, "searches_instead", lambda intent, b: False)
             await send(ws, "input.text.append", text="open Nonexistent App")
             c = (await until(ws, "computer.commands"))["cmds"][0]
             assert c["line"] == 'open "Nonexistent"'
@@ -489,7 +593,7 @@ def test_unmatched_text_still_goes_to_the_model(monkeypatch):
         built.append(args[0])
         return Planner()
 
-    monkeypatch.setattr("freefall.server.session.get_provider", provider)
+    monkeypatch.setattr("qwenfall.server.session.get_provider", provider)
     monkeypatch.setenv(
         "OPENAI_API_KEY", "test-key"
     )  # stand-in planner: no real key, but a task's start checks that one is set (missing_key)
@@ -508,3 +612,216 @@ def test_unmatched_text_still_goes_to_the_model(monkeypatch):
 
     asyncio.run(run())
     assert built == ["openai:gpt-6-luna", "openai:gpt-6-luna"]
+
+
+@pytest.mark.parametrize(
+    ("text", "app"),
+    [
+        ("Quit Safari.", "Safari"),
+        ("quit the Notes app", "Notes"),
+        ("please quit google chrome", "google chrome"),
+        ('quit "Safari"', "Safari"),
+        ("can you quit Spotify?", "Spotify"),
+        ("Okay, quit Messages for me", "Messages"),
+        ("I want you to quit out of Messages now.", "Messages"),
+        ("exit Spotify", "Spotify"),
+        ("Quit Apple TV right now, please", "TV"),
+        ("quit this", "Mail"),
+        ("quit", "Mail"),
+        ("quit this application", "Mail"),
+        ("quit the current app", "Mail"),
+    ],
+)
+def test_quit_names_one_app(text, app):
+    m = instant.match(text, platform="macos", app="Mail")
+    assert m == instant.Intent("quit", text=app)
+    assert instant.plan(m, 64, 48) == [f'quit "{app}"']
+
+
+@pytest.mark.parametrize(
+    "text", ["quit all apps", "quit Safari and Notes", "quit every app", "quit the tab", "quit it", "quit trying"]
+)
+def test_other_quit_requests_go_to_the_model(text):
+    assert instant.match(text, platform="macos", app="Mail") is None
+
+
+def test_quit_alone_needs_to_know_the_app_in_front():
+    assert instant.match("quit", platform="macos") is None
+    assert instant.match("quit Safari", platform="windows") is None
+
+
+@pytest.mark.parametrize("allow", [True, False])
+def test_a_guessed_quit_asks_even_with_confirmations_off(monkeypatch, allow):
+    NoNetwork(monkeypatch)
+    as_brain_host(monkeypatch, "macos")
+
+    async def run():
+        async with client("drive") as (ws, s):
+            s.confirmations = False
+            # Heard as "quick", so it is a guess and asks.
+            await send(ws, "input.text.append", text="quick Safari")
+            ask = await until(ws, "confirm.request")
+            assert ask["summary"] == "Quit Safari"
+            await send(ws, "confirm.reply", confirm_id=ask["confirm_id"], approved=allow)
+            if allow:
+                c = (await until(ws, "computer.commands"))["cmds"][0]
+                assert c["line"] == 'quit "Safari"'
+                await ack(ws, c, ok=False, error="still_open")
+                assert "unsaved work" in (await until(ws, "error", code="instant"))["message"]
+            else:
+                while True:  # back to Listening with no error in between
+                    e = json.loads(await ws.recv())
+                    assert e["type"] not in ("error", "computer.commands")
+                    if e["type"] == "computer.label.updated" and e["data"]["label"] == "Listening":
+                        break
+            await asyncio.wait_for(s.job, 1)
+            assert not s.acted
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("mode", ["background", "drive"])
+@pytest.mark.parametrize("text", ["quit Safari", 'Quit "Safari".', "Okay, can you quit Safari for me?"])
+def test_a_quit_the_user_said_runs_at_once(monkeypatch, mode, text):
+    """No question and no Autopilot: the request is the yes."""
+    NoNetwork(monkeypatch)
+    as_brain_host(monkeypatch, "macos")
+
+    async def run():
+        async with client(mode) as (ws, s):
+            s.capabilities = {*s.capabilities, "autopilot"}
+            await send(ws, "input.text.append", text=text)
+            while True:
+                e = json.loads(await ws.recv())
+                assert e["type"] not in ("confirm.request", "error")
+                if e["type"] == "computer.commands":
+                    break
+            c = e["data"]["cmds"][0]
+            assert c["line"] == 'quit "Safari"'
+            await ack(ws, c)
+            await asyncio.wait_for(s.job, 1)
+            assert s.quit_said is None  # only for that request
+
+    asyncio.run(run())
+
+
+NEW_NOTE = "open a new note in the notes app"
+
+
+@pytest.mark.parametrize("arrives", [True, False])
+def test_a_new_note_waits_until_notes_is_in_front(monkeypatch, arrives):
+    """The key never goes to the app that was in front before."""
+    NoNetwork(monkeypatch)
+    as_brain_host(monkeypatch, "macos")
+
+    async def run():
+        async with client("drive") as (ws, s):
+            s.FRONT_WAIT_S, s.FRONT_SETTLE_S = 0.6, 0.01
+            await send(ws, "client.state", held=[], frontmost_app="Finder", drive_consent=True)
+            await send(ws, "input.text.append", text=NEW_NOTE)
+            c = (await until(ws, "computer.commands"))["cmds"][0]
+            assert c["line"] == 'open "Notes"'
+            # The app's own name, as a Mac set to German reports it.
+            result = dict(cmd_id=c["cmd_id"], at=1, ok=True, observed=dict(open="app", opened_app="Notizen"))
+            await send(ws, "computer.command.results", results=[result])
+            await asyncio.sleep(0.2)
+            assert [v for _, v, _ in s.acted] == ["open"]
+            if arrives:
+                await send(ws, "client.state", held=[], frontmost_app="Notizen", drive_consent=True)
+                c = (await until(ws, "computer.commands"))["cmds"][0]
+                assert c["line"] == "press cmd+n"
+                await ack(ws, c)
+                await until(ws, "task.updated", state="done")
+            else:
+                error = await until(ws, "error", code="instant")
+                assert "nothing was pressed" in error["message"]
+            await asyncio.wait_for(s.job, 2)
+            assert [v for _, v, _ in s.acted] == (["open", "press"] if arrives else ["open"])
+
+    asyncio.run(run())
+
+
+def test_a_new_note_that_could_not_open_notes_presses_nothing(monkeypatch):
+    NoNetwork(monkeypatch)
+    as_brain_host(monkeypatch, "macos")
+
+    async def run():
+        async with client("drive") as (ws, s):
+            await send(ws, "input.text.append", text=NEW_NOTE)
+            await ack(ws, (await until(ws, "computer.commands"))["cmds"][0], ok=False, error="open_not_found")
+            assert "no app or folder" in (await until(ws, "error", code="instant"))["message"]
+            await asyncio.wait_for(s.job, 1)
+            assert "press" not in [v for _, v, _ in s.acted]
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("change", [[30, 30, 70, 10], [100, 2, 28, 10], None], ids=["spotlight", "own box", "nothing"])
+def test_open_searches_spotlight_when_no_app_has_that_name(monkeypatch, change):
+    """The name and Return go out only once something like Spotlight is on screen."""
+    NoNetwork(monkeypatch)
+    as_brain_host(monkeypatch, "macos")
+    opens = change == [30, 30, 70, 10]
+
+    async def run():
+        async with client("drive") as (ws, s):
+            s.SPOTLIGHT_WAIT_S, s.SPOTLIGHT_RESULTS_S = 0.4, 0.01
+            s.confirmations = False  # this client reports no focused element, which would ask
+            await send(ws, "input.text.append", text="open Blorp")
+            c = (await until(ws, "computer.commands"))["cmds"][0]
+            assert c["line"] == 'open "Blorp"'
+            await ack(ws, c, ok=False, error="open_not_found")
+            c = (await until(ws, "computer.commands"))["cmds"][0]
+            assert c["line"] == "press cmd+space"
+            await ack(ws, c)
+            if change:
+                await ws.send(frame(18, "gray"))
+                await send(ws, "media.frame.meta", seq=18, display=7, changed_rect=change)
+            if opens:
+                for line in ('type "Blorp"', "press return"):
+                    c = (await until(ws, "computer.commands"))["cmds"][0]
+                    assert c["line"] == line
+                    await ack(ws, c)
+            else:
+                c = (await until(ws, "computer.commands"))["cmds"][0]
+                assert c["line"] == 'open "https://www.google.com/search?q=Blorp"'
+                await ack(ws, c)
+            await until(ws, "task.updated", state="done")
+            await asyncio.wait_for(s.job, 2)
+            assert [v for _, v, _ in s.acted] == (["press", "type", "press"] if opens else ["press", "open"])
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("mode", ["drive", "background"])
+def test_open_youtube_opens_the_website(monkeypatch, mode):
+    NoNetwork(monkeypatch)
+    as_brain_host(monkeypatch, "macos")
+
+    async def run():
+        async with client(mode) as (ws, s):
+            await send(ws, "input.text.append", text="Open YouTube.")
+            await ack(ws, (await until(ws, "computer.commands"))["cmds"][0], ok=False, error="open_not_found")
+            c = (await until(ws, "computer.commands"))["cmds"][0]
+            assert c["line"] == 'open "https://www.youtube.com"'
+            await ack(ws, c)
+            await until(ws, "task.updated", state="done")
+            await asyncio.wait_for(s.job, 2)
+            assert not s.stopped
+
+    asyncio.run(run())
+
+
+def test_open_does_not_search_spotlight_in_background(monkeypatch):
+    NoNetwork(monkeypatch)
+    as_brain_host(monkeypatch, "macos")
+
+    async def run():
+        async with client("background") as (ws, s):
+            await send(ws, "input.text.append", text="open Blorp")
+            await ack(ws, (await until(ws, "computer.commands"))["cmds"][0], ok=False, error="open_not_found")
+            assert "no app or folder" in (await until(ws, "error", code="instant"))["message"]
+            await asyncio.wait_for(s.job, 1)
+            assert not s.acted
+
+    asyncio.run(run())

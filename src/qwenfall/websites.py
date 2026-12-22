@@ -1,0 +1,304 @@
+"""Websites that people name like apps: "open YouTube", "go on Reddit".
+
+Read only after the client found no app or folder by that name, so an
+installed app always wins. Left out on purpose: names that are short for an
+app ("Teams", "Outlook", "Word"), which Spotlight finds.
+"""
+
+from __future__ import annotations
+
+import re
+from urllib.parse import parse_qs, quote_plus, urlsplit
+
+from .open_links import instant_link
+
+_SITES = {
+    "youtube": "www.youtube.com",
+    "youtube music": "music.youtube.com",
+    "youtube studio": "studio.youtube.com",
+    "google": "www.google.com",
+    "google search": "www.google.com",
+    "gmail": "mail.google.com",
+    "google mail": "mail.google.com",
+    "google docs": "docs.google.com/document",
+    "google sheets": "docs.google.com/spreadsheets",
+    "google slides": "docs.google.com/presentation",
+    "google drive": "drive.google.com",
+    "google calendar": "calendar.google.com",
+    "google maps": "maps.google.com",
+    "google photos": "photos.google.com",
+    "google translate": "translate.google.com",
+    "google classroom": "classroom.google.com",
+    "google meet": "meet.google.com",
+    "google news": "news.google.com",
+    "google gemini": "gemini.google.com",
+    "gemini": "gemini.google.com",
+    "chatgpt": "chatgpt.com",
+    "claude": "claude.ai",
+    "perplexity": "www.perplexity.ai",
+    "reddit": "www.reddit.com",
+    "instagram": "www.instagram.com",
+    "facebook": "www.facebook.com",
+    "tiktok": "www.tiktok.com",
+    "twitter": "x.com",
+    "x": "x.com",
+    "threads": "www.threads.net",
+    "bluesky": "bsky.app",
+    "snapchat": "web.snapchat.com",
+    "pinterest": "www.pinterest.com",
+    "linkedin": "www.linkedin.com",
+    "tumblr": "www.tumblr.com",
+    "twitch": "www.twitch.tv",
+    "netflix": "www.netflix.com",
+    "hulu": "www.hulu.com",
+    "disney plus": "www.disneyplus.com",
+    "disney+": "www.disneyplus.com",
+    "prime video": "www.primevideo.com",
+    "hbo max": "www.max.com",
+    "crunchyroll": "www.crunchyroll.com",
+    "soundcloud": "soundcloud.com",
+    "spotify": "open.spotify.com",
+    "amazon": "www.amazon.com",
+    "ebay": "www.ebay.com",
+    "etsy": "www.etsy.com",
+    "walmart": "www.walmart.com",
+    "best buy": "www.bestbuy.com",
+    "wikipedia": "www.wikipedia.org",
+    "github": "github.com",
+    "gitlab": "gitlab.com",
+    "stack overflow": "stackoverflow.com",
+    "stackoverflow": "stackoverflow.com",
+    "leetcode": "leetcode.com",
+    "wolfram alpha": "www.wolframalpha.com",
+    "desmos": "www.desmos.com/calculator",
+    "symbolab": "www.symbolab.com",
+    "khan academy": "www.khanacademy.org",
+    "quizlet": "quizlet.com",
+    "duolingo": "www.duolingo.com",
+    "canva": "www.canva.com",
+    "imdb": "www.imdb.com",
+    "yelp": "www.yelp.com",
+    "airbnb": "www.airbnb.com",
+    "paypal": "www.paypal.com",
+    "craigslist": "www.craigslist.org",
+    "espn": "www.espn.com",
+    "boilerexams": "boilerexams.com",
+    "boiler exams": "boilerexams.com",
+}
+
+
+def website(name: str) -> str | None:
+    """The address for a site's name ("YouTube", "youtube.com", "the Reddit website"), or None."""
+    name = " ".join(name.split())
+    if not name or name.startswith(("/", "~")):
+        return None
+    key = re.sub(r"^(?:the|my)\s+", "", name.lower())
+    key = re.sub(r"\s+(?:app|website|web site|site|web ?page|homepage)$", "", key).removesuffix(".app")
+    if host := _SITES.get(key):
+        return "https://" + host
+    link = instant_link(name)
+    return link if link and link.startswith("https://") and name.isascii() else None
+
+
+# Titles that speech hears as capitals ("Super 4 First Contact", "It Follows"):
+# there these words are part of the name. 19 December: "First" made a plain
+# search on YouTube one for the model.
+_IN_A_TITLE = frozenset(
+    "first second third last it this these them my your which if when so after before and then play watch open order".split()
+)
+_ONE_OF_A_LIST = re.compile(
+    r"\s+(?:videos?|results?|ones?|links?|posts?|channels?|items?|hits?|few|two|three|\d+)\b", re.I
+)
+
+
+def _asks_for_more(words: str, request: str) -> bool:
+    """More to do than the one search, going by its words."""
+    spoken = request != request.lower()  # typed all in small letters: no title to see
+    for m in _MORE_TO_DO.finditer(words):
+        word = m[0]
+        if word.lower() in ("first", "second", "third", "last"):
+            if not _ONE_OF_A_LIST.match(words, m.end()) and words[m.end() :].strip():
+                continue  # "first contact", not "the first video"
+        if spoken and word.lower() in _IN_A_TITLE and word[:1].isupper() and not _ONE_OF_A_LIST.match(words, m.end()):
+            continue
+        return True
+    return False
+
+
+SEARCH_CHARS = 100
+
+
+def google_search(words: str) -> str:
+    """The address of a Google search for `words`, short enough for one `open` line.
+    20 December: cut at 40 letters, "What is ambient occlusion in computer gr"."""
+    said = " ".join(words.split())
+    if len(said) > SEARCH_CHARS:
+        said = said[: SEARCH_CHARS + 1].rsplit(" ", 1)[0]
+    return "https://www.google.com/search?q=" + quote_plus(said[:SEARCH_CHARS])
+
+
+_NAMES = "|".join(re.escape(n) for n in sorted(_SITES, key=len, reverse=True))
+_LOOK_UP = re.compile(
+    r"\b(?:look(?:ing)?\s+(?:up|for)|search(?:\s+up)?)\s+"
+    rf"(?:(?:(?:on\s+)?(?:{_NAMES})\s+)?for\s+)?(.+?)"
+    rf"(?:\s+(?:on|in)\s+(?:{_NAMES}))?[\s.!?]*$",
+    re.I | re.S,
+)
+
+
+_NAMED = re.compile(rf"\b(?:{'|'.join(re.escape(n) for n in _SITES if len(n) > 2 and 'google' not in n)})\b", re.I)
+
+
+def names_site(text: str) -> bool:
+    """A website with its own search, not Google: results there are what a
+    request to look something up wants, not a step on the way to an answer."""
+    return bool(_NAMED.search(text))
+
+
+def same_words(a: str, b: str) -> bool:
+    a, b = (re.sub(r"\W+", "", x).lower() for x in (a, b))
+    return bool(a) and a == b
+
+
+def search_words(task: str) -> str | None:
+    """What a request that ends in a search looks for: "Open youtube, look up
+    mrbeast" -> "mrbeast". With more to do after it, the words are more than
+    anyone types into a search field, so comparing them with what was typed
+    tells the two apart."""
+    if found := site_search(task):
+        return found[1]
+    m = _LOOK_UP.search(task)
+    return m[1].strip(" \"'\u201c\u201d") if m else None
+
+
+def searched_in(address: str) -> str | None:
+    """The words in a website's own results address. Not Google's: a Google
+    search is often only the way to an answer."""
+    parts = urlsplit(address)
+    if re.search(r"(?:^|\.)google\.", parts.hostname or ""):
+        return None
+    query = parse_qs(parts.query)
+    return next((query[k][0] for k in ("search_query", "q", "query", "k", "search") if query.get(k)), None)
+
+
+def is_results(address: str) -> bool:
+    """A page of search results, Google's too."""
+    parts = urlsplit(address)
+    return bool(
+        searched_in(address)
+        or re.search(r"(?:^|\.)(?:google|bing|duckduckgo)\.", parts.hostname or "")
+        and parse_qs(parts.query).get("q")
+    )
+
+
+# Where a site shows the results for the words that follow.
+_RESULTS = {
+    "youtube.com": "https://www.youtube.com/results?search_query=",
+    "reddit.com": "https://www.reddit.com/search/?q=",
+    "amazon.com": "https://www.amazon.com/s?k=",
+    "wikipedia.org": "https://en.wikipedia.org/w/index.php?search=",
+    "github.com": "https://github.com/search?q=",
+    "imdb.com": "https://www.imdb.com/find/?q=",
+}
+
+
+# Not the dot of a title: "find me Mr. Who's the Boss" opened the results for "Mr".
+_SENTENCE_END = re.compile(
+    r"(?<!\bmr)(?<!\bmrs)(?<!\bms)(?<!\bdr)(?<!\bst)(?<!\bjr)(?<!\bsr)(?<!\bvs)(?<!\bprof)[.!?]+\s", re.I
+)
+
+
+def results_address(address: str, task: str) -> str | None:
+    """The results page to open instead of a site's front page, when all the
+    user wants there is one search: "Open youtube, look up mrbeast". Also when
+    the search is said first and more sentences follow: "Look up Christopher
+    Nolan on IMDb. Then open his page and ..."."""
+    parts = urlsplit(address)
+    page = _RESULTS.get((parts.hostname or "").removeprefix("www."))
+    if not page or parts.path.strip("/") or parts.query:
+        return None
+    for end in _SENTENCE_END.finditer(task):
+        if (found := site_search(task[: end.start()])) and found[0].startswith(page):
+            return found[0]
+    words = search_words(task)
+    if not words or len(words) > 60:
+        return None
+    if re.search(r"\b(?:and|then|after)\b|[,;\n]", words, re.I):
+        return None  # perhaps another step, not part of the search
+    return page + quote_plus(words)
+
+
+# A whole request that is one search on a site, however it is said: "Can you
+# open up YouTube and then pull up Mr. Beast?", "I have YouTube open. Find me ...".
+_SITE = (
+    r"(?:the )?(?P<site>you ?tube|reddit|amazon|wikipedia|github|imdb)(?:\.com|\.org)?(?: app| website| site| page)?"
+)
+_ASK = r"(?:(?:can|could|would|will) you |please |now |just |i want (?:you )?to |i(?:'d| would) like (?:you )?to )*"
+_GO = r"(?:open|go (?:on )?to|go on|pull up|bring up|get on|launch|load|head to)(?: up)?"
+_FIND = r"(?:look(?:ing)? (?:up|for)|search(?: up| for)?|find(?: me)?|pull up|bring up|show me|get me)"
+_NEXT = r"[\s,.;!?]*(?:and then |and |then )?"
+_SITE_SEARCHES = [
+    re.compile(p, re.I)
+    for p in (
+        rf"{_ASK}{_GO} {_SITE}(?: up)?(?: for me)?{_NEXT}{_ASK}{_FIND} (?P<words>.+)",
+        rf"{_ASK}{_FIND} (?P<words>.+?) on {_SITE}",
+        rf"{_ASK}(?:search|look on|look through) {_SITE} for (?P<words>.+)",
+        rf"(?:on|in) {_SITE},? {_ASK}{_FIND} (?P<words>.+)",
+        rf"(?:i have|i've got|i got|i'm on|i am on)\b[^.?!]{{0,20}}?\b{_SITE}\b[^.?!]{{0,40}}[.,!?]+ {_ASK}{_FIND} (?P<words>.+)",
+        # No site named: a video is on YouTube. 20 December: "Find me a video about the iPhone" went to the model, 10 turns.
+        rf"{_ASK}{_FIND} (?!.*\b(?:i|i've|watched|saw|seen|sent|recorded|filmed|took|yesterday|earlier)\b)(?P<words>(?:a |some )?(?:you ?tube )?(?:videos?|vids?) (?:on|about|of) .+)",  # 20 December: "a YouTube video on ..." too
+    )
+]
+# Words of a longer request, or of one about something on the screen.
+_MORE_TO_DO = re.compile(
+    r"[,;:\n\"]|\b(?:and|then|after|before|click|play|open|watch|tell|send|comment|subscribe|which|if|when|so|it|this|these"
+    r"|them|my|your|first|second|third|last|instead|summari[sz]e|explain|cart|buy|order)\b",
+    re.I,
+)
+
+
+# "... but don't play it": the results are all the user wants.
+_NOT_PLAYED = re.compile(
+    r"[\s,.;]*(?:(?:but|and|just)\s+)?(?:please\s+)?(?:don'?t|do\s+not|no\s+need\s+to|without)\s+(?:play(?:ing)?|start(?:ing)?|open(?:ing)?)(?:\s+(?:it|them|one|any|that|the\s+videos?|anything))?(?:\s+yet)?$",
+    re.I,
+)
+_ONE_VIDEO = re.compile(r"\b(?:a|an|one|the|another)\s+(?:[\w'-]+\s+){0,3}?(?:video|vid|clip)\b", re.I)
+_MANY_VIDEOS = re.compile(r"\b(?:videos|vids|clips)\b", re.I)
+
+
+def plays_one(request: str) -> bool:
+    """One video is asked for, so it is played: "pull up a video about ...". Not
+    "videos", and not when the user says not to play it (the owner, 20 December)."""
+    said = " ".join(request.replace("\u2019", "'").split()).rstrip(" .!?")
+    return bool(_ONE_VIDEO.search(said)) and not _MANY_VIDEOS.search(said) and not _NOT_PLAYED.search(said)
+
+
+def site_search(request: str) -> tuple[str, str] | None:
+    """(address of the results, the words) when all of `request` is one search
+    on a website that has a results address. None when unsure: the model reads it."""
+    text = " ".join(request.replace("\u2019", "'").split()).rstrip(" .!?")
+    text = re.sub(r",? (?:please|for me)$", "", text, flags=re.I)
+    text = _NOT_PLAYED.sub("", text)
+    m = next((m for p in _SITE_SEARCHES if len(text) <= 200 and (m := p.fullmatch(text))), None)
+    if m is None:
+        return None
+    named = m.groupdict().get("site") or "youtube"
+    site = named.lower().replace(" ", "")
+    words = re.sub(rf" (?:on|in) (?:the )?(?:{named}|there)$", "", m["words"], flags=re.I)
+    words = " ".join(re.sub(r"[?!]", " ", words).split())  # speech: "Mr. Beast? New video"
+    words = re.sub(
+        r"^(?:for |(?:a |some |the )?(?:you ?tube )?(?:videos?|posts?) (?:of|on|about|by|from) )", "", words, flags=re.I
+    )
+    words = re.sub(r"^an? ", "", words, flags=re.I)
+    if re.search(r"\bshow me how\b", text, re.I) or re.match(r"the (?:bug|error|mistake|problem|code)\b", words, re.I):
+        return None  # to be told or shown, not a search
+    if not words or len(words) > 60 or len(words.split()) > 9 or _asks_for_more(words, text):
+        return None
+    if (
+        words.lower().replace(" ", "") == site
+        or re.match(r"(?:out\b|how\b|what\b|who\b|when\b|where\b|why\b|which\b|if\b|whether\b|me how\b)", words, re.I)
+        and site != "youtube"
+    ):
+        return None  # "find out how many awards he has on IMDb": a question
+    page = next(page for host, page in _RESULTS.items() if host.startswith(site + "."))
+    return page + quote_plus(words), words

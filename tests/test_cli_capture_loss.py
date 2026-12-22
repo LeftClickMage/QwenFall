@@ -7,14 +7,14 @@ from types import SimpleNamespace
 import pytest
 from PIL import Image
 
-from freefall import cli, providers
-from freefall.act import backend
-from freefall.act.quartz import DryRunBackend
-from freefall.capture import backends, displays
-from freefall.config import Config
-from freefall.providers.fake import FakeProvider
-from freefall.telemetry import read_run
-from freefall.types import DisplayGeometry
+from qwenfall import cli, providers
+from qwenfall.act import backend
+from qwenfall.act.quartz import DryRunBackend
+from qwenfall.capture import backends, displays
+from qwenfall.config import Config
+from qwenfall.providers.fake import FakeProvider
+from qwenfall.telemetry import read_run
+from qwenfall.types import DisplayGeometry
 
 
 @pytest.mark.parametrize("when", ["startup", "between turns", "during turn"])
@@ -66,7 +66,7 @@ def test_capture_loss(monkeypatch, tmp_path, capsys, when):
     monkeypatch.setattr(backends, "make_backend", lambda *_: SimpleNamespace(name="fake", grab=grab))
     cfg = Config(provider="fake:demo", decider="local", fps=100, runs_dir=str(tmp_path), data_dir=str(tmp_path))
     monkeypatch.setattr(cli, "load_config", lambda *_: cfg)
-    rc = cli.main(["run", "--text", "test", "--no-tap"])
+    rc = cli.main(["run", "--text", "check the page", "--no-tap"])
     output = capsys.readouterr().out
     assert turns == [1]
     if when == "startup":

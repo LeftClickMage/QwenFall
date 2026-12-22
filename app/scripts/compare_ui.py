@@ -1,4 +1,4 @@
-"""Build side-by-side images: design mock (left) vs real Freefall capture (right).
+"""Build side-by-side images: design mock (left) vs real QwenFall capture (right).
 
     PYTHON_WITH_PILLOW app/scripts/compare_ui.py MOCK_DIR SHOTS_DIR OUT_DIR
 
@@ -16,8 +16,6 @@ from PIL import Image, ImageDraw
 PAIRS = [
     ("buddy-states", (97, 1182, 1343, 1414), "buddy-states-light.png"),
     ("popover", (97, 1538, 396, 2011), "popover-light.png"),
-    ("onboarding", (419, 1526, 870, 1921), "onboarding-light.png"),
-    ("say-hi", (893, 1526, 1343, 1921), "onboarding-voice-light.png"),  # the talk shortcut lives on the voice step
     ("settings", (97, 2086, 675, 2534), "settings-light.png"),
     ("history", (698, 2086, 1343, 2534), "history-light.png"),
     ("confirm-pill", (690, 205, 1240, 400), "overlay-waiting-light.png"),
@@ -43,7 +41,7 @@ def main(mock_dir, shots_dir, out_dir):
         canvas.paste(right, (left.width + 40, 40))
         d = ImageDraw.Draw(canvas)
         d.text((20, 14), f"{name}: design mock", fill=(90, 96, 108))
-        d.text((left.width + 40, 14), "Freefall build (real capture)", fill=(90, 96, 108))
+        d.text((left.width + 40, 14), "QwenFall build (real capture)", fill=(90, 96, 108))
         canvas.save(out / f"compare-{name}.png")
         print(out / f"compare-{name}.png")
 

@@ -1,0 +1,443 @@
+"""Does the user want words on screen, or words typed into an app?
+
+QwenFall types only when told to. A question, "give me a summary" or "write an
+essay about cats" is answered in QwenFall's own box; "write it in Notes",
+"type ..." or "reply to Anna" is typed. The prompt says so, but small models
+still type the answer into whatever app is open, so the loop checks long texts
+against the request itself (`Brain._as_answer`)."""
+
+from __future__ import annotations
+
+import asyncio
+import re
+
+from ..own_name import OWN_NAME
+from ..providers.base import Message
+
+# The user asks for words.
+_ASKS = re.compile(
+    r"^(?:what|what's|whats|why|how|who|whose|when|where|which|is|are|was|were|does|do|did|should|will|would)\b"
+    r"|\bfind out\b(?! if you can)"
+    r"|\bfind\b.{0,60}\b(?:most recent|latest|newest|first|last|best[- ]known)\b.{0,30}\b(?:films?|movies?|shorts?|albums?|books?|novels?|songs?|papers?)\b"
+    r"|\b(?:tell|give|show|explain|describe|summari[sz]e|summary|solve|calculate|translate|compare|recommend|suggest"
+    r"|evaluate|compute|integrate|differentiate|simplify|derive|prove|work out|debug"
+    r"|(?:problem|question|exercise) \d+|do (?:number|no\.) ?\d+"
+    r"|find (?:the|a|an) (?:\w+ )?(?:value|area|volume|flux|integral|derivative|limit|length|mass|sum|bug|error|mistake)"
+    r"|answer|essay|poem|story|paragraph|list|ideas?|write|generate|look (?:at|through|up)|read)\b",
+    re.I,
+)
+# The user tells QwenFall to put words into an app, or to act after answering.
+_PLACE = r"(?:notes?|documents?|docs?|pages?|files?|emails?|e-?mails?|messages?|textedit|word|pages|app|field|box|form|cell|sheet|here|there|chat|doc)"
+_TYPES = re.compile(
+    r"\b(?:type|types|typed|typing|enter|fill|put|insert|paste|append|replace|rewrite|reply|respond|send|submit|draft"
+    r"|jot|note down|write down|write (?:it|that|this) (?:down|up|out)|add|comment|fix|edit|finish|continue"
+    r"|open|click|press)\b"
+    r"|\b(?:text|message|dm|e-?mail) (?:him|her|them|my|mom|dad)\b"
+    r"|\bwrite\s+(?:back|(?:an?|the|my)\s+(?:\w+\s+)?(?:e-?mail|message|reply|letter|note))\b"
+    r"|\b(?:make|create|start|new|another|blank)\s+(?:(?:an?|me|the|new|blank)\s+){0,3}(?:note|document|doc|page|file|email|message)\b"
+    r"|\b(?:write|make|create|generate|give|save|copy|keep|solve|list|do)\b(?:(?!\bwhat|\bthat's\b|\bwhich\b|\bfrom\b|[.?!;]).)*"
+    r"\b(?:in|into|on|onto|to|inside|here)\b(?:\s+\w+){0,3}?\s+" + _PLACE + r"\b"
+    r"|\b(?:write|essay|poem|summary|it|that)\s+(?:right\s+)?here\b",
+    re.I,
+)
+
+_TO_SOMEONE = re.compile(r"\b(?:[Tt]ext|[Mm]essage|DM|[Ee]-?mail) [A-Z][a-z]+\b")
+# "How do I open a file?" asks; only what comes after "and" can be an order.
+_QUESTION = re.compile(r"^(?:what|what's|whats|why|how|who|whose|when|where|which|is|are|was|were|does|do|did)\b", re.I)
+
+
+# Words that ask for nothing to be done. 17 December: "This is a test." made
+# the 4B type the pointer's position into the app in front and press return.
+_CHAT = re.compile(
+    r"(?:(?:this|that|it)(?: is|'s)|just)? ?(?:a |another |only a |just a )?test(?:ing)?(?: (?:test(?:ing)?|1|one|2|two|3|three|123|one two three))*"
+    r"|(?:hi|hello|hey|hiya|yo|sup|howdy|good (?:morning|afternoon|evening|night))(?: there| again)?"
+    r"|(?:ok(?:ay)?|cool|nice|great|awesome|perfect|got it|i see|alright|all right|good|sounds good)(?:,? (?:thanks?|thank you|cool|nice))?"
+    r"|(?:thanks?|thank you|ty|cheers)(?: (?:so|very) much| a lot| again)?|(?:good|nice|great) job|well done"
+    r"|never ?mind|nvm|forget (?:it|that)|bye|goodbye|good ?bye|see you(?: later)?|later|lol|haha+|hmm+"
+    r"|how are you(?: doing)?(?: today)?|how(?:'s| is) it going|what'?s up|wh?at'?s good"
+    r"|(?:are|r) (?:you|u) (?:there|listening|awake|working|on)|can (?:you|u) hear me|do you hear me|(?:you|u) there"
+    r"|(?:i'?m|i am) (?:just )?testing(?: you| this| it)?",
+    re.I,
+)
+
+
+def is_chat(task: str) -> bool:
+    """ "This is a test.", "hi", "thanks": the user talks, and nothing is to be done."""
+    text = re.sub(r"[.!?,…]+", " ", task.strip())
+    text = re.sub(
+        rf"^(?:(?:hey|ok|okay|oh|so|um|uh|well|{OWN_NAME})\s+)+",
+        "",
+        text.strip(),
+        flags=re.I,
+    )
+    text = re.sub(rf"\s+(?:{OWN_NAME}|buddy|man|dude)$", "", text.strip(), flags=re.I)
+    if re.fullmatch(rf"(?:hey |hi |hello )?{OWN_NAME}", text.strip(), flags=re.I):
+        return True  # only its name
+    return bool(_CHAT.fullmatch(re.sub(r"\s+", " ", text).strip()))
+
+
+# "Which open movie came out in 2010": a kind of thing, not something to open.
+_OPEN_KIND = re.compile(
+    r"\bopen[- ](?=(?:movies?|films?|source|world|air|water|access|mic|beta|championships?)\b)(?<!\bto open[- ])(?<!^open[- ])",
+    re.I,
+)
+
+
+def wants_answer(task: str) -> bool:
+    """True when `task` asks for words and does not say to type them anywhere.
+    False when unsure, and for other languages: the model decides then."""
+    # "Can you", "please" and the like say nothing about which of the two it is.
+    text = re.sub(
+        rf"^(?:(?:hey|ok|okay|please|can you|could you|would you|will you|{OWN_NAME})[\s,]+)+",
+        "",
+        task.strip(),
+        flags=re.I,
+    )
+    text = _OPEN_KIND.sub("", text)
+    if not _ASKS.search(text):
+        return False
+    orders = " ".join(re.split(r"\b(?:and|then)\b|[.?!;]", text)[1:]) if _QUESTION.match(text) else text
+    return not (_TYPES.search(orders) or _TO_SOMEONE.search(orders))
+
+
+# Words that point at something on this Mac, on the web, or that changes from
+# day to day: then the answer may take clicks and typing to find.
+_LOOKS_AT = re.compile(
+    r"\b(?:my|mine|our|ours|this|these|those|here|screen|page|site|website|tab|window|app|apps|file|files|folder"
+    r"|calendar|mail|e-?mails?|inbox|messages?|notes?|reminders?|documents?|docs?|pdf|spreadsheet|web|online|internet"
+    r"|search|google|look (?:it |that )?up|find|check|latest|newest|recent|today|tonight|tomorrow|yesterday|now"
+    r"|current(?:ly)?|price|prices|cost|weather|forecast|news|score|scores|stocks?|url|link|youtube|wikipedia"
+    r"|selected|clipboard|photos?|pictures?|images?|videos?|open|opened|type|typed|paste"
+    r"|buttons?|controls?|fields?|box|boxes|menus?|icons?|choices?|options?|settings?|cursor|mouse|it|that|above|below)\b",
+    re.I,
+)
+# A request for words, said plainly: a wh-question, or something to write or explain.
+_KNOWS = re.compile(
+    r"^(?:(?:hey|ok|okay|please|so|can you|could you|would you|will you)[\s,]+)*(?:who|what|when|where|why|how|which)\b"
+    r"|\b(?:essay|poem|story|joke|haiku|explain|describe|define|definition|translate|tell me about"
+    r"|(?:write|give) (?:me )?(?:a|an)\b)",
+    re.I,
+)
+
+
+# "message Sarah", "text Mom that...", "send a message to Sarah": a chat with
+# one person. Not mail, which has a To field to type into.
+_CHAT_TO = re.compile(
+    r"\b(?:i?message|text|dm|whats ?app|send (?:a |an )?(?:i?message|text|dm) to|reply to|write to|chat with|tell)"
+    r"\s+(?:to\s+)?([A-Z][a-z]+|mom|dad|mum|grandma|grandpa)(?![a-z])",
+    re.I,
+)
+# "Jordan just sent me a message", "what Jordan wants", "Jordan in my messages app":
+# the reply goes to that person. 18 December: "Sure, I'll help you with that."
+# was typed into whichever chat was open.
+_FROM_THEM = re.compile(
+    r"\b((?:[A-Z][a-z]+(?![a-z])(?:[ ]?(?:\d|[A-Z]\w*))*))\s+(?:(?:just|has|had|also)\s+)*"
+    r"(?:(?:sent|texted|messaged|asked|told|wrote(?: to)?|dmed|dm'?d|pinged)\s+(?:me|us)\b|(?:wants?|needs?|said|says|asked|is asking)\b"
+    r"|(?:in|on|from)\s+(?:my|the)\s+(?:i?messages?|texts?|chats?|dms?)\b)"
+)
+_REPLIES = re.compile(r"\b(?:send|reply|respond|answer|tell|text|message|write)\b", re.I)
+# "Message the three little lambs": a group by its name.
+_GROUP_TO = re.compile(
+    r"\b(?:message|text|dm|send (?:a |an )?(?:message|text|dm) to|reply to|write to)\s+(?:to\s+)?the\s+"
+    r"((?:[\w'&-]+\s+){0,4}?[\w'&-]+?)(?:\s+(?:group ?chat|group|chat))?"
+    r"(?=\s+(?:that|saying|and|to|if|whether|about|on|in|asking|telling)\b|\s*[,.:;?!\"]|\s*$)",
+    re.I,
+)
+_NAMED_GROUP = re.compile(
+    r"\b(?:message|text|dm|to|in|reply in|write in)\s+(?:the|my|our)\s+((?:[\w'&-]+\s+){0,5}?[\w'&-]+)\s+group(?:\s*chat)?\b",
+    re.I,
+)
+_NOT_A_GROUP = re.compile(
+    r"\b(?:app|box|field|window|button|person|guy|one|message|text|last|first|latest|same|answer|note|page)\b", re.I
+)
+_NUMBER_WORDS = {
+    w: str(n) for n, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve".split())
+}
+
+
+def _plain(text: str) -> str:
+    """ "Three Little Lambs 🐑" -> "3 little lambs"."""
+    return " ".join(_NUMBER_WORDS.get(w, w) for w in re.findall(r"[a-z0-9]+", text.lower()))
+
+
+_NOT_A_NAME = {
+    "messages",
+    "me",
+    "him",
+    "her",
+    "them",
+    "us",
+    "everyone",
+    "someone",
+    "the",
+    "my",
+    "a",
+    "an",
+    "back",
+    "that",
+    "this",
+    "it",
+    "what",
+    "how",
+    "why",
+    "when",
+    "where",
+    "who",
+    "which",
+    "if",
+    "whether",
+    "about",
+    "you",
+    "qwenfall",
+}
+
+
+def same_name(heard: str, seen: str) -> bool:
+    """ "Taran" heard for "Tarun" on screen: one letter off still counts."""
+    a, b = heard.lower(), seen.lower()
+    if a in b or _plain(heard) and f" {_plain(heard)} " in f" {_plain(seen)} ":
+        return True
+    if " " in a:  # a group: most of its words, in order
+        words = [w for w in _plain(heard).split() if w not in {"the", "a", "and", "of"}]
+        return len(words) > 1 and " ".join(words[-2:]) in _plain(seen)
+    words = re.findall(r"[a-z]+", b)
+    return any(len(w) == len(a) and len(a) >= 4 and sum(x != y for x, y in zip(w, a)) <= 1 for w in words)
+
+
+def chat_with(task: str) -> str:
+    """Who a message is for, when the task names one person: "Sarah"."""
+    if re.search(r"\b(?:e-?mail|mail)\b", task, re.I):
+        return ""
+    if (m := _NAMED_GROUP.search(task)) and not _NOT_A_GROUP.search(m[1]):
+        return m[1]  # "the Jordan and Casey group chat", not Jordan
+    for m in _CHAT_TO.finditer(task):
+        name = m[1]
+        if name.lower() not in _NOT_A_NAME and (
+            name[0].isupper() or name.islower() and name in {"mom", "dad", "mum", "grandma", "grandpa"}
+        ):
+            return name
+    if (
+        (m := _GROUP_TO.search(task))
+        and not _NOT_A_GROUP.search(m[1])
+        and not re.search(r"\bmessages?\s+the\b.*\bapp\b", task, re.I)
+    ):
+        return m[1]
+    if _REPLIES.search(task):
+        for m in _FROM_THEM.finditer(task):
+            for name in re.findall(r"[A-Z][a-z]+", m[1]):  # "So Jordan REED" is Jordan
+                if name.lower() not in _NOT_A_NAME | _STARTS:
+                    return name
+    return ""
+
+
+# Capitalized only because they start a sentence, or no person.
+_STARTS = {
+    "he", "she", "they", "we", "i", "so", "can", "could", "please", "someone", "somebody", "everybody", "nobody", "and", "but",
+    "google", "apple", "messages", "notes", "safari", "orion", "zen", "chrome", "mail", "also", "then", "check", "look",
+}  # fmt: skip
+
+# The user wants it looked up, or an exact fact that a small model makes up
+# (18 December: "Engineering 101", "ECE 200" for Stanford's hardest classes).
+_LOOK_UP = re.compile(
+    r"\b(?:look(?:ing)? (?:(?:it|that|this|them|those|these)(?: \w+){0,3} )?up|look up|google (?:it|that|this|them|for)"
+    r"|search (?:for|up|it|that|them|online|google|the (?:web|internet))|find (?:it |that |them |those )?(?:out )?online"
+    r"|on (?:the )?(?:web|internet|google|online)|research"
+    r"|(?:find out|how many|how much|who|what|when|which)\b.{3,80}\b(?:on|from|according to) (?:imdb|wikipedia|reddit|rotten tomatoes|letterboxd|goodreads|yelp|tripadvisor|espn)"
+    r"|find\b.{0,60}\b(?:most recent|latest|newest|first|last|best[- ]known)\b.{0,30}\b(?:films?|movies?|shorts?|albums?|books?|novels?|songs?|papers?)"
+    r"|find out (?:how|what|who|when|where|why|which|more|about))\b",
+    re.I,
+)
+_EXACT_FACT = re.compile(
+    r"\b(?:exact|actual|official|specific|real|correct)\b.{0,40}\b(?:names?|numbers?|codes?|titles?|dates?|address(?:es)?|prices?"
+    r"|hours?|phone|courses?|class(?:es)?|models?|versions?|scores?|quotes?|links?|sources?)\b",
+    re.I,
+)
+# What people think, rankings: not something the model knows for a real place.
+_OPINION = re.compile(
+    r"\b(?:do people (?:think|say|recommend)|people(?:'s)? (?:think|opinions?|say)|according to (?:reddit|people|students|reviews)"
+    r"|(?:hardest|easiest|best|worst|top|most popular|highest[- ]rated|best[- ]rated)\b(?:\s+\w+){0,2}\s+"
+    r"(?:class(?:es)?|courses?|majors?|professors?|dorms?|restaurants?|places?|hotels?|schools?|colleges?|stores?|shops?|cafes?|bars?|gyms?))\b",
+    re.I,
+)
+# Newer than a small model knows, or the details of one film or show: 20 December, asked why
+# Nolan's "The Odyssey" (2026) shows the horse on a beach, the 4B made up five reasons.
+_WORKS = r"(?:movies?|films?|tv shows?|shows?|series|seasons?|episodes?|trailers?|documentar(?:y|ies)|albums?|games?|books?|novels?)"
+_RECENT = re.compile(
+    rf"\b20(?:2[4-9]|[3-9]\d)\b"
+    rf"|\b(?i:new|newest|latest|upcoming|recent|newly released|this year's|last year's)\s+(?:\w+\s+){{0,2}}?(?i:{_WORKS}|phones?|iphones?|models?|versions?|releases?)\b"
+    rf"|\b(?i:{_WORKS})\b.{{0,40}}\b(?i:by|from|directed by|starring)\s+[A-Z][\w'.-]+"
+    rf"|\b[A-Z][\w.-]+(?:\s+[A-Z][\w.-]+)?'s\s+(?:(?i:new|latest|next|upcoming)\s+)?(?i:{_WORKS})\b"
+    rf"|\b(?i:in|of)\s+(?i:the|this|that|his|her|their)\s+(?:[\w'-]+\s+){{0,3}}?(?i:movie|film|show|series|episode|trailer)\b"
+    # What changes: who won, who holds a job now, what something costs.
+    r"|\b(?i:(?:last|this|next) (?:year|season|month|week)|current(?:ly)?|right now|nowadays|these days|so far|as of now|who won|who is winning|net worth"
+    r"|how much (?:does|do|is|are|did) .{1,40}\b(?:cost|worth|charge)|(?:price|cost) of)\b"
+)
+_HERE = re.compile(
+    r"\b(?:screen|this page|the page|my notes?|this document|this file|problem|question \d+|in (?:my|the) (?:code|essay))\b",
+    re.I,
+)
+
+
+def wants_lookup(task: str) -> bool:
+    """The answer has to come from the web, not from the model's memory."""
+    if _HERE.search(task):
+        return False
+    return bool(
+        _LOOK_UP.search(task)
+        or _EXACT_FACT.search(task)
+        or _OPINION.search(task)
+        or _RECENT.search(task)
+        and wants_answer(task)
+    )
+
+
+def from_knowledge(task: str) -> bool:
+    """ "Who's the president of the United States?", "Give me an essay about
+    the Great Depression": words the model can write as they are, with nothing
+    to click or type on the way (17 December: a click and Return in Notes
+    before an essay; typing into the White House page before an answer)."""
+    return wants_answer(task) and bool(_KNOWS.search(task)) and not _LOOKS_AT.search(task) and not wants_lookup(task)
+
+
+def is_question(task: str) -> bool:
+    """ "When is my dentist appointment?": whatever was done on the way, the user waits for words."""
+    return bool(_QUESTION.match(task.strip())) and wants_answer(task)
+
+
+# Right after an answer, words that can only be about that answer.
+_REVISES = re.compile(
+    r"^(?:include|exclude|leave out|mention|factor in|account for|take into account|assume"
+    r"|expand|elaborate|shorten|simplify|rephrase|reword|recalculate|recheck|double[- ]check|go deeper|more detail"
+    r"|redo (?:it|that|the (?:math|calculation|answer))|try (?:it |that )?again|be more|you (?:forgot|missed|left out|did ?n[o']t)"
+    r"|(?:that|this|it)(?:'s| is| was) (?:wrong|not right|incorrect|not correct)"
+    r"|make (?:it|that|the answer) (?:a (?:bit|little) )?(?:shorter|longer|simpler|clearer|more|less)"
+    r"|in (?:simpler|plain|fewer)|add\b.*\b(?:to (?:the|your|that) (?:answer|total|sum|explanation)|as well|too)\b)\b",
+    re.I,
+)
+_ACTS = re.compile(
+    r"\b(?:type|enter|fill|insert|paste|send|submit|open|click|press|reply|draft|attach\w*)\b"
+    r"|\b(?:in|into|on|onto|to)\b(?:\s+\w+){0,3}?\s+" + _PLACE + r"\b",
+    re.I,
+)
+
+
+def asks_to_act(task: str) -> bool:
+    """True when a follow-up wants something done with the answer ("put it in my notes")."""
+    return bool(_ACTS.search(task) or _TYPES.search(task))
+
+
+# Something to do or to find, also when it refers to the last task.
+_NEW = re.compile(
+    r"^(?:(?:hey|ok|okay|no|so|uh|um|and|now|then|also|please|can you|could you|would you|will you|i want (?:you )?to|actually)[\s,]+)*"
+    r"(?:go|find|look|search|google|pull|bring|open|show me (?:the|his|her|their|a) \w+|scroll|play|pause|watch|close|switch|return|navigate|take me|visit"
+    r"|delete|remove|select|choose|pick|download|save|copy|who|when|where|check|start|stop|skip|next)\b",
+    re.I,
+)
+
+
+def asks_for_new(task: str) -> bool:
+    """ "Go back to IMDb", "find his latest film", "who directed it": not a change to the last answer."""
+    return bool(_NEW.match(task.strip())) and not revises_answer(task)
+
+
+_SOMEONE = re.compile(
+    r"\b(?:he|him|his|she|her|hers|their)\b|\b(?:that|this|the same) (?:movie|film|actor|person|guy|director|channel|artist|band|game|company|place)\b",
+    re.I,
+)
+_A_NAME = re.compile(r"(?<=[a-z,] )(?!I\b|I'|IMDb|YouTube|Google|QwenFall|Notes|Safari|Wikipedia)[A-Z][A-Za-z]+")
+
+
+def points_back(task: str) -> bool:
+    """ "his films", with nobody in the request whose films they are."""
+    m = _SOMEONE.search(task)
+    return m is not None and not _A_NAME.search(task[: m.start()]) and len(task.split()) <= 30
+
+
+STAND_ALONE = """What a user asked their computer assistant before, oldest first:
+{earlier}
+
+Now the user says: "{task}"
+
+Write that last sentence again, with the name of the person or thing instead of the word that points back (his, her, that film). Change nothing else and answer nothing. If you do not know who or what is meant, write the sentence as it is. Reply with the sentence only."""
+
+
+async def stand_alone(provider, earlier: list[tuple[str, str]], task: str, timeout: float = 6.0) -> str:
+    """`task` with the names that it only points at. The same words when the
+    model wrote something else: every new word has to come from before."""
+    rows = "\n".join(f'- "{q}" ({a})' for q, a in earlier)
+    said = ""
+    try:
+        async with asyncio.timeout(timeout):
+            async for chunk in provider.stream(
+                [Message("user", STAND_ALONE.format(earlier=rows, task=task))], max_tokens=80
+            ):
+                said += chunk
+    except Exception:
+        return task
+    said = said.strip().splitlines()[0].strip().strip('"“”') if said.strip() else ""
+
+    def words(s: str) -> list[str]:
+        return re.findall(r"[a-z0-9]+", re.sub(r"['’]s\b", "", s.lower()))
+
+    before, now = words(task), words(said)
+    added = [w for w in now if w not in before]
+    lost = [w for w in before if w not in now]
+    known = set(words(rows))
+    if not added or len(added) > 6 or len(lost) > 3 or any(w not in known for w in added):
+        return task
+    return said
+
+
+FOLLOW_UP_PROMPT = """Two things a user said to their computer assistant, one right after the other.
+First: {question}
+Result: {result}
+Then: {task}
+
+Is the second a follow-up: does it continue, change, correct or refer to the first or its result? Or is it a new request that makes sense on its own and has nothing to do with the first?
+Reply with one word: followup or new"""
+
+
+# Words that point back at something. A longer request without any makes sense
+# on its own, whatever a small model says: a 4B took "find me a chocolate cake
+# recipe" for a follow-up to a YouTube search, and then did that one again.
+_REFERS = re.compile(
+    r"\b(?:it|its|that|this|those|these|them|they|their|he|she|him|her|his|again|also|instead|another|others?|same|more"
+    r"|less|else|ones?|first|second|third|next|previous|last|earlier|before|too|now|back|still|answers?|results?|continue"
+    r"|finish|keep|steps?|wrong|mistake|mean|meant|why|shorter|longer|simpler|clearer|there|undo|redo|but|and then|so"
+    r"|you (?:said|wrote|gave|got|did|forgot|missed|made|opened|found))\b",
+    re.I,
+)
+
+
+def may_follow_up(task: str) -> bool:
+    """False when nothing in `task` can refer to an earlier one."""
+    return len(task.split()) <= 4 or bool(_REFERS.search(task))
+
+
+FOLLOWS_UP = "This task follows up on the last of the earlier tasks: go on from its result."
+
+
+async def follows(provider, question: str, result: str, task: str, timeout: float = 2.5) -> bool | None:
+    """Asks the planner's model whether `task` follows up on the one before. None when it does not say."""
+    text = ""
+    prompt = FOLLOW_UP_PROMPT.format(question=question, result=result, task=task)
+    try:
+        async with asyncio.timeout(timeout):
+            async for chunk in provider.stream([Message("user", prompt)], max_tokens=16):
+                text += chunk
+    except Exception:  # the task itself reports a model that does not answer
+        return None
+    word = re.sub(r"[^a-z]", "", text.lower())
+    return True if word.startswith("followup") else False if word.startswith("new") else None
+
+
+def revises_answer(task: str) -> bool:
+    """True when `task`, said right after an answer, asks to change that answer
+    ("include the four bytes", "you forgot the space") and names nothing to act on."""
+    text = re.sub(
+        rf"^(?:(?:hey|ok|okay|no|wait|sorry|actually|also|but|and|now|please|can you|could you|would you|will you|{OWN_NAME})[\s,]+)+",
+        "",
+        task.strip(),
+        flags=re.I,
+    )
+    return bool(_REVISES.search(text)) and not _ACTS.search(text)

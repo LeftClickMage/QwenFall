@@ -5,8 +5,8 @@ import json
 import httpx
 import pytest
 
-from freefall import catalog
-from freefall.config import Config
+from qwenfall import catalog
+from qwenfall.config import Config
 
 MODEL = {"id": "saved", "name": "Saved", "vision": True, "tools": True, "context": 4096}
 

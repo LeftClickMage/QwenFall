@@ -5,14 +5,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from freefall import platforms
-from freefall.act import keys, windows
-from freefall.act.events import HeldState, plan_events
-from freefall.brain import prompt
-from freefall.capture import backends
-from freefall.commands import parse_line
-from freefall.decide.fake import FakeDecider
-from freefall.safety import gate
+from qwenfall import platforms
+from qwenfall.act import keys, windows
+from qwenfall.act.events import HeldState, plan_events
+from qwenfall.brain import prompt
+from qwenfall.capture import backends
+from qwenfall.commands import parse_line
+from qwenfall.decide.fake import FakeDecider
+from qwenfall.safety import gate
 
 
 @pytest.fixture(autouse=True)
@@ -100,10 +100,10 @@ def test_cli_dry_run_on_secondary_monitor(monkeypatch, tmp_path, capsys):
     from contextlib import nullcontext
 
     import mss
-    from freefall import cli
-    from freefall.act import backend
-    from freefall.capture import displays
-    from freefall.types import DisplayGeometry
+    from qwenfall import cli
+    from qwenfall.act import backend
+    from qwenfall.capture import displays
+    from qwenfall.types import DisplayGeometry
 
     display = DisplayGeometry(2, -1280, -80, 1280, 720, 1, False)
     regions = []
@@ -135,7 +135,7 @@ def test_cli_dry_run_on_secondary_monitor(monkeypatch, tmp_path, capsys):
 
 
 def test_windows_cannot_disable_live_hooks(monkeypatch, capsys):
-    from freefall import cli
+    from qwenfall import cli
 
     monkeypatch.setattr(cli, "sys", SimpleNamespace(platform="win32"))
     monkeypatch.setattr(cli, "_run_async", lambda *_: pytest.fail("unexpected live input"))

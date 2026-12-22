@@ -1,0 +1,8 @@
+{
+  "about": "Models that passed the QwenFall benchmark (item 395). qwenfall models marks them 'tested with QwenFall'. Add an id only after it passes the benchmark.",
+  "updated": "2026-12-15",
+  "models": {
+    "openrouter": [],
+    "vercel": []
+  }
+}

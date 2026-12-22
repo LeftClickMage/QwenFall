@@ -1,17 +1,17 @@
 import asyncio
 from unittest.mock import patch
 
-from freefall.act.ax import AXElement
-from freefall.act.executor import Executor
-from freefall.act.quartz import DryRunBackend
-from freefall.brain import Brain, BrainConfig, timing_table
-from freefall.capture.ring import FrameRing
-from freefall.clock import SessionClock
-from freefall.decide.fake import FakeDecider
-from freefall.providers.fake import FakeProvider
-from freefall.safety.gate import SafetyGate
-from freefall.safety.killswitch import KillSwitch
-from freefall.types import DisplayGeometry, Frame
+from qwenfall.act.ax import AXElement
+from qwenfall.act.executor import Executor
+from qwenfall.act.quartz import DryRunBackend
+from qwenfall.brain import Brain, BrainConfig, timing_table
+from qwenfall.capture.ring import FrameRing
+from qwenfall.clock import SessionClock
+from qwenfall.decide.fake import FakeDecider
+from qwenfall.providers.fake import FakeProvider
+from qwenfall.safety.gate import SafetyGate
+from qwenfall.safety.killswitch import KillSwitch
+from qwenfall.types import DisplayGeometry, Frame
 
 DISPLAY = DisplayGeometry(1, 0, 0, 1512, 982, 2.0)
 
@@ -56,7 +56,7 @@ def test_target_decider_sees_the_newest_frame():
 def test_commands_dispatch_while_model_is_still_streaming():
     script = "click 10 10\n" + "x" * 200 + '\ndone "ok"\n'
     brain, provider, backend, _ = make(script, delay=0.005)
-    result = asyncio.run(brain.run("test"))
+    result = asyncio.run(brain.run("check the page"))
     assert result.status == "done"
     first = result.timings[0]
     # The click was dispatched long before the provider finished streaming.
@@ -68,7 +68,7 @@ def test_commands_dispatch_while_model_is_still_streaming():
 
 def test_lines_after_done_never_run():
     brain, provider, backend, _ = make('click 10 10\ndone "ok"\nclick 20 20\ntype "late"\n')
-    result = asyncio.run(brain.run("test"))
+    result = asyncio.run(brain.run("check the page"))
     assert result.status == "done" and result.commands == 2
     assert [t.command for t in result.timings] == ["click 10 10", 'done "ok"']
     assert [e.kind for e in backend.posted].count("mouse_down") == 1
@@ -276,7 +276,7 @@ def test_step_done_timeout_does_not_report_success_or_repeat_an_action():
 
 
 def test_missing_step_done_probability_is_unverified():
-    from freefall.decide.base import Answer
+    from qwenfall.decide.base import Answer
 
     class NoProbability(FakeDecider):
         async def decide(self, questions, **kwargs):
@@ -516,3 +516,18 @@ def test_a_change_stamped_with_the_dispatch_time_still_counts_as_a_change():
     _screen_moves_after_each_action(brain)
     result = asyncio.run(brain.run("submit the form"))
     assert result.status == "done" and result.turns == 1 and len(provider.calls) == 1
+
+
+def test_the_same_answer_again_ends_the_run():
+    """20 December: asked something the words do not mark as a question, the 4B
+    scrolled and wrote the same answer turn after turn until it was stopped."""
+    task = "On the YouTube video on my screen, how much money did he buy the camera for?"
+    scripts = [
+        "scroll 500 500 0 800\n",
+        'answer "The video does not say."\n',
+        'answer "The video does not say."\n',
+        'answer "The video does not say."\n',
+    ]
+    brain, provider, _, _ = _live(scripts, early_done_threshold=None)
+    result = asyncio.run(brain.run(task))
+    assert result.status == "done" and len(provider.calls) <= 3

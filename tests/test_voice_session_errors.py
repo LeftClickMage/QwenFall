@@ -6,9 +6,9 @@ from unittest.mock import AsyncMock, patch
 import httpx
 import pytest
 
-from freefall.audio import local_speech, stt
-from freefall.config import Config
-from freefall.server.session import Session
+from qwenfall.audio import local_speech, stt
+from qwenfall.config import Config
+from qwenfall.server.session import Session
 
 SPEECH = b"\x00\x10\x00\xf0" * 80
 
@@ -71,7 +71,7 @@ def test_on_device_failure_hides_model_details_but_keeps_setup_advice(session):
 
 def test_local_whisper_connection_error_does_not_show_the_address(session, monkeypatch):
     session.cfg.stt = "whisper-local"
-    monkeypatch.setenv("FREEFALL_WHISPER_LOCAL_BASE_URL", "http://127.0.0.1:8178/v1")
+    monkeypatch.setenv("QWENFALL_WHISPER_LOCAL_BASE_URL", "http://127.0.0.1:8178/v1")
 
     def offline(request):
         raise httpx.ConnectError("private address")
@@ -95,4 +95,23 @@ def test_error_after_transcription_does_not_blame_speech(session, text, action, 
     with patch.object(session, action, side_effect=RuntimeError("HTTP 503 private planner error")) as attempt:
         asyncio.run(session.listen(SPEECH))
         attempt.assert_awaited_once()
-    session.emit.assert_awaited_once_with("error", code="audio", message=message)
+    session.emit.assert_awaited_with("error", code="audio", message=message)
+    assert sum(c.args[0] == "error" for c in session.emit.await_args_list) == 1
+
+
+@pytest.mark.parametrize(("text", "action"), [("scroll", "start"), ("stop", "stop")])
+def test_push_to_talk_sends_back_what_was_heard(session, text, action):
+    session.cfg.stt = f"fake:{text}"
+    order = []
+    session.emit.side_effect = lambda kind, **_: order.append(kind)
+    with patch.object(session, action, side_effect=lambda *a, **kw: order.append(action)):
+        asyncio.run(session.listen(SPEECH))
+    session.emit.assert_awaited_once_with("live.transcript", role="user", text=text, final=True)
+    # Shown before a task starts, but never ahead of a stop.
+    assert order == (["stop", "live.transcript"] if action == "stop" else ["live.transcript", "start"])
+
+
+def test_push_to_talk_without_words_sends_no_transcript(session):
+    session.cfg.stt = "fake:[BLANK_AUDIO]"
+    asyncio.run(session.listen(SPEECH))
+    session.emit.assert_awaited_once_with("error", code="audio", message="No speech heard")
