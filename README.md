@@ -2,11 +2,13 @@
 
 <p align="center"><b>Talk, and your Mac does it.</b></p>
 
-QwenFall is a voice and screen agent for macOS. It lives in the menu bar as a small bubble, sees your screen, hears you while you hold the talk keys, and clicks and types for you. It works with a model on your own Mac or with OpenAI, Anthropic, Google Gemini, OpenRouter and others.
+<p align="center">For MacBooks and other Macs only. Not for Windows, Linux, iPhone or iPad.</p>
+
+QwenFall is a voice and screen agent for the Mac. It lives in the menu bar as a small bubble, sees your screen, hears you while you hold the talk keys, and clicks and types for you. It works with a model on your own Mac or with OpenAI, Anthropic, Google Gemini, OpenRouter and others.
 
 ## Install
 
-You need a Mac with macOS 14 or later.
+You need a MacBook or another Mac with macOS 14 or later. To see which macOS you have, choose Apple menu > About This Mac.
 
 **1. Install it.** Open Terminal (press ⌘Space, type "Terminal", press Return), paste this line and press Return:
 
@@ -196,7 +198,7 @@ Speech-to-text (`--stt`) for push to talk: `openai:gpt-4o-mini-transcribe` by de
 
 In the app, download and pick one in Settings > Voice. From the command line: `qwenfall speech-model install parakeet:v3`, then `qwenfall serve --stt parakeet:v3`. The speech engine (ONNX Runtime, about 121 MB) comes with QwenFall.dmg; a build from this folder adds it when its Python is 3.12 or 3.13. Nothing installs Python packages later: Settings > Voice only downloads the model. While a model here is in use, your voice stays on this Mac, with Live too. Files come from Hugging Face, pinned to a revision and checked by SHA-256; a copy already downloaded by Handy is reused. After that, transcription is offline. Parakeet and Canary are by NVIDIA (CC BY 4.0), Whisper by OpenAI; the ONNX files are by istupakov and onnx-community.
 
-To remove a downloaded model, run `qwenfall speech-model remove <model>`, for example `qwenfall speech-model remove parakeet:v3`. If Windows says a file is in use, close the program using the model and retry. The command prints `missing` once the model folder is gone.
+To remove a downloaded model, run `qwenfall speech-model remove <model>`, for example `qwenfall speech-model remove parakeet:v3`. The command prints `missing` once the model folder is gone.
 
 Keys are read from environment variables (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `DEEPSEEK_API_KEY`, ...) at call time and never written to disk. Use another variable name with `--key-env anthropic=MY_CLAUDE_KEY`. See `.env.example`.
 

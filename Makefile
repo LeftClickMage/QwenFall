@@ -155,9 +155,8 @@ build-clients:
 	cargo build --locked --release --manifest-path $(CLIENTS)
 
 # ---------------------------------------------------------------- CI gate (CONTRIBUTING.md: The merge gate)
-# `make ci` runs what CI runs, in this order, and stops at the first problem.
-# Each CI job runs one of the ci-* targets below (Windows jobs run the same
-# pytest and cargo commands directly, since this Makefile uses .venv/bin).
+# `make ci` runs every check, in this order, and stops at the first problem.
+# GitHub runs only ci-python, ci-swift and the installer, on a Mac.
 # Tools are pinned and checksum-verified into .tools/ by scripts/ci/tools.sh;
 # Rust comes from rustup's pinned toolchain, never a Homebrew cargo on PATH.
 TOOLS_BIN := .tools/bin
