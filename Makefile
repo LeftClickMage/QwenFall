@@ -2,12 +2,12 @@
 PY := .venv/bin/python
 CLI := $(PY) -m qwenfall.cli
 
-.PHONY: app app-debug app-stable brain-only open brain doctor demo dmg dmg-check test test-python test-swift clean help
+.PHONY: app app-debug build app-stable brain-only open brain doctor demo dmg dmg-check test test-python test-swift clean help
 
 help:
 	@echo "make app         Python brain + QwenFall.app in one go (scripts/install.sh)"
 	@echo "make app-debug   same, with a faster debug build of the app"
-	@echo "make app-stable  same, signed with a local identity so rebuilds keep macOS permissions"
+	@echo "make build       same, signed with a local identity so rebuilds keep macOS permissions"
 	@echo "make open        open app/build/QwenFall.app"
 	@echo "make doctor      check permissions, keys and models, with fixes in plain words"
 	@echo "make demo        safe dry run in the terminal with the scripted demo model (no key)"
@@ -30,8 +30,10 @@ app:
 app-debug:
 	scripts/install.sh --debug
 
-app-stable:
+build:
 	QWENFALL_LOCAL_SIGN=1 scripts/install.sh
+
+app-stable: build  # its name until 22 December 2026
 
 brain-only:
 	scripts/install.sh --brain

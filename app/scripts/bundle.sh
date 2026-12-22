@@ -90,5 +90,5 @@ plutil -lint "$OUT/QwenFall.app/Contents/Info.plist" "$OUT/FixtureApp.app/Conten
 echo "==> done: $OUT/QwenFall.app $OUT/FixtureApp.app $OUT/qwenfall-client"
 if [ -z "$SIGN_ID" ]; then
   echo "    ad-hoc signed; set QWENFALL_SIGN_ID to sign with a Developer ID (then notarize with xcrun notarytool)"
-  echo "    rebuilding drops macOS permissions; QWENFALL_LOCAL_SIGN=1 (make app-stable) keeps them"
+  echo "    rebuilding drops macOS permissions; QWENFALL_LOCAL_SIGN=1 (make build) keeps them"
 fi

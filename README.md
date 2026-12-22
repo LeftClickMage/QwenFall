@@ -16,6 +16,8 @@ Say it the way you would say it to a person. These are examples, not fixed phras
 |---|---|
 | **Apps and websites** | "open Spotify", "quit Messages", "open YouTube and look up cat videos", "search Google for the weather in Chicago" |
 | **The browser** | "new tab", "reopen the tab I just closed", "go back", "scroll to the bottom", "zoom in" |
+| **A page in another browser** | "open this link in Helium", "move this page from Safari to Chrome" |
+| **Windows** | "move this window to the left side of my screen", "put Notes in the top right corner", "maximize Safari", "open Notes and move it to the right side of the screen" |
 | **The Mac's volume** | "volume 7", "volume half", "turn it down a little", "mute the volume" |
 | **YouTube** | "turn on the captions", "play it at double speed", "skip ahead 30 seconds", "summarize this video", "skip to where he talks about the price", "find a video on this channel that was posted at least one year ago" |
 | **Files and folders** | "move the essay from Downloads to my Homework folder", "make a folder called School in Documents with folders Math and Science, and in each of them make a folder called Homework", "put it back" |
@@ -26,6 +28,8 @@ Say it the way you would say it to a person. These are examples, not fixed phras
 Common requests run at once, without a model. The rest takes longer, and how well it goes depends on the model you picked.
 
 **Files.** QwenFall never replaces a file and never deletes one for good: a delete goes to the Trash. It stays in your home folder and on your cards and drives, and moves can be undone. If a name fits several files, it moves none of them.
+
+**Pages and windows.** A page that goes to another browser stays open in the first one, and your clipboard is not touched. For a window, say "window" or the app's name. An app that is not open stays closed unless you say "open". Pinned Safari tabs cannot be moved.
 
 **Questions.** It works with lettered choices, radio buttons, tick boxes, drop-down lists and boxes to type in, one question or a whole page. It submits only when you ask for that, and not while an answer is missing.
 
@@ -78,7 +82,7 @@ With git:
 ```bash
 git clone https://github.com/LeftClickMage/QwenFall.git
 cd QwenFall
-make app-stable
+make build
 make open
 ```
 
