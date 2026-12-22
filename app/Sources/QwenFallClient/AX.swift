@@ -114,12 +114,24 @@ public struct AXNode: CustomStringConvertible {
         public var role = "", subrole = "", title = "", label = "", identifier = "", placeholder = "", help = ""
         public var frame: CGRect?
         public var selected = false
+        public var url: String?  // where a link leads, or the address of a page
         public var children: [AXNode] = []
+    }
+
+    /// An http or https address without the user name and password it may
+    /// hold; nil for any other (a file, a script) and for a very long one.
+    static func webAddress(_ url: URL) -> String? {
+        guard ["http", "https"].contains(url.scheme?.lowercased() ?? ""), var c = URLComponents(url: url, resolvingAgainstBaseURL: true),
+              c.host?.isEmpty == false else { return nil }
+        c.user = nil
+        c.password = nil
+        guard let s = c.string, s.count <= 2000 else { return nil }
+        return s
     }
 
     static let factNames = [kAXRoleAttribute, kAXSubroleAttribute, kAXTitleAttribute, kAXDescriptionAttribute,
                             kAXIdentifierAttribute, "AXPlaceholderValue", kAXHelpAttribute, kAXPositionAttribute,
-                            kAXSizeAttribute, kAXChildrenAttribute, kAXSelectedAttribute]
+                            kAXSizeAttribute, kAXChildrenAttribute, kAXSelectedAttribute, kAXURLAttribute]
 
     public var facts: Facts {
         var raw: CFArray?
@@ -135,6 +147,7 @@ public struct AXNode: CustomStringConvertible {
             f.frame = CGRect(origin: origin, size: size)
         }
         f.selected = (v[10] as? Bool) == true
+        f.url = (v[11] as? URL).flatMap(Self.webAddress)
         f.children = ((v[9] as? [AXUIElement]) ?? []).map(AXNode.init)
         return f
     }

@@ -15,6 +15,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from statistics import median
 
+from .. import wordings
 from ..instant import _PLEASE_SUFFIX, _POLITE
 from ..types import Frame
 from .look import _ask, _or_nothing
@@ -110,6 +111,13 @@ class VideoAsk:
 def video_ask(task: str) -> VideoAsk | None:
     """What `task` wants to know about a video. Whether one is open is for the
     page to say: "summarize this" can be about anything."""
+    if found := _video_ask(task):
+        return found
+    plain = wordings.video_words(task)  # in words that these rules do not know
+    return _video_ask(plain) if plain else None
+
+
+def _video_ask(task: str) -> VideoAsk | None:
     said = " ".join(task.replace("\u2019", "'").split())
     note = bool(_WRITES.search(said) and not _OLD_NOTE.search(said))
     text = _PLEASE_SUFFIX.sub("", _POLITE.sub("", said).rstrip(" .,!?")).strip(" .,!?")
@@ -121,10 +129,14 @@ def video_ask(task: str) -> VideoAsk | None:
     this = False
     if m := _IN_VIDEO.match(asks):
         asks, this = asks[m.end() :].strip(" .,!?"), True
+    if re.fullmatch(r"what(?:'s| is| was) (?:his|her|their) (?:newest|latest|last|most recent|first|oldest) (?:youtube )?(?:video|vid|upload)", asks, re.I):
+        return None  # to be found, not a question about the one that is open
     if not asks or len(asks) > 400:
         return None
     if (m := _PART.match(asks)) and not (m["bare"] and _OTHER.search(m["bare"])):  # not "go to where the comments are"
         what = (m["what"] or m["bare"]).strip()
+        if re.fullmatch(r"(?:where\s+)?(?:the\s+)?comments?(?:\s+section)?(?:\s+(?:are|is|start|begin)s?)?", what, re.I):
+            return None  # that is a place on the page
         return VideoAsk("moment", f"At what time in the video is the part {what}? Reply with only the timestamp.")
     if (m := _PART_WHAT.match(asks)) and not _OTHER.search(m["what"]):
         return VideoAsk(
@@ -142,7 +154,7 @@ def video_ask(task: str) -> VideoAsk | None:
         return VideoAsk("summary", TO_GEMINI, note) if this or _BARE_SUM.match(asks) else None
     if _ABOUT.match(asks) or _QUESTION.match(asks) and (this or _SAID.search(asks)):
         return VideoAsk("question", _asked(asks), note)
-    if _QUESTION.match(asks) and _PERSON.search(asks):
+    if _QUESTION.match(asks) and _PERSON.search(asks) and not re.search(r"\b(?:last\s+night|yesterday|today|tonight|this\s+(?:morning|week|weekend|season|year)|tomorrow)\b", asks, re.I):
         return VideoAsk("question", _asked(asks), note, loose=True)
     return None
 

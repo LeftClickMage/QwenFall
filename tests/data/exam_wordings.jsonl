@@ -1,0 +1,262 @@
+{"said": "Don't miss any, but just solve all the questions in this Math quiz and submit them.", "n": "all", "submit": true}
+{"said": "Yo, just knock out every single problem in this Bio test and hit submit, alright?", "n": "all", "submit": true}
+{"said": "Um, so, like, can you just, like, answer all the exercises in this History homework and then, um, submit it?", "n": "all", "submit": true}
+{"said": "Look at the screen, find every question in the Science quiz, pick the right answers, and click submit.", "n": "all", "submit": true}
+{"said": "Just finish the whole Chem test and submit it already, I'm dead.", "n": "all", "submit": true}
+{"said": "Solve this quiz and submit.", "n": "all", "submit": true}
+{"said": "Please solve all the questions in this quiz and select the correct answers, but do not submit anything.", "n": "all", "submit": false}
+{"said": "Yo, knock out all these problems in the chat and pick the right ones, but don't hit submit.", "n": "all", "submit": false}
+{"said": "Just finish the exercises in this test and pick the answers... just don't submit it yet, I'm too tired.", "n": "all", "submit": false}
+{"said": "Answer all questions in chat. Don't submit.", "n": "all", "submit": false}
+{"said": "Please do all the homework in this chat and select right answer, but no submit.", "n": "all", "submit": false}
+{"said": "Complete every single question in this chat, but whatever you do, do not click the submit button.", "n": "all", "submit": false}
+{"said": "Look at the IXL screen, solve every question, click submit after each one, and keep going until the whole practice is finished.", "n": "all", "submit": true}
+{"said": "Please, do all IXL homework, answer every problem, click submit, and don't stop until finish.", "n": "all", "submit": true}
+{"said": "Would you please complete the entire IXL practice for me, making sure to submit every answer until it is all done?", "n": "all", "submit": true}
+{"said": "Just... ugh, just knock out this whole IXL quiz, like, submit every single answer and just keep going until it's over.", "n": "all", "submit": true}
+{"said": "Um, can you like, just go through the IXL exercises, and like, submit every answer and, um, just keep doing them until you're done?", "n": "all", "submit": true}
+{"said": "Please solve every question in the Pearson MyLab Math assignment, enter the correct answers, and click check for each one.", "n": "all", "submit": true}
+{"said": "Yo, knock out these MyLab Math problems and hit check on everything.", "n": "all", "submit": true}
+{"said": "Open the MyLab Math chat, solve every exercise, input the results, and submit each answer.", "n": "all", "submit": true}
+{"said": "Complete the MyLab Math quiz, but don't skip any questions or forget to click check after entering the answer.", "n": "all", "submit": true}
+{"said": "Um, okay, so like, can you like go into the Brightspace quiz and, um, answer all the questions, but like, don't submit it, okay?", "n": "all", "submit": false}
+{"said": "Please, the Brightspace test, solve all questions, but no submit, please.", "n": "all", "submit": false}
+{"said": "Could you please complete all the exercises in the Brightspace quiz, but please do not submit it?", "n": "all", "submit": false}
+{"said": "Ugh, just knock out these Brightspace problems and don't hit submit, I'm done.", "n": "all", "submit": false}
+{"said": "Yo, finish this Brightspace homework for me, but don't submit it, bet.", "n": "all", "submit": false}
+{"said": "Look at the screen, solve the next five problems on this page, and submit each answer as you go.", "n": 5, "submit": true}
+{"said": "Do the next 5 questions and submit.", "n": 5, "submit": true}
+{"said": "Please, solve next five exercises and submit them.", "n": 5, "submit": true}
+{"said": "Ugh, just finish the next five questions and hit submit already.", "n": 5, "submit": true}
+{"said": "Solve the next five problems on this page and submit them, but don't skip any or go too fast.", "n": 5, "submit": true}
+{"said": "Could you please complete the next five exercises on this page and submit each answer for me?", "n": 5, "submit": true}
+{"said": "Please answer the next three questions in this chat, but do not submit them.", "n": 3, "submit": false}
+{"said": "Please, answer next three questions here, but no submit, okay?", "n": 3, "submit": false}
+{"said": "Um, so, like, can you like answer the next three exercises in this chat, but um, don't submit them yet?", "n": 3, "submit": false}
+{"said": "Solve the next three problems here, but don't you dare submit them.", "n": 3, "submit": false}
+{"said": "Just knock out the next three questions in this chat, don't submit.", "n": 3, "submit": false}
+{"said": "Please solve this question on the screen, select the correct answer, and submit the quiz.", "n": 1, "submit": true}
+{"said": "Do this question and submit.", "n": 1, "submit": true}
+{"said": "Yo, knock out this question and hit submit for me.", "n": 1, "submit": true}
+{"said": "Please solve this question, pick right answer, and submit it.", "n": 1, "submit": true}
+{"said": "Look at the question, find the right answer, click it, and then submit the test.", "n": 1, "submit": true}
+{"said": "Solve this problem and submit it, but don't click anything else on the screen.", "n": 1, "submit": true}
+{"said": "ugh, just solve this one question and pick the right answer, but don't submit it yet... i'm so done.", "n": 1, "submit": false}
+{"said": "okay, so, um, like, can you just, like, work out this problem and click the correct option, but um, don't hit submit, okay?", "n": 1, "submit": false}
+{"said": "Please solve this exercise and select the correct answer, but please do not submit it.", "n": 1, "submit": false}
+{"said": "Solve this question, pick the answer, don't submit.", "n": 1, "submit": false}
+{"said": "Knock out this problem and select the right answer, but whatever you do, do not submit it.", "n": 1, "submit": false}
+{"said": "Solve this question, submit, next.", "n": 2, "submit": true}
+{"said": "Um, so, like, can you just solve this question, and then, like, submit it and then do the next one too?", "n": 2, "submit": true}
+{"said": "Please solve this question, submit, and then do next one.", "n": 2, "submit": true}
+{"said": "Answer this question and submit it, but don't click anything else, then do the next one.", "n": 2, "submit": true}
+{"said": "Just finish this problem, hit submit, and move to the next one... I'm so done.", "n": 2, "submit": true}
+{"said": "Knock out this exercise, submit, then hit the next one.", "n": 2, "submit": true}
+{"said": "Yo, just peep the answer to this question and don't touch nothing, fr.", "tell": true}
+{"said": "Um, can you just, like, tell me the answer to this problem? I'm so tired, just don't click anything please.", "tell": true}
+{"said": "Okay, so, um, first look at the question, then like, just tell me the answer, but don't, like, click or submit or anything.", "tell": true}
+{"said": "Look at the exercise, read the answer to me, and do not click anything.", "tell": true}
+{"said": "Just give me the answer to the question and do NOT click anything or submit it.", "tell": true}
+{"said": "Answer this question. Don't click.", "tell": true}
+{"said": "Don't just sit there, use Gemini on the right to solve every question on the left, select the answers, and submit the test.", "n": "all", "submit": true, "chat": "Gemini"}
+{"said": "Yo Gemini, use the chat to finish these exercises on the left, highlight 'em, and submit the quiz, let's go.", "n": "all", "submit": true, "chat": "Gemini"}
+{"said": "Um, so, like, could you use the Gemini chat on the right to, like, answer all the questions on the left and then, um, select them and submit the homework?", "n": "all", "submit": true, "chat": "Gemini"}
+{"said": "Please use the Gemini chat on the right to answer every question on the left, select the responses, and submit the exam.", "n": "all", "submit": true, "chat": "Gemini"}
+{"said": "Gemini, please use chat on right for answer all questions on left, select and submit the test.", "n": "all", "submit": true, "chat": "Gemini"}
+{"said": "Please solve every question in the history quiz and submit each answer as you go.", "n": "all", "submit": true}
+{"said": "Hey, you finish all problems in this math homework and click submit for each one.", "n": "all", "submit": true}
+{"said": "Look at the screen, answer all the exercises in the science test, and then submit them one by one.", "n": "all", "submit": true}
+{"said": "Um, so, like, can you just, like, knock out all the questions in this biology quiz and, um, make sure to submit each one?", "n": "all", "submit": true}
+{"said": "Answer all the questions in the quiz, but don't skip any and don't forget to submit every single one.", "n": "all", "submit": true}
+{"said": "Yo, just crush this whole assignment and submit every answer real quick.", "n": "all", "submit": true}
+{"said": "Solve all the questions on this exam and pick the right answers, but whatever you do, do not submit it.", "n": "all", "submit": false}
+{"said": "Please, do all problems in this quiz and select correct answers, but no submit, okay?", "n": "all", "submit": false}
+{"said": "Could you please answer all the exercises on the screen and select the correct options, but please do not submit anything?", "n": "all", "submit": false}
+{"said": "Knock out all the questions on this test, just don't hit submit.", "n": "all", "submit": false}
+{"said": "Um, so, like, can you like solve all the problems in this homework, and, um, pick the right answers, but like, don't submit it yet?", "n": "all", "submit": false}
+{"said": "Answer all questions, don't submit.", "n": "all", "submit": false}
+{"said": "Please complete all the questions in the IXL practice and submit every answer until it is finished.", "n": "all", "submit": true}
+{"said": "Open the IXL session, solve every problem, click submit after each one, and keep going until there are no more left.", "n": "all", "submit": true}
+{"said": "Do all IXL exercises, submit, finish.", "n": "all", "submit": true}
+{"said": "So, um, like, can you just, like, go through all the IXL problems and, um, make sure you submit every single one until it's, like, totally done?", "n": "all", "submit": true}
+{"said": "Please, do all IXL homework, click submit for every answer, and finish all questions.", "n": "all", "submit": true}
+{"said": "Yo, knock out this whole Pearson MyLab Math assignment, solve the problems, type the answers, and hit submit.", "n": "all", "submit": true}
+{"said": "Finish Pearson MyLab Math. Solve, enter, check. Now.", "n": "all", "submit": true}
+{"said": "Um, so, like, can you just, like, go through this Pearson MyLab Math quiz, you know, solve every question, put in the answer, and then, um, click check?", "n": "all", "submit": true}
+{"said": "Open the Pearson MyLab Math session, solve each exercise, input the result, and click the button to check the answer.", "n": "all", "submit": true}
+{"said": "Please just finish this Pearson MyLab Math homework... solve everything and check it... I need to sleep.", "n": "all", "submit": true}
+{"said": "Do all Pearson MyLab Math questions, enter answer and check, please.", "n": "all", "submit": true}
+{"said": "Yo, knock out all the questions on this Brightspace quiz but don't hit submit.", "n": "all", "submit": false}
+{"said": "Okay, so, um, like, can you just, like, answer all the problems in the Brightspace test, but, um, don't submit it, okay?", "n": "all", "submit": false}
+{"said": "Do the Brightspace quiz. Don't submit.", "n": "all", "submit": false}
+{"said": "Please just finish the Brightspace exercises... just don't submit it yet, I'm too tired.", "n": "all", "submit": false}
+{"said": "Open the Brightspace quiz, solve every question on the screen, and then stop without submitting.", "n": "all", "submit": false}
+{"said": "Please, answer all questions in Brightspace test, but no submit.", "n": "all", "submit": false}
+{"said": "Don't skip anything, just solve the next 5 questions on this page and submit each answer.", "n": 5, "submit": true}
+{"said": "Please could you solve the next five problems on this page and submit each one for me?", "n": 5, "submit": true}
+{"said": "Do next 5 questions, submit each.", "n": 5, "submit": true}
+{"said": "ugh, just finish the next 5 exercises on this page and submit them already...", "n": 5, "submit": true}
+{"said": "Look at this page, solve the next five questions, and then click submit after each answer.", "n": 5, "submit": true}
+{"said": "Um, so like, can you like knock out the next 5 homework questions on this page and, um, submit each one?", "n": 5, "submit": true}
+{"said": "Please, answer next three questions in this chat, no submit.", "n": 3, "submit": false}
+{"said": "Just do the next three problems here, don't submit them.", "n": 3, "submit": false}
+{"said": "Solve the next three exercises, but don't you dare submit them.", "n": 3, "submit": false}
+{"said": "Um, so, like, can you like finish the next three questions in this chat, but um, don't submit, okay?", "n": 3, "submit": false}
+{"said": "Knock out the next three questions here, don't hit submit though.", "n": 3, "submit": false}
+{"said": "hey, just solve this question on the screen and pick the right answer, but don't submit it yet, i'm so done.", "n": 1, "submit": false}
+{"said": "please, solve this question on screen and click right answer, but no submit, okay?", "n": 1, "submit": false}
+{"said": "Could you please solve the question currently on the screen and select the correct answer, but please do not submit it?", "n": 1, "submit": false}
+{"said": "Um, so, like, can you like solve this exercise on the screen and then, um, click the right answer, but like, don't submit it yet?", "n": 1, "submit": false}
+{"said": "Solve this question, pick answer, don't submit.", "n": 1, "submit": false}
+{"said": "Look at the question on the screen, solve it, select the correct answer, and then stop without submitting.", "n": 1, "submit": false}
+{"said": "Um, so, like, can you like solve this question, and then, um, submit it and then just do the next one too?", "n": 2, "submit": true}
+{"said": "Yo, knock out this problem, hit submit, and then slide right into the next one.", "n": 2, "submit": true}
+{"said": "Please solve this exercise, submit your answer, and then proceed to the next one as well.", "n": 2, "submit": true}
+{"said": "Just finish this question, submit it, and move to the next one... I'm so done.", "n": 2, "submit": true}
+{"said": "Solve this, submit, next.", "n": 2, "submit": true}
+{"said": "Please, do this question, submit, and then do next one.", "n": 2, "submit": true}
+{"said": "Yo, just peep the answer to this quiz and don't click nothing.", "tell": true}
+{"said": "Answer the question. Don't click.", "tell": true}
+{"said": "Ugh, just tell me the answer to the problem on the screen, please don't click anything, I'm so done.", "tell": true}
+{"said": "Please could you just tell me the answer to the question on my screen and refrain from clicking anything?", "tell": true}
+{"said": "So, um, like, can you just, like, tell me the answer to the exercise on the screen, but, um, don't click anything, okay?", "tell": true}
+{"said": "Look at the screen, find the answer to the question, tell it to me, and do not click anything or submit.", "tell": true}
+{"said": "Yo, use Gemini on the right to smash these test questions on the left, then highlight the answers and hit submit.", "n": "all", "submit": true, "chat": "Gemini"}
+{"said": "Please use the Gemini chat on the right to answer every question in this exam on the left, select the responses, and then submit it.", "n": "all", "submit": true, "chat": "Gemini"}
+{"said": "Um, so, like, can you use Gemini on the right to, like, solve all the problems on the left, and then, um, select the text and then submit the whole thing?", "n": "all", "submit": true, "chat": "Gemini"}
+{"said": "Open the Gemini chat on the right, use it to answer the exercises on the left, select the answers provided, and click the submit button.", "n": "all", "submit": true, "chat": "Gemini"}
+{"said": "Use Gemini right side for answer all questions on left, select what it say, and then submit.", "n": "all", "submit": true, "chat": "Gemini"}
+{"said": "Don't miss any, but just solve all the questions on the quiz and submit them.", "n": "all", "submit": true}
+{"said": "Um, so, like, can you just, like, answer all the problems on the quiz and then, um, submit them?", "n": "all", "submit": true}
+{"said": "Knock out the quiz questions and submit.", "n": "all", "submit": true}
+{"said": "Yo, finish the quiz questions and hit submit.", "n": "all", "submit": true}
+{"said": "Look at the screen, answer every question on the quiz, and then click submit.", "n": "all", "submit": true}
+{"said": "Just finish the quiz questions and submit it already.", "n": "all", "submit": true}
+{"said": "Solve all the questions on this exam and select the right answers, but do not submit anything.", "n": "all", "submit": false}
+{"said": "Please could you answer all the questions on this exam and select the right answers, but do not submit anything?", "n": "all", "submit": false}
+{"said": "Go through all the questions on this exam, select the right answers, and do not submit anything.", "n": "all", "submit": false}
+{"said": "Knock out all the questions on this exam and pick the right answers, but don't submit anything.", "n": "all", "submit": false}
+{"said": "Finish all the questions on this exam, select right answers, no submit.", "n": "all", "submit": false}
+{"said": "Just... solve all the questions on this exam and pick the right answers, but please don't submit anything... I'm so done.", "n": "all", "submit": false}
+{"said": "just finish the whole IXL homework, submit every answer, keep going until it's done.", "n": "all", "submit": true}
+{"said": "please, do all IXL questions, submit all, and finish everything.", "n": "all", "submit": true}
+{"said": "okay, so, like, um, you just gotta, like, solve all the IXL problems, and, um, make sure to submit every single one, and just, like, keep going until you're totally finished.", "n": "all", "submit": true}
+{"said": "Look at the screen, solve every IXL exercise, click submit after each one, and continue until the entire set is complete.", "n": "all", "submit": true}
+{"said": "Would you please complete the IXL quiz by answering and submitting every question until it is finished?", "n": "all", "submit": true}
+{"said": "Knock out all the IXL questions and submit them, but don't stop until the whole thing is done and don't skip any.", "n": "all", "submit": true}
+{"said": "Please solve all the questions in the Pearson MyLab Math homework, enter the answers, and check them.", "n": "all", "submit": true}
+{"said": "Solve every question, enter the answer, and check it for the Pearson MyLab Math homework.", "n": "all", "submit": true}
+{"said": "Knock out the Pearson MyLab Math homework, solve, enter, and check.", "n": "all", "submit": true}
+{"said": "Um, so, like, can you like finish this Pearson MyLab Math homework, you know, solve all the problems and then like enter and check them?", "n": "all", "submit": true}
+{"said": "Please solve all Pearson MyLab Math homework questions, enter answer and check.", "n": "all", "submit": true}
+{"said": "Do the Brightspace quiz, don't submit.", "n": "all", "submit": false}
+{"said": "Um, can you like, finish the Brightspace questions? But, um, don't submit it yet, okay?", "n": "all", "submit": false}
+{"said": "Please complete the Brightspace exercises, but do not submit them.", "n": "all", "submit": false}
+{"said": "Solve the Brightspace problems, but don't submit.", "n": "all", "submit": false}
+{"said": "Do the Brightspace test, no submit.", "n": "all", "submit": false}
+{"said": "Please answer the Brightspace questions, but do not submit.", "n": "all", "submit": false}
+{"said": "Please solve the next 5 questions on this page and submit each answer.", "n": 5, "submit": true}
+{"said": "Just finish the next 5 problems and submit them, I'm done.", "n": 5, "submit": true}
+{"said": "Knock out the next 5 exercises and submit 'em.", "n": 5, "submit": true}
+{"said": "Please do next 5 questions and submit answer.", "n": 5, "submit": true}
+{"said": "Um, so, like, can you just, like, solve the next 5 questions on this page and then, um, submit each answer?", "n": 5, "submit": true}
+{"said": "Look at the next three questions here in this chat, pick the choices, but do not submit.", "n": 3, "submit": false}
+{"said": "Answer the next three questions here in this chat, pick the choices, and whatever you do, don't submit.", "n": 3, "submit": false}
+{"said": "Knock out the next three questions here in this chat, just pick the choices, no submitting.", "n": 3, "submit": false}
+{"said": "Please answer next three questions here in this chat, pick choices, no submit.", "n": 3, "submit": false}
+{"said": "Please select the choices for the next three questions here in this chat, but do not submit them.", "n": 3, "submit": false}
+{"said": "Look at the question on the screen, solve it, select the right answer, but do not submit.", "n": 1, "submit": false}
+{"said": "Please solve this question and click correct answer, but no submit.", "n": 1, "submit": false}
+{"said": "Just solve the question and pick the answer, don't submit it, I'm done.", "n": 1, "submit": false}
+{"said": "Solve the question and select the right answer, but whatever you do, do not submit.", "n": 1, "submit": false}
+{"said": "Knock out this question and click the right answer, but don't hit submit.", "n": 1, "submit": false}
+{"said": "Solve this question, submit it, and then do the next one.", "n": 2, "submit": true}
+{"said": "Knock out this problem, hit submit, then move to the next one.", "n": 2, "submit": true}
+{"said": "Don't skip anything, just answer this question, submit it, and then do the next one.", "n": 2, "submit": true}
+{"said": "Just finish this exercise, submit, and do the next one... please.", "n": 2, "submit": true}
+{"said": "Um, so, like, can you solve this question, and then, like, submit it, and then just do the next one?", "n": 2, "submit": true}
+{"said": "Please solve this question, submit your answer, and then proceed to the next one.", "n": 2, "submit": true}
+{"said": "Just tell me the answer to the question on my screen, don't click anything.", "tell": true}
+{"said": "Could you please just tell me the answer to the question on my screen and please do not click anything?", "tell": true}
+{"said": "Just give me the answer to the question on my screen and do not click anything or submit.", "tell": true}
+{"said": "Answer question on screen, don't click.", "tell": true}
+{"said": "Look at the question on my screen, tell me the answer, and do not click anything.", "tell": true}
+{"said": "Just use Gemini to answer all the questions on the left and then submit.", "n": "all", "submit": true, "chat": "Gemini"}
+{"said": "Open Gemini on the right, solve every problem on the left, select the answers, and submit.", "n": "all", "submit": true, "chat": "Gemini"}
+{"said": "Please use Gemini on the right to answer all the questions on the left, select the responses, and then submit the exam.", "n": "all", "submit": true, "chat": "Gemini"}
+{"said": "Gemini on right, answer all questions on left, select and submit test.", "n": "all", "submit": true, "chat": "Gemini"}
+{"said": "Okay, so, like, use Gemini on the right to, um, answer all the questions on the left, and then, like, select them and submit the quiz.", "n": "all", "submit": true, "chat": "Gemini"}
+{"said": "ChatGPT, answer this question and select it.", "n": 1, "submit": false, "chat": "ChatGPT"}
+{"said": "Um, so like, can you just like, find the answer to this question in ChatGPT and then, um, select it?", "n": 1, "submit": false, "chat": "ChatGPT"}
+{"said": "Don't just look at it, actually answer this question in ChatGPT and select it.", "n": 1, "submit": false, "chat": "ChatGPT"}
+{"said": "Yo, ChatGPT, knock out this question and select it.", "n": 1, "submit": false, "chat": "ChatGPT"}
+{"said": "Please find the answer to this question in ChatGPT and select it.", "n": 1, "submit": false, "chat": "ChatGPT"}
+{"said": "ChatGPT, just answer this question and select it already.", "n": 1, "submit": false, "chat": "ChatGPT"}
+{"said": "Solve all questions, submit.", "n": "all", "submit": true}
+{"said": "Um, hey, can you just like, finish all the problems on the screen and submit them?", "n": "all", "submit": true}
+{"said": "Would you mind please answering every question in the quiz and then submitting it?", "n": "all", "submit": true}
+{"said": "Yo, knock out all these exercises and hit submit, fam.", "n": "all", "submit": true}
+{"said": "I'm so tired, just solve every question on the screen and submit them now.", "n": "all", "submit": true}
+{"said": "Answer all the questions and submit them, but don't skip any or click anything else.", "n": "all", "submit": true}
+{"said": "Just knock out all the questions on this exam and pick the right answers, but don't submit anything.", "n": "all", "submit": false}
+{"said": "Look at the screen, solve all the problems on this exam, select the correct answers, and do not submit.", "n": "all", "submit": false}
+{"said": "Please could you answer all the questions on this exam and select the right answers, but please do not submit anything.", "n": "all", "submit": false}
+{"said": "Do this exam, select answers, no submit.", "n": "all", "submit": false}
+{"said": "Please, you finish all questions of this exam and select correct answer, but no submit.", "n": "all", "submit": false}
+{"said": "Um, so, like, I need you to, like, finish all the exercises on this exam and, um, select the right answers, but, like, don't submit anything, okay?", "n": "all", "submit": false}
+{"said": "Just finish the whole IXL, submit every answer, keep going until it's done.", "n": "all", "submit": true}
+{"said": "Do IXL, submit all, finish.", "n": "all", "submit": true}
+{"said": "Look at the screen, solve all the IXL questions, submit each one, and keep going until the practice is finished.", "n": "all", "submit": true}
+{"said": "Please complete the entire IXL practice by submitting every answer until you have finished all the questions.", "n": "all", "submit": true}
+{"said": "Knock out the whole IXL, submit every single one, and just keep going 'til it's over.", "n": "all", "submit": true}
+{"said": "Please do all IXL questions, submit every answer, and finish all until done.", "n": "all", "submit": true}
+{"said": "Solve every question in the Pearson MyLab Math homework, enter the answer, and check it.", "n": "all", "submit": true}
+{"said": "Just finish this Pearson MyLab Math homework, solve the problems, and check the answers.", "n": "all", "submit": true}
+{"said": "Um, so, like, can you just, like, solve all the questions in this Pearson MyLab Math homework and then, like, enter the answer and check it?", "n": "all", "submit": true}
+{"said": "Open the Brightspace quiz, answer all the questions, and do not submit.", "n": "all", "submit": false}
+{"said": "Finish Brightspace quiz questions, but no submit.", "n": "all", "submit": false}
+{"said": "Knock out the Brightspace quiz, but don't hit submit.", "n": "all", "submit": false}
+{"said": "Just... do the Brightspace quiz questions. Don't submit it though.", "n": "all", "submit": false}
+{"said": "Please complete the Brightspace quiz questions, but please do not submit them.", "n": "all", "submit": false}
+{"said": "Please solve the next five questions on this page and submit each answer.", "n": 5, "submit": true}
+{"said": "Yo, knock out the next five problems on this page and hit submit for each one.", "n": 5, "submit": true}
+{"said": "Solve the next five exercises on this page and submit them, but don't skip any or forget to submit each one.", "n": 5, "submit": true}
+{"said": "Look at the next five questions on this page, answer them one by one, and submit every single answer.", "n": 5, "submit": true}
+{"said": "Please do next five questions on this page and submit each answer.", "n": 5, "submit": true}
+{"said": "Don't submit anything, just answer the next three questions here in this chat, picking the choices.", "n": 3, "submit": false}
+{"said": "Look at the next three questions here in this chat, pick the choices for them, but do not submit.", "n": 3, "submit": false}
+{"said": "just answer the next three questions here in this chat, pick the choices, don't submit.", "n": 3, "submit": false}
+{"said": "Please answer the next three questions here in this chat by picking the choices, but please do not submit them.", "n": 3, "submit": false}
+{"said": "Answer next three questions here in this chat, pick choices, no submit.", "n": 3, "submit": false}
+{"said": "Answer next three questions here, pick choices, no submit.", "n": 3, "submit": false}
+{"said": "Don't just look at it, actually solve this one question on the screen, pick the right answer, and submit it.", "n": 1, "submit": true}
+{"said": "Um, okay, so like, can you just, um, solve this question on the screen, and then like, select the right answer and then submit it?", "n": 1, "submit": true}
+{"said": "Please solve this question on the screen, select the correct answer, and then submit it.", "n": 1, "submit": true}
+{"said": "Solve this question, select answer, submit.", "n": 1, "submit": true}
+{"said": "Ugh, just solve this question and submit it already...", "n": 1, "submit": true}
+{"said": "Please, solve this question on screen, select right answer and submit.", "n": 1, "submit": true}
+{"said": "Just solve this one question and pick the answer, but don't hit submit yet.", "n": 1, "submit": false}
+{"said": "Please solve this question and click right answer, but no submit.", "n": 1, "submit": false}
+{"said": "Yo, knock out this question and click the right answer, but don't submit it.", "n": 1, "submit": false}
+{"said": "Answer this question and select the correct option, but whatever you do, do not submit.", "n": 1, "submit": false}
+{"said": "Yo, knock out this problem, hit submit, then do the next one.", "n": 2, "submit": true}
+{"said": "Just finish this exercise and submit it... then the next one, please.", "n": 2, "submit": true}
+{"said": "Don't skip anything, just answer this question, submit, and move to the next.", "n": 2, "submit": true}
+{"said": "Solve this question, click submit, and then do the next one.", "n": 2, "submit": true}
+{"said": "Um, so, like, can you solve this question, and then, like, submit it, and then, um, do the next one too?", "n": 2, "submit": true}
+{"said": "Just answer the question. Don't click.", "tell": true}
+{"said": "Look at the question, tell me the answer, and do not click or submit anything.", "tell": true}
+{"said": "Just tell me the answer... don't click anything, please.", "tell": true}
+{"said": "Um, so, like, can you just, like, tell me the answer to the question on the screen, but like, don't click anything or submit it, okay?", "tell": true}
+{"said": "Use Gemini on right side to answer all questions of the exam on left, select and submit.", "n": "all", "submit": true, "chat": "Gemini"}
+{"said": "Open Gemini on the right, solve every problem on the left, select the answers, and then submit the test.", "n": "all", "submit": true, "chat": "Gemini"}
+{"said": "Um, so, like, can you just, like, use Gemini on the right to answer all the questions on the left, and then, like, select them and, um, submit the quiz?", "n": "all", "submit": true, "chat": "Gemini"}
+{"said": "Yo, use Gemini on the right to knock out all the exercises on the left, select 'em, and hit submit on the homework.", "n": "all", "submit": true, "chat": "Gemini"}
+{"said": "Use Gemini on the right to answer the questions on the left, select, submit. Whatever.", "n": "all", "submit": true, "chat": "Gemini"}
+{"said": "Use Gemini on the right to answer every question of the exam on the left and submit, but don't select anything until you've answered them all.", "n": "all", "submit": true, "chat": "Gemini"}
+{"said": "Yo, yo, hit ChatGPT for the answer to this question and click it, no submit.", "n": 1, "submit": false, "chat": "ChatGPT"}
+{"said": "Um, so, like, can you ask ChatGPT for the answer to this question and then, like, select it? Don't submit it or anything.", "n": 1, "submit": false, "chat": "ChatGPT"}
+{"said": "ChatGPT, answer this question and select. No submit.", "n": 1, "submit": false, "chat": "ChatGPT"}
+{"said": "Please, ChatGPT, answer this question and select it. Do not submit.", "n": 1, "submit": false, "chat": "ChatGPT"}
+{"said": "Ask ChatGPT to solve this question and select it, but don't submit it.", "n": 1, "submit": false, "chat": "ChatGPT"}
+{"said": "Could you please ask ChatGPT to answer this question and then select the result without submitting it?", "n": 1, "submit": false, "chat": "ChatGPT"}

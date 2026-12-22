@@ -23,6 +23,8 @@ _ASKS = re.compile(
     r"|evaluate|compute|integrate|differentiate|simplify|derive|prove|work out|debug"
     r"|(?:problem|question|exercise) \d+|do (?:number|no\.) ?\d+"
     r"|find (?:the|a|an) (?:\w+ )?(?:value|area|volume|flux|integral|derivative|limit|length|mass|sum|bug|error|mistake)"
+    r"|define|(?:name|list) (?:the |all |all the |some |me )?(?:\d+|two|three|four|five|six|seven|eight|nine|ten)|identify"
+    r"|overview|rundown|break (?:down|(?:this|it|the \w+) down)"
     r"|answer|essay|poem|story|paragraph|list|ideas?|write|generate|look (?:at|through|up)|read)\b",
     re.I,
 )
@@ -107,7 +109,7 @@ _LOOKS_AT = re.compile(
     r"|calendar|mail|e-?mails?|inbox|messages?|notes?|reminders?|documents?|docs?|pdf|spreadsheet|web|online|internet"
     r"|search|google|look (?:it |that )?up|find|check|latest|newest|recent|today|tonight|tomorrow|yesterday|now"
     r"|current(?:ly)?|price|prices|cost|weather|forecast|news|score|scores|stocks?|url|link|youtube|wikipedia"
-    r"|selected|clipboard|photos?|pictures?|images?|videos?|open|opened|type|typed|paste"
+    r"|selected|highlight(?:ed|s)?|the text|clipboard|photos?|pictures?|images?|videos?|open|opened|type|typed|paste"
     r"|buttons?|controls?|fields?|box|boxes|menus?|icons?|choices?|options?|settings?|cursor|mouse|it|that|above|below)\b",
     re.I,
 )
@@ -204,13 +206,16 @@ def same_name(heard: str, seen: str) -> bool:
     return any(len(w) == len(a) and len(a) >= 4 and sum(x != y for x, y in zip(w, a)) <= 1 for w in words)
 
 
+_LET_KNOW = re.compile(r"\blet\s+([A-Z][a-z]+|mom|dad|mum|grandma|grandpa)\s+know\b", re.I)
+
+
 def chat_with(task: str) -> str:
     """Who a message is for, when the task names one person: "Sarah"."""
     if re.search(r"\b(?:e-?mail|mail)\b", task, re.I):
         return ""
     if (m := _NAMED_GROUP.search(task)) and not _NOT_A_GROUP.search(m[1]):
         return m[1]  # "the Jordan and Casey group chat", not Jordan
-    for m in _CHAT_TO.finditer(task):
+    for m in (*_CHAT_TO.finditer(task), *_LET_KNOW.finditer(task)):
         name = m[1]
         if name.lower() not in _NOT_A_NAME and (
             name[0].isupper() or name.islower() and name in {"mom", "dad", "mum", "grandma", "grandpa"}
@@ -241,7 +246,7 @@ _STARTS = {
 _LOOK_UP = re.compile(
     r"\b(?:look(?:ing)? (?:(?:it|that|this|them|those|these)(?: \w+){0,3} )?up|look up|google (?:it|that|this|them|for)"
     r"|search (?:for|up|it|that|them|online|google|the (?:web|internet))|find (?:it |that |them |those )?(?:out )?online"
-    r"|on (?:the )?(?:web|internet|google|online)|research"
+    r"|on (?:the )?(?:web|internet|google|online)|(?<!this )(?<!my )(?<!the )research(?!\s+(?:papers?|articles?|projects?|internships?|proposals?|positions?|labs?|groups?|assistants?|opportunit\w+|stud(?:y|ies)|questions?|topics?|interests?|experience))"
     r"|(?:find out|how many|how much|who|what|when|which)\b.{3,80}\b(?:on|from|according to) (?:imdb|wikipedia|reddit|rotten tomatoes|letterboxd|goodreads|yelp|tripadvisor|espn)"
     r"|find\b.{0,60}\b(?:most recent|latest|newest|first|last|best[- ]known)\b.{0,30}\b(?:films?|movies?|shorts?|albums?|books?|novels?|songs?|papers?)"
     r"|find out (?:how|what|who|when|where|why|which|more|about))\b",
@@ -272,6 +277,16 @@ _RECENT = re.compile(
     r"|\b(?i:(?:last|this|next) (?:year|season|month|week)|current(?:ly)?|right now|nowadays|these days|so far|as of now|who won|who is winning|net worth"
     r"|how much (?:does|do|is|are|did) .{1,40}\b(?:cost|worth|charge)|(?:price|cost) of)\b"
 )
+# What only today's web knows (22 December: "what are the opening hours for Blue Bean Coffee" counted as known).
+_CHANGES = re.compile(
+    r"\b(?:(?:opening|closing|business|store) hours|hours (?:for|of) (?:the )?[A-Z]|what time (?:does|do|is|are) .{2,60}\b(?:open|close|closed|start|end)s?\b|(?:open|closed) (?:today|tonight|tomorrow|now|right now|on \w+day)"
+    r"|weather|forecast|temperature (?:outside|today|tonight|tomorrow|in [A-Z])|(?:going to|gonna|will it|does it) (?:rain|snow)|(?:rain|snow|sunny|cold|hot|warm) (?:today|tonight|tomorrow|outside|this week)"
+    r"|headlines?|(?:latest|local|world|today's|breaking|the) news|(?:score|result)s? (?:of|for|from|in) (?:the|last|today)|sports scores?|(?:win|won|lose|lost|beat|playing|play) .{0,40}\b(?:last night|tonight|today|yesterday)"
+    r"|price (?:check|of|for|on)|current price|stock price|(?:tickets?|flights?) (?:to|for|cost)|gas prices?|exchange rate|traffic)\b",
+    re.I,
+)
+_ASKS_FOR = re.compile(r"^\W*(?:(?:hey|ok|okay|please|can you|could you|will you|i need|i want)\W+)*(?:check|show|tell|give|get|look|see|search|find|price check|what|how|is|are|will|does|do|did|when|who)\b", re.I)
+_OWN = re.compile(r"\b(?:app|my (?:notes?|calendar|mail|e-?mail|messages?|inbox|files?|folder|screen|class|lab|exam|shift)|this (?:page|article|site|chart|graph|table|story|post)|on (?:my|the) screen|text (?:it|him|her|them)|send|message|notes?)\b", re.I)
 _HERE = re.compile(
     r"\b(?:screen|this page|the page|my notes?|this document|this file|problem|question \d+|in (?:my|the) (?:code|essay))\b",
     re.I,
@@ -288,6 +303,9 @@ def wants_lookup(task: str) -> bool:
         or _OPINION.search(task)
         or _RECENT.search(task)
         and wants_answer(task)
+        or _CHANGES.search(task)
+        and _ASKS_FOR.search(task)
+        and not _OWN.search(task)
     )
 
 

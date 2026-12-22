@@ -34,6 +34,7 @@ from pathlib import Path
 
 from . import cards
 from .instant import _PLEASE_SUFFIX, _POLITE
+from .wordings import asks_for_downloads
 
 HOME: Path | None = None  # tests put a folder of their own here
 SEARCH_DEPTH = 5
@@ -231,7 +232,7 @@ def _place(words: str, sure: bool = False) -> Place | None:
         rest = words[new.end() :].strip()
         inside = None
         if m := re.fullmatch(rf"(?:{_IN} (?P<a>.+?) )?{_CALLED} (?P<name>.+?)(?: {_IN} (?P<b>.+))?", rest, re.I):
-            inside = _place(m["a"] or m["b"], True) if m["a"] or m["b"] else None
+            inside = _place(m["a"] or m["b"], True) or _bare(m["a"] or m["b"]) if m["a"] or m["b"] else None
             if (m["a"] or m["b"]) and inside is None:
                 return None
             return Place(name=_name(m["name"]), new=True, inside=inside)
@@ -270,6 +271,12 @@ def _place(words: str, sure: bool = False) -> Place | None:
         maybe = re.match(rf"an? {_FOLDER} {_CALLED} ", words, re.I) is not None
         return Place(name=name, maybe=maybe) if name and not re.search(rf"\b{_FOLDER}\b", name, re.I) else None
     return None if sure or not bare else Place(name=_name(bare))
+
+
+def _bare(words: str) -> Place | None:
+    """ "... a new folder called A in Movies": the folder, not the app."""
+    low = _strip(words).lower()
+    return Place(known=_PLACES[low]) if low in ("movies", "music", "pictures") else None
 
 
 def _innermost(inner: Place | None, outer: Place) -> Place:
@@ -412,6 +419,11 @@ def _elsewhere(said: str) -> bool:
     return _ELSEWHERE.search(said) is not None
 
 
+# With another app in front, "rename the essay to X" is about a file; "rename the tab" is not.
+_PAPER = re.compile(
+    rf"\b(?:essay|resume|cv|cover letter|report|homework|assignment|worksheet|syllabus|transcript|script|screenplay|invoice|receipt|thesis|paper|draft|handout|poster|budget)$|\.(?:{'|'.join(_EXTENSIONS)})$",
+    re.I,
+)
 _SHOWN = rf"(?:this|that|the (?:currently )?(?:selected|highlighted)) (?:{_KIND})"
 
 
@@ -531,7 +543,7 @@ def _read_step(said: str, finder: bool, app: str, first: bool) -> Step | None:
         if (
             what is None
             or what.every
-            or not (what.kind or what.source or what.before or finder)
+            or not (what.kind or what.source or what.before or finder or _PAPER.search(m["what"]))
             or _NOT_A_FILE.search(m["what"])
             and not what.kind
         ):
@@ -737,7 +749,7 @@ _NOT_WIPE = re.compile(
 )
 _FRESH_FOLDER = re.compile(
     rf"(?:(?:,?\s*(?:and |then )*\b(?:{_MAKES}|have|with|as)(?: me)?|\s*\b(?:in|into|inside(?: of)?|to))? (?:an?|one|its own|their own|the|another)(?= (?:(?:brand )?new|single|separate|big)? ?{_FOLDER}\b)|,?\s*\b(?:{_MAKES}))"
-    rf"(?P<a> (?:brand )?new| single| separate| big)* {_FOLDER}\b(?: for (?:it|them|that|these|those|this|all of (?:it|them)))?(?:,? (?:and )?(?:{_CALLED}|call it|name it) (?P<n>[^,.]+?)(?=$|[,.]| (?:in|on|into|inside|and|then)\b| with (?:it|them|that|these|those|all|the)\b)(?: with (?:all (?:of )?)?(?:it|them|that|these|those|the)(?: {_KINDS_MANY})?(?: (?:in|inside)(?: of)? (?:it|there))?)?)?",
+    rf"(?P<a> (?:brand )?new| single| separate| big)* {_FOLDER}\b(?: for (?:it|them|that|these|those|this|all of (?:it|them)))?(?:,? (?:and )?(?:{_CALLED}|call it|name it) (?P<n>[^,.]+?)(?=$|[,.]| (?:in|on|into|inside|within|under|and|then)\b| with (?:it|them|that|these|those|all|the)\b)(?: with (?:all (?:of )?)?(?:it|them|that|these|those|the)(?: {_KINDS_MANY})?(?: (?:in|inside)(?: of)? (?:it|there))?)?)?",
     re.I,
 )
 # What is not read here: some of the files only, or an app to put them in.
@@ -1003,47 +1015,6 @@ def card_request(said: str) -> list[Step] | None:
 
 # ------------------------------------------------- when the rules do not read it
 
-# The small model only says the request again in one of these forms. The rules
-# read that, and every name in it has to be one that the user said.
-PLAIN_PROMPT = """Say again what the user wants done with files, as ONE short command in exactly one of these forms:
-move WHAT from PLACE to PLACE
-move WHAT from PLACE into a new folder called NAME in PLACE
-copy WHAT from the SD card to PLACE
-copy WHAT from the SD card into a new folder called NAME in PLACE
-make a folder called NAME in PLACE
-make a folder called NAME in PLACE with folders called NAME, NAME and NAME
-rename WHAT to NAME
-open PLACE
-none
-
-A folder in a folder is also a PLACE: "a new folder called A in a new folder called B in Media". When the user wants two things, write both and join them with "and then". Say where things END UP, not each step on the way.
-Use the user's own names. Leave out "from PLACE", "called NAME" or "in PLACE" when the user did not say it. Write none when the user wants anything else, such as deleting, sending, editing or an answer.
-
-User: hey so there's a bunch of pdfs sitting in my downloads, could you stick those in the homework folder
-move all the PDFs from Downloads to the homework folder
-User: my camera card is in the mac, I need the clips on it to end up in documents, in their own folder named Beach
-copy all the videos from the SD card into a new folder called Beach in Documents
-User: the essay should really be on my desktop
-move the essay to the desktop
-User: the clips in my raw folder belong in media, but two levels down, Trip and in there Day 1
-move all the clips from the raw folder into a new folder called Day 1 in a new folder called Trip in Media
-User: for work I want Clients on the desktop and that one split up into Open, Closed
-make a folder called Clients on the desktop with folders called Open and Closed
-User: can you tell me what is in that pdf file
-none
-
-User: {task}
-"""
-_CARD_LINES = re.compile(r"^(?:copy WHAT from the SD card.*|User: my camera card.*\n.*)\n", re.M)
-
-
-def plain_prompt(text: str) -> str:
-    """Without the forms for a card when there is no word of one: the small
-    model copied "from the SD card" what was in a folder (20 December)."""
-    card = re.search(_DISK, text, re.I) or _SHOOT.search(_CALLED_THAT.sub(" ", text)) or _card_said(text) != text
-    return (PLAIN_PROMPT if card else _CARD_LINES.sub("", PLAIN_PROMPT)).format(task=text)
-
-
 _FORM_WORDS = set(
     "folders inside then on with move copy from into new folder called make rename open none all the every everything files file videos video photos photo pictures pdfs sd card drive usb to a an in my of and it them that".split()
 )
@@ -1052,6 +1023,18 @@ _CONDITION = re.compile(
     r"\b(?:except|unless|but not|not the|only if|if|older|newer|bigger|larger|smaller|longer|shorter|before|after|since|between|than|without|duplicates?|delete|erase|remove|trash|format|compress|zip|convert|email|send|share|upload|print|each|sort|organi[sz]e|by (?:date|type|name|size|kind))\b",
     re.I,
 )
+
+
+# "A Homework folder in each of them", "each one needs a Homework folder": folders again, no condition.
+IN_EACH = re.compile(
+    r"\b(?:in(?:side)?(?: of)?|within|under|to) (?:each|every|both|all|them|those)\b(?: (?:one|single one|of (?:them|those|these|the \w+)|folder|subfolder))*|\beach (?:one |of (?:them|those|these) |folder )?(?=(?:needs?|has|have|gets?|should|must|with)\b)",
+    re.I,
+)
+
+
+def conditions(text: str) -> bool:
+    """ "Only if", "older than", "sort by": more than moving and making."""
+    return _CONDITION.search(IN_EACH.sub("", text)) is not None
 
 
 _THE_CARD = re.compile(r"\b(?:the|my|that|this) card\b(?= ?(?:$|[.,!?]|and|to|into|in|from|is|has|please|over))", re.I)
@@ -1093,14 +1076,32 @@ def _card_said(text: str) -> str:
     return _THE_CARD.sub("the SD card", text)
 
 
+# "Yo, pull up the Homework folder", "make College with Thermo inside", "change the title of the essay to ..."
+_FOLDER_WORK = re.compile(
+    rf"\b(?:{_FOLDER}s?)\b.*\b(?:{_MAKES}|open|pull up|bring up|show|set up|put|needs?|containing|inside|rename|name)\b|\b(?:{_MAKES}|open|pull up|bring up|show|set up|put|rename|name)\b.*\b(?:{_FOLDER}s?)\b",
+    re.I | re.S,
+)
+_NAME_WORK = re.compile(r"\b(?:re-?name|name|title|call)\b", re.I)
+
+
 def about_files(text: str) -> bool:
     """Words about moving or copying files that no rule read: worth asking what they mean."""
-    text = _card_said(text)
+    text = _card_said(plainer(text) if isinstance(text, str) else text)
+    if isinstance(text, str):
+        text = re.sub(r"\bcard (?:\d+|one|two|three|four|five)\b", "Reel", text, flags=re.I)  # a folder "Card 2"
+        text = re.sub(r"\b[A-Z][a-z]+ (?:Notes|Slides|Cards)\b", "Reel", text)  # ... "Lecture Notes"
+    if (
+        isinstance(text, str) and 8 < len(text) <= 300 and "\n" not in text.strip()
+        and not conditions(text) and not _elsewhere(text) and not _QUESTION.match(_POLITE.sub("", text.strip()))
+        and not _NOT_A_FILE.search(re.sub(_DISK, "", text, flags=re.I))
+        and (_FOLDER_WORK.search(text) or _NAME_WORK.search(text) and re.search(_PAPER.pattern.replace(")$|", r")\b|").replace(")$", r")\b"), text, re.I))
+    ):  # fmt: skip
+        return True
     if (
         not isinstance(text, str)
         or not 8 < len(text) <= 700
         or "\n" in text.strip()
-        or _CONDITION.search(text)
+        or conditions(text)
         or _QUESTION.match(_POLITE.sub("", text.strip()))
     ):
         return False
@@ -1139,53 +1140,115 @@ def about_a_card(text: str) -> bool:
     )  # fmt: skip
 
 
-def plain_request(text: str, command: str, app: str | None = None) -> list[Step] | None:
-    """The steps of `command`, the model's wording of `text`, when all it names was said."""
-    text = _card_said(text)
-    command = command.strip().splitlines()[0].strip(" \"'`.") if command.strip() else ""
-    if not command or command.lower() == "none" or not re.match(r"(?:move|copy|make|rename|open) ", command, re.I):
-        return None
-    if not re.search(r"\b(?:new|own|make|create|called|named|name it|call it|separate)\b", text, re.I):
-        # The small model likes new folders: "should go into media" is the one that is there
-        command = re.sub(
-            rf"\b(?:in)?to a new {_FOLDER}(?: called (?P<n>.+?))?(?P<at> in .+)?$",
-            lambda m: f"to the {m['n']} folder{m['at'] or ''}" if m["n"] else f"to{(m['at'] or ' in Downloads')[3:]}",
-            command,
-            flags=re.I,
-        )
-    heard = set(words_of(text.replace("'s", "")))
-    heard |= {w.removesuffix("s") for w in heard} | {f"{w}s" for w in heard}
-    said = words_of(command.replace("'s", ""))
-    if any(w not in heard and w not in _FORM_WORDS for w in said):
-        return None
-    if any(w.isdigit() and w not in said for w in words_of(text)):
-        return None  # "the last 3": it was left out
-    if re.search(r"\bsd card\b", command, re.I) and not re.search(_DISK, text, re.I) and not _SHOOT.search(text):
-        return None
-    if (day := _DAY.search(text)) and not _DAY.search(command) and not re.search(r"\bcalled\b", command, re.I):
-        command = re.sub(
-            r"^(?:copy|move) (.+?) from the SD card", rf"copy \1 from {day[0]} from the SD card", command, flags=re.I
-        )
-        if not _DAY.search(command):
-            return None
-    steps = file_request(command, app)
-    if not steps or any(s.do not in ("move", "copy", "create", "rename", "show") for s in steps):
-        return None
-    made = {n for s in steps for path in s.paths for n in path} | {s.name for s in steps if s.do == "create"}
-    if any(re.search(rf"\bthe {re.escape(n)} {_FOLDER}\b", text, re.I) for n in made if n):
-        return None  # "wrap the X folder in a new one": X is there, not to be made
-    if any(s.do == "rename" and re.search(r" (?:in|into|inside|on|to) ", s.name) for s in steps):
-        return None  # "rename it to Frames in Media": two things in one
-    return steps
+def _names_of(steps: list[Step]):
+    for s in steps:
+        if s.do == "refuse":
+            continue
+        yield s.name
+        yield from (n for path in s.paths for n in path)
+        if s.what and " and " not in s.what.name:  # "the lab report, the essay and the syllabus"
+            yield s.what.name
+        for place in (s.to, s.what.source if s.what else None):
+            while place is not None:
+                yield place.name
+                place = place.inside
+
+
+# "I need to organize my files. Please move ...": why, and then what.
+_WHY = re.compile(
+    r"^(?:(?:hey|hi|okay|ok|so|uh|um|yo|well|alright)[\s,]+)*(?:i(?:'m| am)? (?:need|want|have|would like|trying|going|gotta|'d like)(?: to)? (?:organi[sz]e|sort(?: out)?|clean up|tidy(?: up)?|find|get|access|see|back up) (?:my |the |some |all )?(?:files?|stuff|things|folders?|something|assignments|footage|clips|project|computer|desktop|mac|it)(?: \w+)?|hey siri)\s*(?:[.,;:]+\s*(?:so |and |then )*|\s+so\s+)(?=\w+ \w+)",
+    re.I,
+)
+# Said for it: "yoink the lab report into Homework"
+_SLANG = re.compile(r"\b(?:yoink|chuck|plop|slap|shove|pop|yeet|sling|scoot|shift|toss|slide|drop off)(?= (?:it|them|that|those|the|my|all|every|this|these|everything)\b)", re.I)
+_UMS = re.compile(r"(?:^|(?<=[\s,]))(?:uh+|um+|yo|like(?=,)|you know(?=,)|okay so|ok so)[\s,]+|,\s*(?:like|you know|uh+|um+)(?=,|$)", re.I)
+
+
+# No folder is called that: a sentence was not taken apart.
+_TOO_MUCH = re.compile(
+    rf"\b(?:{_CALLED}|(?:a|an|new|the) {_FOLDER}|{_FOLDER} (?:in|inside|within|called))\b|^(?:new|this|all|please) \w|\b(?:to|in|into) new\b|,|\. \w|\bplease\b|\b(?:in|from|to) the$"
+    rf"|^(?:today|yesterday)\b|^(?:{cards.CARD})$|\b(?:downloads|documents|movies|desktop) to\b|^(?:something|user|word docs?)\b", re.I)  # fmt: skip
+
+
+def plainer(text: str) -> str:
+    """Without the "uh" and the reason why, and with "move" for the slang."""
+    text = _UMS.sub("", text).strip(" ,") if _UMS.search(text) else text
+    return _paths_said(_SLANG.sub("move", _WHY.sub("", text)))
+
+
+_A_CARD = rf"\b(?:{cards.CARD}|xqd|sxs|fs7|cards?|camera)\b"
+_SLASHED = re.compile(r"\b(?P<p>into|in|to|under|inside)\s+(?P<path>[A-Z][\w'-]*(?: [\w'-]+){0,3}(?:\s?/\s?[A-Z][\w'-]*(?: (?!in\b|inside\b|on\b|within\b|under\b|from\b|folder\b)[\w'-]+){0,3})+)(?: folders?)?(?=\s+(?:in|inside|on|within|under)\b|\s*[.,!?]|\s*$)")
+_LISTED = re.compile(r"^(?:in )?(?P<path>[A-Z][\w'-]*(?: [\w'-]+){0,3}(?:, (?:then )?[A-Z][\w'-]*(?: (?:[A-Z][\w'-]*|\d+)){0,3})+), (?P<do>(?:put|copy|dump|move|throw|stick|drop|import|save)\b.+?)\s+(?:in there|there|in it|into it|in that|into that)\W*$")
+# What a shoot's folders are called. Two of these in a row of names say where one name ends and the next begins.
+_SHOOT_PART = re.compile(r"\b(?:(?:FS7|FX\d|A7S?)(?: [A-D]\b)?|[A-D][ -]Cam|(?:Card|Day|Reel|Shoot|Scene|Roll) (?:\d+|One|Two|Three|Four)|Main Unit|Second Unit|B-?Roll|Camera Originals|Footage|Raw|Clips|Ingest|Rushes|Selects|(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day(?: (?:Night|Morning|Afternoon|Evening))?)\b")
+_RUN_TOGETHER = re.compile(r"^(?P<do>(?:copy|import|offload|dump|put|move|transfer|save|get|take)\b.{2,60}?)\s+(?:to|into|onto|on|in)\s+(?:the |my )?(?P<path>(?:(?:desktop|downloads|documents|movies|pictures|media)\b\s*)?[A-Z][^,.:;/]*?)(?:\s+(?:new\s+)?folders?)?\W*$", re.I)
+
+
+_RUN_FIRST = re.compile(r"^in (?P<path>[A-Z][^,.:;/]*?), (?P<do>(?:put|copy|dump|move|throw|stick|drop|import|save)\b.+?)(?:\s+(?:in there|there|in it|into it))?\W*$", re.I)
+
+
+def _nested(names: list[str]) -> str:
+    return " inside ".join(names[::-1])
+
+
+def _run_together(path: str) -> list[str]:
+    """ "Downloads Kettle Test Card 2 Friday Night" -> Downloads, Kettle Test, Card 2, Friday Night. [] when it is one name for all anybody knows."""
+    base = re.match(r"(?i)(?:desktop|downloads|documents|movies|pictures|media)\b\s*", path)
+    rest, out, at = path[base.end() :] if base else path, [base[0].strip()] if base else [], 0
+    parts = list(_SHOOT_PART.finditer(rest))
+    if len(parts) < 2 or re.search(rf"\b(?:{_CALLED}|in|inside|within|under|into|to|from|and|then|(?-i:a)|an|the|{_FOLDER})\b", rest, re.I):
+        return []
+    for m in parts:
+        out += [rest[at : m.start()].strip(), m[0]]
+        at = m.end()
+    out = [x for x in [*out, rest[at:].strip()] if x]
+    return out if all(x[0].isupper() or x[0].isdigit() or i == 0 for i, x in enumerate(out)) else []
+
+
+def _paths_said(text: str) -> str:
+    """Folders in each other that are said as a path: "Footage/FS7 inside Camping Rest", "Camping Rest, Footage, FS7, put it all in there"."""
+    if "/" in text:
+        text = _SLASHED.sub(lambda m: f"{m['p']} {_nested([x.strip() for x in m['path'].split('/')])}", text)
+    if m := _LISTED.match(text):
+        return f"{m['do']} into {_nested([re.sub('^then ', '', x.strip()) for x in m['path'].split(',')])}"
+    if (m := _RUN_FIRST.match(text) or _RUN_TOGETHER.match(text)) and re.search(_A_CARD, m["do"], re.I) and (names := _run_together(m["path"])):
+        return f"{m['do']} into {_nested(names)}"
+    return text
 
 
 def file_request(text: str, app: str | None = None, recent: bool = False) -> list[Step] | None:
+    if isinstance(text, str):
+        text = "show my downloads" if asks_for_downloads(text) else plainer(text)
+    steps = _file_request(text, app, recent)
+    if steps is None and isinstance(text, str):
+        from . import filejobs
+
+        steps = filejobs.nested_copy(text)
+    if steps and any(_TOO_MUCH.search(n) for n in _names_of(steps) if n):
+        return None
+    from . import filejobs
+
+    if steps and filejobs.leaves_out(text, steps):
+        return None
+    if steps and len(steps) == 1:
+        # Read, but not all of it: "Go to my desktop and create a folder Spring", "today's SxS card videos"
+        only = steps[0]
+        if only.do == "show" and re.search(rf"\b(?:make|create|copy|move|rename)\b.*\b(?:{_FOLDER}s?|to|into)\b", _POLITE.sub("", text), re.I):
+            return None
+        if only.do == "copy" and only.what is not None and only.what.source and only.what.source.disk and not only.what.day and filejobs._day_of_clips(text, [n for n in _names_of(steps) if n]):
+            return None
+    return steps
+
+
+def _file_request(text: str, app: str | None = None, recent: bool = False) -> list[Step] | None:
     """What to do with which files, when that is all `text` asks for. `app` is
     the one in front; `recent`: the last thing done was a move, so "it" is that."""
-    from . import folders
+    from . import filejobs, folders
 
     if not isinstance(text, str) or not 4 < len(text) <= 700 or "\n" in text.strip():
         return None
+    if re.search(r"\bviews\b", text, re.I) and re.search(r"\b(?:videos?|vids?)\b", text, re.I):
+        return None  # "select the video that has over 500,000 views": on YouTube
     said = " ".join(text.replace("\u2019", "'").split())
     said = _PLEASE_SUFFIX.sub("", _POLITE.sub("", said).rstrip(" .,!?")).strip(" .,!?")
     said = re.sub(
@@ -1201,6 +1264,8 @@ def file_request(text: str, app: str | None = None, recent: bool = False) -> lis
     said = re.sub(
         rf"\b({_FOLDER}s?) call (?!it\b|that\b|them\b|this\b)(?=\w)", r"\1 called ", said, flags=re.I
     )  # heard for "called"
+    if (both := filejobs.tree_and_files(said, app)) is not None:
+        return both
     on_card = " ".join(_card_said(text).replace("\u2019", "'").split())
     on_card = re.sub(rf"\b({_FOLDER}s?) call (?!it\b|that\b|them\b|this\b)(?=\w)", r"\1 called ", on_card, flags=re.I)
     other = None
@@ -1762,8 +1827,12 @@ class Files:
                 for path in self.entries(inside):
                     if _is_folder(path) and likeness(place.name, path.name, True) >= 4 and path not in self._moving:
                         return path
-        where = inside or beside or self.front()
-        to = self.new_folder(place.name or name, where)
+        where, called = inside or beside or self.front(), place.name or name
+        if (cut := re.fullmatch(r"(?P<n>\S.*?) in (?P<at>[A-Z0-9].*)", called)) and (place.inside is None or place.inside.known):
+            # "a folder named Rushes in Camping Rest", and there is a folder Camping Rest: it goes in there
+            if there := [p for p in self.search(cut["at"], True, None) if likeness(cut["at"], p.name, True) >= 4 and p not in self._moving]:
+                where, called = there[0], cut["n"]
+        to = self.new_folder(called, where)
         if os.path.lexists(to):
             if place.inside and not place.name:  # a new one was asked for
                 to = next(p for i in range(2, 1000) if not os.path.lexists(p := where / f"{to.name} {i}"))

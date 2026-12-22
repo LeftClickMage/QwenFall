@@ -9,7 +9,7 @@
     next tab | previous tab    -> press control+tab | press control+shift+tab
     zoom in | zoom out         -> press cmd+= | press cmd+-   (ctrl on Windows and Linux)
     close this tab | reopen the last tab -> press cmd+w | cmd+shift+t   (ctrl off macOS)
-    pause the video | resume | mute the video | captions on | play it at 1.5x
+    pause the video | resume | mute the video | activate captions | play it at 1.5x
     next video | start the video over | theater mode | skip the ad
                                -> the player's own key (video_lines)
     find | open the find bar | go back | go forward | reload | new tab | undo
@@ -22,6 +22,8 @@
                                   only in apps known to use that key)
     quit <app> | quit          -> quit "<app>" (macOS; alone: the app in front). Always asks first.
     press <key chord>          -> press <chord>
+    volume 7 | volume 70% | volume half | volume up a bit | mute the computer
+                               -> the Mac's own volume (volume.py; macOS only)
     click | double click | right click   -> at the pointer
     type <text>                -> type "<text>"
     type exactly this: <words> -> type "<words>", all of them as heard, whatever they say
@@ -45,13 +47,15 @@ import math
 import re
 from dataclasses import dataclass
 
+from . import wordings
 from .act.keys import parse_combo
-from .platforms import resolve_platform
-from .commands import MAX_TYPE_CHARS, app_name, quote
 from .commands import MAX_OPEN_CHARS as MAX_LINK_CHARS
+from .commands import MAX_TYPE_CHARS, app_name, quote
 from .open_links import instant_link, link_error
 from .own_name import OWN_NAME
-from .websites import google_search, plays_one, site_search, website
+from .platforms import resolve_platform
+from .volume import asked as volume_asked
+from .websites import google_search, known_site, plays_one, site_search, website
 
 REPEAT_WINDOW_S = 15.0
 NOTCH_PX = 120  # one scroll notch: 3 lines of 40 px in screenshot space
@@ -71,7 +75,7 @@ _OPEN_NAME = re.compile(r"^[\w .'&+~/-]+$")
 # Also what people say while they think: "Uh pull up IMDb", "And then can you
 # look up ..." went to the model for that one word (19 December).
 _POLITE = re.compile(
-    rf"^(?:please[,\s]+|(?:(?:hey|ok|okay)\s+)?{OWN_NAME}[,\s]+|(?:can|could|will|would) you\s+"
+    rf"^(?:please[,\s]+|(?:(?:hey|ok|okay)\s+)?{OWN_NAME}[,\s]+|(?:can|could|will|would) (?:you|u|ya)\s+"
     r"|(?:uh+|um+|uhm|er|so|well|okay|ok|alright|now|just|and(?:\s+then)?|then)[,\s]+(?=\S+\s+\S|\w+\W*$))+",
     re.I,
 )
@@ -158,6 +162,7 @@ _PAGE_SCROLL = re.compile(
 _PAGE_KEY = re.compile(r"^page\s+(up|down)$", re.I)
 _ANOTHER_PAGE = re.compile(r"^(?:another|one\s+more|next)\s+(?:full\s+)?(?:page|screen)$|^another(?:\s+one)?$", re.I)
 PLAIN_PAGES = 0.8  # "scroll down" with no amount: nearly a page (the owner: "scroll more each time")
+TO_THE_END = 60_000  # px: "scroll to the top"; the page stops there by itself
 _TAB = re.compile(r"^(?:(?:go|switch)\s+to\s+)?(?:the\s+)?(next|previous|prev)\s+tab$", re.I)
 _ZOOM = re.compile(r"^zoom\s+(in|out)$", re.I)
 _CLICK = re.compile(r"^(?:(double|right)[\s-]+)?click(?:\s+(?:here|there|it|that))?$", re.I)
@@ -170,7 +175,7 @@ _SHORTCUT_PHRASES = {
         r"|search\s+(?:on\s+)?(?:this|the)\s+page"
         r"|abr[ea]\s+(?:la\s+)?barra\s+de\s+b[uú]squeda|buscar\s+en\s+(?:la|esta)\s+p[aá]gina"
     ),
-    "back": r"(?:go\s+)?back|go\s+back\s+a\s+page|(?:ir\s+)?atr[aá]s|vuelve\s+atr[aá]s|volver(?:\s+atr[aá]s)?|regresar",
+    "back": r"(?:go\s+)?back|go\s+back\s+(?:a|one)\s+page|(?:go|take\s+me|head|get)\s+(?:back\s+)?to\s+(?:the\s+)?(?:(?:previous|last)\s+(?:web\s*)?(?:page|site|website)|page\s+(?:before|i\s+was\s+(?:just\s+)?on)(?:\s+this(?:\s+one)?)?)|(?:the\s+)?previous\s+page|(?:ir\s+)?atr[aá]s|vuelve\s+atr[aá]s|volver(?:\s+atr[aá]s)?|regresar",
     "forward": r"go\s+forward|(?:ir\s+)?adelante|avanzar",  # a bare "forward" could mean an email
     "reload": (
         r"(?:reload|refresh)(?:\s+(?:the|this)\s+page)?"
@@ -185,6 +190,17 @@ _SHORTCUT_PHRASES = {
         r"(?:(?:last|closed|last\s+closed|previous)\s+)?tab|open\s+(?:the\s+)?(?:last\s+)?closed\s+tab"
     ),
     "new_tab": r"(?:open\s+)?(?:a\s+)?new\s+tab|(?:abr[ea]\s+)?(?:una\s+)?nueva\s+pesta[nñ]a",
+    # 22 December: these took the model 5 to 10 s. Exact phrases only: "copy this question into my notes" is a task.
+    "copy": r"copy(?:\s+(?:this|that|it))?|copy\s+(?:the\s+)?(?:selected\s+text|selection|text\s+i\s+(?:have\s+)?selected)",
+    "paste": r"paste(?:\s+(?:this|that|it)(?:\s+(?:here|in))?|\s+here|\s+in)?",
+    "select_all": r"select\s+(?:all|everything|all\s+(?:of\s+)?(?:the\s+|this\s+)?text|all\s+of\s+(?:it|this))",
+    "redo": r"redo(?:\s+(?:that|it|this))?",
+    "minimize": r"minimi[sz]e(?:\s+(?:this|the|that|my|current|it))*(?:\s+(?:window|app|browser|screen))?",
+    "new_window": r"(?:open\s+(?:up\s+)?|make\s+|start\s+)?(?:a\s+|another\s+)?(?:brand\s+)?new\s+(?:browser\s+)?window",
+    "private_window": r"(?:open\s+(?:up\s+)?|start\s+|make\s+)?(?:an?\s+|another\s+)?(?:new\s+)?(?:private|incognito)(?:\s+browsing)?\s+(?:window|tab)|go\s+incognito",
+    "zoom_reset": r"reset\s+(?:the\s+)?(?:page\s+)?zoom|zoom\s+(?:back\s+)?to\s+(?:normal|100\s*(?:%|percent)?|actual\s+size)|(?:set\s+(?:the\s+)?zoom\s+(?:back\s+)?to\s+)(?:normal|100\s*(?:%|percent)?)|(?:actual|normal|default)\s+(?:size|zoom)",
+    "bookmark": r"(?:book\s?mark|add\s+a\s+book\s?mark\s+(?:for|to))\s+(?:this|the)(?:\s+(?:web\s*)?(?:page|site))?",
+    "hide": r"hide\s+(?:(?:this|the)\s+)(?:(?:current|front)\s+)?(?:app|application)",
     "undo": r"undo(?:\s+(?:that|it|this))?|deshac(?:er|e)(?:\s+eso)?",
 }
 _SHORTCUT = re.compile("^(?:" + "|".join(f"(?P<{name}>{rx})" for name, rx in _SHORTCUT_PHRASES.items()) + ")$", re.I)
@@ -193,7 +209,7 @@ _SHORTCUT = re.compile("^(?:" + "|".join(f"(?P<{name}>{rx})" for name, rx in _SH
 # in Mail, cmd+f finds in the source, not on a page. They run locally only
 # when the app input goes to is a known browser; anywhere else (or when the
 # brain does not know the app) the phrase goes to the model. Undo is global.
-BROWSER_ONLY = frozenset({"find", "back", "forward", "reload", "new_tab", "close_tab", "reopen_tab"})
+BROWSER_ONLY = frozenset({"new_window", "private_window", "zoom_reset", "bookmark", "find", "back", "forward", "reload", "new_tab", "close_tab", "reopen_tab"})
 # Browser app names as the clients report them (macOS localizedName, the
 # Windows and Linux target's name), lowercased, without ".exe".
 _BROWSER_NAMES = frozenset(
@@ -245,9 +261,13 @@ def _shortcut_keys(name: str, platform: str | None) -> tuple[str, ...]:
         return ("cmd", "[") if mac else ("alt", "left")
     if name == "forward":
         return ("cmd", "]") if mac else ("alt", "right")
+    if name == "redo":
+        return ("cmd", "shift", "z") if mac else ("control", "y")
     if name == "reopen_tab":
         return ("cmd" if mac else "control", "shift", "t")
-    key = {"find": "f", "reload": "r", "new_tab": "t", "undo": "z", "close_tab": "w"}[name]
+    if name == "private_window":
+        return ("cmd" if mac else "control", "shift", "n")
+    key = {"find": "f", "reload": "r", "new_tab": "t", "undo": "z", "close_tab": "w", "copy": "c", "paste": "v", "select_all": "a", "minimize": "m", "new_window": "n", "zoom_reset": "0", "bookmark": "d", "hide": "h"}[name]
     return ("cmd" if mac else "control", key)
 
 
@@ -310,6 +330,15 @@ _FRONT_APP = re.compile(r"this|(?:(?:the|this) )?(?:(?:current|front|frontmost|o
 _NEW_THINGS = re.compile(r"\b(?:new|blank)\s+(?:note|tab|window|document)s?$", re.I)
 
 
+# "Open his channel", "open the first video": Spotlight was asked for an app of that name.
+_ON_THE_PAGE = re.compile(
+    r"^(?:his|her|their|its|this|that|these|those|first|second|third|fourth|fifth|last|next|previous|top|bottom|newest|latest|oldest|another)\s+\S"
+    r"|\btab\b|^full\s*-?\s*screen\b"
+    r"|\b(?:channel|video|email|e-mail|message|link|result|post|comment|playlist|profile|homepage)s?$",
+    re.I,
+)
+
+
 def _new_item(request: str, app: str | None) -> Intent | None:
     """The `new` intent for "open a new note in the Notes app", or None. Only
     the whole request counts: "a new note about the trip" is the model's."""
@@ -334,8 +363,8 @@ def _new_item(request: str, app: str | None) -> Intent | None:
 
 # Pause and the like: a click on the picture took the 4B 7 to 40 s, and three
 # tries (19 December). "Play the video" is left out: it may be one to open first.
-_THE_VIDEO = r"(?:\s+(?:(?:the|this|that|my)\s+)?(?:(?:youtube\s+)?(?:video|clip|movie|film|show|episode|song|music|playback|stream|podcast)|it))"
-_CAPTIONS = r"(?:the\s+)?(?:closed\s+)?(?:captions?|subtitles?|cc)"
+_THE_VIDEO = r"(?:\s+(?:(?:the|this|that|my)\s+)?(?:(?:youtube\s+)?(?:video|clip|movie|film|show|episode|song|music|playback|stream|podcast)|it|this))"
+_CAPTIONS = r"(?:the\s+|my\s+|some\s+)?(?:(?:youtube|video)\s+)?(?:closed[\s-]+)?(?:caption(?:s|ing)?|subtitles?|subs|cc)"
 _THEATER = r"(?:theat(?:er|re)|cinema)\s+(?:mode|view)"
 _ON_YOUTUBE = r"(?:\s+(?:on|in|for)\s+(?:youtube|(?:this|the)\s+(?:youtube\s+)?video))?"
 _VIDEO_KEYS = {
@@ -346,8 +375,16 @@ _VIDEO_KEYS = {
     ),
     "mute": rf"(?:un)?mute{_THE_VIDEO}?",
     "fullscreen": rf"(?:go\s+|make{_THE_VIDEO}\s+|enter\s+|exit\s+|leave\s+)?full\s*screen{_THE_VIDEO}?",
-    "captions_on": rf"(?:turn\s+on|show|enable|put\s+on|switch\s+on)\s+{_CAPTIONS}|turn\s+{_CAPTIONS}\s+on|{_CAPTIONS}\s+on",
-    "captions_off": rf"(?:turn\s+off|hide|disable|remove|switch\s+off)\s+{_CAPTIONS}|turn\s+{_CAPTIONS}\s+off|{_CAPTIONS}\s+off",
+    # 21 December: "Activate captions" went to the model, which clicked about for 12 s.
+    "captions_on": (
+        rf"(?:(?:turn|switch|put)\s+on|show(?:\s+me)?|enable|activate|start|use|add|display|open|give\s+me|i\s+(?:want|need))\s+{_CAPTIONS}{_ON_YOUTUBE}"
+        rf"|(?:turn|switch|put)\s+{_CAPTIONS}\s+(?:back\s+)?on{_ON_YOUTUBE}|{_CAPTIONS}\s+(?:back\s+)?on"
+    ),
+    "captions_off": (
+        rf"(?:(?:turn|switch|take)\s+off|hide|disable|deactivate|remove|stop|close|get\s+rid\s+of|no(?:\s+more)?)\s+{_CAPTIONS}{_ON_YOUTUBE}"
+        rf"|(?:turn|switch|take)\s+{_CAPTIONS}\s+(?:back\s+)?off{_ON_YOUTUBE}|{_CAPTIONS}\s+off"
+    ),
+    "captions": rf"(?:toggle\s+)?{_CAPTIONS}",  # the other way round, whatever it is
     # 20 December: "Can you open theater mode?" opened an app of that name by Spotlight.
     "theater_off": (
         rf"(?:exit|leave|turn\s+off|switch\s+off|close|deactivate|disable|stop|get\s+out\s+of|quit)\s+(?:the\s+)?{_THEATER}{_ON_YOUTUBE}"
@@ -365,7 +402,7 @@ _VIDEO_KEYS = {
 }
 _SPEED = re.compile(
     rf"^(?:(?:play|watch|set|put|change|make|turn|speed)(?:{_THE_VIDEO}(?:\s+speed)?|\s+the\s+(?:playback\s+)?speed)?\s+)?(?:(?:up\s+)?(?:at|to|on|in)\s+)?"
-    r"(?:(?P<n>\d(?:\.\d{1,2})?|one|two|one\s+and\s+a\s+half|one\s+point\s+(?:two\s+five|five|seven\s+five))\s*(?:x|times)(?:\s+(?:the\s+)?(?:playback\s+)?speed)?|(?P<w>normal|regular|double|half)\s+(?:playback\s+)?speed)$",
+    r"(?:(?P<n>\d(?:\.\d{1,2})?|one|two|one\s+and\s+a\s+half|one\s+point\s+(?:two\s+five|five|seven\s+five))\s*(?:(?:x|times)(?:\s+(?:the\s+)?(?:playback\s+)?speed)?|(?:playback\s+)?speed)|(?P<w>normal|regular|double|half)\s+(?:playback\s+)?speed)$",
     re.I,
 )
 _SPEEDS = {
@@ -393,6 +430,7 @@ _ONLY_YOUTUBE = {
 
 def video_speed(said: str) -> float | None:
     """ "Play it at 1.5x", "double speed": one of YouTube's speeds."""
+    said = re.sub(r"^(?:(?:set|put|change|make|turn)\s+)(?:the\s+)?(?:playback\s+|video\s+)?speed\s+(?:up\s+)?(?:to\s+)?(\d(?:\.\d{1,2})?)$", r"\1x", said, flags=re.I)
     if not (m := _SPEED.match(said)):
         return None
     word = " ".join((m["n"] or m["w"]).lower().split())
@@ -438,6 +476,9 @@ def video_lines(want: str, controls: list[dict] | None, browser: bool, in_text: 
         ):
             return []
         if want.startswith("captions"):
+            if plays and any(re.match(r"(?:subtitles|closed captions).*unavailable", n) for n in names):
+                # Its button says so also before a video has started: then the key is pressed all the same.
+                raise InstantError("YouTube has no captions for this video.")
             button_on = [
                 str(el.get("value") or "").lower() in ("1", "true")
                 for el in controls or []
@@ -449,7 +490,7 @@ def video_lines(want: str, controls: list[dict] | None, browser: bool, in_text: 
                 and el.get("role") != "AXStaticText"
                 and str(el.get("value") or "") != ""
             ]
-            if button_on and button_on[0] is (want == "captions_on"):
+            if want != "captions" and button_on and button_on[0] is (want == "captions_on"):
                 return []
             keys = ["press c"]
         elif want.startswith("speed "):
@@ -526,8 +567,8 @@ class InstantError(ValueError):
 
 @dataclass(frozen=True)
 class Intent:
-    kind: str  # open | quit | new | scroll | press | click | type | repeat | video
-    text: str = ""  # open, quit and new: the app's name; type: the text; video: what it is to do
+    kind: str  # open | quit | new | scroll | press | click | type | repeat | video | volume
+    text: str = ""  # open, quit and new: the app's name; type: the text; video and volume: what it is to do
     keys: tuple[str, ...] = ()
     dx: int = 0
     dy: int = 0
@@ -552,6 +593,13 @@ _GO_TO = re.compile(
     r"\s+(?:the\s+)?(?P<name>[^,;:?!]+?)(?:\.\s+the\s+(?:web\s*)?site)?(?:\s+(?:again|now|real quick))?[\s.!?]*",
     re.I,
 )
+# "Google Docs", "Google Drive": its own things, not words to look up.
+_GOOGLES_OWN = frozenset("docs doc drive sheets sheet slides maps map classroom calendar chrome meet photos translate earth forms keep gemini account home play voice chat news flights scholar is it this that".split())
+_GOOGLES = re.compile(
+    r"(?:(?:search|check|ask|use|hit(?:\s+up)?|try)\s+google\s+(?:for|about|to\s+(?:find|look\s+up|search(?:\s+for)?))|google(?:\s+search)?(?:\s+for)?|(?:do|run)\s+a\s+google\s+search\s+(?:for|on|about)"
+    r"|search\s+(?:the\s+(?:web|internet)|online|on\s+the\s+(?:web|internet))\s+for)\s+(?P<name>[^;:!]+?)[\s.!?]*",
+    re.I,
+)
 _ON_GOOGLE = re.compile(
     r"(?:open|pull\s+(?:up|open)|bring\s+up|find|look\s+up|search(?:\s+for)?)\s+(?:up\s+)?(?P<name>[^,;:?!]+?)\s+(?:on|in|with)\s+google[\s.!?]*",
     re.I,
@@ -565,6 +613,34 @@ def _quoted(s: str) -> str | None:
     if len(s) >= 2 and s[0] == "“" and s[-1] == "”":
         return s[1:-1]
     return None
+
+
+# Also the name of a tab, a page or a thing: "go to photos", "show me the weather".
+_ALSO_A_THING = frozenset(
+    "news stocks weather books music tv photos calendar reminders maps settings shortcuts preview word message zoom podcasts excel teams numbers".split()
+)
+_HEARD = {"savari": "Safari", "safary": "Safari", "suffari": "Safari", "you tube": "YouTube", "utube": "YouTube"}
+
+
+def _in_known_words(text: str) -> str:
+    """The same command in words that `match` knows (wordings.py), or ""."""
+    if plain := wordings.quick(text) or wordings.youtube_search(text):
+        return plain
+    if m := re.fullmatch(r"(?:i want |have )?(?:the |my )?(?:volume|sound) (?:at|to) (.+)", wordings.trimmed(text), re.I):
+        return f"set the volume to {m[1]}"
+    if (found := wordings.opens(text)) is None:
+        return ""
+    name, sure = found
+    name = _HEARD.get(name.lower(), name)
+    known = plain_name(name)
+    if known in _COMMON_APPS and (sure or known not in _ALSO_A_THING):
+        return f"open {name}"
+    if known_site(name):
+        return f"open {name}"
+    return f"open {name}" if sure and not re.match(r"open|start", wordings.trimmed(text), re.I) else ""
+
+
+_HURRIES = re.compile(r"(?:[\s,]{1,3}(?:real\s+quick|really\s+quick|real\s+fast|asap|right\s+now|yo|bro|bruh|dude|my\s+guy))+[\s.!?]*$", re.I)
 
 
 def match(
@@ -586,6 +662,24 @@ def match(
     """
     if not isinstance(text, str):
         return None
+    # "Exit fullscreen asap" quit an app of that name, "open Messages real quick" opened one (22 December).
+    if len(said := text.strip()) <= 200 and (m := _HURRIES.search(said)) and len(said[: m.start()].split()) > 1 and not types_this(text):
+        text = said[: m.start()]
+    # "open notes now" looked for an app "notes now"; written "Apocalypse Now", it is a name
+    if (m := re.match(r"^(\W*(?:\w+[\s,]+){0,3}?(?:open|launch|start|quit|switch to|go to|pull up|bring up)\s+(?:up\s+)?\w[\w .'-]{1,40}?)\s+now[.!]*$", said)) and not types_this(text):
+        text = m[1]
+    if found := _match(text, last_scroll, now, platform, app):
+        return found
+    # In words that these rules do not know (22 December). They come first: what they read stays as it was.
+    if types_this(text) or len(text) > wordings.MAX_CHARS or "\n" in text.strip():
+        return None
+    for plain in (_in_known_words(text), wordings.trimmed(text)):  # the second: "... right now", "excuse me, ..."
+        if plain and plain != text and (found := _match(plain, last_scroll, now, platform, app)) and found.kind != "type":
+            return found
+    return None
+
+
+def _match(text, last_scroll, now, platform, app) -> Intent | None:
     said = _POLITE.sub("", text.strip())
     if exact := _EXACTLY.match(said):
         # One line: a line break would press Return.
@@ -610,6 +704,11 @@ def match(
             return Intent("open", text=m["name"])  # "go back to Notes", "switch to Messages"
     if "google" in request.lower() and (m := _ON_GOOGLE.fullmatch(request)) and not _more_than_a_name(m["name"]):
         return Intent("open", text=website(m["name"]) or google_search(m["name"]))
+    if (
+        (m := _GOOGLES.fullmatch(request)) and len(m["name"]) <= 120 and plain_name(m["name"].split()[0]) not in _GOOGLES_OWN
+        and not re.search(r"\b(?:and|then) (?:then )?(?:tell|open|click|find|give|show|write|send|copy|make|summarize|read|go|save|put|pick|type)\b|\btell me\b|\b(?:on|in) (?:you ?tube|reddit|amazon|wikipedia|spotify|twitter|x|instagram|tiktok|ebay|github|google (?:maps|images|scholar|docs|drive))$", m["name"], re.I)
+    ):  # fmt: skip
+        return Intent("open", text=google_search(m["name"]))
     if match_open := re.fullmatch(r"open\s+(.+)", request, re.I):
         rest = match_open[1]
         quoted = _quoted(rest)
@@ -620,6 +719,8 @@ def match(
     if not s:
         return None
     low = s.lower()
+    if resolve_platform(platform) == "macos" and (volume := volume_asked(low)):
+        return Intent("volume", text=volume)
     # Split the verb on any whitespace run, not just a literal space: pasted
     # or dictated text may carry a tab or nonbreaking space after the verb
     # ("press\tcmd+t"), which must not send the command to the model (#422).
@@ -633,6 +734,10 @@ def match(
     if not any(q in s for q in "\"'“”‘«»"):
         m = _SHORTCUT.match(low.lstrip("¡¿").strip())
         if m and m.lastgroup:
+            if m.lastgroup == "private_window" and re.search(r"firefox|librewolf|waterfox|floorp|zen", app or "", re.I):
+                return None  # another key there
+            if m.lastgroup in ("minimize", "hide") and resolve_platform(platform) != "macos":
+                return None  # no such key there
             if m.lastgroup in BROWSER_ONLY and not is_browser(app):
                 # Not here, and not as anything else either: "open the find
                 # bar" must not become `open "find bar"`.
@@ -642,10 +747,13 @@ def match(
         if m and m.lastgroup and (is_browser(app) or (app or "").lower() in _PLAYERS):
             return Intent("video", text=m.lastgroup)
         if is_browser(app) and (speed := video_speed(low)) is not None:
-            return Intent("video", text=f"speed {speed}")
+            return Intent("video", text=f"speed {speed:g}")
 
     if resolve_platform(platform) == "macos" and (new := _new_item(s, app)):
         return new
+
+    if (closing := wordings.closes(text)) and resolve_platform(platform) == "macos" and plain_name(closing) in _COMMON_APPS:
+        return Intent("quit", text=app_name(closing), guessed=True)  # its window, perhaps: so it asks first
 
     guessed = False
     if m := _SAYS_QUIT.match(s):
@@ -681,6 +789,8 @@ def match(
         name = re.sub(r"^(the|my)\s+", "", rest, flags=re.I).strip()
         name = re.sub(r"\s(app|application)$", "", name, flags=re.I).strip()
         name = re.sub(r"\sfolder$", "", name, flags=re.I).strip()
+        if plain_name(name).removesuffix("browser") in _COMMON_APPS:
+            name = re.sub(r"\s+browser$", "", name, flags=re.I)  # "Safari browser"; Brave Browser is a name
         if (
             not name
             or len(name) > MAX_OPEN_CHARS
@@ -688,12 +798,15 @@ def match(
             or not _OPEN_NAME.match(name)
             or _ARTICLE.match(name)
             or _more_than_a_name(name)
+            or _ON_THE_PAGE.search(name) and plain_name(name) != "messages"  # the app
             or _NEW_THINGS.search(name)  # "open two new notes" names no app
             or name.lower() in {"tab", "window", "it", "this", "that", "up", "a new tab", "new tab"}
         ):
             return None
         return Intent("open", text=app_name(name))
 
+    if low in ("scroll to the top", "scroll to the bottom"):
+        return Intent("scroll", dy=TO_THE_END if low.endswith("bottom") else -TO_THE_END)
     m = _SCROLL.match(low)
     if m:
         sign = 1 if m.group(1) == "down" else -1

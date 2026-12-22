@@ -87,6 +87,12 @@ _SITES = {
 }
 
 
+def known_site(name: str) -> bool:
+    """A name on the list above, or one written as an address."""
+    key = re.sub(r"^(?:the|my)\s+", "", " ".join(name.lower().split()))
+    return key in _SITES or re.fullmatch(r"[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|org|net|edu|gov|io|tv|ai|dev|app)", key) is not None
+
+
 def website(name: str) -> str | None:
     """The address for a site's name ("YouTube", "youtube.com", "the Reddit website"), or None."""
     name = " ".join(name.split())

@@ -336,6 +336,7 @@
         "ancestor": {"type": "string", "description": "For an element with no name: its nearest named ancestor (not a window)."},
         "dialog": {"type": "string", "description": "The title and text of the sheet, dialog or alert the element sits in."},
         "layer": {"type": "string", "enum": ["menu", "popover", "sheet", "dialog"], "description": "The open menu, popover, sheet or dialog the element sits in, on top of the app. Listed first."},
+        "url": {"type": "string", "description": "Of a link: the http(s) address it leads to."},
         "selected": {"type": "boolean", "description": "true: the element is the selected row, cell or tab, or sits in it."},
         "x": {"type": "integer"}, "y": {"type": "integer"}, "w": {"type": "integer"}, "h": {"type": "integer"}
       },
@@ -351,7 +352,8 @@
         "windows": {"type": "array", "items": {"$ref": "#/$defs/Rect"}},
         "frame": {"$ref": "#/$defs/Size"},
         "text": {"type": "array", "items": {"type": "string"}, "description": "Only for a query with text: the static texts of the window in reading order, also those scrolled away. Never from a password field."},
-        "buttons": {"type": "array", "items": {"type": "string"}, "description": "Only for a query with text: the names of its buttons."}
+        "buttons": {"type": "array", "items": {"type": "string"}, "description": "Only for a query with text: the names of its buttons."},
+        "url": {"type": "string", "description": "Only for a query with page: the http(s) address of the page in the front window, without a user name or password in it."}
       },
       "examples": [{"query_id": "ax_1", "app": "FixtureApp", "elements": [{"role": "button", "title": "Search", "x": 700, "y": 130, "w": 68, "h": 28}], "frame": [1280, 800]}]
     },
@@ -539,7 +541,7 @@
       "x-events": ["ax.query"], "x-direction": "brain-to-client", "x-swift": "AXQuery",
       "description": "Only sent to clients whose session.create capabilities include ax.query. The answer holds only the bound target app's elements, or the frontmost app's in a session without a target.",
       "type": "object", "required": ["query_id"], "additionalProperties": false,
-      "properties": {"query_id": {"type": "string"}, "app": {"type": ["string", "null"]}, "text": {"type": "boolean", "description": "true: the answer holds all text of the window (text, buttons) and no elements."}},
+      "properties": {"query_id": {"type": "string"}, "app": {"type": ["string", "null"]}, "text": {"type": "boolean", "description": "true: the answer holds all text of the window (text, buttons) and no elements."}, "page": {"type": "boolean", "description": "true: the answer holds only url, the address of the page in the front window."}},
       "examples": [{"query_id": "ax_1"}]
     }
   }

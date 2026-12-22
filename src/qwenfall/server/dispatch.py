@@ -2,16 +2,19 @@
 
 import base64
 import math
+import re
 import sys
 import uuid
-import re
 from contextlib import suppress
 from io import BytesIO
 
 from PIL import Image
+
 from .. import draw
+from ..act.executor import ExecResult, Executor
+from ..act.keys import normalize_key
 from ..act.quartz import DryRunBackend
-from ..act.executor import Executor, ExecResult
+from ..brain.ahead import same_page
 from ..brain.loop import CLICKS, STOPPED_BEFORE_SEND, Brain, same_app
 from ..clock import ActionTiming
 from ..commands import (
@@ -27,8 +30,6 @@ from ..commands import (
     quote,
 )
 from ..elements import _clean_text
-from ..act.keys import normalize_key
-from ..brain.ahead import same_page
 from ..instant import InstantError, is_browser
 from ..platforms import resolve_platform
 from ..safety.gate import MODIFIER_KEYS, SafetyGate, Verdict, _unside

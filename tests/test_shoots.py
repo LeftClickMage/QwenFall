@@ -11,7 +11,8 @@ from datetime import datetime, timedelta
 import pytest
 
 from qwenfall import cards, files
-from qwenfall.files import Files, FilesError, about_a_card, about_files, file_request, plain_request
+from qwenfall.filejobs import read_jobs
+from qwenfall.files import Files, FilesError, about_a_card, about_files, file_request
 from brain_host import as_brain_host
 from test_background_recovery import client, planner, send, until
 
@@ -332,31 +333,31 @@ def test_not_about_files(text):
         ("all the clips on the sd card should go into media", "copy all the clips from the SD card to media", "copy"),
         (
             "the essay in downloads really belongs in homework",
-            "move the essay from Downloads to the homework folder",
+            "move the essay from Downloads to Homework",
             "move",
         ),
         (
             "all the clips on the sd card should go into media",
-            "copy all the clips from the SD card to Documents/Secret",
+            "copy all the clips from the SD card to Documents > Secret",
             None,
         ),
         (
             "the essay in downloads really belongs in homework",
-            "move everything from Documents to the homework folder",
+            "move everything from Documents to Homework",
             None,
         ),
         ("the essay in downloads really belongs in homework", "delete the essay", None),
         (
             "put the sd card videos with the camping rest ones",
-            "copy all the videos from the SD card into a new folder called Camping in Documents",
-            None,
+            "copy all the videos from the SD card to Documents > Camping",
+            "copy",  # to Camping, wherever that is: nobody said Documents, so nothing is made there
         ),
         ("the last 3 clips on the sd card belong in media", "copy all the clips from the SD card to media", None),
         ("the essay in downloads really belongs in homework", "none", None),
     ],
 )
 def test_only_the_user_s_own_words(text, command, do_):
-    steps = plain_request(text, command)
+    steps = read_jobs(text, command)
     assert (steps and steps[0].do) == do_
 
 
@@ -419,23 +420,23 @@ def test_no_clicking_around_for_a_card(monkeypatch, home, card):
     [
         (
             "all the clips on the sd card should go into media",
-            "copy all the clips from the SD card into a new folder called media",
+            "copy all the clips from the SD card to media",
             MEDIA,
         ),
         (
             "everything on the memory card has to go to the camping rest folder",
-            "copy all the files from the SD card into a new folder called camping rest",
+            "copy all the files from the SD card to camping rest",
             f"{MEDIA}/Camping Rest",
         ),
         (
             "the clips on the sd card need their own folder named Beach in documents",
-            "copy all the clips from the SD card into a new folder called Beach in Documents",
+            "copy all the clips from the SD card to Documents > Beach",
             "Documents/Beach",
         ),
     ],
 )
 def test_a_new_folder_only_when_one_was_asked_for(home, card, text, command, where):
-    _, went, _ = do(home, text, steps=plain_request(text, command))
+    _, went, _ = do(home, text, steps=read_jobs(text, command))
     assert went == {where}
 
 
@@ -448,7 +449,7 @@ def test_the_card(home, card):
 def test_the_day_is_put_back(home, card):
     text = "the footage from today needs to be in media"
     _, went, copied = do(
-        home, text, steps=plain_request(text, "move all the videos from the SD card into a new folder called media")
+        home, text, steps=read_jobs(text, "move all the videos from the SD card to media")
     )
     assert went == {MEDIA} and copied == 4
 

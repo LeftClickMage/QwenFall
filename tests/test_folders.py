@@ -11,7 +11,8 @@ import time
 import pytest
 
 from qwenfall import files, folders
-from qwenfall.files import Files, FilesError, about_files, file_request, plain_prompt, plain_request
+from qwenfall.filejobs import read_jobs
+from qwenfall.files import Files, FilesError, about_files, file_request
 from brain_host import as_brain_host
 from test_background_recovery import client, send
 
@@ -451,17 +452,17 @@ def test_limits():
     [
         (
             "for school I'd love a Classes folder in documents split up into Math and Art",
-            "make a folder called Classes in Documents with folders called Math and Art",
+            "make Documents > Classes > Math, Art",
             True,
         ),
         (
             "media needs a new folder Archive",
-            "make a folder called Archive in Documents",
+            "make Documents > Archive",
             False,
         ),  # Documents was not said
         (
             "wrap the test video files folder in a new folder named Batch 1 in media",
-            "make a folder called Batch 1 in Media with folders called test video files",
+            "make Media > Batch 1 > test video files",
             False,
         ),
         (
@@ -473,12 +474,7 @@ def test_limits():
 )
 def test_the_models_wording_of_nested_folders(text, command, reads):
     assert about_files(text)
-    assert (plain_request(text, command, "Safari") is not None) == reads
-
-
-def test_a_card_is_only_spoken_of_when_one_was_said():
-    assert "SD card" not in plain_prompt("the stuff in test video files belongs in media")
-    assert "copy WHAT from the SD card" in plain_prompt("the clips on my sd card belong in media")
+    assert (read_jobs(text, command) is not None) == reads
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="Finder is on the Mac only")

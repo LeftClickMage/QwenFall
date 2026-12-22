@@ -267,6 +267,8 @@ public struct AXQuery: Codable, Equatable, Sendable {
     public var app: String?
     /// true: all text of the window instead of its elements.
     public var text: Bool?
+    /// true: only the address of the page in the front window.
+    public var page: Bool?
 }
 
 /// One actionable element, frame in screenshot pixels of the latest frame.
@@ -295,11 +297,14 @@ public struct AXElementInfo: Codable, Equatable, Sendable {
     public var layer: String?
     /// true when it is the selected row, cell or tab, or sits in it (omitted otherwise).
     public var selected: Bool?
+    /// Of a link: where it leads (http and https only).
+    public var url: String?
     public init(role: String, title: String? = nil, label: String? = nil, placeholder: String? = nil, id: String? = nil, value: String? = nil,
                 x: Int, y: Int, w: Int, h: Int, n: Int? = nil, enabled: Bool? = nil,
                 help: String? = nil, ancestor: String? = nil, dialog: String? = nil, layer: String? = nil,
-                selected: Bool? = nil) {
+                selected: Bool? = nil, url: String? = nil) {
         self.n = n
+        self.url = url
         self.selected = selected
         self.layer = layer
         self.enabled = enabled
@@ -331,9 +336,12 @@ public struct AXResult: Codable, Equatable, Sendable {
     public var text: [String]?
     /// The same for the names of the buttons.
     public var buttons: [String]?
+    /// For a query with `page`: the address of the page in the front window.
+    public var url: String?
     public init(queryID: String, app: String?, elements: [AXElementInfo], windows: [[Int]]? = nil, frame: [Int]? = nil,
-                text: [String]? = nil, buttons: [String]? = nil) {
+                text: [String]? = nil, buttons: [String]? = nil, url: String? = nil) {
         self.text = text
+        self.url = url
         self.buttons = buttons
         query_id = queryID
         self.app = app
@@ -737,7 +745,7 @@ public struct ErrorEvent: Codable, Equatable, Sendable {
 }
 
 public enum QwenFall {
-    public static let version = "0.0.1"
+    public static let version = "0.1.0"
     public static let clientName = "QwenFall.app/\(version)"
     /// Value put in kCGEventSourceUserData on every event QwenFall posts, so the
     /// listen-only tap can tell agent input from user input. Same as the Python core.

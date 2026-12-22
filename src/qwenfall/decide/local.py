@@ -7,8 +7,8 @@ gate when a remote decider times out.
 from __future__ import annotations
 
 import re
-import unicodedata
 import time
+import unicodedata
 from typing import Sequence
 
 from ..own_name import OWN_NAME

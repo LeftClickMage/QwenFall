@@ -15,6 +15,15 @@ import Testing
         #expect(AXSearch.windowRects(of: AXSearch.app(target: missing), mapping: m).isEmpty)
     }
 
+    @Test func onlyWebAddressesAreReadAndWithoutAPassword() throws {
+        func read(_ s: String) throws -> String? { AXNode.webAddress(try #require(URL(string: s))) }
+        #expect(try read("https://www.youtube.com/@IShowSpeed") == "https://www.youtube.com/@IShowSpeed")
+        #expect(try read("https://me:secret@example.com/a?b=1") == "https://example.com/a?b=1")
+        #expect(try read("file:///tmp/a.html") == nil && read("javascript:void(0)") == nil && read("about:blank") == nil)
+        #expect(try read("https://example.com/" + String(repeating: "a", count: 3000)) == nil)
+        #expect(AXSearch.page(of: nil) == nil)
+    }
+
     @Test func boundTargetThatExitedReadsNoApp() throws {
         let p = Process()
         p.executableURL = URL(fileURLWithPath: "/bin/sleep")
@@ -45,6 +54,12 @@ import Testing
         #expect(ClientSession.reportedFrontmost(name: "Mail", pid: 10, hasTarget: true, targetPID: nil) == nil)
         #expect(ClientSession.reportedFrontmost(name: "FixtureApp", pid: 20, hasTarget: true, targetPID: 20) == "FixtureApp")
         #expect(ClientSession.reportedFrontmost(name: "Mail", pid: 10, hasTarget: false, targetPID: nil) == "Mail")
+    }
+
+    @Test func boxesOfAFormAreListedWithoutAName() {
+        #expect(AXSearch.roles.contains("AXIncrementor"))
+        #expect(AXSearch.listsNameless("AXTextField") && AXSearch.listsNameless("AXIncrementor") && AXSearch.listsNameless("AXComboBox"))
+        #expect(!AXSearch.listsNameless("AXButton") && !AXSearch.listsNameless("AXImage"))
     }
 
     @Test func secureFieldsAreNeverListed() {

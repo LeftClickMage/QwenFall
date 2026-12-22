@@ -1,0 +1,425 @@
+{"plain": "open Spotify", "said": "open Spotify"}
+{"plain": "quit Safari", "said": "quit Safari"}
+{"plain": "close this tab", "said": "close this tab"}
+{"plain": "open a new tab", "said": "open a new tab"}
+{"plain": "go back to the page before", "said": "go back one page"}
+{"plain": "go back to the page before", "said": "return to the previous page"}
+{"plain": "go back to the page before", "said": "hit the back button"}
+{"plain": "go back to the page before", "said": "go back to the last page"}
+{"plain": "go back to the page before", "said": "can you go back to the page before?"}
+{"plain": "switch to the Notes app", "said": "open Notes"}
+{"plain": "switch to the Notes app", "said": "jump into the Notes app"}
+{"plain": "switch to the Notes app", "said": "get me into my Notes"}
+{"plain": "switch to the Notes app", "said": "switch over to Notes"}
+{"plain": "switch to the Notes app", "said": "hey, open up the Notes app"}
+{"plain": "open github.com", "said": "open github.com"}
+{"plain": "open github.com", "said": "go to github.com"}
+{"plain": "open github.com", "said": "hit up github.com"}
+{"plain": "open github.com", "said": "launch github.com"}
+{"plain": "open github.com", "said": "can you open github.com for me?"}
+{"plain": "search Google for the weather in Chicago", "said": "Google the weather in Chicago"}
+{"plain": "search Google for the weather in Chicago", "said": "yo, search Google for the weather in Chicago"}
+{"plain": "search YouTube for how to solder", "said": "search YouTube for how to solder"}
+{"plain": "pause the video", "said": "pause the video"}
+{"plain": "mute the sound", "said": "mute the sound"}
+{"plain": "set the volume to half", "said": "set the volume to half"}
+{"plain": "turn on the captions", "said": "turn on the captions"}
+{"plain": "turn off the captions", "said": "turn off the captions"}
+{"plain": "make the video fullscreen", "said": "make the video fullscreen"}
+{"plain": "skip ahead 30 seconds", "said": "skip 30 seconds"}
+{"plain": "skip ahead 30 seconds", "said": "fast forward 30 seconds"}
+{"plain": "skip ahead 30 seconds", "said": "jump ahead 30 seconds"}
+{"plain": "skip ahead 30 seconds", "said": "can you skip 30 seconds ahead"}
+{"plain": "skip ahead 30 seconds", "said": "skip 30 seconds please"}
+{"plain": "play the video at double speed", "said": "play this at 2x speed"}
+{"plain": "play the video at double speed", "said": "double the playback speed"}
+{"plain": "play the video at double speed", "said": "speed up the video by double"}
+{"plain": "play the video at double speed", "said": "set video speed to double"}
+{"plain": "play the video at double speed", "said": "make the video play at double speed"}
+{"plain": "scroll down", "said": "scroll down"}
+{"plain": "scroll down", "said": "move down the page"}
+{"plain": "scroll down", "said": "scroll down for me"}
+{"plain": "scroll down", "said": "can you scroll down"}
+{"plain": "scroll to the top of the page", "said": "scroll to the top of the page"}
+{"plain": "reload the page", "said": "reload the page"}
+{"plain": "copy this", "said": "copy this"}
+{"plain": "paste", "said": "paste"}
+{"plain": "undo that", "said": "undo that"}
+{"plain": "zoom in", "said": "zoom in"}
+{"plain": "minimize this window", "said": "minimize this window"}
+{"plain": "go to this YouTuber's channel", "said": "go to this YouTuber's channel"}
+{"plain": "find this YouTuber's most viewed video", "said": "find this YouTuber's most viewed video"}
+{"plain": "ask the video what the main point is", "said": "ask the video what the main point is"}
+{"plain": "open System Settings", "said": "open System Settings"}
+{"plain": "go to the next video", "said": "go to the next video"}
+{"plain": "open the first result", "said": "open the first result"}
+{"plain": "open Spotify", "said": "um, open Spotify"}
+{"plain": "open Spotify", "said": "like, open Spotify"}
+{"plain": "open Spotify", "said": "open... uh, Spotify"}
+{"plain": "open Spotify", "said": "open Spotify, um..."}
+{"plain": "open Spotify", "said": "like, open Spotify... please"}
+{"plain": "go back to the page before", "said": "um, go back to the page before"}
+{"plain": "go back to the page before", "said": "like, go back to the page before"}
+{"plain": "go back to the page before", "said": "go back to the... the page before"}
+{"plain": "go back to the page before", "said": "uh, go back to the page before"}
+{"plain": "go back to the page before", "said": "go back to the page... the page before"}
+{"plain": "switch to the Notes app", "said": "um, switch to the Notes app"}
+{"plain": "switch to the Notes app", "said": "like, switch to the Notes app"}
+{"plain": "switch to the Notes app", "said": "switch to the... the Notes app"}
+{"plain": "switch to the Notes app", "said": "uh, switch to the Notes app"}
+{"plain": "switch to the Notes app", "said": "switch to the... Notes app"}
+{"plain": "open github.com", "said": "um, open github dot com"}
+{"plain": "open github.com", "said": "like, open github dot com"}
+{"plain": "open github.com", "said": "open... uh, github dot com"}
+{"plain": "open github.com", "said": "open github dot com, um"}
+{"plain": "open github.com", "said": "open, like, github dot com"}
+{"plain": "search Google for the weather in Chicago", "said": "um, search Google for the weather in Chicago"}
+{"plain": "search Google for the weather in Chicago", "said": "like, search Google for the weather in Chicago"}
+{"plain": "search Google for the weather in Chicago", "said": "search Google for... uh, the weather in Chicago"}
+{"plain": "search Google for the weather in Chicago", "said": "search Google for the... the weather in Chicago"}
+{"plain": "search Google for the weather in Chicago", "said": "uh, search Google for the weather in Chicago"}
+{"plain": "search YouTube for how to solder", "said": "um, search YouTube for, like, how to solder"}
+{"plain": "search YouTube for how to solder", "said": "search YouTube for... uh, how to solder"}
+{"plain": "search YouTube for how to solder", "said": "like, search YouTube for how to, um, solder"}
+{"plain": "search YouTube for how to solder", "said": "uh, search YouTube for how to solder, please"}
+{"plain": "search YouTube for how to solder", "said": "um, YouTube search for, like, how to solder"}
+{"plain": "pause the video", "said": "uh, pause the, um, video"}
+{"plain": "pause the video", "said": "pause the video, like, um"}
+{"plain": "pause the video", "said": "um, pause the, uh, video"}
+{"plain": "pause the video", "said": "can you, like, pause the video"}
+{"plain": "pause the video", "said": "uh, pause the... video"}
+{"plain": "mute the sound", "said": "um, mute the, like, sound"}
+{"plain": "mute the sound", "said": "mute the, uh, sound"}
+{"plain": "mute the sound", "said": "uh, mute the sound"}
+{"plain": "mute the sound", "said": "like, mute the, um, sound"}
+{"plain": "mute the sound", "said": "um, mute the, uh, sound"}
+{"plain": "set the volume to half", "said": "um, set the volume to, like, half"}
+{"plain": "set the volume to half", "said": "set the volume to, um, half"}
+{"plain": "set the volume to half", "said": "like, set the volume to half, um"}
+{"plain": "set the volume to half", "said": "um, set the volume, like, to half"}
+{"plain": "set the volume to half", "said": "set the volume to... half, um"}
+{"plain": "turn on the captions", "said": "um, turn on the, like, captions"}
+{"plain": "turn on the captions", "said": "turn on the captions, um, like"}
+{"plain": "turn on the captions", "said": "like, turn on the, um, captions"}
+{"plain": "turn on the captions", "said": "um, turn on the, like, capshuns"}
+{"plain": "turn on the captions", "said": "turn on the, um, captions, like"}
+{"plain": "turn off the captions", "said": "um, turn off the, like, captions"}
+{"plain": "turn off the captions", "said": "turn off the captions, um, like"}
+{"plain": "turn off the captions", "said": "like, turn off the, um, captions"}
+{"plain": "turn off the captions", "said": "turn off the, like, capshuns, um"}
+{"plain": "make the video fullscreen", "said": "um, make the video, like, fullscreen"}
+{"plain": "make the video fullscreen", "said": "make the video, um, fullscreen, like"}
+{"plain": "make the video fullscreen", "said": "like, make the video, um, full screen"}
+{"plain": "make the video fullscreen", "said": "um, make the, like, video, um, fullscreen"}
+{"plain": "make the video fullscreen", "said": "make the, like, video fullscreen, um"}
+{"plain": "skip ahead 30 seconds", "said": "um, skip ahead, like, 30 seconds"}
+{"plain": "skip ahead 30 seconds", "said": "uh, skip... skip ahead 30 seconds"}
+{"plain": "skip ahead 30 seconds", "said": "skip ahead, um, thirty seconds"}
+{"plain": "skip ahead 30 seconds", "said": "like, skip ahead 30 seconds"}
+{"plain": "skip ahead 30 seconds", "said": "skip, uh, ahead 30 seconds"}
+{"plain": "play the video at double speed", "said": "play the video at, um, double speed"}
+{"plain": "play the video at double speed", "said": "like, play the video at, uh, double speed"}
+{"plain": "play the video at double speed", "said": "play the video at... double speed"}
+{"plain": "play the video at double speed", "said": "uh, play the video at, like, double speed"}
+{"plain": "play the video at double speed", "said": "play the video, um, at double speed"}
+{"plain": "scroll down", "said": "um, scroll, like, down"}
+{"plain": "scroll down", "said": "scroll down, uh, like"}
+{"plain": "scroll down", "said": "uh, scroll... scroll down"}
+{"plain": "scroll down", "said": "like, scroll down"}
+{"plain": "scroll down", "said": "um, scroll, uh, down"}
+{"plain": "scroll to the top of the page", "said": "um, scroll to the top of the page"}
+{"plain": "scroll to the top of the page", "said": "like, scroll to the top of the page"}
+{"plain": "scroll to the top of the page", "said": "scroll to the top of the page, um"}
+{"plain": "scroll to the top of the page", "said": "uh, scroll to the top of the page"}
+{"plain": "scroll to the top of the page", "said": "like, scroll to the top of the page..."}
+{"plain": "reload the page", "said": "um, reload the page"}
+{"plain": "reload the page", "said": "like, reload the page"}
+{"plain": "reload the page", "said": "reload the page, uh"}
+{"plain": "reload the page", "said": "uh, reload the page"}
+{"plain": "reload the page", "said": "like, reload the page..."}
+{"plain": "copy this", "said": "um, copy this"}
+{"plain": "copy this", "said": "like, copy this"}
+{"plain": "copy this", "said": "copy this, uh"}
+{"plain": "copy this", "said": "uh, copy this"}
+{"plain": "copy this", "said": "like, copy this..."}
+{"plain": "paste", "said": "um, paste"}
+{"plain": "paste", "said": "like, paste"}
+{"plain": "paste", "said": "paste, uh"}
+{"plain": "paste", "said": "uh, paste"}
+{"plain": "paste", "said": "like, paste..."}
+{"plain": "undo that", "said": "um, undo that"}
+{"plain": "undo that", "said": "uh, like, undo that"}
+{"plain": "undo that", "said": "undo... um, that"}
+{"plain": "undo that", "said": "like, undo that... uh"}
+{"plain": "undo that", "said": "uh, undo that, like"}
+{"plain": "zoom in", "said": "um, zoom in"}
+{"plain": "zoom in", "said": "like, zoom in... uh"}
+{"plain": "zoom in", "said": "uh, zoom, um, in"}
+{"plain": "zoom in", "said": "zoom in, like, uh"}
+{"plain": "zoom in", "said": "um, like, zoom in"}
+{"plain": "minimize this window", "said": "uh, minimize this... um, window"}
+{"plain": "minimize this window", "said": "like, minimize this, uh, window"}
+{"plain": "minimize this window", "said": "minimize, um, this window, like"}
+{"plain": "minimize this window", "said": "uh, minimize... like, this window"}
+{"plain": "minimize this window", "said": "minimize this, uh, window, um"}
+{"plain": "go to this YouTuber's channel", "said": "go to this... uh, YouTuber's channel"}
+{"plain": "go to this YouTuber's channel", "said": "like, go to this... um, YouTuber's channel"}
+{"plain": "go to this YouTuber's channel", "said": "uh, go to this... like... YouTuber's channel"}
+{"plain": "go to this YouTuber's channel", "said": "um, go to this... uh, YouTube channel"}
+{"plain": "go to this YouTuber's channel", "said": "go to this... like... YouTuber's channel"}
+{"plain": "find this YouTuber's most viewed video", "said": "um, find this YouTuber's, like, most viewed video"}
+{"plain": "find this YouTuber's most viewed video", "said": "uh, find this YouTuber's most viewed video... please"}
+{"plain": "find this YouTuber's most viewed video", "said": "like, find the most viewed video by this YouTuber"}
+{"plain": "find this YouTuber's most viewed video", "said": "um, find, uh, this YouTuber's most viewed video"}
+{"plain": "find this YouTuber's most viewed video", "said": "find this... this YouTuber's most viewed video, like"}
+{"plain": "ask the video what the main point is", "said": "um, ask the video, uh, what the main point is"}
+{"plain": "ask the video what the main point is", "said": "ask the video, like, what the main point is... um"}
+{"plain": "ask the video what the main point is", "said": "uh, ask the video what the, like, main point is"}
+{"plain": "ask the video what the main point is", "said": "what's the, um, main point of the video... ask it"}
+{"plain": "ask the video what the main point is", "said": "ask the video, uh, what the main point is... I think"}
+{"plain": "open System Settings", "said": "um, open System Settings"}
+{"plain": "open System Settings", "said": "like, open System Settings"}
+{"plain": "open System Settings", "said": "uh, open System Settings, please"}
+{"plain": "open System Settings", "said": "open, uh, System Settings"}
+{"plain": "open System Settings", "said": "like, open System Settings..."}
+{"plain": "go to the next video", "said": "uh, go to the next video"}
+{"plain": "go to the next video", "said": "like, go to the next video"}
+{"plain": "go to the next video", "said": "um, go to the next... video"}
+{"plain": "go to the next video", "said": "like, next video..."}
+{"plain": "open the first result", "said": "um, open the, uh, first result"}
+{"plain": "open the first result", "said": "open the, uh, first result"}
+{"plain": "open the first result", "said": "like, open the first, um, result"}
+{"plain": "open the first result", "said": "um, open, uh, the first result"}
+{"plain": "open Downloads", "said": "launch Downloads"}
+{"plain": "open Google Docs", "said": "launch Google Docs"}
+{"plain": "open Google Docs", "said": "get Google Docs open"}
+{"plain": "open Google Docs", "said": "start Google Docs"}
+{"plain": "open Google Docs", "said": "open up Google Docs"}
+{"plain": "open Google Docs", "said": "run Google Docs"}
+{"plain": "go to reddit.com", "said": "load reddit.com"}
+{"plain": "go to reddit.com", "said": "go to reddit.com"}
+{"plain": "go to reddit.com", "said": "visit reddit.com"}
+{"plain": "go to reddit.com", "said": "open reddit.com"}
+{"plain": "go to reddit.com", "said": "show reddit.com"}
+{"plain": "quit Spotify", "said": "exit Spotify"}
+{"plain": "quit Spotify", "said": "kill Spotify"}
+{"plain": "quit Spotify", "said": "shut down Spotify"}
+{"plain": "close Messages", "said": "exit Messages"}
+{"plain": "go to the next tab", "said": "switch to the next tab"}
+{"plain": "go to the next tab", "said": "move to the next tab"}
+{"plain": "go to the next tab", "said": "show the next tab"}
+{"plain": "go to the next tab", "said": "jump to the next tab"}
+{"plain": "go to the next tab", "said": "select the next tab"}
+{"plain": "go to the previous tab", "said": "move to the previous tab"}
+{"plain": "go to the previous tab", "said": "switch to the previous tab"}
+{"plain": "go to the previous tab", "said": "go back a tab"}
+{"plain": "go to the previous tab", "said": "head to the previous tab"}
+{"plain": "go to the previous tab", "said": "select the previous tab"}
+{"plain": "reopen the tab I just closed", "said": "reopen the tab I just closed"}
+{"plain": "go forward", "said": "go forward"}
+{"plain": "find on this page", "said": "find on this page"}
+{"plain": "select all", "said": "select all"}
+{"plain": "redo", "said": "redo"}
+{"plain": "turn the volume up", "said": "turn the volume up"}
+{"plain": "turn the volume down a little", "said": "turn the volume down a little"}
+{"plain": "volume 30 percent", "said": "volume 30 percent"}
+{"plain": "mute the computer", "said": "silence the computer"}
+{"plain": "mute the computer", "said": "turn off the sound"}
+{"plain": "mute the computer", "said": "mute the volume"}
+{"plain": "mute the computer", "said": "stop all sound"}
+{"plain": "skip the ad", "said": "jump past the ad"}
+{"plain": "skip the ad", "said": "skip this advertisement"}
+{"plain": "skip the ad", "said": "move past the ad"}
+{"plain": "skip the ad", "said": "get rid of the ad"}
+{"plain": "skip the ad", "said": "bypass the ad"}
+{"plain": "go back 10 seconds", "said": "rewind 10 seconds"}
+{"plain": "go back 10 seconds", "said": "go back 10 seconds"}
+{"plain": "go back 10 seconds", "said": "jump back 10 seconds"}
+{"plain": "go back 10 seconds", "said": "seek back 10 seconds"}
+{"plain": "skip to the middle of the video", "said": "jump to the middle of the video"}
+{"plain": "skip to the middle of the video", "said": "go to the middle of the video"}
+{"plain": "skip to the middle of the video", "said": "fast forward to the middle of the video"}
+{"plain": "skip to the middle of the video", "said": "seek to the middle of the video"}
+{"plain": "skip to the middle of the video", "said": "move to the middle of the video"}
+{"plain": "restart the video", "said": "play the video again"}
+{"plain": "restart the video", "said": "replay the video"}
+{"plain": "restart the video", "said": "start the video over"}
+{"plain": "restart the video", "said": "go back to the start of the video"}
+{"plain": "restart the video", "said": "run the video from the beginning"}
+{"plain": "play the video at normal speed", "said": "set video speed to normal"}
+{"plain": "play the video at normal speed", "said": "play the video at 1x speed"}
+{"plain": "play the video at normal speed", "said": "show the video at normal speed"}
+{"plain": "play the video at normal speed", "said": "run the video at regular speed"}
+{"plain": "slow the video down", "said": "make the video slower"}
+{"plain": "slow the video down", "said": "decrease the video speed"}
+{"plain": "slow the video down", "said": "reduce the video speed"}
+{"plain": "slow the video down", "said": "play the video more slowly"}
+{"plain": "turn on theater mode", "said": "enable theater mode"}
+{"plain": "turn on theater mode", "said": "start theater mode"}
+{"plain": "turn on theater mode", "said": "put this in theater mode"}
+{"plain": "turn on theater mode", "said": "activate theater mode"}
+{"plain": "turn on theater mode", "said": "switch to theater mode"}
+{"plain": "exit fullscreen", "said": "stop fullscreen"}
+{"plain": "scroll up", "said": "go up"}
+{"plain": "scroll up", "said": "move up"}
+{"plain": "scroll up", "said": "scroll upwards"}
+{"plain": "scroll to the bottom of the page", "said": "go to the bottom"}
+{"plain": "scroll to the bottom of the page", "said": "scroll down to the end"}
+{"plain": "scroll to the bottom of the page", "said": "jump to the bottom of the page"}
+{"plain": "scroll to the bottom of the page", "said": "head to the bottom"}
+{"plain": "scroll to the bottom of the page", "said": "move to the bottom of the page"}
+{"plain": "zoom out", "said": "zoom out"}
+{"plain": "make a new note", "said": "make a new note"}
+{"plain": "search YouTube for Sony FS7 tutorial", "said": "search YouTube for Sony FS7 tutorial"}
+{"plain": "search Google for electric field of a ring", "said": "search Google for electric field of a ring"}
+{"plain": "press enter", "said": "hit enter"}
+{"plain": "press enter", "said": "tap enter"}
+{"plain": "press enter", "said": "push enter"}
+{"plain": "press enter", "said": "click enter"}
+{"plain": "press escape", "said": "hit escape"}
+{"plain": "press escape", "said": "tap escape"}
+{"plain": "press escape", "said": "press the escape key"}
+{"plain": "press escape", "said": "click escape"}
+{"plain": "press escape", "said": "use escape"}
+{"plain": "play the newest video on this channel", "said": "play the latest video on this channel"}
+{"plain": "play the newest video on this channel", "said": "start the most recent video on this channel"}
+{"plain": "play the newest video on this channel", "said": "run the newest video on this channel"}
+{"plain": "play the newest video on this channel", "said": "watch the newest video on this channel"}
+{"plain": "find a video on this channel from two weeks ago", "said": "locate a video on this channel from two weeks ago"}
+{"plain": "find a video on this channel from two weeks ago", "said": "search for a video on this channel from two weeks ago"}
+{"plain": "find a video on this channel from two weeks ago", "said": "look for a video on this channel from two weeks ago"}
+{"plain": "find a video on this channel from two weeks ago", "said": "get a video on this channel from two weeks ago"}
+{"plain": "find a video on this channel from two weeks ago", "said": "show a video on this channel from two weeks ago"}
+{"plain": "open the third video", "said": "play the third video"}
+{"plain": "open the third video", "said": "start the third video"}
+{"plain": "open the third video", "said": "launch the third video"}
+{"plain": "open the third video", "said": "show the third video"}
+{"plain": "open the third video", "said": "run the third video"}
+{"plain": "go to the homepage of this channel", "said": "show this channel homepage"}
+{"plain": "go to the homepage of this channel", "said": "take me to this channel's homepage"}
+{"plain": "go to the homepage of this channel", "said": "visit this channel's homepage"}
+{"plain": "go to the homepage of this channel", "said": "head to this channel's homepage"}
+{"plain": "minimize the window", "said": "hide the window"}
+{"plain": "open Finder", "said": "bring up Finder"}
+{"plain": "open Finder", "said": "show Finder"}
+{"plain": "open Finder", "said": "pull up Finder"}
+{"plain": "open Finder", "said": "get Finder open"}
+{"plain": "open Finder", "said": "launch Finder"}
+{"plain": "open Google Docs", "said": "yo open Google Docs"}
+{"plain": "open Google Docs", "said": "yo hit up Google Docs"}
+{"plain": "open Google Docs", "said": "yo pull up Google Docs"}
+{"plain": "go to reddit.com", "said": "yo go to reddit.com"}
+{"plain": "go to reddit.com", "said": "hit up reddit.com"}
+{"plain": "go to reddit.com", "said": "yo pull up reddit.com"}
+{"plain": "quit Spotify", "said": "yo kill Spotify"}
+{"plain": "quit Spotify", "said": "shut Spotify down"}
+{"plain": "close Messages", "said": "close out Messages"}
+{"plain": "close Messages", "said": "shut Messages"}
+{"plain": "go to the next tab", "said": "next tab"}
+{"plain": "go to the next tab", "said": "hit the next tab"}
+{"plain": "go to the next tab", "said": "jump to next tab"}
+{"plain": "go to the next tab", "said": "go next tab"}
+{"plain": "go to the next tab", "said": "next tab yo"}
+{"plain": "go to the previous tab", "said": "prev tab"}
+{"plain": "go to the previous tab", "said": "hit the previous tab"}
+{"plain": "go to the previous tab", "said": "last tab"}
+{"plain": "go to the previous tab", "said": "go to prev tab"}
+{"plain": "reopen the tab I just closed", "said": "yo reopen that tab i just closed"}
+{"plain": "reopen the tab I just closed", "said": "bring back the tab i just closed real quick"}
+{"plain": "reopen the tab I just closed", "said": "reopen that tab i just closed asap"}
+{"plain": "go forward", "said": "yo go forward"}
+{"plain": "go forward", "said": "yo go forward real quick"}
+{"plain": "find on this page", "said": "yo find on this page"}
+{"plain": "find on this page", "said": "search this page real quick"}
+{"plain": "find on this page", "said": "yo find something on this page"}
+{"plain": "find on this page", "said": "search on this page asap"}
+{"plain": "select all", "said": "yo select all"}
+{"plain": "select all", "said": "select everything real quick"}
+{"plain": "select all", "said": "yo select all right now"}
+{"plain": "turn the volume up", "said": "crank the volume"}
+{"plain": "turn the volume up", "said": "volume up"}
+{"plain": "turn the volume up", "said": "make it louder"}
+{"plain": "turn the volume up", "said": "bump the volume"}
+{"plain": "turn the volume down a little", "said": "lower the volume a bit"}
+{"plain": "turn the volume down a little", "said": "volume down a tad"}
+{"plain": "volume 30 percent", "said": "set volume to 30 percent"}
+{"plain": "volume 30 percent", "said": "volume 30"}
+{"plain": "volume 30 percent", "said": "make volume 30 percent"}
+{"plain": "mute the computer", "said": "mute the computer"}
+{"plain": "unmute", "said": "unmute"}
+{"plain": "skip the ad", "said": "skip the ad"}
+{"plain": "skip to the middle of the video", "said": "yo skip to the middle"}
+{"plain": "skip to the middle of the video", "said": "fast forward to the middle"}
+{"plain": "skip to the middle of the video", "said": "skip to the middle real quick"}
+{"plain": "restart the video", "said": "yo restart the vid"}
+{"plain": "restart the video", "said": "play this from the start again"}
+{"plain": "restart the video", "said": "rewind and play it again"}
+{"plain": "restart the video", "said": "yo hit replay"}
+{"plain": "play the video at normal speed", "said": "play this at regular speed"}
+{"plain": "play the video at normal speed", "said": "yo set speed to normal"}
+{"plain": "play the video at normal speed", "said": "play this at 1x"}
+{"plain": "play the video at normal speed", "said": "run this at regular pace"}
+{"plain": "slow the video down", "said": "yo slow this vid down"}
+{"plain": "slow the video down", "said": "slow the playback down"}
+{"plain": "slow the video down", "said": "yo drop the speed on this"}
+{"plain": "slow the video down", "said": "make it play slower"}
+{"plain": "turn on theater mode", "said": "yo hit theater mode"}
+{"plain": "turn on theater mode", "said": "put it in theater mode real quick"}
+{"plain": "turn on theater mode", "said": "yo theater mode on"}
+{"plain": "turn on theater mode", "said": "toss it into theater mode"}
+{"plain": "turn on theater mode", "said": "yo theater mode now"}
+{"plain": "exit fullscreen", "said": "get out of fullscreen"}
+{"plain": "exit fullscreen", "said": "yo kill fullscreen"}
+{"plain": "exit fullscreen", "said": "exit fullscreen asap"}
+{"plain": "exit fullscreen", "said": "yo ditch fullscreen"}
+{"plain": "exit fullscreen", "said": "yo pop out of fullscreen"}
+{"plain": "scroll up", "said": "yo scroll up"}
+{"plain": "scroll up", "said": "scroll up real quick"}
+{"plain": "scroll up", "said": "yo go up"}
+{"plain": "scroll up", "said": "yo scroll up fast"}
+{"plain": "scroll to the bottom of the page", "said": "yo scroll to the bottom"}
+{"plain": "scroll to the bottom of the page", "said": "get to the bottom of the page"}
+{"plain": "scroll to the bottom of the page", "said": "yo scroll down to the bottom"}
+{"plain": "scroll to the bottom of the page", "said": "hit the bottom of the page"}
+{"plain": "scroll to the bottom of the page", "said": "yo bottom of the page ASAP"}
+{"plain": "zoom out", "said": "yo zoom out"}
+{"plain": "zoom out", "said": "zoom out real quick"}
+{"plain": "zoom out", "said": "yo, zoom out"}
+{"plain": "zoom out", "said": "zoom out, dude"}
+{"plain": "make a new note", "said": "yo, make a new note"}
+{"plain": "make a new note", "said": "make a new note, quick"}
+{"plain": "make a new note", "said": "yo, start a new note"}
+{"plain": "search YouTube for Sony FS7 tutorial", "said": "yo, search YouTube for Sony FS7 tutorial"}
+{"plain": "search YouTube for Sony FS7 tutorial", "said": "search YouTube for Sony FS7 tutorial, yo"}
+{"plain": "search YouTube for Sony FS7 tutorial", "said": "yo, find a Sony FS7 tutorial on YouTube"}
+{"plain": "search YouTube for Sony FS7 tutorial", "said": "search Sony FS7 tutorial on YouTube, quick"}
+{"plain": "search Google for electric field of a ring", "said": "yo, search Google for electric field of a ring"}
+{"plain": "search Google for electric field of a ring", "said": "search Google for electric field of a ring, yo"}
+{"plain": "search Google for electric field of a ring", "said": "yo, find electric field of a ring on Google"}
+{"plain": "search Google for electric field of a ring", "said": "search electric field of a ring on Google, quick"}
+{"plain": "press enter", "said": "press enter real quick"}
+{"plain": "press enter", "said": "just hit enter"}
+{"plain": "press enter", "said": "hit enter now"}
+{"plain": "press escape", "said": "press escape"}
+{"plain": "play the newest video on this channel", "said": "play the newest video on this channel"}
+{"plain": "play the newest video on this channel", "said": "yo play the latest video on this channel"}
+{"plain": "play the newest video on this channel", "said": "newest video on this channel, play it"}
+{"plain": "play the newest video on this channel", "said": "play this channel's newest video"}
+{"plain": "find a video on this channel from two weeks ago", "said": "find a video on this channel from two weeks ago"}
+{"plain": "find a video on this channel from two weeks ago", "said": "yo find a video on this channel from two weeks ago"}
+{"plain": "find a video on this channel from two weeks ago", "said": "find that video on this channel from two weeks ago"}
+{"plain": "find a video on this channel from two weeks ago", "said": "find a video on this channel from two weeks ago fast"}
+{"plain": "open the third video", "said": "yo open the third video"}
+{"plain": "open the third video", "said": "play that third video"}
+{"plain": "go to the homepage of this channel", "said": "yo take me to this channel's homepage"}
+{"plain": "go to the homepage of this channel", "said": "go to this channel's home page"}
+{"plain": "minimize the window", "said": "yo minimize the window"}
+{"plain": "minimize the window", "said": "hide this window real quick"}
+{"plain": "minimize the window", "said": "minimize this window, dude"}
+{"plain": "minimize the window", "said": "shrink this window down"}
+{"plain": "minimize the window", "said": "get this window out of the way"}
+{"plain": "open Finder", "said": "yo open Finder"}
+{"plain": "open Finder", "said": "hit up Finder"}
+{"plain": "open Finder", "said": "yo, get Finder open"}
+{"plain": "open Finder", "said": "get me into Finder"}
+{"plain": "open Finder", "said": "open Finder, quick"}

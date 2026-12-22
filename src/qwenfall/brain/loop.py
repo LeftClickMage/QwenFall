@@ -14,14 +14,15 @@ import re
 import sys
 import time
 from dataclasses import dataclass, field, replace
-from typing import Awaitable, Callable, TextIO, Protocol
+from typing import Awaitable, Callable, Protocol, TextIO
 from urllib.parse import urlsplit
 
+from .. import details, draw
 from ..act.events import HeldState, OSEvent
 from ..act.executor import ExecResult
 from ..act.mapping import Mapping
+from ..capture.ring import shows_after
 from ..clock import ActionTiming, SessionClock
-from .. import draw
 from ..commands import (
     ELEMENT_VERBS,
     GUIDE_VERBS,
@@ -30,37 +31,32 @@ from ..commands import (
     MAX_STROKES_PER_TURN,
     MUTATING,
     NORM1000,
-    points_as_json,
     Command,
     LineParser,
     Rejected,
     coordinate_space,
-    element_name,
     element_describe,
+    element_name,
     format_command,
     parse_line,
     plain_answer,
+    points_as_json,
     quote,
     words_as_answer,
 )
 from ..decide import base as dq
 from ..decide.base import Decider
+from ..instant import is_browser
 from ..open_links import instant_link
+from ..platforms import resolve_platform
 from ..providers.base import Message, Provider
 from ..redact import error_text
 from ..safety.gate import AX_FOCUS_FAILED, FOCUS_KEYS, MODIFIER_KEYS, SafetyGate, Verdict, leaves_field_at
 from ..safety.killswitch import KillSwitch
+from ..skips import skip_at_the_end, skip_request
 from ..tasks import TaskStore
 from ..telemetry import Telemetry
 from ..types import Frame
-from ..platforms import resolve_platform
-
-from ..capture.ring import shows_after
-from .aim import _usable, aim, aim_by_task, covers, names_it
-from .effect import changed, name_of, only_selects, selected_at
-from .zoom import look_closer
-from ..instant import is_browser
-from ..skips import skip_at_the_end, skip_request
 from ..websites import (
     google_search,
     names_site,
@@ -71,8 +67,14 @@ from ..websites import (
     searched_in,
     site_search,
 )
-from .answers import FOLLOWS_UP, asks_to_act, chat_with, same_name, from_knowledge, is_chat, is_question, wants_answer
+from . import cards
+from .aim import _usable, aim, aim_by_task, covers, names_it
+from .answers import FOLLOWS_UP, asks_to_act, chat_with, from_knowledge, is_chat, is_question, same_name, wants_answer
+from .clean import clean, short_answer, tidy, without_commands
+from .effect import changed, name_of, only_selects, selected_at
 from .eyes import find
+from .forbidden import forbidden
+from .forms import read_fields
 from .look import (
     LOAD_WAIT_S,
     answer_from_page,
@@ -82,9 +84,9 @@ from .look import (
     reply_from_page,
     text_to_copy,
     what_they_want,
+    youtube_video,
 )
-from .look import youtube_video
-from .forbidden import forbidden
+from .pages import ends_it, is_channel_videos, page_line, sends_unasked, unasked
 from .prompt import (
     acts_on_it,
     asks_us,
@@ -95,39 +97,46 @@ from .prompt import (
     looks_up,
     may_need_facts,
     only_copies,
+    page_is_here,
+    scrolls_to_find,
+    system_prompt,
+    words_on_page,
 )
-from .prompt import page_is_here, words_on_page, scrolls_to_find, system_prompt
+from .sheet import _spot
+from .steps import ROBOT_CHECK, ROBOT_WORDS, Steps, deletes_comment
+from .stream_guard import LOOP_TAIL, StreamGuard, looping
 from .videos import (
+    Age,
     Hunt,
+    asks_for_a_video,
+    best_title,
     channel_search,
+    channel_videos_about,
     days_old,
     first_handle,
     guessed_handle,
     hunt_for,
+    in_title,
     is_creator,
     like_the_name,
+    name_and_topic,
     only_plays,
+    open_title,
     page_kind,
     pick_for,
-)
-from .writing import type_lines, write_text, writing_request
-from .videos import asks_for_a_video, channel_videos_about, in_title, name_and_topic, open_title, read_hunt, same_title
-from .views import views_for, with_views
-from .videos import (
-    Age,
-    best_title,
-    wants_some_video,
-    words_to_search,
+    read_hunt,
     same_page,
     same_picture,
+    same_title,
     topic_search,
     videos_on,
     videos_page,
+    wants_some_video,
+    words_to_search,
 )
-from . import cards
-from .clean import clean, short_answer, tidy, without_commands
-from .steps import ROBOT_CHECK, ROBOT_WORDS, Steps, deletes_comment
-from .stream_guard import LOOP_TAIL, StreamGuard, looping
+from .views import views_for, with_views
+from .writing import type_lines, write_text, writing_request
+from .zoom import look_closer
 
 DEICTIC = re.compile(r"\b(this|that|these|those|here|there|it)\b", re.I)
 # How long a run or batch that ends on an error, a cancel or a closed
@@ -710,6 +719,7 @@ class Brain(Steps):
         self._inspected = False  # guide: this turn asked to inspect, so another turn follows
         self._showed = False  # guide: this turn had a line that was not refused
         self._said_no = False  # the user ruled a line of this turn out: the rest was planned on it
+        self._held = ""  # what the model wanted to send, hand in or pay for, and nobody asked for
         self._refused_turn = False  # background: a global shortcut was refused, skip the rest of the turn
         # Mouse drawing this turn (commands.MAX_STROKES_PER_TURN, MAX_STROKE_POINTS):
         # strokes started, move points in the stroke held now, and whether a
@@ -738,6 +748,8 @@ class Brain(Steps):
         # only retyped.
         self._turn_no = 0
         self._ran: list[Command] = []
+        self._whole_texts, self._whole_tries = {}, {}
+        self._heads_above = {}
         self._ran_changes: list[int] = []  # screen changes counted before each of them
         # Clicks that worked and are written again (see _clicks_again): the ones
         # that ran, the lines of this turn to skip, the ones skipped this turn
@@ -1354,7 +1366,10 @@ class Brain(Steps):
         text = str(cmd.args.get("text") or "")
         if not getattr(self.provider, "brief", False) or not text.strip():
             return None
-        if cmd.verb == "done":
+        if self._held:  # not "Done" and not "Submitted": it was not
+            words = {"b": ("buying anything", "buy it")}.get(self._held[0], ("sending the application", "submit it") if self._held[0] == "s" else ("handing it in", "submit it"))
+            said = f'I stopped before {words[0]}: that is yours. Look it over, then press the button, or say "{words[1]}".'
+        elif cmd.verb == "done":
             said = without_commands(text) or "Done"
         else:
             said = await clean(self.planner or self.provider, text, self.task)
@@ -1678,25 +1693,35 @@ class Brain(Steps):
                 hit = closer, await self._control_at(closer, frame)
                 if self._pointer_at == (aimed.args["x"], aimed.args["y"]):
                     self._pointer_at = (x, y)
-        if not clicked_again and (what := self._ruled_out(cmd, hit[1] if hit is not None else {})):
+        control = hit[1] if hit is not None else {}
+        ruled = None if clicked_again else self._ruled_out(cmd, control)
+        made_up = self._made_up(cmd, await self._controls_now(frame)) if cmd.verb == "type" and not ruled else ""
+        if what := ruled or made_up or ("" if clicked_again or placed else self._unasked(cmd, control) or await self._sends_unasked(cmd, control, frame)):
+            why = f"the user said not to {what}" if ruled else f"the user did not ask to {what}"
+            if made_up:
+                why = f"the user never gave their {made_up}"
+            if what.startswith(("send the app", "hand in", "buy or")):
+                self._held = what
             self._not_run(cmd)
             if assessment is not None:
                 assessment.cancel()
-            await self.gate.finalize(cmd, Verdict("deny", f"the user said not to {what}"))
+            await self.gate.finalize(cmd, Verdict("deny", why))
             timing.dispatched_t = self.clock.now()
             timing.extra["verdict"] = "deny"
             timing.extra["repeat_skipped"] = True  # nothing was sent, and the run goes on
-            self.confirmed.append(f"{cmd.as_written} (refused: the user said not to {what})")
+            self.confirmed.append(f"{cmd.as_written} (refused: {why})")
             self._said_no = True
             then = (
-                "Find the button that rejects them."
+                f"Do not make one up: leave that field empty and ask with say \"What is your {made_up}?\""
+                if made_up
+                else "Find the button that rejects them."
                 if "cookies" in what
                 else 'If everything else in the task is finished, reply with only done "summary".'
             )
             self.feedback.append(
-                f"The user said not to {what}, so {cmd.as_written} and the lines after it did not run. Never press that. {then}"
+                f"{why[0].upper()}{why[1:]}, so {cmd.as_written} and the lines after it did not run. Never press that. {then}"
             )
-            self.print(f"  REFUSED {cmd.raw}: the user said not to {what}")
+            self.print(f"  REFUSED {cmd.raw}: {why}")
             self._log("ruled_out", what=what)
             self._finish_timing(timing)
             return
@@ -2115,6 +2140,7 @@ class Brain(Steps):
         if self._reading is not None:
             self._reading[1].cancel()
             self._reading = None
+        await self._see_page()  # before the controls: the app answers one question at a time
         if self.controls is not None and table is None and not (self.cfg.dry_run or self.cfg.guide):
             self._reading = len(self._ran), asyncio.ensure_future(self.controls(frame))
             self._reading[1].add_done_callback(lambda t: t.cancelled() or t.exception())  # _controls_now reports it
@@ -2142,8 +2168,11 @@ class Brain(Steps):
         if turn == 1:
             self._problem_shots = []
         written = (
-            await self._work_exam(frame, turn)
+            await self._work_form(frame, turn)
+            or await self._work_sheet(frame, turn)
+            or await self._work_exam(frame, turn)
             or await self._solve_shown(frame, turn)
+            or await self._their_channel(frame, turn)
             or await self._about_video(frame, turn)
             or await self._open_site(frame, turn)
             or await self._find_chat(frame)
@@ -2189,6 +2218,7 @@ class Brain(Steps):
             notes=self.tasks.notes(a.id) if a and a.status != "done" else [],  # notes(None) includes every task
             transcript=self.transcript,
             cursor_px=cursor_px,
+            page=page_line(self._page, self._page_before),
             hints=self.hints,
             dry_run=self.cfg.dry_run,
             space=self.space,
@@ -2206,9 +2236,9 @@ class Brain(Steps):
                 parts["confirmed"] = [c for c in parts["confirmed"] if not c.startswith("scroll ")]
             parts["notes"] = []
         context = build_context(**parts)
-        # Private hints (the user's memory) and per-app notes reach the model but never the run log.
+        # Private hints (the user's memory), per-app notes and the page's address reach the model but never the run log.
         logged = build_context(
-            **{**parts, "hints": [h for h in self.hints if h not in self.private_hints], "app_notes": None}
+            **{**parts, "hints": [h for h in self.hints if h not in self.private_hints], "app_notes": None, "page": ""}
         )
         self.feedback = []
         images = list(frames) + self.extra_images
@@ -2712,6 +2742,56 @@ class Brain(Steps):
             names = [cmd.args.get("name"), *(control.get(k) for k in ("title", "label", "help"))]
             return forbidden(self.task, [n for n in names if isinstance(n, str)])
         return forbidden(self.task, [], set(cmd.args["keys"])) if cmd.verb == "press" else None
+
+    def _made_up(self, cmd: Command, controls: list[dict] | None) -> str:
+        """The model types a name, a phone number or the like of the user into a form, and they never gave it.
+        22 December, a made-up job page: "John", "Doe"."""
+        if self._form is not None or cmd.verb != "type" or self.form_details is None or not getattr(self.provider, "brief", False):
+            return ""
+        last = next((c for c in reversed(self._ran) if c.verb in CLICKS and "x" in c.args), None)
+        if last is None or not controls:
+            return ""
+        box = next((el for el in controls if el.get("role") in TEXT_ROLES and covers(el, last.args["x"], last.args["y"])), None)
+        if box is None:
+            return ""
+        label = next((str(box[k]) for k in ("label", "title", "placeholder") if box.get(k)), "")
+        said = " ".join([self.task, *(q for q in self.hints if "EARLIER" in q)])
+        text = str(cmd.args.get("text", ""))
+        frame = self.ring.newest()
+        if frame is not None and (f := next((f for f in read_fields(controls, frame.width, frame.height) if f.el is box or _spot(f.el) == _spot(box)), None)):
+            # 22 December: "06" in a box called MM, which was the month of "Earliest start date".
+            label = f.asks.split("|")[0].strip() or f.whole or f.label
+        return details.clean_label(label).lower() if details.not_theirs(label, text, said, self.form_details) else ""
+
+    def _unasked(self, cmd: Command, control: dict) -> str:
+        """What this click would do that nobody asked for. Only what a model
+        wrote: the user's own "click" has no model behind it."""
+        if cmd.verb not in CLICKS or not getattr(self.provider, "brief", False):
+            return ""
+        return unasked(self.task, str(cmd.args.get("name") or ""), control or {}, self._page)
+
+    async def _sends_unasked(self, cmd: Command, control: dict, frame: Frame) -> str:
+        """What a click or Return of the model would send, hand in or pay for, and the user's words do not ask for it.
+        Confirmations can be off, so this does not wait for the gate."""
+        if not getattr(self.provider, "brief", False):
+            return ""
+        if cmd.verb in CLICKS:
+            x, y = cmd.args.get("x"), cmd.args.get("y")
+            under = []
+            if x is not None and not control:
+                under = [el for el in await self._controls_now(frame) or [] if el.get("role") in ("AXButton", "AXLink", "AXMenuItem") and covers(el, x, y)]
+            names = [cards.name_of({**el, "value": ""}) for el in ([control] if control else under)] + [str(cmd.args.get("name") or "")]
+            if not (names := [n for n in names if n and ends_it(n)]):
+                return ""
+            controls = await self._controls_now(frame) or []
+            return next((what for n in names if (what := sends_unasked(self.task, n, controls, self._page, self.form_waits))), "")
+        if cmd.verb in {"press", "key"} and self._sends_words(cmd, ""):  # Return in a box of a form sends the form
+            last = next((c for c in reversed(self._ran) if c.verb in CLICKS and "x" in c.args), None)
+            controls = await self._controls_now(frame) or []
+            box = last and next((el for el in controls if el.get("role") in ("AXTextField", "AXIncrementor") and covers(el, last.args["x"], last.args["y"])), None)
+            if box and not re.search(r"\bsearch", f"{cards.name_of(box)} {box.get('placeholder') or ''}", re.I):
+                return sends_unasked(self.task, "submit", controls, self._page, self.form_waits)
+        return ""
 
     @staticmethod
     def _sends_words(p: Command, who: str) -> bool:
@@ -3268,6 +3348,10 @@ class Brain(Steps):
             or not (self.revising or wants_answer(self.task))
             or self._exam is not None
             and self._exam.via  # the question, on its way into Gemini
+            or self._sheet is not None
+            and self._sheet.stage == "wait"  # the same, from the page's own controls
+            or self._form is not None  # their answer to "Why do you want to work here?", on its way into the form
+            and cmd.verb == "type"
         ):
             return None
         shown = parse_line("answer " + quote(cmd.args["text"]))
@@ -3644,7 +3728,8 @@ class Brain(Steps):
             ):
                 return ""
             self._hunt = hunt_for(self.task) if views_for(self.task) is None else None  # a number of views: pick_for
-            if self._hunt is None or not self._hunt.name and not page_is_here(self.task):
+            here = page_is_here(self.task) or self._hunt is not None and self._hunt.here
+            if self._hunt is None or not self._hunt.name and not here:
                 self._hunt = pick_for(self.task) or self._hunt
             if (
                 (self._hunt is None or not self._hunt.name and self._hunt.views is None)
@@ -3656,14 +3741,14 @@ class Brain(Steps):
                 self._hunt = Hunt(found[1], Age(0, "any"), True)
             if (
                 (self._hunt is None or not self._hunt.name and self._hunt.age.how != "any")
-                and not page_is_here(self.task)
+                and not here
                 and asks_for_a_video(self.task)
             ):
                 self._hunt = await read_hunt(self.provider, self.task) or self._hunt
             if (
                 self._hunt is None
                 and (wants_some_video(self.task) or plays_one(self.task) and asks_for_a_video(self.task))
-                and not page_is_here(self.task)
+                and not here
             ):
                 if words := await words_to_search(self.provider, self.task):
                     self._hunt = Hunt(words, Age(0, "any"), True)
@@ -3745,8 +3830,16 @@ class Brain(Steps):
                 hunt.name, hunt.topic = await name_and_topic(
                     self.provider, hunt.name
                 )  # "the latest Skeppy Minecraft video"
-            here = page_is_here(self.task)
-            if here and (
+            here = page_is_here(self.task) or hunt.here
+            if hunt.here and not hunt.name and (url := await self._their_videos()):
+                hunt.sorted = hunt.known = True
+                hunt.handle = url.removeprefix("https://www.youtube.com/@").removesuffix("/videos") if "/@" in url else ""
+                if is_channel_videos(self._page):
+                    hunt.stage = "order" if hunt.order else "list"
+                else:
+                    hunt.stage = "page"
+                    return "open " + quote(url)
+            elif here and (
                 not hunt.name
                 or re.search(r"\b(?:don'?t|do not|no need to) open\b", self.task.replace("\u2019", "'"), re.I)
             ):

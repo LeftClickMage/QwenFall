@@ -6,6 +6,32 @@
 
 QwenFall is a voice and screen agent for the Mac. It lives in the menu bar as a small bubble, sees your screen, hears you while you hold the talk keys, and clicks and types for you. It works with a model on your own Mac or with OpenAI, Anthropic, Google Gemini, OpenRouter and others.
 
+## What it can do
+
+Say it the way you would say it to a person. These are examples, not fixed phrases:
+
+| | Say or type |
+|---|---|
+| **Apps and websites** | "open Spotify", "quit Messages", "open YouTube and look up cat videos", "search Google for the weather in Chicago" |
+| **The browser** | "new tab", "reopen the tab I just closed", "go back", "scroll to the bottom", "zoom in" |
+| **The Mac's volume** | "volume 7", "volume half", "turn it down a little", "mute the volume" |
+| **YouTube** | "turn on the captions", "play it at double speed", "skip ahead 30 seconds", "summarize this video", "skip to where he talks about the price", "find a video on this channel that was posted at least one year ago" |
+| **Files and folders** | "move the essay from Downloads to my Homework folder", "make a folder called School in Documents with folders Math and Science, and in each of them make a folder called Homework", "put it back" |
+| **Camera cards** | "copy all the clips from today from my XQD card into a new folder called Day 1 in a new folder called Kettle Test in Movies" |
+| **Forms and job applications** | "fill out this form", "apply to this internship" |
+| **Questions on a page** | "tell me the answer to the question on my screen, don't click anything", "do questions 3 to 5, but do not submit" |
+| **Anything else on the screen** | say what you want: the model looks at the screen and clicks and types, step by step |
+
+Common requests run at once, without a model. The rest takes longer, and how well it goes depends on the model you picked.
+
+**Files.** QwenFall never replaces a file and never deletes one for good: a delete goes to the Trash. It stays in your home folder and on your cards and drives, and moves can be undone. If a name fits several files, it moves none of them.
+
+**Forms.** Your details come from `~/.qwenfall/my-details.txt`, a text file that you fill in (QwenFall makes an empty one the first time you ask for a form), and from what you say, such as "my phone number is ...". QwenFall goes from page to page and tells you what is still missing. It leaves the last button, the one that sends the form, to you. It does not tick agreements, fill in passwords or attach files. The file itself is not sent to a model, but the filled-in page is on your screen, which your model sees.
+
+**Questions.** It works with lettered choices, radio buttons, tick boxes, drop-down lists and boxes to type in, one question or a whole page. It submits only when you ask for that, and not while an answer is missing.
+
+Forms and questions were tested mostly on made-up pages, so watch the first runs on a real site, and check the answers.
+
 ## Install
 
 You need a MacBook or another Mac with macOS 14 or later. To see which macOS you have, choose Apple menu > About This Mac.
@@ -245,6 +271,7 @@ circle X Y R        arrow X1 Y1 X2 Y2   highlight X Y W H    clear   (ink on the
 | open Safari, open the Downloads folder | `open "..."`: Background opens without taking focus, Drive brings it forward, Dry-run only checks the name |
 | open example.com, open github.com/trending | The Mac app adds `https://` to a bare domain and opens it in the default browser. Private mode requires the shared browser. |
 | open mailto:hello@example.com?subject=Hello%20there | Start a draft in the default mail app. Only `subject` and `body` are supported. Private mode refuses mail drafts. |
+| volume 7, volume 70%, volume half, volume full | sets the Mac's volume. Up to 10 is in steps of ten (volume 10 is the loudest), larger numbers and % are percentages. Also small, medium, in between, loud, max, mute, up / down (a bit, a lot, by 20) |
 | again, a little more | repeats the last scroll (or half of it) within 15 seconds |
 
 On macOS, `open` can use an app's localized display name even when the Mac uses a different language. After trying filenames and running apps, QwenFall checks names and bundle identifiers in the usual Applications folders. A translated name never wins over another app's filename, bundle identifier or Info.plist name. If several installed apps match at the same level, nothing opens: use the exact filename or the bundle identifier. In Private mode, `open` still opens only the shared app, whichever of its names you use.

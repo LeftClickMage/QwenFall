@@ -9,37 +9,66 @@ the solver which choice is right, the planner what is on the screen now.
 
 from __future__ import annotations
 
+import asyncio
 import math
 import re
+from contextlib import suppress
 from dataclasses import dataclass, field, replace
 from io import BytesIO
 
 from PIL import Image, ImageChops, ImageFilter
 
-from ..types import Frame
+from ..types import Frame, Message
 from .look import _ask
 
 _NUMBERS = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
 _Q = r"(?:problems?|questions?|exercises?|ones?|pages?)"
-_SOLVES = r"\b(?:solv\w*|do|doing|answer\w*|complete|finish|work (?:through|on|out)|go(?:ing)? through)\b"
+_SOLVES = r"\b(?:solv\w*|do|doing|answer\w*|complete|finish|(?:work|figure) (?:through|on|out)|go(?:ing)? through)\b"
 _ALL = re.compile(
-    rf"\b(?:every|each|all)\b(?:\s+(?:of|the|these|those|single|my|other|remaining)){{0,4}}\s+{_Q}\b|\bthe (?:whole|entire|rest of the) (?:exam|quiz|test|homework|set)\b"
+    rf"\b(?:every|each|all)\b(?:\s+(?:of|the|these|those|single|my|other|remaining)){{0,4}}(?:\s+(?!{_Q}\b|in\b|for\b|about\b|on\b|from\b|and\b|my\b|files?\b)[\w'-]+){{0,2}}\s+{_Q}\b|\bthe (?:whole|entire|rest of the) (?:exam|quiz|test|homework|set)\b"
     r"|\b(?:until|till) (?:you(?:'re| are)|it(?:'s| is)|they(?:'re| are)|the (?:exam|quiz|test) is) (?:all )?(?:done|finished|complete|over|through)\b|\bgo through (?:this|the|my) (?:\w+ )?(?:exam|quiz|test)\b"
     # 21 December, 12:13 and 12:15: "keep going until you complete the exam" did 2, "don't stop. Just loop it." did 1.
     r"|\b(?:until|till|to) (?:you |we |it )?(?:complete|finish|end|get through|reach the end of|are done with|'re done with) (?:the |this |my |all (?:the )?)?(?:exam|quiz|test|set|homework|assignment|worksheet|questions|problems)\b"
     r"|\b(?:keep (?:going|doing|solving|answering|on going)|don'?t stop|do not stop|never stop|without stopping|non-?stop|loop (?:it|this|that|them|through)|on (?:a )?loop|in a loop"
+    r"|(?:the|this|my) (?:whole|entire) (?:\w+ ){0,2}?(?:practice|assignment|worksheet|ixl|lab|thing)"
     r"|continue (?:until|till|to the end|on to the end)|(?:to|until|till) the (?:end|last (?:one|question|problem)))\b",
     re.I,
 )
 _SOME = re.compile(
-    rf"\b(?:the )?(?:(?:next|first|following|these|those)\s+)?(\d+|{'|'.join(_NUMBERS)})\s+(?:more |of (?:the|these) )?{_Q}\b",
+    rf"\b(?:the )?(?:(?:next|first|following|these|those)\s+)?(\d+|{'|'.join(_NUMBERS)})\s+(?:more |of (?:the|these) )?(?:(?!of\b|and\b|times\b|minutes?\b|to\b|in\b|on\b)[a-z]+ ){{0,2}}?{_Q}\b",
     re.I,
 )
 _NEXT = re.compile(
-    rf"\b(?:then|and|after)\b.{{0,60}}\b(?:next|following|second|2nd|other)\s+(?:{_Q}|1)\b|\bthe next (?:one|problem|question) too\b",
+    rf"\b(?:then|and|after)\b.{{0,60}}\b(?:next|following|second|2nd|other)\s+(?:{_Q}|1)\b|\bthe next (?:one|problem|question) too\b|(?:submit|check)\W+(?:and |then )?next\W*$|\b(?:and|then)\s+(?:then )?(?:move|go|skip|slide) (?:on |right |over )*(?:in)?to the next(?: one)?\b",
     re.I,
 )
-_SUBMIT = re.compile(r"\b(?:submit\w*|turn (?:it|them) in|check (?:it|the answer|my answer|your answer|if))\b", re.I)
+_SUBMIT = re.compile(r"\b(?:submit\w*|turn (?:it|them) in|check (?:it|them|(?:the|my|your|every|each|all)(?: (?:of )?(?:the|my))? answers?|if|each one|every one|everything|(?:the |your |my )?answers?(?=\s*(?:$|[.,!;]|please|when|after|at the end))|when (?:you're |you are |it's )?(?:done|finished))|(?:click|hit|press|tap|and|then|,)\s*(?:on )?(?:the )?check(?: (?:button|on everything|for each one|after each|each time))?(?=\s*(?:$|[.,!?;]|and\b|after\b|for\b|on\b|button\b|when\b|every\b|each\b)))\b", re.I)
+# "No submitting", "I'll submit it myself", "leave the submit button alone" (22 December: "no submitting" was read as submit).
+_SENT_IN = r"(?:submit\w*|turn\w* (?:it|them|this|that|anything) in|hand\w* (?:it|them|this|that|anything) in|check(?:ing)? (?:it|the answer|my answer|your answer)|send\w* (?:it|them|anything) in|(?:the )?submit(?: button)?|(?:hit|click|press|tap)\w* (?:on )?(?:the )?check(?: answers?)?(?: button)?)"
+_NOT_SENT = re.compile(
+    rf"\b(?:do not|don'?t|dont|without|never|no|not|avoid|skip|leave|stay away from|ignore|stop (?:before|short of)|before|instead of|rather than|except|hold off on|no need to|won'?t|isn'?t|nothing)\b"
+    rf"(?:(?!\b(?:but|then|until|unless|forget|just|and)\b)[^.;!?]){{0,40}}?\b{_SENT_IN}|\bi(?:'ll| will|'m going to| want to| can)? (?:do the |handle the |take care of )?{_SENT_IN}|\b{_SENT_IN}\s+(?:\w+\s+){{0,3}}?(?:myself|alone|later|yet)\b|\bnothing (?:gets|is) submitted\b"
+    rf"|\b(?:tell(?:ing)? me|let(?:ting)? me know|show me|ask me|remind me)\s+(?:when|before|if|how|where)\b[^.;!?]{{0,30}}?\b{_SENT_IN}|\b{_SENT_IN}\s+(?:when|once|after|until|unless) i (?:say|tell|check|look|have)\b|\bwait\b[^.;!?]{{0,20}}\bbefore\b[^.;!?]{{0,20}}\b{_SENT_IN}",
+    re.I,
+)
+_FORGET = re.compile(r"\b(?:do not|don'?t|dont|never) (?:forget|stop|skip|quit|be afraid)\b(?:(?!\b(?:do not|don'?t|dont|never|without)\b)[^.;!?]){0,60}", re.I)
+
+
+def _typed(task: str) -> str:
+    """With the usual apostrophe, and "them" for "'em"."""
+    return re.sub(r"(?<=\s)'?em\b", "them", task.replace("\u2019", "'"), flags=re.I)
+
+
+def says_no_submit(task: str) -> bool:
+    return _NOT_SENT.search(_FORGET.sub("", _typed(task))) is not None
+
+
+def submits_too(task: str) -> bool:
+    """Whether the answers are to be sent in. Said both ways, they are not: that can be done later, and not undone."""
+    said = _FORGET.sub(lambda m: re.sub(r"\b(?:do not|don'?t|dont|never)\b", "", m[0], flags=re.I), _typed(task))
+    return bool(_SUBMIT.search(said)) and not _NOT_SENT.search(said)
+
+
 _PICKS = re.compile(r"\b(?:click|select|choose|pick|press|tap|mark|enter|put)\b", re.I)
 
 
@@ -72,7 +101,7 @@ _RELAY = re.compile(
     + _CHAT_NAMES
     + r")\b"
     # "ask Gemini", "ask a Gemini" (22:21, as speech heard it), "use Gemini", "check with Gemini", "have Gemini solve it"
-    r"|\b(?:ask|asking|use|using|via|through|check with|have|let|get .{0,30}?\bfrom|from|according to)\s+(?:a\s+|an\s+|the\s+)?(?P<asked>"
+    r"|\b(?:ask|asking|use|using|via|through|check with|have|let|get .{0,30}?\bfrom|from|according to|get(?=\s+\w+(?:\s\w+)?\s+to\b)|(?:with )?(?:the )?help (?:of|from))\s+(?:a\s+|an\s+|the\s+)?(?P<asked>"
     + _CHAT_NAMES
     + r")\b"
     # "solve question 5 with Gemini"
@@ -83,6 +112,12 @@ _RELAY = re.compile(
     r"|\b(?:give|send|show|tell|pass|hand|paste|type)\s+(?:it\s+|them\s+)?(?:to\s+)?(?:a\s+|the\s+)?(?P<given>"
     + _CHAT_NAMES
     + r")\b"
+    # "Look at ChatGPT and solve this", "find the answer in ChatGPT", "Gemini, answer this question"
+    r"|\b(?:look at|go (?:in)?to|into|open(?: up)?|switch to|(?:find|get|look up|work out|answer|solve|do)\b.{0,60}?\b(?:in|on|with))\s+(?:the\s+)?(?P<found>"
+    + "|".join(k for k, v in CHATS.items() if v != SOME_CHAT)
+    + r")\b|(?:^|,)\W*(?:(?:hey|ok|okay|yo|please)\W+)?(?P<called>"
+    + "|".join(k for k, v in CHATS.items() if v != SOME_CHAT)
+    + r")(?=\s*(?:,|\.\.\.|on (?:the |my )?(?:right|left)|on the|to the)|\s+(?:right|left)\b)"
     # "Gemini's answer", "what Gemini says", "the answer Gemini gives"
     r"|\b(?P<says>"
     + _CHAT_NAMES
@@ -91,12 +126,64 @@ _RELAY = re.compile(
 )
 
 
+_UMS = re.compile(r"(?:(?<=^)|(?<=[\s,]))(?:u+h+|u+m+|ugh|yo|like(?=,)|you know(?=,)|(?<=,)\s*like)[\s,.]+|,\s*(?:like|you know|u+h+|u+m+)(?=,)", re.I)
+_SLANG = re.compile(
+    r"(?P<a>\b(?:please |just |can you |you |and |to |then |go )*)\b(?:knock(?:ing)? (?:out|off)|smash|crush|blast through|power through|breeze through|get through|grind (?:out|through)|run through|take care of|handle|tackle|bang out|nail|ace|help me (?:to )?(?:finish|solve|answer|do|with)|help with) "
+    r"(?=(?:all|every|each|this|these|those|the|my|\d|two|three|four|five|six|seven|eight|nine|ten|next|(?:\w+ ){0,4}(?:questions?|problems?|exercises?|homework|quiz|test|exam|worksheet|assignment)\b))",
+    re.I,
+)
+# "Just tell me the answer, don't click anything"
+_NO_CLICKS = re.compile(
+    r"\bno (?:clicks?|clicking|touching|selecting|pressing)\b(?:,? (?:no|or) (?:clicks?|submit\w*|clicking|nothing|touching|selecting|pressing)\b)*|\b(?:do not|don'?t|dont|without|no need to|never|not)\b[\s,]+(?:(?:\w+|like)[\s,]+){0,2}?(?:click|select|pick|press|touch|mark|tap|type|do)\w*(?:\s+(?:on\s+)?(?:anything(?! else)|nothing(?! else)|any(?: of (?:it|them|the \w+))?|stuff|a thing|it|them|the \w+))?(?:[\s,]+(?:or|and|nor)[\s,]+(?:\w+[\s,]+){0,2}?(?:click|submit|select|press|type)\w*(?: (?:it|anything|them))?)*",
+    re.I,
+)
+_TELLS = re.compile(r"\b(?:tell me|give me|say|read (?:me |it |the answer)|let me know|what(?:'s| is)|show me|explain|answer|peep)\b", re.I)
+
+
+def only_tells(task: str) -> bool:
+    """ "Tell me the answer, but don't click anything"."""
+    task = task.replace("\u2019", "'")
+    m = _NO_CLICKS.search(task)
+    if m is not None and re.search(r"\b(?:click|press|hit|tap|touch) (?:on )?(?:the )?(?:submit|check)(?: button)?\W*$", m[0], re.I) and not re.search(r"\b(?:anything|nothing)\b", m[0], re.I) or m is not None and re.match(r"\s*(?:on )?(?:the )?(?:submit|check)\b", task[m.end() :], re.I):
+        return False  # "answer all the questions, but do not click submit"
+    return m is not None and not submits_too(task) and re.match(r"\s*else\b", task[m.end() :], re.I) is None and re.search(r"anything|nothing|clic?k", m[0], re.I) is not None and _TELLS.search(task) is not None and not _PICKS_ANSWER.search(_NO_CLICKS.sub(" ", task))
+
+
+# What a set of questions is called. "Lab" and "final" only where no other word follows ("the final version").
+_SET = (
+    r"(?:quiz(?:zes)?|test|exam|midterm|homework|hw|assignment|worksheet|(?:problem|question|practice) set|pset|practice|assessment|checkpoint|module|activity|study plan|knowledge check|check-?in|exit ticket|warm-?up|do now"
+    r"|(?:unit|chapter|test|exam|final|section|topic) review|ixl|my ?(?:math )?lab|(?:lab|final|finals)(?=\W*(?:$|[,.;!]|(?:and|but|then|for me|on|from|without|until|till|is|gets?|to the end|i'll|submit\w*|no|please|now|done|finished)\b)))"
+)
+_SET_OF = rf"(?:this|the|my|that|our)\s+(?:(?:whole|entire|rest of (?:this|the|my))\s+)?(?P<%s>(?:[\w'-]+\s+){{0,3}}?{_SET})"
+_UNTIL_DONE = re.compile(
+    rf"\b(?:(?:just |please )*(?:keep (?:going|working|at it|doing \w+|on)|go(?: on)?|continue|work|don'?t stop|do not stop|never stop|run|stay on it)[\s,]+)?(?:until|till|'til)\s+{_SET_OF % 'a'}\s+(?:is|are|gets|shows as|says)\s+(?:all |completely |fully |100% )?(?:done|finished|completed?|over|answered|solved|through)\b", re.I)  # fmt: skip
+_GET_DONE = re.compile(rf"\b(?:get|have|want|need)\s+{_SET_OF % 'a'}\s+(?:all |completely |to be |fully )?(?:done|finished|completed?|answered|solved|over with|out of the way)\b", re.I)
+_TAKES = re.compile(rf"(?P<b>^|\b(?:please|you|and|then|to|just|go)\s+)(?:take|fill (?:out|in)|start and finish|wrap up|clear|sort out|deal with|get (?:through|past)|finish (?:off|up))\s+(?:all of\s+)?{_SET_OF % 'a'}(?!\s+(?:back|out|down|off|to|with|home|picture|screenshot)\b)", re.I)
+
+_COUNT = rf"(?:\d{{1,2}}|{'|'.join(_NUMBERS)})"
+_NEXT_N = re.compile(  # "solve next 5", "do the next three and submit": of what is left out
+    rf"\b(?P<v>solve|do|answer|finish|complete|keep going (?:for|with)|go on with|continue with)\s+(?:the\s+|these\s+)?(?P<w>next|first)\s+(?P<n>{_COUNT})(?:\s+ones)?(?=\s*(?:$|[,.;!]|(?:and|but|then|for me|on|here|without|please|too|as well|submit\w*|check\w*|no)\b))", re.I)  # fmt: skip
+_N_MORE = re.compile(rf"\b(solve|do|answer|finish|complete)\s+({_COUNT}|another {_COUNT})\s+more(?=\s*(?:$|[,.;!]|(?:and|but|then|for me|on|here|without|please)\b))", re.I)
+_N_ONES = re.compile(rf"\b((?:next |first |these |those |following ){{0,2}}{_COUNT}(?: more| of (?:these|those))?) ones\b", re.I)
+_GET_N = re.compile(rf"\b(?:get|have|want|need)\s+(?P<a>(?:the\s+|these\s+|this\s+)?(?:next\s+|first\s+)?(?:{_COUNT}\s+)?(?:\w+\s+)?(?:questions?|problems?|exercises?))\s+(?:all\s+)?(?:done|finished|answered|solved)\b", re.I)
+_THE_ONE = re.compile(r"\b(solve|do|answer|work out|figure out|get)\s+the one (?=(?:on|at|to) (?:the |my )?(?:screen|left|right|top|bottom|page))", re.I)
+
 _SOLVE_ANSWER = re.compile(r"\b(solve|work out|figure out|do) ((?:the|this|that|my) )?answer(s?)\b", re.I)
 
 
 def _meant(task: str) -> str:
-    """ "Solve the answer on my left side of my screen" (21 December, 21:40): the question there."""
-    return _SOLVE_ANSWER.sub(r"\1 \2question\3", task)
+    """ "Solve the answer on my left side of my screen" (21 December, 21:40): the question there.
+    And "um, like, knock out these" is "solve these"."""
+    task = _UMS.sub(" ", _typed(task))
+    task = _SLANG.sub(lambda m: f"{m['a'] or ''}solve ", task)
+    if _SUBMIT.search(task) or _PICKS_ANSWER.search(task):
+        task = _N_MORE.sub(r"\1 \2 more questions", task)  # "do three more and submit each"
+    task = _NEXT_N.sub(lambda m: f"{m['v'] if m['v'][0] not in 'kgcKGC' or m['v'].lower() == 'complete' else 'solve'} the {m['w']} {m['n']} questions", _N_ONES.sub(r"\1 questions", task))
+    task = _THE_ONE.sub(r"\1 the question ", _GET_N.sub(lambda m: f"solve {m['a']}", task))
+    # "Keep going until this homework is finished", "get this quiz done", "take this test for me"
+    task = _TAKES.sub(lambda m: f"{m['b'] or ''}complete this whole {m['a']}", task)
+    task = _GET_DONE.sub(lambda m: f"complete this whole {m['a']}", _UNTIL_DONE.sub(lambda m: f"complete this whole {m['a']}", task))
+    return " ".join(_SOLVE_ANSWER.sub(r"\1 \2question\3", task).split())
 
 
 def relay_to(task: str) -> str:
@@ -110,10 +197,10 @@ def relay_to(task: str) -> str:
         return ""  # "don't use AI", "without ChatGPT"
     m = _RELAY.search(task)
     return (
-        CHATS[(m["chat"] or m["asked"] or m["using"] or m["given"] or m["says"]).lower()]
+        CHATS[next(v for v in m.groupdict().values() if v).lower()]
         if m
         and re.search(
-            r"\b(?:questions?|problems?|exercises?|exams?|quiz(?:zes)?|tests?|homework|worksheets?|solve (?:this|it|that))\b",
+            r"\b(?:questions?|problems?|exercises?|exams?|quiz(?:zes)?|tests?|homework|worksheets?|(?:solve|answer) (?:this|it|that))\b",
             task,
             re.I,
         )
@@ -144,11 +231,35 @@ def tells(task: str) -> bool:
     )  # fmt: skip
 
 
+_WHICH_ONE = re.compile(r"\b(?:which|what)(?:'s| is)? (?:one|answer|choice|option|letter|the (?:right|correct) (?:one|answer|choice))\b.{0,40}?\b(?:right|correct|question|problem|exercise|this)\b.{0,30}?\b(?:click|select|pick|choose|tap|mark|press)\s+(?:on\s+)?(?:it|that)\b", re.I)
 _PICKS_ANSWER = re.compile(
-    r"\b(?:select|pick|choose|click|tap|press|mark)\b(?: on)?\b.{0,30}?\b(?:answer|choice|option|letter|one|it)\b", re.I
+    r"\b(?:select|pick|choose|click|tap|press|mark|bubble)\b(?: on| in)?\b.{0,30}?\b(?:answers?|choices?|options?|letter|ones?|it|them)\b"
+    # "Put the answer in the box", "type it in": not "type the answer in my notes".
+    r"|\b(?:type|enter|put|write|input|fill)\b(?: in| out)?\s+(?:in )?(?:(?:the|my|your|its|all|right|correct|missing|each) ){0,3}(?:answers?|blanks?|box(?:es)?|it|them)\b(?: in(?:to)?(?: (?:the|each|its|that) (?:\w+ )?(?:box(?:es)?|blanks?|field|spaces?))?)?(?=\s*(?:$|[,.;!?]|and\b|but\b|for\b|without\b|to (?:this|the)\b|on (?:this|the) (?:page|screen)\b))",
+    re.I,
 )
+# "Pick the right answer", "fill in the blanks for this question": no "solve" in it.
+_JUST_PICKS = re.compile(
+    r"^\W*(?:(?:please|now|just|can you|could you|go ahead and)\W+)*(?:select|pick|choose|click(?: on)?|tap|mark|fill in|fill out|enter|type(?: in)?|put in)\s+(?:all )?(?:(?:the|my) )?(?:(?:right|correct|best|missing|proper) )?(?P<a>answer|choice|option|blank|box)(?P<s>e?s)?\b(?!.{0,40}\b(?:note|email|doc|chat|message|file|folder|menu)\b)",
+    re.I,
+)
+# "Do question 4", "numbers 3 to 7", "problems 2, 5 and 6".
+_NUMBERED = re.compile(r"\b(?:questions?|problems?|exercises?|numbers?|items?|q|#)\s*(?:numbers?\s*)?#?(\d{1,3})\b((?:\s*(?:,|and|&|or|-|\u2013|to|through|thru)\s*(?:and\s*)?(?:(?:question|problem|number)\s*)?#?\d{1,3}\b(?!\s*(?:%|minutes?|times|points?)))*)", re.I)
+
+
+def numbered(task: str) -> list[int]:
+    """The questions that the user names by their numbers."""
+    out: list[int] = []
+    for m in _NUMBERED.finditer(_meant(task)):
+        out.append(int(m[1]))
+        for how, n in re.findall(r"(,|and|&|or|-|\u2013|to|through|thru)\s*(?:and\s*)?(?:(?:question|problem|number)\s*)?#?(\d{1,3})\b", m[2], re.I):
+            if how.lower() in ("-", "\u2013", "to", "through", "thru") and out[-1] < int(n) <= out[-1] + 60:
+                out += range(out[-1] + 1, int(n) + 1)
+            else:
+                out.append(int(n))
+    return list(dict.fromkeys(out))
 _NOT_PICK = re.compile(
-    r"\b(?:don'?t|do not|without|never|no need to)\s+(?:\w+\s+)?(?:select|pick|choos|click|tap|press|mark)\w*|\b(?:should|would|do|can|could|must) i\b",
+    r"\b(?:don'?t|do not|without|never|no need to)\s+(?:\w+\s+)?(?:select|pick|choos|click|tap|press|mark)\w*(?! (?:on )?(?:the )?(?:submit|check))|\b(?:should|would|do|can|could|must) i\b",
     re.I,
 )
 
@@ -165,31 +276,133 @@ def picks_one(task: str) -> bool:
     )  # fmt: skip
 
 
+# What a model is asked when no rule reads it; what it says is put in words that the rules above read (`in_known_words`).
+EXAM_PROMPT = """A student talks to the assistant on their computer about questions on the screen (a quiz, homework, IXL, MyLab, an exam). Fill in one line:
+count | submit | what | chat
+
+count: all, or a number. "this one and the next" is 2. One question is 1. Keep going, finish it, the whole thing: all.
+submit: yes only if they ask to submit, check or turn in the answers. If they say not to, or nothing about it: no.
+what: pick when the answer is to be selected, clicked, typed or entered on the page, or the work is to be done for them. tell when they only want to hear the answer or an explanation and nothing clicked.
+chat: the AI chat they want asked (Gemini, ChatGPT, Claude, Copilot), or none.
+Write no line but: not questions, when it is about something else.
+
+"knock out this whole worksheet for me and turn each one in" = all | yes | pick | none
+"what's the answer here, just say it" = 1 | no | tell | none
+"do four of these, don't hand anything in" = 4 | no | pick | none
+"get chatgpt to do this one and click what it says" = 1 | no | pick | ChatGPT
+"write an essay about tests" = not questions
+"{task}" ="""
+_ABOUT_QUESTIONS = re.compile(
+    r"\b(?:questions?|problems?|exercises?|exams?|quiz(?:zes)?|tests?|homework|hw|assignment|worksheet|ixl|my ?(?:math )?lab|pearson|web ?assign|brightspace|canvas|boiler ?exams?|midterm|finals?|practice|problem sets?|pset|answers?)\b",
+    re.I,
+)
+_NOT_QUESTIONS = re.compile(
+    r"\b(?:essay|emails?|notes?|youtube|videos?|reddit|folders?|files?|open|find|search|look up|go to|schedule|remind|message|text (?:him|her|them|my)|study guide|flash ?cards?|study|make|create|write)\b", re.I)  # fmt: skip
+
+
+def may_be_questions(task: str) -> bool:
+    """About questions on the page, in a wording that the rules above do not read."""
+    return (
+        len(task) <= 400 and _ABOUT_QUESTIONS.search(task) is not None and not _NOT_QUESTIONS.search(task)
+        and exam_request(task) is None and not on_screen(task) and not _WRITTEN_OUT.search(task)
+    )  # fmt: skip
+
+
+def in_known_words(task: str, said: str) -> str:
+    """The request in words that `exam_request` and `on_screen` read, from the model's line; "" when it does not hold up."""
+    line = next((x for x in said.strip().splitlines() if x.strip()), "").strip(' "=')
+    parts = [x.strip().lower() for x in line.split("|")]
+    if len(parts) != 4 or parts[1] not in ("yes", "no") or parts[2] not in ("pick", "tell"):
+        return ""
+    count, submit, what, chat = parts
+    if count != "all" and not (count.isdigit() and 1 <= int(count) <= 100):
+        return ""
+    if count not in ("all", "1") and not re.search(rf"\b(?:{count}|{'|'.join(w for w, n in _NUMBERS.items() if str(n) == count) or count}|next|both|couple|another)\b", task, re.I):
+        return ""  # a number that nobody said
+    if count == "1" and what == "pick" or count == "1" and submits_too(task):
+        if re.search(r"\b(?:every|all|whole|entire|each)\b", task, re.I):
+            count, what = "all", "pick"  # "go through this whole practice" came back as one question
+    chat = CHATS.get(chat, "") if chat != "none" and re.search(rf"\b{re.escape(chat.split()[0][:4])}", task, re.I) else ""
+    sends = submit == "yes" and submits_too(task)  # the word for it has to be the user's
+    using = f" using {chat}" if chat else ""
+    if what == "tell":
+        steps = " step by step" if re.search(r"\b(?:explain\w*|steps?|how|why|teach|walk|understand)\b", task, re.I) else ""
+        return f"Solve this question on my screen{using}{steps}"
+    end = " and submit each one" if sends else ""
+    if count == "all":
+        return f"Solve every question on this page{using}, select the answers{end}"
+    if count == "1":
+        return f"Solve this question on my screen{using}, select the answer{' and submit it' if sends else ''}"
+    return f"Solve the next {count} questions on this page{using}, select the answers{end}"
+
+
+async def in_other_words(provider, task: str) -> str:
+    """`task` in words that the rules read, by one short question to the small model; "" when it is something else."""
+    said = ""
+    with suppress(Exception):
+        async with asyncio.timeout(20):
+            async for chunk in provider.stream([Message("user", EXAM_PROMPT.format(task=task.replace('"', "'")))], max_tokens=24):
+                said += chunk
+    return in_known_words(task, said)
+
+
+_EXPLAINS = re.compile(r"\b(?:explain\w*|walk(?:ing)? me through|show me how|teach me|help me understand|how (?:do i|to|would (?:i|you)) (?:solve|do|answer|work out))\b", re.I)
+_WHOLE = re.compile(
+    rf"\b(?:this|the|my|that|a|these|entire|whole)\s+(?:[\w'-]+\s+){{0,4}}?{_SET}\b(?!\s+(?:question|problem|exercise|answer|page|review|prep|schedule|date|grade|score)\b)"
+    r"|\b(?:do|finish|solve|complete|answer)\s+(?:[\w'-]+\s+){0,3}?(?:brightspace|my ?(?:math )?lab|ixl|homework|quiz)\b",
+    re.I,
+)
+
+
+def _whole(task: str) -> bool:
+    """ "Finish this quiz": all of it, unless one question is named."""
+    if re.search(r"\b(?:these|those|the|my) (?:[\w'-]+ ){0,3}?(?:questions|problems|exercises)\b", task, re.I) and not _SOME.search(task):
+        return True  # "solve these exercises and submit"
+    if re.search(r"\b(?:solve|do|answer|finish|complete) (?!(?:any|some|no|other|for)\b)(?:[\w'-]+ ){0,3}?(?:questions|problems|exercises)\b(?! (?:about|from|on) (?!(?:this|the|my) (?:page|screen|quiz|test)))", task, re.I) and not _SOME.search(task):
+        return True  # "do exam questions, no submit"
+    return _WHOLE.search(task) is not None and not re.search(
+        r"\b(?:this|that|the|one|current|a) (?:\w+ ){0,2}?(?:question|problem|exercise)\b(?! set)|\bthis one\b|\bstudy\b(?! plan)|\b(?:for|about|on) (?:my|the|a) (?:\w+ ){0,3}?(?:quiz|test|exam|midterm)\b", task, re.I)
+
+
+_NOT_THESE = r"\b(?:essay|email|note|youtube|video|google|reddit|(?:make|create|write|generate) (?:me )?(?:an?|some|\d+|more|practice)|study guide|flash ?cards?|remind me (?:to (?!submit|check|turn|hand)|about|tomorrow|tonight|at|on|in|later)|remind me$|reminder|timer|alarm|calendar|lab (?:report|write-?up|notebook|partner|manual|safety)|test (?:tubes?|drive|results?|email|page)|laundry)\b"
+
+
 def exam_request(task: str) -> tuple[float, bool] | None:
     """(how many questions, whether to submit them) for a request to work
     through questions on the page; None for anything else, one question
     included, unless a chat is to answer it (`tells`)."""
     task = _meant(task)
+    if _EXPLAINS.search(task) and not relay_to(task) and not submits_too(task) and not _PICKS_IT.search(task):
+        return None  # "walk me through how to solve these five": in words, nothing is clicked
+    if only_tells(task) and not relay_to(task):
+        return None  # on_screen: the answer in words
     if tells(task):
         return 1, False
     if relay_to(task) and _PICKS_IT.search(_SENDS.sub(" ", task)):
-        submits = bool(_SUBMIT.search(task)) and not re.search(
-            r"\b(?:do not|don'?t|without|never)\s+(?:\w+\s+)?submit", task, re.I
-        )
+        submits = submits_too(task)
         many = _ALL.search(task) or re.search(
             r"\b(?:go|press|click|then)\s+(?:to\s+)?(?:the\s+)?next\b|\bnext (?:one|question|problem)\b", task, re.I
         )
-        return (math.inf if many else 1), submits
-    if not re.search(_SOLVES, task, re.I) or re.search(
-        r"\b(?:essay|email|note|youtube|video|google|reddit)\b", task, re.I
-    ):
+        if m := _SOME.search(task):
+            n = _NUMBERS.get(m[1].lower()) or (int(m[1]) if m[1].isdigit() else 0)
+            if 1 < n <= 100:
+                return n, submits
+        return (math.inf if many or _whole(task) else 1), submits
+    if (m := _JUST_PICKS.search(task)) and not _WRITTEN_OUT.search(task) and not any(rx.search(task) for rx in (_ALL, _SOME, _NEXT)):
+        return (math.inf if m["s"] and m["a"].lower() != "blank" and re.search(r"\bpage|screen|quiz|test|exam|here|all\b", task, re.I) else 1), submits_too(task)
+    if _WHICH_ONE.search(task) and not re.search(_NOT_THESE, task, re.I):
+        return 1, submits_too(task)
+    if (names := numbered(task)) and re.search(r"\b(?:do|doing|answer|complete|finish)\b", task, re.I) and not re.search(_NOT_THESE, task, re.I) and not _WRITTEN_OUT.search(task) and not re.search(r"\bwhat|how\b", task, re.I):
+        return len(names), submits_too(task)
+    if len(names) > 1 and re.search(_SOLVES, task, re.I) and not re.search(_NOT_THESE, task, re.I) and not _WRITTEN_OUT.search(task):
+        return len(names), submits_too(task)
+    if not re.search(_SOLVES, task, re.I) and not _JUST_PICKS.search(task) or re.search(_NOT_THESE, task, re.I):
         return None
-    if not re.search(r"\b(?:problems?|questions?|exercises?|exams?|quiz(?:zes)?|tests?)\b", task, re.I):
+    if not re.search(r"\b(?:problems?|questions?|exercises?|exams?|quiz(?:zes)?|tests?|homework|worksheet|assignment|ixl|my ?(?:math )?lab|(?:this|the|my|that) (?:[\w'-]+ ){0,4}?" rf"{_SET}" r"|(?:solve|answer) (?:this|it|that|these|those)(?=\W*(?:$|,|and\b|then\b))|(?:solve|answer|do|complete|figure out|work out|get) (?:this|that) one)\b", task, re.I):
         return None
-    submits = bool(_SUBMIT.search(task)) and not re.search(
-        r"\b(?:do not|don'?t|without|never)\s+(?:\w+\s+)?submit", task, re.I
-    )
-    if _ALL.search(task):
+    submits = submits_too(task)
+    # "The next five, and submit each one": each of those five
+    if _ALL.search(re.sub(r"\b(?:submit\w*|check|turn in|hand in|(?:hit|click|press) (?:submit|check)(?: \w+)?)\s+(?:for |on |after |in )?(?:each|every|all)(?: (?:one|of (?:them|those|these)|answers?|time))*", "submit", task, flags=re.I) if _SOME.search(task) else task):
         return math.inf, submits
     if m := _SOME.search(task):
         n = _NUMBERS.get(m[1].lower()) or (int(m[1]) if m[1].isdigit() else 0)
@@ -199,7 +412,9 @@ def exam_request(task: str) -> tuple[float, bool] | None:
             return n + bool(first and re.search(r"\bnext\b", m[0], re.I)), submits
     if _NEXT.search(task):
         return 2, submits
-    if submits and _PICKS.search(task) or submits and re.search(r"\band (?:then )?submit", task, re.I):
+    if _whole(task):
+        return math.inf, submits
+    if submits and _PICKS.search(task) or submits and re.search(r"(?:\band|\bthen|,)\s+(?:then\s+)?(?:(?:hit|click|press|tap)\s+(?:on\s+)?(?:the\s+)?)?(?:submit|check)", task, re.I):
         return 1, True
     return (1, False) if picks_one(task) else None
 
@@ -519,7 +734,7 @@ def report(exam: Exam, end: str = "") -> str:
     rows = []
     for i, (number, letter, text, went, why) in enumerate(exam.done, 1):
         mark = {"right": " Correct.", "wrong": " The page marked it wrong."}.get(went, "")
-        text = re.sub(rf"^{letter}\b[).:]?\s*", "", plain_maths(text)).rstrip(". ")
+        text = re.sub(rf"^{re.escape(letter)}(?!\w)[).:]?\s*", "", plain_maths(text)).rstrip(". ")
         if re.search(r"\b(?:as )?(?:described|written|shown) above\b", text, re.I):
             text = ""  # a graph: the solver had it as words
         rows.append(
@@ -610,6 +825,11 @@ def on_screen(task: str) -> bool:
     """ "Solve the question on the left side of my screen": one problem to
     read there and to answer in words, not one that the request itself has."""
     task = _meant(task)
+    if only_tells(task):
+        said = _NO_CLICKS.sub(" ", task)
+        return re.search(r"\b(?:question|problem|exercise|quiz|test|homework|answer)\b", said, re.I) is not None and not relay_to(task) and not _WRITTEN_OUT.search(said)
+    if _THIS_ONE.search(task) and re.search(r"\b(?:explain\w*|walk me through|help me understand|(?:don'?t|do not) (?:get|understand)|break (?:it |this )?\w* ?down)\b", task, re.I) and not any(rx.search(task) for rx in (_PICKS_IT, _SUBMIT, _ALL, _SOME, _NEXT)):
+        return not relay_to(task) and not _WRITTEN_OUT.search(task)  # "I don't get this question", "explain this problem to me"
     return bool(
         (_ON_SCREEN.search(task) or _THIS_ONE.search(task)) and re.search(r"\b(?:solve|answer|do|work out|figure out|what)\b", task, re.I)
         and not relay_to(task) and not _WRITTEN_OUT.search(task)

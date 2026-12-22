@@ -746,6 +746,13 @@ public final class ClientSession {
         let t0 = Date()
         axWork.async { [weak self] in
             let app = AXSearch.app(target: target, bound: bound)
+            if q.page == true {
+                let url = AXSearch.page(of: app)
+                DispatchQueue.main.async {
+                    self?.send(EventType.axResult, AXResult(queryID: q.query_id, app: app?.localizedName, elements: [], url: url))
+                }
+                return
+            }
             if q.text == true {
                 let read = AXSearch.text(of: app)
                 DispatchQueue.main.async {

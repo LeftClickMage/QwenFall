@@ -89,6 +89,12 @@ enum TaskBook {
         return tasks.firstIndex { $0.state == "active" && ($0.run?.hasPrefix(prefix) ?? false) }
     }
 
+    /// The task to show as running: this session's, or one without a session (sample data).
+    static func current(session: String?, in tasks: [TaskRecord]) -> TaskRecord? {
+        let prefix = run(session: session, task: "")
+        return tasks.first { $0.state == "active" && ($0.run?.hasPrefix(prefix) ?? true) }
+    }
+
     /// Records a finished command as a step of the active task, matching
     /// command ids within that record only.
     static func record(_ step: Step, session: String?, in tasks: inout [TaskRecord]) {
@@ -647,7 +653,10 @@ final class AppState: ObservableObject {
         return "\(p.name) needs a key. Paste it in Settings > Models."
     }
 
-    var current: TaskRecord? { tasks.first { $0.state == "active" } }
+    /// The running task of this session. Not one that an earlier session never
+    /// finished (the app quit in the middle of it): the popover drew that one
+    /// anew four times a second for hours, also while closed (21 December).
+    var current: TaskRecord? { TaskBook.current(session: brainSession, in: tasks) }
     var recent: [TaskRecord] { Array(tasks.filter { $0.state != "active" }.prefix(3)) }
 
     // MARK: - Session

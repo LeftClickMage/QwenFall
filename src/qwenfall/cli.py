@@ -949,9 +949,9 @@ async def _voice_start(args, cfg: Config, decider, brain, out):
     """Start the voice pipeline; return the first utterance addressed to us
     (possibly a partial, before the user finished speaking)."""
     from .audio import VoicePipeline, make_stt, mic_chunks, wav_chunks
+    from .audio.early import early_enabled
     from .audio.stt import missing_key
     from .audio.voice import TranscriptionFailed, VoiceDecisionFailed
-    from .audio.early import early_enabled
 
     try:
         stt = make_stt(cfg.stt, cfg)

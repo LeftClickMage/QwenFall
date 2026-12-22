@@ -10,14 +10,15 @@ ago" it said none with "1 year ago" in front of it, and it read 33 of 33 right.
 from __future__ import annotations
 
 import re
-from difflib import SequenceMatcher
 from dataclasses import dataclass, field
+from difflib import SequenceMatcher
 from io import BytesIO
 from urllib.parse import quote_plus
 
 from PIL import Image, ImageChops, ImageStat
 
 from ..types import Frame
+from ..wordings import named_video, their_video, trimmed
 from .look import _ask
 from .views import Views, views_for
 
@@ -67,12 +68,14 @@ _LABEL = re.compile(
 )
 _WORDS = "a an one two three four five six seven eight nine ten eleven twelve".split()
 _NUMBER = {w: max(1, i - 1) for i, w in enumerate(_WORDS)}
-_OLDEST = r"at\s*least|(?:a )?minimum(?: of)?|more than|over|older than|longer than|before"
-_NEWEST = r"less than|under|newer than|at most|within|no (?:more|older) than"
+_OLDEST = r"at\s*least|(?:a )?minimum(?: of)?|(?:from )?more than|over|older than|longer than|before"
+_NEWEST = r"less than|under|newer than|younger than|at most|(?:from )?within|since|no (?:more|older) than|not older than"
+# "Three months ago or later": no older than that. On 22 December it was read as exactly three months.
+_OR_NEWER = r"(?:later|newer|sooner|younger|less|(?:more )?recent(?:ly)?|more recently|after)"
 _AGE = re.compile(
-    rf"(?:\b(?P<how>{_OLDEST}|{_NEWEST})\s+)?(?:(?P<last>(?:in |within |from |during )?the (?:last|past))\s+)?"
+    rf"(?:\b(?P<how>{_OLDEST}|{_NEWEST})\s+)?(?:(?P<last>(?:in |within |from |during )*the (?:last|past)|(?:from|in|within|during) (?:last|the past|this))\s+)?"
     rf"(?:\b(?P<n>\d{{1,3}}|{'|'.join(_WORDS)})\s+)?(?:or more )?\b(?P<unit>day|week|month|year)s?\b"
-    r"(?P<tail>\s+(?:or (?:more|older|longer)(?: ago| old)?|ago(?: or (?:more|older|earlier))?|old(?:er)?(?: or (?:more|older))?|back))?",
+    rf"(?P<tail>\s+(?:(?:ago |old |back )?or {_OR_NEWER}(?: ago| old)?|or (?:more|older|longer)(?: ago| old)?|ago(?: or (?:more|older|earlier|before|longer))?|old(?:er)?(?: or (?:more|older))?|back))?",
     re.I,
 )
 
@@ -114,6 +117,8 @@ def _age(task: str) -> tuple[Age, re.Match] | None:
         if not (m["last"] or m["n"] and (how or tail)):
             continue  # "7 days stranded": a title, not an age
         n = int(m["n"]) if (m["n"] or "").isdigit() else _NUMBER.get((m["n"] or "one").lower(), 1)
+        if re.search(rf"\bor {_OR_NEWER}\b", tail):
+            return Age(n * _unit(m["unit"]), "max"), m
         oldest = re.fullmatch(_OLDEST, how, re.I) or re.search(r"\bor\b|older", tail)
         kind = "min" if oldest else "max" if how or m["last"] else "is"
         return Age(n * _unit(m["unit"]), kind), m
@@ -121,8 +126,10 @@ def _age(task: str) -> tuple[Age, re.Match] | None:
 
 
 _VERB = (
-    r"(?:find|show|get|play|watch|put on|pull up|bring up|look up|look for|looking for|search for|open|want|see|give)"
+    r"(?:find|show|get|play|watch|put on|pull up|bring up|look up|look for|looking for|search for|open|want|see|give|start|launch|run|stream|load|load up|fire up|throw on)"
 )
+_STARTS = re.compile(r"\b(?:play|watch|put on)\b(?!list|ing)|^\W*(?:start|launch|run|stream|load(?: up)?|fire up|throw on|open(?: up)?)\b(?=.{0,60}\bvideo)(?!.*\b(?:find|look|show|scroll)\b)", re.I)
+_NOT_OPENED = re.compile(r"\b(?:don'?t|do not|no need to|without) (?:open|play|start)", re.I)
 _SMALL = r"(?:(?:a|an|the|some|any|one|of|another|random|old|older)\s+)*"
 _NAMED_VIDEO = re.compile(
     rf".*\b{_VERB}\s+(?:(?:up|me|to see|to watch)\s+)*{_SMALL}(?P<name>\S.*?)\s+(?:youtube\s+)?(?:videos?|vids?)\b",
@@ -209,6 +216,7 @@ class Hunt:
     target: str = ""  # the newest of those
     wrong: int = 0  # another video than the one it clicked was open
     left: list = field(default_factory=list)  # titles whose click opened no video (an ad's page)
+    here: bool = False  # "his newest video", with nobody named: of the channel that is open, or of the open video's
     views: Views | None = None  # how many it is to have; the page says so under each title (brain/views.py)
     seen_views: str = ""  # those of the one that was clicked, as the page writes them
 
@@ -236,9 +244,24 @@ def _clean_topic(topic: str) -> str:
     return topic
 
 
+def _looked_up(task: str) -> re.Match | None:
+    """Who is looked up; not "pull up a video on this channel"."""
+    m = _LOOKED_UP.search(task)
+    return None if m is None or re.match(r"(?:an?|the|any|some|one)\s+(?:\w+\s+)?(?:video|vid|clip|one)\b", m["name"], re.I) else m
+
+
 def hunt_for(task: str) -> Hunt | None:
     """What to look for, when the request is for a video of some age; else None."""
-    task = " ".join(task.replace("\u2019", "'").split())
+    if not _looked_up(task) and (plain := their_video(task)):
+        hunt = _hunt_for(plain)
+        if hunt is not None and not hunt.name:
+            hunt.here = True
+            return hunt
+    return _hunt_for(task)
+
+
+def _hunt_for(task: str) -> Hunt | None:
+    task = named_video(" ".join(task.replace("\u2019", "'").split()))
     # Speech: "pull up Mr. Beast? New video."
     task = re.sub(
         r"[.,?!]+\s+(?=(?:most recent|latest|newest|new|first|oldest)\s+(?:videos?|vids?)\b)", " ", task, flags=re.I
@@ -305,7 +328,7 @@ def hunt_for(task: str) -> Hunt | None:
         name = ""
     # "Look up Skeppy and play the first video" is the first result; "... his first video" is not.
     if (
-        not name and (theirs or age.how not in ORDERS) and (hit := _LOOKED_UP.search(before))
+        not name and (theirs or age.how not in ORDERS) and (hit := _looked_up(before))
     ):  # "look up MrBeast, go to his channel and find a video ..."
         name = hit["name"].strip()
     if len(name) > 40 or len(name.split()) > 5:
@@ -313,17 +336,17 @@ def hunt_for(task: str) -> Hunt | None:
     return Hunt(
         name,
         age,
-        bool(re.search(r"\b(?:play|watch|put on)\b(?!list|ing)", re.sub(_ABOUT, "", task), re.I)),
+        bool(_STARTS.search(re.sub(_ABOUT, "", task))) and not _NOT_OPENED.search(task),
         someones,
         topic=topic,
     )
 
 
 _ASKS = r"(?:(?:can|could|would|will) you |please |now |just |go ahead and |uh |um |i want (?:you )?to |i'?d like (?:you )?to )*"
-_NTH = {"first": 1, "1st": 1, "top": 1, "second": 2, "2nd": 2, "third": 3, "3rd": 3, "fourth": 4, "4th": 4}
+_NTH = {"first": 1, "1st": 1, "top": 1, "second": 2, "2nd": 2, "third": 3, "3rd": 3, "fourth": 4, "4th": 4, "fifth": 5, "5th": 5, "sixth": 6, "6th": 6}
 _PICKS_NTH = re.compile(
-    rf"{_ASKS}(?:start (?:playing )?|begin )?(?:play(?:ing)?|watch|open|click(?: on)?|press(?: on)?|tap(?: on)?|select|put on|start) "
-    rf"(?:me )?the (?:very )?(?P<nth>{'|'.join(_NTH)}) (?:youtube )?(?:video|vid)(?: (?:here|there|(?:on|in|of) (?:this|the|my) (?:youtube )?(?:page|screen|list|feed|results?|homepage|home page)|on (?:youtube|here)"
+    rf"{_ASKS}(?:start (?:playing )?|begin )?(?:play(?:ing)?|watch|open|click(?: on)?|press(?: on)?|tap(?: on)?|select|pick|choose|put on|start|launch|show|run|get|pull up|bring up) "
+    rf"(?:me )?(?:the|that) (?:very )?(?P<nth>{'|'.join(_NTH)}) (?:youtube )?(?:video|vid|clip|one|result|thumbnail)(?: (?:here|there|(?:on|in|of) (?:this|the|my) (?:youtube )?(?:page|screen|list|feed|results?|homepage|home page)|on (?:youtube|here)"
     r"|(?:that|which) (?:pops|comes|shows) up|(?:that )?(?:you|i) (?:can )?see))?(?: and (?:then )?(?:play|watch|start) it)?",
     re.I,
 )
@@ -365,7 +388,9 @@ def pick_for(task: str) -> Hunt | None:
         return None
     if found := views_for(said):
         return Hunt(found[1], Age(0, "any"), True, views=found[0])
-    if m := _PICKS_NTH.fullmatch(said):
+    if re.fullmatch(r"(?:play|watch|open|click(?: on)?|press(?: on)?|tap(?: on)?|select) the (?:video|one) (?:at|on) the (?:very )?top(?: of (?:the|this) (?:page|list|screen))?", trimmed(said), re.I):
+        return Hunt("", Age(0, "any"), True, nth=1)
+    if m := _PICKS_NTH.fullmatch(said) or _PICKS_NTH.fullmatch(trimmed(said)):
         return Hunt("", Age(0, "any"), True, nth=_NTH[m["nth"].lower()])
     m = _PICKS_SOME.fullmatch(said)
     if m is None:

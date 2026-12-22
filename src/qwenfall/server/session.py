@@ -13,19 +13,20 @@ from collections import deque
 from contextlib import AsyncExitStack, contextmanager, suppress
 from dataclasses import asdict, replace
 from io import BytesIO
+from pathlib import Path
 
 from PIL import Image
 
-from .. import draw, files, instant, leading
+from .. import details, draw, filejobs, files, instant, leading, volume
 from ..app_notes import AppNotes
-from ..audio.local_speech import LocalSpeechError, is_local
 from ..audio.early import EarlyTranscriber, early_enabled
-from ..brain.ahead import ScreenAhead
-from ..skips import skip_again, skip_request
 from ..audio.live_words import LiveWords
+from ..audio.local_speech import LocalSpeechError, is_local
 from ..audio.stt import AudioTooLong, MissingSTTKey, make_stt, voice_stays_local
 from ..audio.utterance import clean_transcript, heard_speech, is_stop
+from ..wordings import without_ums
 from ..brain import BrainConfig, solver
+from ..brain.ahead import ScreenAhead
 from ..brain.answers import (
     FOLLOWS_UP,
     asks_for_new,
@@ -37,29 +38,30 @@ from ..brain.answers import (
     stand_alone,
     wants_lookup,
 )
-from ..brain.exam import exam_request
-from ..brain.video_asks import video_ask
+from ..brain.exam import exam_request, in_other_words, may_be_questions
+from ..brain.forms import form_request, just_go_on, may_be_form
 from ..brain.loop import PACES
 from ..brain.prompt import BACKGROUND_HINT
 from ..brain.unsure import may_be_unsure, to_look_up, unsure
-from ..commands import PIXELS
-from ..config import split_spec
-from ..platforms import PLATFORMS, resolve_platform  # `platform` in session.create (platforms.py)
+from ..brain.video_asks import video_ask
 from ..capture.ring import FrameRing
 from ..clock import SessionClock
-from ..commands import MAX_TYPE_CHARS, quote
+from ..commands import MAX_TYPE_CHARS, PIXELS, quote
+from ..config import split_spec
 from ..decide import Question, get_decider
-from ..providers.base import Message
-from ..providers import get_provider
-from ..redact import error_text, redact
-from ..tasks import TaskStore
-from ..tasks.routines import Recording
 from ..elements import ElementStore
 from ..live.resolve import TEXT_ROLES
-from ..types import Frame
-from .dispatch import DryRunOnly, MissingKey, SessionBrain, WireGate, WireSink, hands_on, scripted
-from . import routines
+from ..platforms import PLATFORMS, resolve_platform  # `platform` in session.create (platforms.py)
+from ..providers import get_provider
+from ..redact import error_text, redact
+from ..reword import may_reword, read_by_a_rule, reword
+from ..skips import skip_again, skip_request
+from ..tasks import TaskStore
+from ..tasks.routines import Recording
+from ..types import Frame, Message
 from ..websites import google_search, searched_in
+from . import routines
+from .dispatch import DryRunOnly, MissingKey, SessionBrain, WireGate, WireSink, hands_on, scripted
 
 HEADER = struct.Struct(">BdI")
 _SAYS_YES = re.compile(
@@ -85,10 +87,15 @@ HISTORY_TTL_S = 2 * 60 * 60  # how long an earlier task is context
 EXAM_QUESTION_S = 420.0  # a question of an exam: the solver thinks for a minute or two
 EXAM_LONGEST_S = 3 * 60 * 60.0
 VIDEO_S, VIDEO_TURNS = 300.0, 16  # about the open video: the way to the transcript, and a long one to read
+FORM_WAITS_S = 1800.0  # a form that was left with something open
+FORM_TURNS = 150
+FORM_S = 600.0
 _GO_ON = re.compile(
-    r"(?:(?:ok|okay|now|yes|please|and|you can|done)[\s,.]+)*(?:go on|go ahead|continue|keep going|carry on|resume|next|done|i(?:'ve| have)? (?:picked|did|chose|done)(?: (?:it|one))?)[\s.!]*(?:with (?:it|the exam))?[\s.!]*",
+    r"(?:(?:ok|okay|now|yes|please|and|you can|done)[\s,.]+)*(?:go on|go ahead|continue|keep going|carry on|resume|next|done|i(?:'ve| have)? (?:just )?(?:picked|did|chose|done|filled|typed|entered|attached|uploaded|ticked|checked|added|put|signed)(?: (?:it|one|them|that|my resume|the box(?:es)?|the resume))?(?: (?:in|out|myself|now))*)[\s.!]*(?:with (?:it|the exam))?[\s.!]*",
     re.I,
 )
+# After "the page goes on only after Submit, and you said not to submit"
+_SUBMIT_EACH = re.compile(r"\W*(?:(?:ok|okay|yes|yeah|sure|fine|alright|please|and|then|just|you can|go on|go ahead|now)[\s,.]+)*(?:submit|check|press|hit|click)(?: (?:submit|check))?(?: (?:it|that|them|all|on)(?: all)?)?(?: (?:each|every|one by one|after each|for each|on each)(?: (?:one|answer|question|time))?)?(?: (?:then|please|too|as you go|and (?:keep going|go on|continue)))*\W*", re.I)
 OLDER_ANSWER_CHARS = 300  # of the answers before the last two: all of them in full would slow a small model
 FOLLOW_UP_S = 45  # a follow-up this soon after an answer is about that answer
 FOLLOW_CHECK_S = 2.5  # how long the follow-up check may take right after a task
@@ -372,7 +379,14 @@ class Session:
         self.led_before = ""  # ... as heard the time before: it has to be heard twice
         self.leading: asyncio.Task | None = None
         self.step_ran = ""  # that step's line, for the request that still has its words
+        self.sheet_left = None  # (when, the request, its chat): questions that go on only after a Submit they had ruled out
         self.exam_left = None  # (when, the run) that waits for what the user picks on the page
+        self.form_left = None  # when a form was left that still needs something
+        self.form_open: dict[str, list[str]] = {}  # the questions left open, with what they offer
+        self.form_pending = ""  # "Yes", until they say which question it is for
+        self.form_read: tuple[str, dict[str, str]] = ("", {})  # words, and what they answer in it
+        self.form_needs: list[str] = []  # ... those that it insists on
+        self.form_said: dict[str, str] = {}  # what the user said about themselves for it
         self.answer_looked_up = False  # the last answer came from a page, not from the model's head
         self.last_posted = ""  # the words last typed into a web page: "delete my comment"
         # (t, verb, line) per acknowledged mutating command, newest ACTION_TIMES_KEPT
@@ -1159,6 +1173,7 @@ class Session:
         )
         if "ax.query" in self.capabilities and not self.local:
             b.page_text = self.page_text
+            b.page_address = self.page_address
             b.app_windows = lambda: self.ax_windows
         if planning and not self.local and self.mode == "background" and resolve_platform(self.platform) == "macos":
             b.hints.append(BACKGROUND_HINT)
@@ -1268,6 +1283,83 @@ class Session:
         if self.telemetry:
             self.telemetry.event("unsure", looked_up=found)
         return found
+
+    def form_waits(self) -> bool:
+        """A form was filled in just now, and questions of it are open."""
+        return bool(self.form_open) and self.form_left is not None and self.clock.now() - self.form_left <= FORM_WAITS_S
+
+    async def read_replies(self, b, text) -> dict[str, str]:
+        """What the user answers to the questions that the last form left open."""
+        (read, found), self.form_read = self.form_read, ("", {})
+        if read == text and (found or b.form_asks):
+            return found  # read just before, when it was not clear yet whether it is about the form
+        if not self.form_waits() or form_request(text) or _GO_ON.fullmatch(text.strip()) or just_go_on(text):
+            return {}
+        skips = details.SKIPS.match(text)
+        if skips and not details.replies(text, self.form_open, self.form_needs) and not details.about_me(text, self.form_open):
+            return {}  # "I don't have a LinkedIn", and not "I don't have a disability"
+        if about := details.replies(text, self.form_open, self.form_needs) if skips else {}:
+            return about
+        if (early := details.about_me(text, self.form_open)) and not details.replies(text, self.form_open, self.form_needs):
+            return early  # no question for it here: for the page that asks, and not for "Most recent employer"
+        if self.form_pending and (found := details.that_one(text, self.form_pending, self.form_open)):
+            return found
+        b.form_asks = details.which_one(text, self.form_open, self.form_needs)
+        if b.form_asks:
+            self.form_pending = details.yes_or_no(text)
+            return {}
+        self.form_pending = ""
+        found = details.replies(text, self.form_open, self.form_needs) | details.about_me(text, self.form_open)
+        open_ = details.still_open(text, self.form_open, found)
+        if not open_:
+            return found
+        rows = "\n".join(f"{i}. {q}" + (f" ({' / '.join(o[:6])})" if o else "") for i, (q, o) in enumerate(open_.items(), 1))
+        said = ""
+        with suppress(Exception):
+            async with asyncio.timeout(15):
+                async for chunk in b.provider.stream([Message("user", details.REPLY_PROMPT.format(questions=rows, text=text.replace('"', "'")))], max_tokens=60):
+                    said += chunk
+        found |= details.from_model(said, text, open_, found)
+        if not found:
+            b.form_asks = details.unclear(text, self.form_open) or details.named_by(said, open_, text)
+            self.form_pending = text.strip(" .!") if b.form_asks else ""
+        return found
+
+    def check_form(self, b, text, answered=()):
+        """A form to fill in (brain/forms.py): what the user wrote down and said about themselves goes with it.
+        Kept for this session only: "my GPA is 3.7" counts for the next page too."""
+        if not getattr(getattr(b, "provider", None), "brief", False) or b.cfg.guide:
+            return False
+        if now := details.said(text) | dict(answered):
+            self.form_said |= now
+        data_dir = getattr(self.cfg, "data_dir", "")
+        b.form_details = details.load(data_dir, self.memory) | self.form_said
+        left, self.form_left = self.form_left, None
+        waits = left is not None and self.clock.now() - left <= FORM_WAITS_S
+        b.form_waits, b.form_answers = waits, dict(answered) or now
+        b.form_skips = waits and not answered and details.SKIPS.match(text) is not None and len(text) < 120
+        b.form_goes_on = waits and (_GO_ON.fullmatch(text.strip()) is not None or just_go_on(text) or b.form_skips or bool(b.form_asks) or bool(answered) or bool(now) and len(text) < 200)
+        if not b.form_goes_on and not form_request(text):
+            if waits and self.form_open and details.loose_answer(text):
+                b.form_lost = list(self.form_open)
+                self.form_left = left
+                b.form_waits = True
+                return True
+            return False
+        if data_dir and (file := details.make_file(data_dir)) is not None:
+            b.details_file = str(file).replace(str(Path.home()), "~", 1)
+        b.cfg.max_turns += FORM_TURNS
+        b.cfg.max_seconds = max(b.cfg.max_seconds, FORM_S)
+        return True
+
+    def after_sheet(self, text) -> str:
+        """ "Submit each one", or "go on" once they pressed it: the same questions again."""
+        left, self.sheet_left = self.sheet_left, None
+        if left is None or self.clock.now() - left[0] > REVISE_TTL_S:
+            return ""
+        if _SUBMIT_EACH.fullmatch(text.strip()):
+            return f"answer all the questions on this page{f' with {left[2]}' if left[2] else ''} and submit each one"
+        return left[1] if _GO_ON.fullmatch(text.strip()) else ""
 
     async def check_exam(self, b, text):
         """Questions one after the other (brain/exam.py): the solver works them
@@ -1383,6 +1475,8 @@ class Session:
             ):
                 raise ValueError("share the routine's target app in an acting mode or dry-run")
         plain = user and routine is None and key is None and provider is None
+        if plain:
+            text = without_ums(text)
         skip = (skip_request(text) or self.skips_again(text)) if plain else None
         if skip is None:
             self.last_skip = None  # something else now: "again" means that
@@ -1444,7 +1538,11 @@ class Session:
         if not routine and user and self.private_capture and "routines" in self.capabilities and not b.cfg.guide:
             b.recording = Recording(t.title, self.target_app)
         ahead, self.ahead = (None if routine or key else self.ahead), None
-        if (
+        if plain and skip is None and self.form_waits() and details.replies(text, self.form_open, self.form_needs):
+            # 22 December: "use samrivers.example.com for the website" was reworded to "open samrivers.example.com",
+            # and the half-filled application was gone.
+            self.job = asyncio.create_task(self.plan(b, t, None, ahead))
+        elif (
             plain
             and skip is None
             and not b.cfg.guide
@@ -1452,6 +1550,10 @@ class Session:
             and (files.about_files(text) or files.about_a_card(text))
         ):
             self.job = asyncio.create_task(self.files_or_plan(b, t, ahead, decider))
+        elif plain and skip is None and self.may_be_exam(b, text):
+            self.job = asyncio.create_task(self.exam_or_plan(b, t, ahead))
+        elif plain and skip is None and self.may_reword(b, text):
+            self.job = asyncio.create_task(self.reword_or_plan(b, t, ahead, decider))
         else:
             self.job = asyncio.create_task(self.plan(b, t, routine, ahead))
         return self.describe(t)
@@ -1464,16 +1566,7 @@ class Session:
         try:
             await self.publish_tasks()
             await self.label("Thinking")
-            said = ""
-            if files.about_files(t.title):
-                with suppress(Exception):
-                    async with asyncio.timeout(FILES_WORDS_S):
-                        async for chunk in b.provider.stream(
-                            [Message("user", files.plain_prompt(t.title))], max_tokens=120
-                        ):
-                            said += chunk
-            front = self.state.get("frontmost_app")
-            steps = files.plain_request(t.title, said, front if isinstance(front, str) else None)
+            steps = await self.jobs_by_model(b.provider, t.title)
             log(f"files: {'read by the model' if steps else 'not read'}")
             if steps is None and files.about_a_card(t.title):
                 # Clicking around in Finder never found a card (19 December, three times)
@@ -1492,6 +1585,90 @@ class Session:
             ahead.cancel()
         self.follow_up, self.autopilot = False, True
         await self.run_files(t, steps, decider, guessed=True)
+
+    async def jobs_by_model(self, provider, text):
+        """The steps for words about files, as the small model puts them (filejobs.py); None when that does not hold up."""
+        if not files.about_files(text):
+            return None
+        said = ""
+        with suppress(Exception):
+            async with asyncio.timeout(FILES_WORDS_S):
+                async for chunk in provider.stream(filejobs.jobs_prompt(text), max_tokens=140):
+                    said += chunk
+        return filejobs.read_jobs(text, said)
+
+    async def second_reading(self, text, steps, decider):
+        """A rule read the request, but there is nothing by the name it found
+        ("today on the memory card and, like"): the model reads it once more."""
+        try:
+            provider = self.brain(None, decider, planning=True).provider
+        except Exception:
+            return None
+        if not getattr(provider, "brief", False):
+            return None
+        again = await self.jobs_by_model(provider, text)
+        log(f"files: read again by the model: {'yes' if again and again != steps else 'no'}")
+        return again if again != steps else None
+
+    def may_be_exam(self, b, text):
+        """About the questions on the page, in a wording that no rule reads."""
+        if not getattr(b.provider, "brief", False) or b.cfg.guide or getattr(b, "revising", False) or b.confirmed:
+            return False
+        return may_be_questions(text)
+
+    async def exam_or_plan(self, b, t, ahead):
+        """The small model says how many questions, and whether to submit (brain/exam.py); the exam steps then
+        run as if it had been said plainly. If it is something else, it is planned as it is."""
+        try:
+            await self.publish_tasks()
+            await self.label("Thinking")
+            task = await in_other_words(b.provider, t.title)
+            log(f"questions reworded: {'yes' if task else 'no'}")
+        except asyncio.CancelledError:
+            await self._cancelled_job(t)
+            raise
+        return await self.plan(b, t, None, ahead, task)
+
+    def may_reword(self, b, text):
+        """No rule reads it, and it could be other words for something that QwenFall does at once."""
+        if not getattr(b.provider, "brief", False) or b.cfg.guide or b.cfg.dry_run or getattr(b, "revising", False):
+            return False
+        front = self.state.get("frontmost_app")
+        if not instant.is_browser(self.target_app or (front if isinstance(front, str) else None)):
+            return False  # nearly all of these are about a page or a video
+        return not (b.confirmed or self.history and points_back(text)) and may_reword(text) and not read_by_a_rule(text)
+
+    async def reword_or_plan(self, b, t, ahead, decider=None):
+        """The small model says the request again as one known command (reword.py),
+        which then runs as if it had been said that way. If not, it is planned."""
+        intent, task = None, ""
+        try:
+            await self.publish_tasks()
+            await self.label("Thinking")
+            if self.form_waits() and details.asks_model(t.title, self.form_open):
+                self.form_read = t.title, await self.read_replies(b, t.title)
+            if self.form_read[1] or b.form_asks:
+                log("reworded: no, it answers the form")
+            else:
+                task = await reword(b.provider, t.title)
+                log(f"reworded: {task or 'no'}")
+            if task:
+                front = self.state.get("frontmost_app")
+                app = self.target_app or (front if isinstance(front, str) else None)
+                intent = instant.match(task, platform=self.platform, app=app)
+                b.skip = skip_request(task)
+        except asyncio.CancelledError:
+            await self._cancelled_job(t)
+            raise
+        if intent is None and b.skip is None:
+            return await self.plan(b, t, None, ahead, task)
+        self.follow_up, self.autopilot = False, True
+        self.quit_said, self.close_said = None, ""  # none of these closes anything
+        if b.skip is not None:
+            return await self.plan(b, t, None, ahead, task)
+        if ahead is not None:
+            ahead.cancel()
+        await (self.run_volume(t, intent.text) if intent.kind == "volume" else self.run_instant(t, intent, decider))
 
     def has_files(self):
         here = sys.platform == "darwin" or files.HOME is not None
@@ -1545,6 +1722,7 @@ class Session:
         finder = self.state.get("frontmost_app") == "Finder"
         work = files.Files(last=self.last_files)
         did, shown = [], None
+        undoes = steps[0].do == "undo"
         loop = asyncio.get_running_loop()
 
         def progress(done, of):
@@ -1568,8 +1746,17 @@ class Session:
             await self.publish_tasks()
             await self.label("Working")
             async with asyncio.timeout(self.cfg.max_seconds) as limit:
-                for step in steps:
-                    act = await off_loop(work.look_up, step, finder)
+                steps = list(steps)
+                while steps:
+                    step = steps.pop(0)
+                    try:
+                        act = await off_loop(work.look_up, step, finder)
+                    except files.FilesError:
+                        if did or guessed or step.do == "undo" or not (again := await self.second_reading(t.title, [step, *steps], decider)):
+                            raise
+                        steps, guessed, work = again, True, files.Files(last=self.last_files)
+                        work.progress = progress
+                        continue
                     if self.mode == "dry-run":
                         did.append(f"Dry run, nothing was changed: {act.words}")
                         break  # the next step may need what this one would have made
@@ -1597,7 +1784,7 @@ class Session:
             self.remember(t, summary)
             if work.copied:
                 summary += ". The card or drive still has them"
-            elif work.moved and steps[0].do != "undo":
+            elif work.moved and not undoes:
                 summary += ". Say \u201cput it back\u201d to undo"
         except files.FilesError as exc:
             summary = None
@@ -1662,7 +1849,7 @@ class Session:
             await self.label("Listening")
             await self.publish_tasks()
 
-    async def plan(self, b, t, routine=None, ahead=None):
+    async def plan(self, b, t, routine=None, ahead=None, reworded=""):
         candidate = summary = None
         solving = waits = False
         try:
@@ -1678,7 +1865,9 @@ class Session:
                         b.ahead_prompt, b.ahead = read
                 elif ahead is not None:
                     b.ahead = await ahead.take(t.title, self.clock.now())
-                task = t.title
+                task = reworded or t.title
+                if reworded:
+                    self.follow_up = False
                 if self.follow_up:
                     self.follow_up = False
                     task = await self.in_full(b, t.title)
@@ -1695,12 +1884,18 @@ class Session:
                     b.cfg.max_turns += VIDEO_TURNS
                     b.cfg.max_seconds = max(b.cfg.max_seconds, VIDEO_S)
                     limit.reschedule(asyncio.get_running_loop().time() + b.cfg.max_seconds)
-                if routine is None and await self.check_exam(b, task):
+                if routine is None:
+                    task = self.after_sheet(task) or task
+                if routine is None and self.check_form(b, t.title, await self.read_replies(b, t.title) if self.form_left is not None else {}):
+                    limit.reschedule(asyncio.get_running_loop().time() + b.cfg.max_seconds)
+                elif routine is None and await self.check_exam(b, task):
                     solving = True
                     limit.reschedule(asyncio.get_running_loop().time() + b.cfg.max_seconds)
                 elif routine is None and await self.check_problem(b, task):
                     solving = True
                     limit.reschedule(asyncio.get_running_loop().time() + b.cfg.max_seconds)
+                elif routine is None and self.exam_left is None and may_be_form(t.title):
+                    limit.reschedule(asyncio.get_running_loop().time() + FORM_S)  # "finish this": should a form be on the screen
                 self.planning = b
                 try:
                     if routine is None:
@@ -1726,6 +1921,19 @@ class Session:
                 and len(exam.done) < exam.count
             ):
                 self.exam_left = self.clock.now(), exam
+            if (sheet := getattr(b, "_sheet", None)) is not None and sheet.stuck:
+                self.sheet_left = self.clock.now(), task, sheet.exam.via
+            if getattr(b, "_form", None) is not None:
+                self.form_left = self.clock.now()  # "my phone number is ...", or "go on"
+                if not b.form_asks and b.form_lost is None:
+                    self.form_pending = ""
+                    # On the same page, what was open above is still open.
+                    done = {k.lower() for k in (*b._form.filled, *b.form_answers)}
+                    same = b.form_waits and not b._form.pages
+                    above = {k: o for k, o in self.form_open.items() if k.lower() not in done and k not in b._form.missing} if same else {}
+                    needs = [k for k in self.form_needs if k in above]
+                    self.form_open = above | {k: b._form.offers.get(k, []) for k in b._form.missing if k in b._form.offers}
+                    self.form_needs = needs + [k for k in self.form_open if k in b._form.needed]
             self.expects_reply = result.status == "asked" or (
                 getattr(b, "answer", "") or result.summary or ""
             ).rstrip().endswith("?")
@@ -1826,7 +2034,8 @@ class Session:
             and instant.match(text, platform=self.platform, app="Safari") == intent
         )
         self.close_said = "press " + "+".join(intent.keys) if closes and text.lower().find("press") < 0 else ""
-        self.job = asyncio.create_task(self.run_instant(t, intent, decider))
+        run = self.run_volume(t, intent.text) if intent.kind == "volume" else self.run_instant(t, intent, decider)
+        self.job = asyncio.create_task(run)
         return self.describe(t)
 
     def pointer_px(self, frame):
@@ -1835,6 +2044,33 @@ class Session:
         frame centre and a typed "click" asks the user to point and say it."""
         p = self.request_pointer
         return instant.pointer_in_frame(p["x"], p["y"], frame, self.displays) if p else None
+
+    async def run_volume(self, t, want):
+        """ "Volume half": macOS sets it, so no picture is waited for and nothing is sent to the app."""
+        summary = None
+        try:
+            if self.mode == "guide":
+                raise volume.VolumeError(self.INSTANT_ERRORS["guide_mode"])
+            if sys.platform != "darwin":
+                raise volume.VolumeError("The volume can only be changed on a Mac.")
+            if self.mode == "dry-run":
+                summary = "Dry run, the volume was not changed"
+            else:
+                summary = await asyncio.to_thread(volume.change, want)
+            self.tasks.note(f"instant: {summary}", t.id)
+        except volume.VolumeError as exc:
+            self.stopped.add(t.id)
+            self.tasks.note(str(exc), t.id)
+            await self.emit("error", code="instant", message=str(exc))
+        except asyncio.CancelledError:
+            await self._cancelled_job(t)
+            raise
+        except Exception as exc:
+            await self.task_crashed(t, exc)
+        self.tasks.done(t.id)
+        self.current = None
+        await self.publish_tasks(t.id, None, summary)
+        await self.label("Listening")
 
     async def run_instant(self, t, intent, decider=None):
         """The matched lines go through the same safety gate, mode checks and
@@ -2154,6 +2390,15 @@ class Session:
         if not reply or not isinstance(reply.get("text"), list):
             return None
         return tuple([t for t in reply.get(k) or [] if isinstance(t, str)] for k in ("text", "buttons"))
+
+    async def page_address(self):
+        """The address of the page in the browser in front (about 40 ms). The
+        brain keeps it; a model gets the short form (brain/pages.py). None from
+        an app that cannot read it."""
+        key = "ax_" + uuid.uuid4().hex
+        reply = await self.request(key, "ax.query", 0.6, query_id=key, page=True)
+        url = reply.get("url") if reply else None
+        return url if isinstance(url, str) else None
 
     async def controls(self, frame):
         """The front app's controls in `frame`'s pixels, to correct a

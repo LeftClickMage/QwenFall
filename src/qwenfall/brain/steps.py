@@ -10,26 +10,32 @@ from __future__ import annotations
 import asyncio
 import re
 import time
+from contextlib import suppress
 from dataclasses import dataclass, field
 from difflib import SequenceMatcher
 
 from ..commands import NORM1000, quote
 from ..instant import is_browser
 from ..open_links import instant_link
+from ..skips import Skip
 from ..types import Frame
 from ..websites import google_search, is_results, website
-from ..skips import Skip
 from . import exam as ex
+from . import pages
 from . import video_asks as va
-from .answers import FOLLOWS_UP, chat_with, same_name, wants_lookup
 from .aim import FIELD_ROLES, TEXT_ROLES, _usable, covers
+from .answers import FOLLOWS_UP, chat_with, same_name, wants_lookup
 from .cards import covered, name_of, stems
 from .eyes import find
+from .forms import FormSteps
 from .look import _ask, _or_nothing, answer_from_page, blank_page, covered_by_popup, find_on_page, youtube_video
 from .prompt import asks_us, carries, looks_up, may_need_facts, page_is_here
-from .writing import type_lines
-from .views import asks_views, of_the_open_one
+from .sheet import SheetSteps
 from .videos import open_title, same_page, same_picture, same_title, topic_search
+from .views import asks_views, of_the_open_one
+from .writing import type_lines
+
+CUT_AT = 119  # the app lists 120 characters of a text at most (LiveSupport.swift, ElementContext.nameLimit)
 
 READ_SCREENS = 3  # of a page that a search led to
 RESULTS_TRIED = 3  # websites, one after the other, before the results page itself
@@ -377,7 +383,7 @@ def _part(frame: Frame, area) -> tuple[Frame, int, int]:
     return (part, area[0], area[1]) if part is not None else (frame, 0, 0)
 
 
-class Steps:
+class Steps(SheetSteps, FormSteps):
     """Part of Brain (loop.py)."""
 
     _video: Video | None = None
@@ -387,7 +393,13 @@ class Steps:
     _exam: ex.Exam | None = None
     _problem_shots: list[Frame] = []  # of the one problem that is read off the screen; set anew for each task
     _asks: va.VideoAsk | None = None
+    _whole_texts: dict[str, str] = {}  # the beginning of a text, as the app lists it: all of it (both are set anew for each run)
+    _whole_tries: dict[str, int] = {}
     page_text = None  # reads all text of the front window, also below the screen: (texts, names of buttons)
+    page_address = None  # reads the address of the page in front, in a browser
+    _page = ""  # that address, as this turn began
+    _page_before = ""  # ... and as the turn before began
+    _to_channel: pages.ToChannel | None = None
     app_windows = None  # the front app's windows on the screen, front first, frame px: [[x, y, w, h], ...]
     _placed = False  # this turn's click is where code looked already
     _measured = False  # this turn's scroll is as far as code wants it, not a small model's guess
@@ -407,6 +419,29 @@ class Steps:
         self._screens += 1
         self._clicks.clear()
         self._prev_actions, self._repeat_streak, self._dead_spots = [], 0, []
+
+    async def _whole(self, controls: list[dict]) -> list[dict]:
+        """The same list, with the texts that the app cut off at CUT_AT characters in full, where the window's own text
+        has them. 22 December: "... a load is placed exactly at the" was all the solver got of a question, and a
+        yes-or-no question on a form can mean the opposite without its end."""
+        cut = {" ".join(v.split()) for el in controls for k in ("value", "title", "label") if isinstance(v := el.get(k), str) and len(v) >= CUT_AT and el.get("role") not in ("AXTextField", "AXTextArea", "AXComboBox")}
+        if not cut or self.page_text is None:
+            return controls
+        if new := [c for c in cut if self._whole_tries.get(c, 0) < 2 and c not in self._whole_texts]:
+            read = None
+            with suppress(Exception):
+                read = await self.page_text()
+            texts = {" ".join(t.split()) for part in read or () for t in part}
+            for c in new:
+                self._whole_tries[c] = self._whole_tries.get(c, 0) + 1
+                fits = {t for t in texts if t.startswith(c)}
+                if len(fits) == 1:  # two that begin alike: which is which cannot be told
+                    self._whole_texts[c] = fits.pop()
+        out = []
+        for el in controls:
+            full = {k: self._whole_texts[c] for k in ("value", "title", "label") if isinstance(v := el.get(k), str) and len(v) >= CUT_AT and (c := " ".join(v.split())) in self._whole_texts}
+            out.append({**el, **full} if full else el)
+        return out
 
     def _click(self, x: int, y: int, frame: Frame, name: str) -> str:
         self._fresh_step()
@@ -835,6 +870,69 @@ class Steps:
         if same_page(card[1], now) or self._stopping():
             return ""
         return f"done {quote(f'Opened: {card[0]}')}"
+
+    async def _read_page(self) -> str:
+        """The address of the page in front, "" when it is unknown."""
+        if self.page_address is None or self.cfg.dry_run or not is_browser(self.frontmost_app()):
+            return ""
+        return await self.page_address() or ""
+
+    async def _see_page(self) -> None:
+        self._page_before, self._page = self._page, await self._read_page()
+
+    async def _their_videos(self) -> str:
+        """The address of the videos of the channel that is open, or of the one
+        whose video is open; "" when the address in the browser shows neither."""
+        if pages.channel_of(self._page):
+            return pages.channel_home(self._page) + "/videos"
+        if not pages.on_a_video(self._page) or (frame := self.ring.newest()) is None:
+            return ""
+        link = pages.owner_link(await self._controls_now(frame) or [], frame.width, frame.height)
+        return pages.channel_home(link["url"]) + "/videos" if link else ""
+
+    async def _their_channel(self, frame: Frame, turn: int) -> str:
+        """ "Go to this YouTuber's channel" from a video of theirs: the link
+        beside Subscribe, and done once the address is the channel's. 21
+        December: 49 s, and the owner was subscribed on the way."""
+        way = self._to_channel
+        if way is None:
+            if turn != 1 or not self._leads() or not pages.asks_for_their_channel(self.task):
+                return ""
+            way = self._to_channel = pages.ToChannel()
+            if pages.channel_of(self._page) and not pages.is_channel_home(self._page):
+                way.url, way.stage = pages.channel_home(self._page), "opened"  # its Videos tab: to the first one
+                self._fresh_step()
+                return f"open {quote(way.url)}"
+        if self._stopping():
+            return ""
+        failed = bool(self.timings and self.timings[-1].extra.get("error"))  # the click was not sent
+        if way.stage in ("clicked", "opened") and not failed:
+            for _ in range(20):  # 5 s at most for the page to open
+                if pages.is_channel_home(self._page) or self._stopping():
+                    break
+                await asyncio.sleep(0.25)
+                self._page = await self._read_page()
+        if pages.channel_of(self._page) and (way.stage != "opened" or pages.is_channel_home(self._page)):
+            # Also when the model found the way.
+            way.stage = "over"
+            self._log("their_channel", ok=True)
+            return f"done {quote(f'On the channel of {way.name}' if way.name else 'On the channel')}"
+        if way.stage == "clicked":
+            way.stage = "opened"
+            self._fresh_step()
+            return f"open {quote(way.url)}"
+        if way.stage != "look" or not pages.on_a_video(self._page):
+            way.stage = "over"
+            return ""  # the model looks
+        controls = await self._controls_now(frame) or []
+        if link := pages.owner_link(controls, frame.width, frame.height):
+            way.stage, way.name, way.url = "clicked", name_of(link), pages.channel_home(link["url"])
+            return self._click(link["x"] + link["w"] // 2, link["y"] + link["h"] // 2, frame, way.name or "the channel")
+        way.scrolls += 1
+        if way.scrolls > 2:
+            way.stage = "over"
+            return ""
+        return self._scroll(-9000 if way.scrolls == 1 else HUNT_SCROLL)  # to the top; in theater mode it is lower
 
     async def _show_video(self, frame: Frame) -> str:
         """The video with a known title, from YouTube's results: clicked, and

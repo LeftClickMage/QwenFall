@@ -607,6 +607,7 @@ def build_context(
     elements_truncated: bool = False,
     guide: bool = False,
     app_notes: tuple[str, list[str]] | None = None,
+    page: str = "",
 ) -> str:
     d = frame.display
     grid = space == "norm1000"
@@ -635,6 +636,8 @@ def build_context(
     if grid:
         screen += "; write every X Y on the 0-1000 grid"
     lines.append(screen)
+    if page:
+        lines.append(page)
     if cursor_px is not None:
         cx, cy = cursor_px
         if grid:

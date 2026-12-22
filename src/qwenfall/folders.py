@@ -729,7 +729,7 @@ class Maker:
             for c in re.finditer(rf",? (?:{_IN}|on|at) ", name, re.I):
                 after = name[c.end() :]
                 sure = (
-                    f._place(after, True)
+                    f._place(after, True) or f._bare(after)
                     if not re.search(rf",|\band\b(?! {_NAMED})", after) or re.search(_NAMED, after, re.I)
                     else None
                 )

@@ -747,6 +747,8 @@ def tidy_click(line: str) -> str:
     m = _CLICK_OPTIONS.match(_clean(line))
     if m is None:
         return line
+    if re.fullmatch(r'"[^"|]*"', m[4].strip()):
+        return line  # a name: the answer "right" in a list was clicked with the right button (22 December)
     words = re.findall(r"\w+", m[4].lower())
     buttons = {w for w in words if w in {"left", "right", "middle"}}
     # All of them is the grammar line itself, copied: an ordinary click.

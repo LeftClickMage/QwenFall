@@ -47,6 +47,16 @@ private func step(_ id: String, _ line: String) -> Step {
     #expect(TaskBook.stepIndex(cmd: "c_000000000001", session: "s_b", in: tasks)! == (0, 0))
 }
 
+@Test func aTaskThatAnEarlierSessionNeverFinishedIsNotShownAsRunning() {
+    // 21 December: the app quit in the middle of a task, and the popover drew it anew four times a second for hours.
+    var tasks: [TaskRecord] = []
+    TaskBook.update(TaskUpdated(taskID: "4", state: "active", title: "old"), session: "s_a", mode: "drive", in: &tasks)
+    #expect(TaskBook.current(session: "s_a", in: tasks)?.title == "old")
+    #expect(TaskBook.current(session: "s_b", in: tasks) == nil && TaskBook.current(session: nil, in: tasks) == nil)
+    TaskBook.update(TaskUpdated(taskID: "1", state: "active", title: "new"), session: "s_b", mode: "drive", in: &tasks)
+    #expect(TaskBook.current(session: "s_b", in: tasks)?.title == "new")
+}
+
 @Test func olderHistoryFilesStillLoad() throws {
     let json = """
     [{"id":"2","title":"open Google Chrome","state":"done","started":700000000,"ended":700000010,"mode":"background","notes":[],

@@ -10,8 +10,15 @@ extension AXNode: ContextNode {}
 /// "the second result") against these before it pays for a grounding model.
 public enum AXSearch {
     static let roles: Set<String> = AXNode.textRoles.union(AXNode.pressRoles).union([
-        "AXStaticText", "AXCell", "AXRow", "AXImage", "AXLink", "AXDisclosureTriangle",
+        "AXStaticText", "AXCell", "AXRow", "AXImage", "AXLink", "AXDisclosureTriangle", number,
     ])
+
+    /// A box for a number in a web page: a year, the month of a start date.
+    static let number = "AXIncrementor"
+
+    /// A box to type in is listed without any name too: many forms print its
+    /// label beside it and do not tie the two together.
+    static func listsNameless(_ role: String) -> Bool { AXNode.textRoles.contains(role) || role == number }
 
     /// Roles whose "selected" means that a click on them arrived: a folder in a
     /// sidebar, a row, a tab. Not a menu item, which is selected by pointing.
@@ -107,14 +114,15 @@ public enum AXSearch {
                 let help = String(facts.help.prefix(ElementContext.nameLimit))
                 let value = String((n.value ?? "").prefix(120))
                 let named = !(title.isEmpty && label.isEmpty && id.isEmpty && placeholder.isEmpty && value.isEmpty)
-                if named || ElementContext.listsUnnamed(pressable: AXNode.pressRoles.contains(role), help: help, ancestor: ancestor) {
+                if named || listsNameless(role) || ElementContext.listsUnnamed(pressable: AXNode.pressRoles.contains(role), help: help, ancestor: ancestor) {
                     let unnamed = title.isEmpty && label.isEmpty && placeholder.isEmpty && help.isEmpty && id.isEmpty
                     if role == "AXStaticText" { texts += 1 }
                     out.append((n, AXElementInfo(role: role, title: title.nilIfEmpty, label: label.nilIfEmpty, placeholder: placeholder.nilIfEmpty,
                                                  id: id.nilIfEmpty, value: value.nilIfEmpty,
                                                  x: p0.x, y: p0.y, w: max(1, p1.x - p0.x), h: max(1, p1.y - p0.y),
                                                  help: help.nilIfEmpty, ancestor: unnamed ? ancestor.nilIfEmpty : nil,
-                                                 dialog: dialog.nilIfEmpty, layer: layer, selected: selected ? true : nil)))
+                                                 dialog: dialog.nilIfEmpty, layer: layer, selected: selected ? true : nil,
+                                                 url: role == "AXLink" ? facts.url : nil)))
                 }
             }
             // Text fields and buttons rarely hold more actionable children.
@@ -126,6 +134,35 @@ public enum AXSearch {
             }
         }
         return (a.localizedName, out)
+    }
+
+    /// The address of the page in the app's front window: that of its first
+    /// web area. A page inside the page (an advert) comes later, and tabs
+    /// behind the open one have none.
+    ///
+    /// A browser lists what is in a page only after it was asked for once: the
+    /// first look at a page that just opened finds none (22 December, YouTube).
+    static func page(of a: NSRunningApplication?, tries: Int = 3) -> String? {
+        for i in 0..<tries {
+            if i > 0 { usleep(80_000) }
+            if let found = pageNow(of: a) { return found.url }
+        }
+        return nil
+    }
+
+    /// The first web area of the front window; nil when there is none (yet).
+    private static func pageNow(of a: NSRunningApplication?, maxNodes: Int = 600) -> AXNode.Facts? {
+        guard let a else { return nil }
+        let root = AXNode.application(pid: a.processIdentifier)
+        guard let window = root.node(kAXFocusedWindowAttribute) ?? root.node(kAXMainWindowAttribute) ?? root.allWindows.first else { return nil }
+        var queue = [window], next = 0
+        while next < queue.count, next < maxNodes {
+            let facts = queue[next].facts
+            next += 1
+            if facts.role == "AXWebArea" { return facts }
+            if !isSecure(role: facts.role, subrole: facts.subrole) { queue += facts.children }
+        }
+        return nil
     }
 
     /// All text of the app's front window in reading order, also what is

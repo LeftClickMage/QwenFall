@@ -11,7 +11,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from .instant import _POLITE, _PLEASE_SUFFIX
+from . import wordings
+from .instant import _PLEASE_SUFFIX, _POLITE
 
 MAX_KEYS = 999  # about 2 h 45 min; commands.MAX_PRESSES
 
@@ -32,7 +33,7 @@ _ON, _BACK = r"(?:ahead|forwards?|on|further)", r"(?:back(?:wards?)?)"
 _VIDEO = r"(?:\s+(?:in(?:to)?|of|on|through)\s+(?:(?:the|this|that|my)\s+)?(?:youtube\s+)?(?:video|clip|youtube|movie|episode|podcast|stream|it))?"
 _TO = re.compile(
     rf"{_VERB}(?:\s+(?:the\s+video|{_ON}|{_BACK}))?\s+(?:in)?to\s+(?:the\s+|about\s+|around\s+|minute\s+)*"
-    rf"(?:(?P<t>{_TIME})|(?P<bare>{_N})|(?P<start>beginning|start)|(?P<mid>middle|half\s?way(?:\s+point)?))"
+    rf"(?:(?P<t>{_TIME})|(?P<bare>{_N})|(?P<start>beginning|start)|(?P<mid>middle(?:\s+part)?|center|centre|half\s?way(?:\s+point)?))"
     rf"(?:[\s-]+(?:mark|point|in))?{_VIDEO}",
     re.I,
 )
@@ -136,6 +137,9 @@ def skip_request(text: str) -> Skip | None:
     said = _PLEASE_SUFFIX.sub("", _POLITE.sub("", said).rstrip(" .,!?")).strip(" .,!?")
     if found := _one(said):
         return found
+    for other in wordings.skips(text):
+        if found := _one(other):
+            return found
     # "Skip to twenty five skip to twenty-two minutes.": the user corrected themselves.
     parts = [p.strip(" .,!?") for p in re.split(rf"(?=\b{_VERB}\b)", said, flags=re.I) if p.strip(" .,!?")]
     parts = [re.sub(r"[\s,.]+(?:no|uh|um|sorry|wait|i mean|actually|and)$", "", p, flags=re.I) for p in parts]
