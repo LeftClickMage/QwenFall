@@ -745,7 +745,7 @@ public struct ErrorEvent: Codable, Equatable, Sendable {
 }
 
 public enum QwenFall {
-    public static let version = "0.1.0"
+    public static let version = "0.1.1"
     public static let clientName = "QwenFall.app/\(version)"
     /// Value put in kCGEventSourceUserData on every event QwenFall posts, so the
     /// listen-only tap can tell agent input from user input. Same as the Python core.

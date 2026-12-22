@@ -2,6 +2,8 @@
 
 <p align="center"><b>Talk, and your Mac does it.</b></p>
 
+<p align="center">A modified version of <a href="https://github.com/walidboulanouar/freefall">Freefall</a>, the open-source voice and screen agent by Walid Boulanouar and its contributors, changed to work well with small models that run on your own Mac.</p>
+
 <p align="center">For MacBooks and other Macs only. Not for Windows, Linux, iPhone or iPad.</p>
 
 QwenFall is a voice and screen agent for the Mac. It lives in the menu bar as a small bubble, sees your screen, hears you while you hold the talk keys, and clicks and types for you. It works with a model on your own Mac or with OpenAI, Anthropic, Google Gemini, OpenRouter and others.
@@ -18,7 +20,6 @@ Say it the way you would say it to a person. These are examples, not fixed phras
 | **YouTube** | "turn on the captions", "play it at double speed", "skip ahead 30 seconds", "summarize this video", "skip to where he talks about the price", "find a video on this channel that was posted at least one year ago" |
 | **Files and folders** | "move the essay from Downloads to my Homework folder", "make a folder called School in Documents with folders Math and Science, and in each of them make a folder called Homework", "put it back" |
 | **Camera cards** | "copy all the clips from today from my XQD card into a new folder called Day 1 in a new folder called Kettle Test in Movies" |
-| **Forms and job applications** | "fill out this form", "apply to this internship" |
 | **Questions on a page** | "tell me the answer to the question on my screen, don't click anything", "do questions 3 to 5, but do not submit" |
 | **Anything else on the screen** | say what you want: the model looks at the screen and clicks and types, step by step |
 
@@ -26,11 +27,9 @@ Common requests run at once, without a model. The rest takes longer, and how wel
 
 **Files.** QwenFall never replaces a file and never deletes one for good: a delete goes to the Trash. It stays in your home folder and on your cards and drives, and moves can be undone. If a name fits several files, it moves none of them.
 
-**Forms.** Your details come from `~/.qwenfall/my-details.txt`, a text file that you fill in (QwenFall makes an empty one the first time you ask for a form), and from what you say, such as "my phone number is ...". QwenFall goes from page to page and tells you what is still missing. It leaves the last button, the one that sends the form, to you. It does not tick agreements, fill in passwords or attach files. The file itself is not sent to a model, but the filled-in page is on your screen, which your model sees.
-
 **Questions.** It works with lettered choices, radio buttons, tick boxes, drop-down lists and boxes to type in, one question or a whole page. It submits only when you ask for that, and not while an answer is missing.
 
-Forms and questions were tested mostly on made-up pages, so watch the first runs on a real site, and check the answers.
+Questions were tested mostly on made-up pages, so watch the first runs on a real site, and check the answers.
 
 ## Install
 
