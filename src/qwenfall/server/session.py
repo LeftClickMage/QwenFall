@@ -17,7 +17,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from .. import details, draw, filejobs, files, instant, leading, volume
+from .. import details, draw, filejobs, files, instant, leading, passing, placing, volume
 from ..app_notes import AppNotes
 from ..audio.early import EarlyTranscriber, early_enabled
 from ..audio.live_words import LiveWords
@@ -90,6 +90,12 @@ VIDEO_S, VIDEO_TURNS = 300.0, 16  # about the open video: the way to the transcr
 FORM_WAITS_S = 1800.0  # a form that was left with something open
 FORM_TURNS = 150
 FORM_S = 600.0
+# Instant commands that macOS does itself: what is said on another system, and in a dry run.
+BY_MAC = {
+    "volume": ("The volume can only be changed on a Mac.", "Dry run, the volume was not changed"),
+    "place": ("Windows can only be moved on a Mac.", "Dry run, nothing was moved"),
+    "pass": ("A page can only be passed to another browser on a Mac.", "Dry run, no page was opened"),
+}
 _GO_ON = re.compile(
     r"(?:(?:ok|okay|now|yes|please|and|you can|done)[\s,.]+)*(?:go on|go ahead|continue|keep going|carry on|resume|next|done|i(?:'ve| have)? (?:just )?(?:picked|did|chose|done|filled|typed|entered|attached|uploaded|ticked|checked|added|put|signed)(?: (?:it|one|them|that|my resume|the box(?:es)?|the resume))?(?: (?:in|out|myself|now))*)[\s.!]*(?:with (?:it|the exam))?[\s.!]*",
     re.I,
@@ -1668,7 +1674,7 @@ class Session:
             return await self.plan(b, t, None, ahead, task)
         if ahead is not None:
             ahead.cancel()
-        await (self.run_volume(t, intent.text) if intent.kind == "volume" else self.run_instant(t, intent, decider))
+        await (self.run_by_mac(t, intent) if intent.kind in BY_MAC else self.run_instant(t, intent, decider))
 
     def has_files(self):
         here = sys.platform == "darwin" or files.HOME is not None
@@ -2034,7 +2040,7 @@ class Session:
             and instant.match(text, platform=self.platform, app="Safari") == intent
         )
         self.close_said = "press " + "+".join(intent.keys) if closes and text.lower().find("press") < 0 else ""
-        run = self.run_volume(t, intent.text) if intent.kind == "volume" else self.run_instant(t, intent, decider)
+        run = self.run_by_mac(t, intent) if intent.kind in BY_MAC else self.run_instant(t, intent, decider)
         self.job = asyncio.create_task(run)
         return self.describe(t)
 
@@ -2045,20 +2051,35 @@ class Session:
         p = self.request_pointer
         return instant.pointer_in_frame(p["x"], p["y"], frame, self.displays) if p else None
 
-    async def run_volume(self, t, want):
-        """ "Volume half": macOS sets it, so no picture is waited for and nothing is sent to the app."""
-        summary = None
+    def _place(self, want):
+        """A window or tab, in the app that is named or in front; in Private mode only in the shared one."""
+        front, named = self.state.get("frontmost_app"), want.split(" ", 2)[2:]
+        if self.target_app and named and named[0] != self.target_app.lower():
+            raise placing.PlacingError(f"In Private mode only {self.target_app} can be moved.")
+        return placing.change(want, self.target_app or (front if isinstance(front, str) else ""))
+
+    def _pass(self, want):
+        """The page in front, opened in another browser; not in Private mode, where only one app is shared."""
+        if self.target_app:
+            raise placing.PlacingError(f"In Private mode only {self.target_app} can be used, so the page stays there.")
+        front = self.state.get("frontmost_app")
+        return passing.change(want, front if isinstance(front, str) else "")
+
+    async def run_by_mac(self, t, intent):
+        """ "Volume half", "move this window to the left", "open this page in Helium": macOS does it, so no picture is waited for and nothing is sent to the app."""
+        summary, (elsewhere, dry) = None, BY_MAC[intent.kind]
         try:
             if self.mode == "guide":
                 raise volume.VolumeError(self.INSTANT_ERRORS["guide_mode"])
             if sys.platform != "darwin":
-                raise volume.VolumeError("The volume can only be changed on a Mac.")
+                raise volume.VolumeError(elsewhere)
             if self.mode == "dry-run":
-                summary = "Dry run, the volume was not changed"
+                summary = dry
             else:
-                summary = await asyncio.to_thread(volume.change, want)
+                does = {"volume": volume.change, "place": self._place, "pass": self._pass}[intent.kind]
+                summary = await asyncio.to_thread(does, intent.text)
             self.tasks.note(f"instant: {summary}", t.id)
-        except volume.VolumeError as exc:
+        except (volume.VolumeError, placing.PlacingError) as exc:
             self.stopped.add(t.id)
             self.tasks.note(str(exc), t.id)
             await self.emit("error", code="instant", message=str(exc))

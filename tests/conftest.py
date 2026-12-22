@@ -20,6 +20,12 @@ def no_gpu_helper(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def no_own_apps(monkeypatch):
+    """What is an app's name does not depend on the Mac that runs the tests."""
+    monkeypatch.setattr("qwenfall.placing.installed", dict)
+
+
+@pytest.fixture(autouse=True)
 def each_number_once(monkeypatch):
     """The app drops a command whose number it has run already. So did no
     test client, and a click that never ran passed (20 December)."""

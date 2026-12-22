@@ -33,7 +33,8 @@ from functools import lru_cache
 from pathlib import Path
 
 from . import cards
-from .instant import _PLEASE_SUFFIX, _POLITE
+from .instant import _PLEASE_SUFFIX, _POLITE, is_browser, to_place
+from .passing import asked as passes_a_page
 from .wordings import asks_for_downloads
 
 HOME: Path | None = None  # tests put a folder of their own here
@@ -1218,6 +1219,8 @@ def _paths_said(text: str) -> str:
 
 def file_request(text: str, app: str | None = None, recent: bool = False) -> list[Step] | None:
     if isinstance(text, str):
+        if passes_a_page(text, is_browser, app or "") or to_place(text, app):
+            return None  # "move the current site from Helium to Firefox", "open Finder and move it to the right half": no files
         text = "show my downloads" if asks_for_downloads(text) else plainer(text)
     steps = _file_request(text, app, recent)
     if steps is None and isinstance(text, str):

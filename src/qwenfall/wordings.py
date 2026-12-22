@@ -26,8 +26,8 @@ _BEFORE = re.compile(
 )
 # "Would you mind turning off the captions": the verb as it is said without that
 _MIND = re.compile(r"^(?:(?:please|hey|hi|um|uh)[\s,]+)*(?:would|do)\s+you\s+mind\s+(?P<v>[a-z]+?)ing\b", re.I)
-_DOUBLED = re.compile(r"(?:tt|pp|nn|gg|bb|dd|mm)$")
-_NO_E = ("clos", "mut", "tak", "minimiz", "minimis", "mak", "hid", "resum", "sav", "paus", "remov", "mov", "writ", "typ", "chang", "summariz", "restor", "reduc", "increas", "decreas", "silenc", "activat", "enabl", "disabl", "giv")
+_DOUBLED = re.compile(r"(?:tt|pp|nn|gg|bb|dd|mm|rr)$")
+_NO_E = ("clos", "mut", "tak", "minimiz", "minimis", "mak", "hid", "resum", "sav", "paus", "remov", "mov", "writ", "typ", "chang", "summariz", "restor", "reduc", "increas", "decreas", "silenc", "activat", "enabl", "disabl", "giv", "plac", "resiz", "relocat", "locat", "arrang", "maximiz", "maximis", "replicat", "duplicat", "navigat", "brows")
 # What is looked at, said on top: "this page I am looking at", "this window that is open"
 _THE_ONE = re.compile(r"\s+(?:(?:that|which)\s+)?(?:(?:i\s+am|i'm|we're|we\s+are)\s+(?:currently\s+)?(?:looking\s+at|on|seeing|viewing|reading|watching|using)|(?:is|are)\s+(?:currently\s+)?(?:open|showing|up|(?:on|in\s+front\s+of)\s+(?:my|the|me)(?:\s+(?:computer\s+)?screen)?)|(?:i\s+have|i've\s+got)\s+open)(?:\s+(?:right\s+)?now)?$", re.I)
 _LITTLE = re.compile(r"\b(this|that|the|my)\s+(?:little|current|whole)\s+(?=(?:web\s*)?(?:page|tab|window|app|application|program|document|video|site|website)\b)", re.I)

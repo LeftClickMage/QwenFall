@@ -24,6 +24,11 @@
     press <key chord>          -> press <chord>
     volume 7 | volume 70% | volume half | volume up a bit | mute the computer
                                -> the Mac's own volume (volume.py; macOS only)
+    move this window | this Safari tab to the left side of my screen | maximize this window
+                               -> macOS puts it there (placing.py; macOS only); an app that is not open stays so
+    open Notes and move it to the right side of the screen  -> opened first
+    open this link in Helium | move this page from Safari to Chrome
+                               -> the page's address, opened in the other browser (passing.py; macOS only)
     click | double click | right click   -> at the pointer
     type <text>                -> type "<text>"
     type exactly this: <words> -> type "<words>", all of them as heard, whatever they say
@@ -47,7 +52,7 @@ import math
 import re
 from dataclasses import dataclass
 
-from . import wordings
+from . import passing, placing, wordings
 from .act.keys import parse_combo
 from .commands import MAX_OPEN_CHARS as MAX_LINK_CHARS
 from .commands import MAX_TYPE_CHARS, app_name, quote
@@ -113,7 +118,7 @@ _SAYS_QUIT = re.compile(
 )
 _QUIT_TAIL = re.compile(r"(?:[\s,]+(?:for me|right now|now|please|immediately|instantly))+[.!?]*$", re.I)
 _COMMON_APPS = frozenset(
-    "messages message mail notes safari orion zen chrome photos music calendar reminders maps facetime finder preview terminal"
+    "messages message mail notes safari orion zen helium chrome photos music calendar reminders maps facetime finder preview terminal"
     " discord slack teams zoom spotify raycast rectangle onedrive outlook word excel powerpoint figma steam notion obsidian"
     " settings activitymonitor textedit vscode xcode whatsapp telegram signal podcasts tv books news stocks weather shortcuts".split()
 )
@@ -221,6 +226,7 @@ _BROWSER_NAMES = frozenset(
         "orion",
         "zen",
         "zen browser",
+        "helium",
         "duckduckgo",
         "librewolf",
         "waterfox",
@@ -253,6 +259,14 @@ def is_browser(app: str | None) -> bool:
         return False
     name = re.sub(r"\.exe$", "", app.strip().lower()).strip()
     return name in _BROWSER_NAMES or bool(_BROWSER_FAMILY.match(name))
+
+
+def to_place(text: str, app: str | None = None) -> str | None:
+    """The window or tab that `text` puts somewhere (placing.py), or None."""
+    def is_app(name: str) -> bool:
+        return plain_name(name) in _COMMON_APPS or name == (app or "").lower() or " " not in name and is_browser(name) or name in placing.installed()
+
+    return placing.asked(text, is_app)
 
 
 def _shortcut_keys(name: str, platform: str | None) -> tuple[str, ...]:
@@ -567,8 +581,8 @@ class InstantError(ValueError):
 
 @dataclass(frozen=True)
 class Intent:
-    kind: str  # open | quit | new | scroll | press | click | type | repeat | video | volume
-    text: str = ""  # open, quit and new: the app's name; type: the text; video and volume: what it is to do
+    kind: str  # open | quit | new | scroll | press | click | type | repeat | video | volume | place | pass
+    text: str = ""  # open, quit and new: the app's name; type: the text; video, volume, place and pass: what it is to do
     keys: tuple[str, ...] = ()
     dx: int = 0
     dy: int = 0
@@ -721,6 +735,10 @@ def _match(text, last_scroll, now, platform, app) -> Intent | None:
     low = s.lower()
     if resolve_platform(platform) == "macos" and (volume := volume_asked(low)):
         return Intent("volume", text=volume)
+    if resolve_platform(platform) == "macos" and (place := to_place(low, app)):
+        return Intent("place", text=place)
+    if resolve_platform(platform) == "macos" and (page := passing.asked(low, is_browser, app or "")):
+        return Intent("pass", text=page)
     # Split the verb on any whitespace run, not just a literal space: pasted
     # or dictated text may carry a tab or nonbreaking space after the verb
     # ("press\tcmd+t"), which must not send the command to the model (#422).
