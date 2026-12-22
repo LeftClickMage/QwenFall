@@ -6,20 +6,37 @@ QwenFall is a voice and screen agent for macOS. It lives in the menu bar as a sm
 
 ## Install
 
-You need a Mac with macOS 14 or later. Paste this into Terminal and press Return:
+You need a Mac with macOS 14 or later.
+
+**1. Install it.** Open Terminal (press ⌘Space, type "Terminal", press Return), paste this line and press Return:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/LeftClickMage/QwenFall/main/scripts/get.sh | sh
 ```
 
-It downloads QwenFall into a `QwenFall` folder in your home folder, builds the app there and opens it. The bubble is then in your menu bar. If your Mac is missing Apple's Command Line Tools, a window offers them: click Install, and QwenFall goes on by itself. The first time takes a few minutes. Nothing needs an administrator password.
+If a window offers Apple's Command Line Tools, click Install; QwenFall goes on by itself afterwards. It downloads into a `QwenFall` folder in your home folder and builds the app there. After a few minutes the bubble is in your menu bar.
 
-Then give it a model, either way:
+**2. Give it a model.** Pick one:
 
-- **On your Mac, free and private:** install [Ollama](https://ollama.com/download), then run `ollama pull qwen3.5:4b`. Settings > Models recommends a set for your Mac's memory.
+- **Free, on your Mac:** install [Ollama](https://ollama.com/download), open it, then run `ollama pull qwen3.5:4b` in Terminal. Settings > Models recommends a set for your Mac's memory.
 - **A company's model:** paste your OpenAI, Anthropic, Google, OpenRouter or DeepSeek key in Settings > Models.
 
-A yellow warning sign ⚠️ shows if something is still missing, with the button that fixes it: a permission, a model, a key or a speech model.
+**3. Allow the permissions.** Click the bubble, then the button next to each warning sign ⚠️. Reopen QwenFall when macOS asks for it.
+
+| Permission | What for |
+|---|---|
+| Screen Recording | to see your screen |
+| Accessibility | to click and type |
+| Microphone | to hear you |
+| Input Monitoring | to notice when you use the mouse or keyboard yourself |
+
+**4. Set up your voice.** Download a speech model in Settings > Voice. Skip this if you would rather type.
+
+**5. Try it.** Hold ⌃Space, say "open Safari" and let go. Press Esc twice to stop it at any time.
+
+A warning sign ⚠️ that stays shows what is still missing, with the button that fixes it.
+
+### Later
 
 | To | Run |
 |---|---|
