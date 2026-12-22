@@ -6,6 +6,19 @@ Thanks for helping. A few rules keep this project safe to run on people's machin
 
 Keep Win32 calls behind platform checks. Test event encoding with a fake dispatcher, use synthetic frames, and bind local test servers to loopback only. The Swift app builds on macOS only.
 
+## The version number
+
+Every commit raises it. Turn this on once in your copy:
+
+```sh
+git config core.hooksPath .githooks
+```
+
+A commit with 300 or more new lines raises the middle number (0.1.4 to 0.2.0),
+a smaller one the right number (0.1.4 to 0.1.5). To decide yourself, write
+`VERSION_BUMP=middle` (or `right`, or `none`) before `git commit`. The numbers
+are in the four files listed in `scripts/bump_version.py`.
+
 ## The merge gate: `make ci`
 
 Nothing merges unless `make ci` passes; run it on your Mac. For every push and

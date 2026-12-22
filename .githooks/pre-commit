@@ -1,0 +1,3 @@
+#!/bin/sh
+# The next version number: see scripts/bump_version.py.
+exec python3 "$(git rev-parse --show-toplevel)/scripts/bump_version.py"
