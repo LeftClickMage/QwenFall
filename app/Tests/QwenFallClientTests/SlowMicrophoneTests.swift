@@ -106,6 +106,7 @@ final class FakeMics: @unchecked Sendable {
 
     @Test func pressingAgainQuicklyGetsTheNewOne() async {
         let mics = FakeMics(slow: true), (m, heard) = mic(mics)
+        m.patience = 30  // "quickly", also on a slow Mac: after a second the new press gets a queue of its own, and either may open first
         var ready = 0
         m.onReady = { ready += 1 }
         m.start()

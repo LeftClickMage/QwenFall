@@ -83,7 +83,15 @@ public enum Theme {
     }
 
     public enum Motion {
-        public static var reduce: Bool { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
+        /// The Mac's own Reduce Motion setting. The tests say which they mean
+        /// (app/scripts/test.sh): GitHub's Macs have it on, so every test of an
+        /// animation failed there and nowhere else (22 December 2026).
+        public static var reduce: Bool { forced ?? NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
+        private static let forced: Bool? = switch ProcessInfo.processInfo.environment["QWENFALL_REDUCE_MOTION"] {
+        case "0": false
+        case "1": true
+        default: nil
+        }
         static func spring(_ r: Double, _ d: Double) -> Animation {
             reduce ? .easeOut(duration: 0.2) : .spring(response: r, dampingFraction: d)
         }
