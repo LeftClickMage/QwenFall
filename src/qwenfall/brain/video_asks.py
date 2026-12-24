@@ -132,6 +132,9 @@ class VideoAsk:
     ask_y: int = 0  # how far down Ask was, in thousandths of the screen
     down: int = 0  # scrolled down to the panel
     downs: int = 0  # ... in so many scrolls
+    moved: bool = False  # the page was scrolled on the way to the transcript
+    said: list = field(default_factory=list)  # the transcript, once it is read
+    ups: int = 0  # scrolls back to the player
     sends: str = ""  # who was to get it as well: that is not done, and said
 
     def unsent(self) -> str:

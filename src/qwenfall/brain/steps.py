@@ -1479,21 +1479,23 @@ class Steps(SheetSteps, FormSteps):
             if said and (lines := await self._video_says(v, said, frame, gemini=True)):
                 return lines
             v.stage, v.screens = "transcript", 0  # for a moment: Gemini gave no time
+        if v.stage == "back":
+            return await self._have_transcript(v, v.said, frame)
         if v.stage == "transcript":
             if said := await self._transcript_there():
-                return await self._from_transcript(v, said, frame)
+                return await self._have_transcript(v, said, frame)
             if hit := await self._named(_TRANSCRIPT):
-                v.stage = "lines"
+                v.stage, v.moved = "lines", True  # the page goes to it by itself, in a narrow window
                 return self._click(*hit[:2], self.ring.newest() or frame, hit[2])
             if not v.opened and (hit := await self._named(_MORE)):
                 v.opened = True
                 return self._click(*hit[:2], self.ring.newest() or frame, hit[2])
             if v.screens < TRANSCRIPT_SCREENS:
-                v.screens += 1
+                v.screens, v.moved = v.screens + 1, True
                 return self._scroll(self._stride(READ_SCROLL))
             return self._no_transcript(v)
         if said := await self._until(self._transcript_there, 8.0 if v.again or v.tab else 4.0):
-            return await self._from_transcript(v, said, frame)
+            return await self._have_transcript(v, said, frame)
         if not v.again and not v.tab and not self._stopping():
             # 23 December: an advert below the video opened or went as the button was pressed, and the press fell beside it.
             v.again = True
@@ -1501,7 +1503,7 @@ class Steps(SheetSteps, FormSteps):
             if hit := await self._named(_TRANSCRIPT):
                 return self._click(*hit[:2], self.ring.newest() or frame, hit[2])
             if said := await self._until(self._transcript_there, 4.0):
-                return await self._from_transcript(v, said, frame)
+                return await self._have_transcript(v, said, frame)
         if not v.tab and (hit := await self._named(re.compile(r"\W*transcript\W*", re.I))):
             v.tab = True
             return self._click(*hit[:2], self.ring.newest() or frame, hit[2])
@@ -1653,6 +1655,35 @@ class Steps(SheetSteps, FormSteps):
             return last
         return await va.read_answer(self.provider, self.ring.newest(), v.question)
 
+    async def _have_transcript(self, v: va.VideoAsk, said: list[tuple[int, str]], frame: Frame) -> str:
+        """The transcript is read as text: nobody looks at it. The owner, 23 December: the skip went to the right place,
+        and the page stayed at the transcript. So first back up to the player, then its lines are gone through."""
+        v.stage, v.said = "back", said
+        if v.moved and v.ups < 2 and (not v.ups or not await self._until(self._player_shows, 1.2)) and not self._stopping():
+            v.ups += 1
+            self._screens += 1  # a turn more
+            return self._to_the_top(v.ups == 1)
+        v.moved = False
+        return await self._from_transcript(v, said, frame)
+
+    async def _player_shows(self) -> bool:
+        """The player's bar is on the screen, with room for the picture above it."""
+        self._reading = None
+        if (frame := self.ring.newest()) is None:
+            return False
+        bar, wins = seek_bar(await self._controls_now(frame)), self._windows()
+        return bool(bar) and bar["y"] - (max(0, wins[0][1]) if wins else 0) >= 0.45 * bar["w"]
+
+    def _to_the_top(self, beside: bool = True) -> str:
+        """All the way up. `beside`: with the pointer in the page's right margin, as the list of the transcript would
+        take the scroll for itself."""
+        line, wins, frame = self._scroll(-9000), self._windows(), self.ring.newest()
+        if not (beside and wins and frame is not None):
+            return line
+        x, y, w, h = wins[0]
+        right, bottom = min(frame.width, x + w), min(frame.height, y + h)
+        return f"scroll {round((right - 12) * 1000 / frame.width)} {round((max(0, y) + 0.55 * (bottom - max(0, y))) * 1000 / frame.height)} 0 -9000"
+
     async def _from_transcript(self, v: va.VideoAsk, said: list[tuple[int, str]], frame: Frame) -> str:
         text = await va.from_transcript(self.provider, said, v, self._stopping)
         self._log("from_transcript", lines=len(said), found=bool(text))
@@ -1682,7 +1713,8 @@ class Steps(SheetSteps, FormSteps):
             if v.asked
             else "This video has no Ask button and no transcript, so I cannot tell what is said in it."
         )
-        return f'answer {quote(shown + v.unsent())}\ndone "answered"'
+        back = f"{self._to_the_top()}\n" if v.moved else ""  # not left somewhere below the video
+        return f'{back}answer {quote(shown + v.unsent())}\ndone "answered"'
 
     async def _video_says(self, v: va.VideoAsk, said: str, frame: Frame, gemini: bool = False) -> str:
         """To the user, into a new note, or to that moment of the video.
