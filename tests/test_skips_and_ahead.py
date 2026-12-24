@@ -2,6 +2,7 @@
 
 import asyncio
 from io import BytesIO
+from types import SimpleNamespace
 
 import pytest
 from PIL import Image, ImageDraw
@@ -9,6 +10,7 @@ from PIL import Image, ImageDraw
 from qwenfall.brain import ahead as ahead_mod
 from qwenfall.brain.ahead import ScreenAhead, same_page
 from qwenfall.brain.prompt import brief_prompt
+from qwenfall.brain.steps import Steps
 from qwenfall.brain.videos import best_title, hunt_for, only_plays, pick_for, wants_some_video, words_to_search
 from qwenfall.capture.ring import FrameRing
 from qwenfall.commands import Command, LineParser, Rejected, parse_line
@@ -16,7 +18,7 @@ from qwenfall.providers import openai_compatible as oc
 from qwenfall.providers.base import Message, ProviderError
 from qwenfall.server.dispatch import moving
 from qwenfall.server.session import _NO_REQUEST
-from qwenfall.skips import Skip, seconds, skip_again, skip_at_the_end, skip_request, skips_somewhere
+from qwenfall.skips import Skip, first_keys, key_speed, keys_left, pressed, seconds, skip_again, skip_at_the_end, skip_request, skips_somewhere
 from qwenfall.types import Frame
 from brain_host import as_brain_host
 from test_background_recovery import ack, client, frame, planner, send, until
@@ -321,8 +323,9 @@ def test_a_skip_at_the_end_of_a_longer_request():
 WATCH = "Skip to twenty five skip to twenty-two minutes."
 
 
-def skips(monkeypatch, task, shows, app="Orion", field=False):
-    """What is sent for `task`, with the model's word for each look at the page."""
+def skips(monkeypatch, task, shows, app="Orion", field=False, video=None):
+    """What is sent for `task`, with the model's word for each look at the page. `video`: where the video is,
+    how long it is and its speed, for a client that lists YouTube's bar."""
     looks, asked = list(shows), []
 
     async def youtube_video(_provider, _frame, _system):
@@ -346,6 +349,13 @@ def skips(monkeypatch, task, shows, app="Orion", field=False):
                 b = real(*a, **kw)
                 b.provider.brief, b.space = True, "norm1000"
                 monkeypatch.setattr(b, "_in_text_field", lambda: field)
+                if video:
+
+                    async def controls(_frame):
+                        box = dict(x=1, y=1, w=9, h=9)
+                        return [dict(box, role="AXSlider", title="Seek slider", value=f"{video[0]} of {video[1]}")]
+
+                    b.controls = controls
                 return b
 
             s.brain = brain
@@ -357,6 +367,9 @@ def skips(monkeypatch, task, shows, app="Orion", field=False):
                 while len(sent) == before or not sent[-1].startswith(("done", "say")):
                     c = (await until(ws, "computer.commands"))["cmds"][0]
                     sent.append(c["line"])
+                    if video:
+                        by = pressed([c["line"]]) * video[2]
+                        video[0] = 0 if c["line"] == "press 0" else int(min(max(video[0] + by, 0), video[1]))
                     await ack(ws, c)
                     await ws.send(frame(seq, ("gray", "white", "navy")[seq % 3]))
                     await send(ws, "media.frame.meta", seq=seq, display=7, changed_rect=[0, 0, 90, 40])
@@ -370,6 +383,93 @@ def skips(monkeypatch, task, shows, app="Orion", field=False):
 
 def test_it_skips_in_the_video_that_is_open(monkeypatch):
     assert skips(monkeypatch, WATCH, ["yes"]) == ["press 0", "press l x132", 'done "Skipped to 22:00"']
+
+
+@pytest.mark.parametrize(
+    "task, video, keys, at",
+    [
+        ("skip to 4:05", [60, 843, 1], ["press 0", "press l x24", "press right"], 245),
+        ("skip to 4:05", [60, 843, 2], ["press 0", "press l x24", "press right", "press j x12"], 250),
+        ("skip to 4:05", [60, 843, 1.5], ["press 0", "press l x24", "press right", "press j x8"], 247),
+        ("skip to 4:05", [60, 843, 0.5], ["press 0", "press l x24", "press right", "press l x24", "press right"], 244),
+        ("skip ahead 30 seconds", [60, 843, 1], ["press l x3"], 90),
+        ("skip ahead 30 seconds", [60, 843, 2], ["press l x3", "press j", "press left"], 90),
+        ("go back 10 seconds", [60, 843, 2], ["press j", "press right"], 50),
+        # Twice as far would be past the end, where the next video opens: a part of the way first.
+        ("skip to 10 minutes", [60, 634, 2], ["press 0", "press l x31", "press j"], 600),
+        ("skip to 10 minutes", [60, 634, 1], ["press 0", "press l x31", "press l x29"], 600),
+    ],
+)
+def test_a_skip_lands_where_it_should_at_any_speed(monkeypatch, task, video, keys, at):
+    """23 December: YouTube multiplies its keys by the speed of the video."""
+    sent = skips(monkeypatch, task, ["yes"], video=video)
+    moves = [line for line in sent if line.startswith(("move", "wait"))]
+    assert len(moves) == (0 if " to " in task else 4)  # from here: the bar may stand still until the pointer wakes it
+    assert [line for line in sent[:-1] if line not in moves] == keys
+    assert sent[-1].startswith('done "') and video[0] == at
+
+
+def test_a_skip_past_the_end_is_told(monkeypatch):
+    assert skips(monkeypatch, "skip to 20 minutes", ["yes"], video=[60, 634, 1]) == ['say "This video ends at 10:34."']
+
+
+def test_the_keys_of_a_skip():
+    assert key_speed(60, 30) == 2 and key_speed(31.2, 30) == 1 and key_speed(0, 30) is None and key_speed(5, 0) is None
+    assert keys_left(4, 2) == [] and keys_left(-75, 1) == ["press j x7", "press left"] and keys_left(90000, 1) == []
+    assert first_keys(["press 0", "press l x3", "press right"], 0, 843) == ["press 0", "press l x3", "press right"]
+    assert first_keys(["press l x3"], 830, 843) == ["press l"]
+
+
+class Player(Steps):
+    """A video whose bar is an ad's for the first looks, or from the `after`th on."""
+
+    def __init__(self, at, length, speed=1, ads=(), forever=False):
+        self.at, self.length, self.speed, self.ads, self.looks, self.forever = at, length, speed, set(ads), 0, forever
+        self.ring = SimpleNamespace(newest=lambda: None)
+        self.sent = []
+
+    async def _controls_now(self, _frame):
+        self.looks += 1
+        ad = self.forever or self.looks in self.ads
+        el = lambda role, name, **k: dict(role=role, title=name, x=30, y=700, w=900, h=8, **k)  # noqa: E731
+        out = [el("AXSlider", "Seek slider", value="2 of 6" if ad else f"{int(self.at)} of {self.length}")]
+        out += [el("AXButton", "Pause (k)"), el("AXButton", "Full screen (f)")]
+        return out + ([el("AXStaticText", "Sponsored")] if ad else [])
+
+    def _log(self, *_a, **_k):
+        pass
+
+    def _stopping(self):
+        return False
+
+    async def skip(self, skip):
+        written = await self._skip_keys(skip, None)
+        while True:
+            for line in written.split("\n"):
+                if line.startswith(("done", "say")):
+                    return line
+                self.sent.append(line)
+                self.at = 0 if line == "press 0" else self.at + pressed([line]) * self.speed
+            written = await self._skip_checked(None)
+
+
+@pytest.mark.parametrize("ads", [(), (1, 2, 3), (2,), (2, 3, 4), (3,)])
+@pytest.mark.parametrize("speed", [1, 2])
+def test_an_ad_is_waited_for(monkeypatch, ads, speed):
+    """23 December: "This video ends at 0:05", and keys pressed into an ad."""
+    real = asyncio.sleep
+    monkeypatch.setattr("qwenfall.brain.steps.asyncio.sleep", lambda s: real(0))
+    page = Player(60, 843, speed, ads)
+    assert asyncio.run(page.skip(Skip(245))) == 'done "Skipped to 4:05"' and abs(page.at - 245) <= 5, page.sent
+
+
+def test_an_ad_that_goes_on_is_told(monkeypatch):
+    real = asyncio.sleep
+    monkeypatch.setattr("qwenfall.brain.steps.asyncio.sleep", lambda s: real(0))
+    monkeypatch.setattr("qwenfall.brain.steps.AD_S", 0.05)
+    page = Player(60, 843, forever=True)
+    assert asyncio.run(page.skip(Skip(245))) == 'say "An ad is playing. Ask me again when the video starts."'
+    assert not page.sent
 
 
 def test_it_leaves_the_search_box_first(monkeypatch):
@@ -579,7 +679,7 @@ def test_oldest_is_pressed_before_the_list_is_read(monkeypatch, ordered):
     real = loop.Brain.__init__
     monkeypatch.setattr(loop.Brain, "__init__", lambda self, *a, **kw: real(self, *a, **{**kw, "eyes": object()}))
     monkeypatch.setattr(loop, "find", find)
-    monkeypatch.setattr(loop, "same_picture", lambda a, b: False)
+    monkeypatch.setattr("qwenfall.brain.steps.same_picture", lambda *_: False)
     ages = ("15y ago", "14y ago", "13y ago") if ordered else ("3d ago", "2w ago", "1mo ago")
     _, ran, calls = hunt(
         monkeypatch, "find the first video by Ryan Trahan", ["videos", "videos"], [rows(*ages)], ['done "x"\n']

@@ -12,7 +12,7 @@ import re
 from dataclasses import dataclass
 
 from . import wordings
-from .instant import _PLEASE_SUFFIX, _POLITE
+from .instant import _PLEASE_SUFFIX, _POLITE, says_speed
 
 MAX_KEYS = 999  # about 2 h 45 min; commands.MAX_PRESSES
 
@@ -46,6 +46,16 @@ _BY = re.compile(
     rf"(?:\s+(?:(?P<on2>{_ON})|(?P<back2>{_BACK})))?{_VIDEO}",
     re.I,
 )
+# "Go to two thirty", "jump to 2 30": 2:30. Not "seven eleven", and no year ("twenty nineteen").
+_TO_CLOCK = re.compile(
+    rf"{_VERB}(?:\s+(?:{_ON}|{_BACK}))?\s+to\s+(?!(?:7|seven)\s+(?:11|eleven)\b|(?:19|20|nineteen|twenty)\s)(?P<m>\d{{1,2}}|{_WORD})\s+(?P<s>[1-5]\d|(?:{'|'.join(_TENS[:4])})(?:[\s-]+(?:{'|'.join(_ONES[1:10])}))?|{'|'.join(_ONES[10:])}){_VIDEO}",
+    re.I,
+)
+# "Skip ahead 30", "rewind fifteen": seconds. Below ten it may be minutes, or pages.
+_BY_BARE = re.compile(
+    rf"(?:(?:(?:skip|jump|go|move)\s+(?:ahead|forwards?)|fast[\s-]?forward)\s+(?:by\s+)?(?P<on>{_N})|(?:(?:skip|jump|go|move)\s+back(?:wards?)?|rewind)\s+(?:by\s+)?(?P<back>{_N})){_VIDEO}",
+    re.I,
+)
 
 
 @dataclass(frozen=True)
@@ -65,7 +75,7 @@ class Skip:
         """The key presses for it; [] when that is further than QwenFall presses."""
         if self.middle:
             return ["press 5"]
-        fives = round(abs(self.seconds) / 5)
+        fives = max(round(abs(self.seconds) / 5), int(self.by))  # "back two seconds": five is the least there is
         tens, five = divmod(fives, 2)
         if tens > MAX_KEYS:
             return []
@@ -114,8 +124,15 @@ def _one(text: str) -> Skip | None:
             return Skip(0, middle=True)
         if m["start"]:
             return Skip(0)
+        if m["bare"] and _number(m["bare"]) >= 1000:
+            return None  # "go back to 2019": a year
         s = seconds(m["t"]) if m["t"] else round(_number(m["bare"]) * 60)  # "skip to twenty-five": minutes
         return None if s is None else Skip(s)
+    if m := _TO_CLOCK.fullmatch(text):
+        return Skip(round(_number(m["m"]) * 60 + _number(m["s"])))
+    if m := _BY_BARE.fullmatch(text):
+        s = round(_number(m["on"] or m["back"]))
+        return Skip(s if m["on"] else -s, by=True) if 10 <= s <= 90 else None
     if m := _INTO.fullmatch(text):
         s = seconds(m["t"] or m["first"])
         return None if s is None else Skip(s)
@@ -135,6 +152,8 @@ def skip_request(text: str) -> Skip | None:
         return None
     said = " ".join(text.replace("\u2019", "'").split())
     said = _PLEASE_SUFFIX.sub("", _POLITE.sub("", said).rstrip(" .,!?")).strip(" .,!?")
+    if says_speed(text) or re.search(r"\bthe\s+(?:\d{2}|\d{4})s$", said):
+        return None  # "let's play it at 1.5" went to 1:30; "go back to the 90s" is no 90 seconds (23 December)
     if found := _one(said):
         return found
     for other in wordings.skips(text):
@@ -190,6 +209,76 @@ def skip_at_the_end(task: str) -> Skip | None:
 def skips_somewhere(task: str) -> bool:
     """A longer request that has a skip in it: "open his latest video and skip to five minutes"."""
     return re.search(rf"\b{_VERB}\s+(?:\S+\s+){{0,3}}?(?:{_TIME})", task, re.I) is not None
+
+
+@dataclass
+class Landing:
+    """A skip on its way: checked against the video's own bar (`Brain._skip_checked`)."""
+
+    goal: int  # seconds from the start
+    base: int  # where the keys began
+    asked: int  # what they do at normal speed
+    end: str  # the line that closes the task
+    length: int  # of the video: an ad has another
+    since: float
+    speed: float | None = None
+    tries: int = 0
+
+
+_BAR = re.compile(r"(\d+)(?:\.\d+)? of (\d+)(?:\.\d+)?")
+
+
+def seek_bar(controls: list[dict] | None) -> dict | None:
+    """The bar of YouTube's player."""
+    return next((el for el in controls or [] if el.get("role") == "AXSlider" and _BAR.fullmatch(str(el.get("value") or ""))), None)
+
+
+def video_at(controls: list[dict] | None) -> tuple[int, int] | None:
+    """Where YouTube's video is and how long it is, in seconds, as its own bar says ("119 of 634")."""
+    bar = seek_bar(controls)
+    m = _BAR.fullmatch(str(bar["value"])) if bar else None
+    return (int(m[1]), int(m[2])) if m else None
+
+
+def first_keys(lines: list[str], base: int, length: int) -> list[str]:
+    """`lines` without the presses that could pass the end of the video, should it play at double speed
+    (`keys_left` does those): the next video would open."""
+    out = []
+    for line in lines:
+        if m := re.fullmatch(r"press l(?: x(\d+))?", line):
+            n = min(int(m[1] or 1), max(1, (length - 10 - base) // 20))
+            out.append("press l" + (f" x{n}" if n > 1 else ""))
+            if n < int(m[1] or 1):
+                return out
+        else:
+            out.append(line)
+    return out
+
+
+def pressed(lines: list[str]) -> int:
+    """The seconds those keys go at normal speed."""
+    total = 0
+    for line in lines:
+        if m := re.fullmatch(r"press (l|j|left|right)(?: x(\d+))?", line):
+            total += {"l": 10, "j": -10, "right": 5, "left": -5}[m[1]] * int(m[2] or 1)
+    return total
+
+
+def key_speed(moved: float, asked: int) -> float | None:
+    """How far the keys go: YouTube multiplies them by the speed of the video (23 December: 30 seconds were 60
+    at double speed, and "4:05" was 8:11). None when that is no speed of YouTube's."""
+    speed = round(moved / asked * 4) / 4 if asked else 0
+    return speed if 0.25 <= speed <= 4 else None
+
+
+def keys_left(off: float, speed: float) -> list[str]:
+    """The presses for the seconds still missing, at that speed; [] when no key brings it nearer."""
+    fives = round(abs(off) / (5 * speed))
+    tens, five = divmod(fives, 2)
+    if tens > MAX_KEYS:
+        return []
+    far, near = ("j", "left") if off < 0 else ("l", "right")
+    return [f"press {far}" + (f" x{tens}" if tens > 1 else "")] * bool(tens) + [f"press {near}"] * five
 
 
 _LINE = re.compile(r'\s*skip\s+(?:to\s+)?"?(?P<sign>[+-])?\s*(?P<t>[^"]+?)"?\s*', re.I)

@@ -437,7 +437,7 @@ def hunt(monkeypatch, task, kinds, screens, script="", creator=True, handle="rya
         return name, ""
 
     monkeypatch.setattr("qwenfall.brain.loop.name_and_topic", split)
-    monkeypatch.setattr("qwenfall.brain.loop.same_picture", lambda *a: False)
+    monkeypatch.setattr("qwenfall.brain.steps.same_picture", lambda *a: False)
     brain, provider, _, _ = _live(
         script, early_done_threshold=None, verify_done=False, platform="macos", coordinate_space="norm1000", **cfg
     )

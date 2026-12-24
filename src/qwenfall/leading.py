@@ -23,10 +23,12 @@ _OPENS = re.compile(
 # What the words after a step may begin with; else they may belong to its name.
 _VERB = re.compile(
     r"(?:(?:please|can you|could you|i want you to|just|uh|um|now)\s+)*(?:open|look|search|find|go|click|press|type|write|play|watch|scroll|show|tell"
-    r"|pull|bring|make|create|read|summari[sz]e|give|get|check|see|select|choose|pick|add|put|send|copy|start|close|log|sign|navigate|buy|order"
+    r"|pull|bring|make|create|read|summari[sz]e|give|get|check|see|select|choose|pick|add|put|send|copy|start|log|sign|navigate|buy|order"
     r"|download|do|solve|answer|what|who|how|when|where|why)\b",
     re.I,
 )
+# What is in front as they speak. With Notes opened first, "open Notes and close this window" closed that of Notes (23 December).
+_SHOWN = re.compile(r"\b(?:this|that|the current|my current)\s+(?:\w+\s+)?(?:window|tab|page|app)\b", re.I)
 
 
 def _safe(step: str, app: str | None, platform: str) -> str | None:
@@ -55,7 +57,7 @@ def first_step(text: str, app: str | None = None, platform: str = "macos") -> tu
         if not rest.strip():
             return None
         if opens := _safe(step, app, platform):
-            return (step, opens, rest) if _VERB.match(rest.strip()) else None
+            return (step, opens, rest) if _VERB.match(rest.strip()) and not _SHOWN.search(rest) else None
         if instant._POLITE.sub("", step.strip() + " x x").strip() != "x x":
             return None  # the first step is one for the model: nothing after it either
     return None
@@ -69,8 +71,8 @@ def what_is_left(text: str, step: str, opened: str, app: str | None = None, plat
     rest = without_step(text, step)
     if not rest:
         return text if rest is None else ""
-    if site_search(text.strip()):
-        return text  # one search on that site, which needs no model
+    if site_search(text.strip()) or _SHOWN.search(rest):
+        return text  # one search on that site, which needs no model; or about what was there before
     if (
         re.search(r"^https?://(?:www\.)?google\.com/?$", opened)
         or instant.match(rest, platform=platform, app=app) is not None

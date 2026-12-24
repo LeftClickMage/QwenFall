@@ -9,7 +9,7 @@ that starts it. No model and no picture of the screen is needed.
   asked(text)          "tab left", "window right Safari", "open right Notes": what, where, whose
   change(want, front)  does it, and says what happened
 
-A tab leaves its window by the app's own menu, "Move Tab to New Window". The
+"Page left zen" is a page for another browser, whose window goes there (passing.py). A tab leaves its window by the app's own menu, "Move Tab to New Window". The
 work is done in a process of its own (`python -m qwenfall.placing`): one that
 runs for days is not told when a screen is plugged in or another app comes
 to the front.
@@ -22,6 +22,7 @@ import sys
 import time
 from pathlib import Path
 
+from .engines import engine
 from .wordings import _verb
 
 TIMEOUT_S = 12
@@ -51,7 +52,7 @@ _MOVE = _set(
     "move put place snap tile dock send shift slide drag push throw get bring set stick position reposition resize have make take grab arrange align relocate locate pin park tuck"
     " settle lock fit toss shove bump pop anchor stash clamp lay layout drop swing nudge flip pull stow mount fix nest plant hang attach assign scoot squeeze slap chuck kick"
     " switch change adjust navigate transfer keep leave expand enlarge stretch scale extend fill cover occupy use maximize maximise grow blow zip slam fling plop sling whip"
-    " jam wedge rest confine restrict direct guide go sit show appear live want need like give let split tuck orient situate deposit spread run display span hog blast crank rip dump occupies extract land partition slot stage slam isolate detach convert become organize load find stay"
+    " jam wedge rest confine restrict direct guide go sit show appear live want need like give let split tuck orient situate deposit spread run display span hog blast crank rip dump occupies extract land partition slot stage slam yank whack shoot yeet sit isolate detach aside convert become organize load find stay"
 )  # fmt: skip
 _REST = _set(
     "i i'm i'd i've me my we us you your it it's its this that these the a an thing one what whatever to into onto in on at of over up down across by for with from off out so and then"
@@ -65,7 +66,7 @@ _REST = _set(
 _KNOWN = _MOVE | _REST
 _MAKERS = _set("google microsoft apple")
 _A_WORD = _set(
-    "word message mail preview terminal book books music news numbers rectangle pages games clock console fusion journal contacts magnifier dictionary shortcuts blender rust maps photos stocks chess grapher"
+    "word message mail preview terminal book books music news numbers rectangle pages games clock console fusion journal contacts magnifier dictionary shortcuts blender rust maps photos stocks chess grapher weather"
 )  # "this word", "the rectangle": no app
 _MINE = _set("mail music news photos stocks maps contacts books")  # "my mail" is the app
 _NO_APP = _set("screenshot apps home phone activate deactivate idle tips")  # apps, too, but hardly ever meant
@@ -102,6 +103,14 @@ _FILLS = re.compile(
 
 
 _HUGE = re.compile(r"\b(?:huge|massive|giant|gigantic|enormous)\b|\b(?:big|biggest|large|largest)(?: as possible| size| mode)?\b|\bblow\b(?=.* up\b)")  # of a window; "blow this up" is a picture, perhaps
+
+
+# Why, not what: "... to the left so I can see my notes" moved Notes (23 December).
+_WHY = re.compile(r" (?:so (?:that )?(?:i|we) (?:can|could|have)|because|since|cause|cuz|while i|in order to|to (?:see|read|watch|compare|work on|make room for))\b.*$")
+_NOT_FULL = re.compile(r"\b(?:out of|exit|leave|stop|end|quit|no longer|not|off) (?:the |this |that )?(?:full ?(?:screen|size)|maximi[sz]ed)\b|\bun ?(?:maximi[sz]e|full ?screen)\b|\bfull ?screen off\b")
+# "A little to the left", "too big": no half of the screen, and not all of it.
+_A_BIT = re.compile(r"\b(?:a (?:little|bit|tad|touch|smidge)|slightly|an inch|too (?:big|large|huge|wide))\b")
+_MANY = re.compile(r"\b(?:all|both|every|each|two|three|other|another) (?:of )?(?:(?:the|my|these|those|open|other|safari|browser) )*windows?\b")  # one window is moved here
 
 
 class PlacingError(RuntimeError):
@@ -171,23 +180,61 @@ def _app_in(words: list[str], is_app) -> tuple[str | None, list[str]]:
     return (names[0] if names else "") if len(set(names)) < 2 else None, left
 
 
-def asked(text: str, is_app=lambda name: False) -> str | None:
+# "Move this page to the bottom left" (22 December): the browser's window. Only as what is moved, never as where:
+# "go to the bottom of this page" scrolls, "put the logo at the top right of the page" is a document's.
+_PAGE = re.compile(
+    r"(?<!\bof )(?<!\bon )(?<!\bin )(?<!\bat )(?<!\bto )(?<!\bfrom )(?<!\binto )\b(?:this|the|my|that)(?: (?:whole|entire|current|open))? (?:web ?|internet |browser )?(?:page|site|website)\b"
+    r"(?! (?:number|break|border|title|up\b(?! (?:to|in|at|on)\b)|down\b(?! (?:to|in|at|on|into)\b)|before|after|behind|between)\b)"
+)
+_NOT_MOVED = re.compile(r"^(?:please )?go\b(?! (?:ahead|on and)\b)|\b(?:turn|navigate|read|find out|scale|stretch|extend|zoom|expand|enlarge|adjust the size)\b")
+
+
+def _page_and_place(text: str, browsing: bool) -> str | None:
+    """ "Open this page in Zen on the left half": two things, of which only the window was seen (23 December)."""
+    from .instant import is_browser
+    from .passing import with_place
+
+    return with_place(text, asked, is_browser, "" if browsing else "another app")
+
+
+# "Go to the top in Zen" is about what the window shows, not about the window.
+_WITHIN = re.compile(r"\b(?:(?:go|jump|scroll|get|skip|take me|bring me|get me|back)(?: (?:back|up|down|over|right|all the way))* to|show(?: me)?|see|read) the (?:very )?(?:top|bottom|left|right|end)\b(?! (?:of (?:my|the) screen\b))")
+_HALF = re.compile(r"\bhalf (?:of )?(?:the |my |a )?screen (?:(?:on|to|at) (?:the |my )?)?(left|right)\b(?: side)?")  # "half the screen on the left"
+
+
+def asked(text: str, is_app=lambda name: False, browsing: bool = False) -> str | None:
     """What a request moves, where to and whose it is: "tab left", "window
     top-right Notes"; None when it is about something else. It has to say
     "window" or an app's name (the owner, 22 December), or "tab" and a part of
     the screen: "put this on the left" may be a picture. `is_app` says whether
-    a name is an app's."""
+    a name is an app's, `browsing` that a browser is in front: there "this
+    page" is its window."""
     if len(text) > 200:
         return None
+    if (page := _page_and_place(text, browsing)) is not None:
+        return page and f"page {page}" or None
     s = " ".join(re.sub(r"[^a-z0-9' ]+|\b(?:u+m+|u+h+|er+m*)\b|(?<!would )(?<!'d )(?<!i )\blike\b", " ", text.lower().replace("’", "'")).split())
     s = re.sub(r"\bnot the (?:whole |entire )?window\b", " ", s)
+    s = re.sub(r"\b(?:two|too) (?=the (?:left|right|top|bottom|upper|lower)\b)", "to ", s)  # as it is heard
+    s = _HALF.sub(r"\1 half of the screen", s)
+    s = re.sub(r"^window (?=to (?:the )?(?:left|right|top|bottom)\b|(?:top|bottom|upper|lower) (?:left|right)\b)(?!.* of (?!(?:my |the )?(?:screen|display|monitor)\b))", "move this window ", s)
+    if (m := _WHY.search(s)) and any(rx.search(s[: m.start()]) for rx in (_CORNERS, _SIDES, _FILLS)):
+        s = s[: m.start()]
     s = " ".join(_COURTESY.sub(" ", s).split())
     if "tab" not in s.split() and s.endswith(" on top"):
         return None  # above the others
+    if _NOT_FULL.search(s) or _MANY.search(s) or _A_BIT.search(s):
+        return None
     if not s or _ASKS.match(s) or re.search(r"\b(?:the|my) dock\b|\btabs\b|\b(?:switch|go|jump|flip|hop|get|take me|move|back) (?:over )?to (?:the|my) (?:tab|window|app)\b|\b(?:left|right|top|bottom|upper|lower) (?:window|tab|app|one)\b", s):
         return None  # "the left tab": another one
+    s = re.sub(r"\b(\w+(?: \w+){1,2}) \1\b", r"\1", s)  # "this page, this page to the left"
+    paged = browsing and _PAGE.search(s) is not None and not _NOT_MOVED.search(s)
+    if paged:
+        s = _PAGE.sub("this window", s, count=1)
+        if re.search(r"\b(?:page|site|website|document|pdf)\b", s):
+            return None
     s = re.sub(r"\bzoom (?=this window|the window|this app)", "expand ", s)
-    opens = bool(_OPENING.search(s))
+    opens, whole = bool(_OPENING.search(s)), s
     s = " ".join(_FRONT.sub(r"\1 front", s).split())
 
     among = re.search(r"\b(?:left|right)(?:most)? (?:position|spot|space|part|edge)\b", s)  # of the row of tabs
@@ -211,14 +258,23 @@ def asked(text: str, is_app=lambda name: False) -> str | None:
     huge = not fills and not places and bool(_HUGE.search(s))
     fills |= huge
     s = _HUGE.sub(" ", _FILLS.sub(" ", s)) if fills else s
-    if len(places) + fills != 1:
-        return None
+    if len(places) + fills != 1 or paged and (fills or places <= {"top", "bottom"} and not (sure or screen)):
+        return None  # "move this page to the bottom" scrolls
     place = "fill" if fills else places.pop()
 
     name, words = _app_in(s.split(), is_app)
     if name:  # "the open Notes window" is one, too
         words = [w for w in words if w not in _TO_OPEN and not (opens and w == "up")]
     if name is None or not all(_belongs(w) for w in words):
+        return None
+    if name and re.search(r"\bthis (?:window|tab|app)\b", s) and not re.search(rf"\b(?:of|from|in) {re.escape(name)}\b|\b{re.escape(name)} (?:window|tab|app)\b", s):
+        return None  # "to see my email in Notes, move this window ...": which of them?
+    if name and not opens and re.search(
+        rf"\b(?:left|right|top|bottom|side|half|corner) of (?:the |my )?{re.escape(name)}\b|(?<!on )(?<!to )(?<!in )\bthe (?:top |bottom |upper |lower )?(?:left|right) {re.escape(name)}\b"
+        rf"|\b(?:use|find) (?:the |my )?{re.escape(name)}\b(?! (?:window|app|program|and)\b)", whole
+    ):  # fmt: skip
+        return None  # "to the left of Notes" is a place beside it; "find Notes in the top left corner", "use the calculator on the left"
+    if name and not opens and _WITHIN.search(whole) and re.search(rf"\b(?:in|on|inside|within|of) (?:the |my )?{re.escape(name)}\b", whole):
         return None
     if name == "zoom" and re.search(r"\bzoom (?:in|out|this|it|that)\b", s):
         return None
@@ -253,9 +309,16 @@ def rect_in(place: str, x: float, y: float, w: float, h: float) -> tuple[float, 
 def change(want: str, front: str = "") -> str:
     """Do it, in the app that `want` names or else in `front`; what to tell the user."""
     what, place, *name = want.split(" ", 2)
+    if what == "page":
+        to, _, source = name[0].partition(" from ")
+        if source or f" {to} " not in f" {front.lower()} ":
+            from . import passing
+
+            return passing.change(name[0], front, place)
+        what = "window"  # it is in that browser already
     args = [sys.executable, "-m", "qwenfall.placing", what, place, name[0] if name else "", front]
     try:
-        done = subprocess.run(args, capture_output=True, text=True, timeout=TIMEOUT_S + (OPENS_S if what == "open" else 0))
+        done = subprocess.run(args, capture_output=True, text=True, timeout=TIMEOUT_S + (OPENS_S if what == "open" else 8 if what == "tab" else 0))
         said = json.loads(done.stdout)
     except (OSError, ValueError, subprocess.TimeoutExpired):
         raise PlacingError(f"The {'window' if what == 'open' else what} could not be moved. Try again.") from None
@@ -294,11 +357,24 @@ def _app(name: str, front: str):
     apps = [a for a in space.runningApplications() if a.activationPolicy() == 0 and a.bundleIdentifier() != OWN_ID]
 
     def named(wanted):
+        """By what it calls itself or by its file: Visual Studio Code calls itself "Code", Zoom "zoom.us"."""
         low = wanted.lower().strip()
-        names = [((a.localizedName() or "").lower(), a) for a in apps]
-        return next((a for n, a in names if n == low or low == str(a.processIdentifier())), None) or next(
-            (a for n, a in names if f" {low} " in f" {n} "), None
-        )
+        short = low.removesuffix(" browser") or low
+        path = installed().get(low)
+
+        def fits(a):
+            """How well, the least the best: "chrome" is Google Chrome, and not Google Chrome Canary."""
+            url = a.bundleURL()
+            file = str(url.path()) if url is not None else ""
+            names = {(a.localizedName() or "").lower(), file.rsplit("/", 1)[-1].removesuffix(".app").lower()}
+            if low in names or low == str(a.processIdentifier()):
+                return 0
+            if path and file == path or short in names:
+                return 1
+            return min((len(n) + 1 for n in names if f" {low} " in f" {n} "), default=None)
+
+        found = [(score, not a.isActive(), i) for i, a in enumerate(apps) if (score := fits(a)) is not None]
+        return apps[min(found)[2]] if found else None  # of two with one name, the one in use
 
     if name:
         if app := named(name):
@@ -344,11 +420,39 @@ def _opened(name: str) -> None:
     time.sleep(0.4)  # many put their first window back where it was
 
 
+def _by_id(window, name: str):
+    """The button with this id in a small window of Zen or Firefox; not looked for in a window with a page."""
+    if _get(window, "AXDocument") and str(_get(window, "AXDocument")).startswith("http"):
+        return None
+    todo = [(window, 0)]
+    while todo:
+        el, depth = todo.pop()
+        if _get(el, "AXRole") == "AXButton" and _get(el, "AXDOMIdentifier") == name:
+            return el
+        if depth < 5 and _get(el, "AXRole") not in ("AXWebArea", "AXScrollArea", "AXToolbar"):
+            todo += [(kid, depth + 1) for kid in (_get(el, "AXChildren") or [])[:20]]
+    return None
+
+
 def _window(app_el):
-    """Its window in front, and not a dialog or a panel."""
+    """Its window in front, and not a dialog, a panel or the small window of a video (Zen's counts as a standard one)."""
     windows = [_get(app_el, "AXFocusedWindow"), _get(app_el, "AXMainWindow"), *(_get(app_el, "AXWindows") or [])]
     windows = [w for w in windows if w is not None and not _get(w, "AXMinimized")]
-    return next((w for w in windows if _get(w, "AXSubrole") == "AXStandardWindow"), None)
+    return next((w for w in windows if _get(w, "AXSubrole") == "AXStandardWindow" and _by_id(w, "unpip") is None), None)
+
+
+def _from_dock(app_el):
+    """Its window in the Dock, brought back; None when it has none there."""
+    import ApplicationServices as AS
+
+    down = [w for w in _get(app_el, "AXWindows") or [] if _get(w, "AXMinimized") and _get(w, "AXSubrole") in ("AXStandardWindow", "AXDialog")]  # a minimized one may call itself a dialog
+    if not down:
+        return None
+    AS.AXUIElementSetAttributeValue(down[0], "AXMinimized", False)
+    if _wait(lambda: not _get(down[0], "AXMinimized"), 2) is None:
+        return None
+    time.sleep(0.5)  # it grows out of the Dock, and is moved after that
+    return down[0]
 
 
 def _tabs(el, depth: int = 6) -> list:
@@ -380,26 +484,122 @@ def _to_front(app, app_el):
         time.sleep(0.15)
 
 
+def _keys(code: int, flags: int) -> None:
+    """One press of a key with its modifiers, to the app in front."""
+    import Quartz
+
+    for down in (True, False):
+        event = Quartz.CGEventCreateKeyboardEvent(None, code, down)
+        Quartz.CGEventSetFlags(event, flags)
+        Quartz.CGEventPost(Quartz.kCGHIDEventTap, event)
+        time.sleep(0.04)
+
+
+def _sidebar_key() -> None:
+    """Option-Command-S: Zen in compact mode shows its sidebar, and hides it at the next press."""
+    import Quartz
+
+    _keys(1, Quartz.kCGEventFlagMaskCommand | Quartz.kCGEventFlagMaskAlternate)
+
+
+def _titled(items, title: str, name: str = "-"):
+    """The menu item with this title, or with this identifier, which is the same in every language."""
+    return next((i for i in items or [] if (_get(i, "AXTitle") or "").lower() == title or _get(i, "AXIdentifier") == name), None)
+
+
+def _tab_menu_item(app_el, tab):
+    """ "Move to New Window" in the menu of a tab, open now. Zen and Firefox have it only there, and list that menu
+    nowhere: it is found by what is at a point beside the middle of the tab, where it opens."""
+    import ApplicationServices as AS
+
+    frame = _frame(tab)
+    if frame is None:
+        return None
+    x, y, w, h = frame
+
+    def menu():
+        for dy in (14, -14, 40):
+            err, el = AS.AXUIElementCopyElementAtPosition(app_el, x + w / 2 + 20, y + h / 2 + dy, None)
+            while not err and el is not None and _get(el, "AXRole") != "AXMenu":
+                el = _get(el, "AXParent")
+            if not err and el is not None:
+                return el
+        return None
+
+    AS.AXUIElementPerformAction(tab, "AXShowMenu")
+    shown = _wait(menu, 2.5)
+    move = _titled(_get(shown, "AXChildren"), "move tab") if shown is not None else None
+    for sub in _get(move, "AXChildren") or [] if move is not None else []:
+        if (item := _titled(_get(sub, "AXChildren"), "move to new window")) is not None:
+            return item
+    if shown is not None:
+        AS.AXUIElementPerformAction(shown, "AXCancel")
+    return None
+
+
+def _little(window) -> bool:
+    """Zen's window for a page from another app: one page, no tabs, and a button "Open in Zen"."""
+    todo = [(window, 0)]
+    while todo:
+        el, depth = todo.pop()
+        if _get(el, "AXRole") == "AXButton" and re.match(r"open in ", str(_get(el, "AXTitle") or _get(el, "AXDescription") or ""), re.I):
+            return True
+        if depth < 6 and _get(el, "AXRole") not in ("AXWebArea", "AXScrollArea"):
+            todo += [(kid, depth + 1) for kid in (_get(el, "AXChildren") or [])[:40]]
+    return False
+
+
 def _own_window(app, app_el, window, name: str):
     """The tab in front, moved to a window of its own; `window` itself when it is the only one there."""
     import ApplicationServices as AS
 
-    item = None
-    for menu in _get(_get(app_el, "AXMenuBar"), "AXChildren") or []:
-        for sub in _get(menu, "AXChildren") or []:
-            item = item or next((i for i in _get(sub, "AXChildren") or [] if (_get(i, "AXTitle") or "").lower() == "move tab to new window"), None)
+    gecko, slid_out, item = engine(name) == "gecko", False, None
+    if not gecko:
+        for menu in _get(_get(app_el, "AXMenuBar"), "AXChildren") or []:
+            for sub in _get(menu, "AXChildren") or []:
+                item = item or _titled(_get(sub, "AXChildren"), "move tab to new window", "MoveTabToNewWindow")  # "... new private window" in one
     tabs = _tabs(window)
+    if gecko and not tabs:
+        if _little(window):
+            return window
+        # Compact mode: the sidebar with the tabs is away, and not listed until it is back.
+        _to_front(app, app_el)
+        if not _get(app_el, "AXFrontmost"):
+            raise PlacingError(f"{name} did not come to the front. Click its window, then say it again.")  # another app would get the key
+        AS.AXUIElementPerformAction(window, "AXRaise")
+        _sidebar_key()
+        tabs, slid_out = _wait(lambda: _tabs(window), 1.5) or [], True
+        time.sleep(0.25)  # it slides in
+
+    def slide_back():
+        if slid_out and tabs and _get(app_el, "AXFrontmost"):
+            AS.AXUIElementPerformAction(window, "AXRaise")
+            time.sleep(0.15)
+            _sidebar_key()
+            time.sleep(0.15)
+
     if len(tabs) == 1:
+        slide_back()
         return window
     if any(_pinned(t) for t in tabs):
         raise PlacingError(f"This tab is pinned, and {name} does not move pinned tabs. Unpin it first (right-click the tab), then say it again.")
+    if not gecko and item is not None or gecko and tabs:
+        _to_front(app, app_el)
+        AS.AXUIElementPerformAction(window, "AXRaise")
+    if gecko and (tab := next((t for t in tabs if _get(t, "AXSelected")), None)) is not None:
+        try:
+            item = _tab_menu_item(app_el, tab)
+        except PlacingError:
+            slide_back()
+            raise
     if item is None:
+        slide_back()
         raise PlacingError(f"{name} cannot move a tab to a window of its own. Say it with \"window\" to move the whole window.")
-    _to_front(app, app_el)
-    AS.AXUIElementPerformAction(window, "AXRaise")
 
     def standing():
-        return [w for w in _get(app_el, "AXWindows") or [] if _get(w, "AXSubrole") == "AXStandardWindow"]
+        # Without the small window of a video: Zen opens one by itself when its tab is left, and closes it again.
+        windows = [w for w in _get(app_el, "AXWindows") or [] if _get(w, "AXSubrole") == "AXStandardWindow"]
+        return [w for w in windows if _by_id(w, "unpip") is None]
 
     title, before = _get(window, "AXTitle"), len(standing())
     _wait(lambda: _get(item, "AXEnabled"), 1.5)  # off until the app has seen that it is in front
@@ -409,7 +609,10 @@ def _own_window(app, app_el, window, name: str):
         # Two windows now. The tab's own has its title, and is in front; the one it left may count as the new one.
         front = _get(app_el, "AXFocusedWindow")
         named = [w for w in standing() if _get(w, "AXTitle") == title]
-        return named[0] if len(named) == 1 else front if front is not None else _window(app_el)
+        own = named[0] if len(named) == 1 else front if front is not None else _window(app_el)
+        slide_back()
+        return own
+    slide_back()
     if not tabs:
         return window  # no row of tabs: this is the only one
     raise PlacingError(f"{name} did not move the tab to a window of its own. Click its page once, then try again.")
@@ -442,7 +645,8 @@ def _screen_of(frame):
     return v.origin.x, top - v.origin.y - v.size.height, v.size.width, v.size.height
 
 
-def _put(window, place: str):
+def _put(window, place: str) -> bool:
+    """Whether it got the size, too: some windows have a largest one."""
     import ApplicationServices as AS
 
     if _get(window, "AXFullScreen"):
@@ -456,8 +660,8 @@ def _put(window, place: str):
     def position(px, py):
         AS.AXUIElementSetAttributeValue(window, "AXPosition", AS.AXValueCreate(AS.kAXValueCGPointType, (px, py)))
 
-    def size():
-        AS.AXUIElementSetAttributeValue(window, "AXSize", AS.AXValueCreate(AS.kAXValueCGSizeType, (w, h)))
+    def size(sw=w, sh=h):
+        AS.AXUIElementSetAttributeValue(window, "AXSize", AS.AXValueCreate(AS.kAXValueCGSizeType, (sw, sh)))
 
     # The size twice: a window is cut to the screen where it stands, before it has moved.
     size()
@@ -472,7 +676,14 @@ def _put(window, place: str):
     now = _frame(window)
     at = (free[0] + free[2] - now[2] if right else x, free[1] + free[3] - now[3] if low else y)
     if abs(now[0] - at[0]) > 12 or abs(now[1] - at[1]) > 12:
+        position(was[0], was[1])  # not left half done
+        size(was[2], was[3])
         raise PlacingError("This window did not let itself be moved.")
+    return now[2] > w * 0.9 and now[3] > h * 0.9
+
+
+def _done(place: str) -> str:
+    return "made it fill the screen" if place == "fill" else f"moved it to the {_CALLED.get(place, place.replace('-', ' ') + ' corner')} of the screen"
 
 
 def main(what: str, place: str, name: str = "", front: str = "") -> str:
@@ -488,19 +699,25 @@ def main(what: str, place: str, name: str = "", front: str = "") -> str:
     el = AS.AXUIElementCreateApplication(app.processIdentifier())
     AS.AXUIElementSetMessagingTimeout(el, 3)
     window = _window(el)
+    if window is None and any(_get(w, "AXMinimized") for w in _get(el, "AXWindows") or []):
+        window = _from_dock(el) if name else None  # "this window" is none that is in the Dock
+        if window is None:
+            raise PlacingError(f"The window of {called} is in the Dock. Click it there first.")
     if window is None:
         raise PlacingError(f"{called} has no open window to move.")
     if what == "tab":
         window = _own_window(app, el, window, called)
-    _put(window, place)
+    sized = _put(window, place)
     if name:
         _to_front(app, el)
     AS.AXUIElementPerformAction(window, "AXRaise")
     thing = f"the {called} tab" if what == "tab" else called
-    if place == "fill":
-        return f"Opened {thing} and made it fill the screen" if what == "open" else f"Made {thing} fill the screen"
+    if place == "fill" and not sized:
+        return f"{'Opened ' + thing + '. It' if what == 'open' else thing[:1].upper() + thing[1:]} does not get any bigger than this"
     if what == "open":
-        return f"Opened {thing} and moved it to the {_CALLED.get(place, place.replace('-', ' ') + ' corner')} of the screen"
+        return f"Opened {thing} and {_done(place)}"
+    if place == "fill":
+        return f"Made {thing} fill the screen"
     return f"Moved {thing} to the {_CALLED.get(place, place.replace('-', ' ') + ' corner')} of the screen"
 
 

@@ -17,7 +17,9 @@ open theater mode|activate theater mode|turn on theater mode|enable theater mode
 = exit theater mode
 turn off theater mode|leave theater mode|close theater mode|theater mode off|get out of theater mode|disable theater mode|deactivate theater mode|stop theater mode|turn theater mode off|quit theater mode|go out of theater mode|take it out of theater mode|undo theater mode|back out of theater mode|no more theater mode
 = full screen
-fullscreen|go full screen|make it full screen|make the video full screen|make this full screen|full screen the video|enter full screen|put it in full screen|put the video in full screen|go to full screen|switch to full screen|open full screen|full screen mode|turn on full screen|exit full screen|leave full screen|get out of full screen|fullscreen this|fullscreen it|activate full screen|make this video fullscreen|can you full screen this
+fullscreen|go full screen|make it full screen|make the video full screen|make this full screen|full screen the video|enter full screen|put it in full screen|put the video in full screen|go to full screen|switch to full screen|open full screen|full screen mode|turn on full screen|fullscreen this|fullscreen it|activate full screen|make this video fullscreen|can you full screen this
+= exit full screen
+exit full screen|leave full screen|get out of full screen
 = next video
 play the next video|go to the next video|skip to the next video|skip this video|next vid|watch the next video|move on to the next video|put on the next video|go to next video|start the next video|take me to the next video|skip the video|on to the next video|next youtube video
 = restart the video|skip to the beginning

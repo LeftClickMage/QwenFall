@@ -43,7 +43,8 @@ def test_the_key():
     assert instant.video_lines("captions", off, True) == ["press c"] == instant.video_lines("captions", PLAYER, True)
 
 
-def test_a_video_without_captions_says_so():
-    with pytest.raises(instant.InstantError, match="no captions"):
-        instant.video_lines("captions_on", [PLAYER[0], NONE], True)
-    assert instant.video_lines("captions_on", [el("Play (k)", 10, 10), NONE], True) != []  # it has not started yet
+def test_a_button_that_says_unavailable_may_have_them():
+    """23 December, read in Zen: "unavailable" as its name, captions on the video, and the button pressed in."""
+    assert instant.video_lines("captions_off", [PLAYER[0], NONE], True) == ["press c"]
+    assert instant.video_lines("captions_on", [PLAYER[0], dict(NONE, value="0")], True) == ["press c"]
+    assert instant.captions_on([NONE]) is True and instant.captions_on([]) is None and instant.captions_on([dict(NONE, value="0")]) is False

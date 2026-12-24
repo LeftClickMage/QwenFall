@@ -6,9 +6,45 @@ import ApplicationServices
 public struct AXNode: CustomStringConvertible {
     public let element: AXUIElement
 
-    public init(_ element: AXUIElement) { self.element = element }
+    public init(_ element: AXUIElement) {
+        self.element = element
+        if let s = Self.patience { AXUIElementSetMessagingTimeout(element, s) }
+    }
 
     public static func application(pid: pid_t) -> AXNode { AXNode(AXUIElementCreateApplication(pid)) }
+
+    private static let patienceKey = "qwenfall.ax.patience"
+
+    /// How long an element made on this thread waits for its app; nil: as long as macOS lets it, 6 s for each call.
+    static var patience: Float? { Thread.current.threadDictionary[patienceKey] as? Float }
+
+    /// Every element that `body` comes to waits `seconds` at most for an answer. The limit counts for one element
+    /// only, not for those found through it, so it is set as each is made.
+    static func waiting<T>(_ seconds: Float, _ body: () -> T) -> T {
+        let before = patience
+        Thread.current.threadDictionary[patienceKey] = seconds
+        defer { Thread.current.threadDictionary[patienceKey] = before }
+        return body()
+    }
+
+    /// The usual wait again, for an element that is kept: a press may take the app a while.
+    func waitAsUsual() { AXUIElementSetMessagingTimeout(element, 0) }
+
+    /// False for an app that hangs: it let the whole time pass. One that cannot answer at all says so at once, and
+    /// is read as before.
+    static func answers(within seconds: Double, ask: () -> AXError) -> Bool {
+        let start = Date()
+        return ask() != .cannotComplete || Date().timeIntervalSince(start) < seconds * 0.9
+    }
+
+    static func answers(pid: pid_t, within seconds: Double) -> Bool {
+        answers(within: seconds) {
+            let app = AXUIElementCreateApplication(pid)
+            AXUIElementSetMessagingTimeout(app, Float(seconds))
+            var role: CFTypeRef?
+            return AXUIElementCopyAttributeValue(app, kAXRoleAttribute as CFString, &role)
+        }
+    }
     public static var systemWide: AXNode { AXNode(AXUIElementCreateSystemWide()) }
 
     public func attr(_ name: String) -> CFTypeRef? {

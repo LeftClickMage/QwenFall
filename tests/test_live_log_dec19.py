@@ -99,7 +99,7 @@ def test_which_tab_is_for_the_model():
         ("Can you pause it?", "pause"),
         ("resume", "resume"),
         ("stop the video", "pause"),
-        ("unmute", "mute"),
+        ("unmute", "unmute"),
     ],
 )
 def test_the_player_has_keys(said, do):
@@ -123,7 +123,8 @@ def test_the_key_fits_what_the_video_does_now():
     assert instant.video_lines("pause", youtube, True) == ["press k"]
     assert instant.video_lines("resume", youtube, True) == []  # it plays already
     assert instant.video_lines("pause", [button("Play (k)")], True) == []
-    assert instant.video_lines("pause", netflix, True) == ["press space"]
+    assert instant.video_lines("pause", netflix, True) == ["move 120 108", "wait 150", 'click 120 120 "Pause"']  # 23 December: Space went to the page
+    assert instant.video_lines("resume", [button("Play", w=30), button("Play", x=300, w=60)], True) [-1:] == ['click 330 120 "Resume"']
     assert instant.video_lines("pause", None, True, in_text=True) == ["press tab", "press k"]
     assert instant.video_lines("pause", None, False) == ["press space"]
 
@@ -455,7 +456,7 @@ def test_a_video_that_plays_is_not_clicked_again(monkeypatch, task, opened, show
     monkeypatch.setattr(loop, "open_title", title)
     click = parse_line("click 10 10")
     b = SimpleNamespace(
-        _clicks=[SimpleNamespace(before=[page(200)])], _ran=[click], _leads=lambda: True, _new_frame=new_frame, _stopping=lambda: False,
+        _clicks=[SimpleNamespace(before=[page(200)])], _ran=[click], _leads=lambda: True, _new_frame=new_frame, _stopping=lambda: False, _on_view=lambda _f: None, _same_page=videos.same_page,
         _log=lambda *a, **k: None, task=task, cfg=SimpleNamespace(language="en"), provider=SimpleNamespace(think_off=True),
     )  # fmt: skip
     assert asyncio.run(loop.Brain._plays_now(b)) == done

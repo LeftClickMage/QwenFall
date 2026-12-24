@@ -65,7 +65,7 @@ _AGE = re.compile(
     r"^\W*(?:streamed\s+)?\d+\s*(?:s|m|h|d|w|mo|y|seconds?|minutes?|hours?|days?|weeks?|months?|years?)\s+ago\W*$", re.I
 )
 _ASKS = re.compile(
-    r"\bhow\s+many\s+(?:views\b|(?:people|times)\b.{0,30}\b(?:watched|viewed|seen)\b)|\b(?:view\s+count|number\s+of\s+views)\b",
+    r"\bhow\s+(?:many|much)\s+(?:views\b|(?:people|times)\b.{0,30}\b(?:watched|viewed|seen)\b)|\b(?:view\s+count|number\s+of\s+views)\b",
     re.I,
 )
 
@@ -138,12 +138,30 @@ def with_views(links: list[tuple[str, dict]], controls: list[dict], height: int)
     return [(*links[i], count, shown) for i, (_, count, shown) in sorted(best.items())]
 
 
+def with_ages(links: list[tuple[str, dict]], controls: list[dict], height: int) -> list[tuple[str, dict, str]]:
+    """The same for the age: (title, link, "1 year ago"), from the top left to the bottom right."""
+    best: dict[int, tuple[int, str]] = {}
+    for el in controls:
+        text = " ".join(str(el.get("value") or el.get("title") or "").split()).strip(" \u2022\u00b7")
+        if el.get("role") != "AXStaticText" or not _usable(el) or not re.fullmatch(r"(?:Streamed )?\d+ ?[a-z]+ ago", text, re.I):
+            continue
+        middle = el["y"] + el["h"] // 2
+        above = [
+            (middle - (a["y"] + a["h"]), i) for i, (_, a) in enumerate(links)
+            if a["y"] < middle and middle - (a["y"] + a["h"]) <= 0.09 * height and a["x"] - 30 <= el["x"] <= a["x"] + a["w"] + 30
+        ]  # fmt: skip
+        if above and ((i := min(above)[1]) not in best or min(above)[0] < best[i][0]):
+            best[i] = min(above)[0], text
+    rows = [(*links[i], age) for i, (_, age) in best.items()]
+    return sorted(rows, key=lambda r: (round(r[1]["y"] / (0.05 * height)), r[1]["x"]))
+
+
 def asks_views(task: str) -> bool:
     """ "How many views does this video have?", with a video open."""
     return (
         len(task) <= 120
         and bool(_ASKS.search(task))
-        and not re.search(r"\b(?:channel|total|all|average|need|money|most)\b", task, re.I)
+        and not re.search(r"\b(?:channel|total|all|average|need|money|most|newest|latest|oldest|first|last|next|other|each|every)\b", task, re.I)
     )
 
 

@@ -5,6 +5,7 @@ import json
 import math
 import re
 import struct
+import subprocess
 import sys
 import time
 import unicodedata
@@ -17,13 +18,13 @@ from pathlib import Path
 
 from PIL import Image
 
-from .. import details, draw, filejobs, files, floating, instant, leading, passing, placing, volume
+from .. import closing, details, draw, engines, filejobs, files, floating, instant, leading, passing, placing, volume
 from ..app_notes import AppNotes
 from ..audio.early import EarlyTranscriber, early_enabled
 from ..audio.live_words import LiveWords
 from ..audio.local_speech import LocalSpeechError, is_local
 from ..audio.stt import AudioTooLong, MissingSTTKey, make_stt, voice_stays_local
-from ..audio.utterance import clean_transcript, heard_speech, is_stop
+from ..audio.utterance import clean_transcript, heard_speech, is_stop, only_forbids
 from ..wordings import without_ums
 from ..brain import BrainConfig, solver
 from ..brain.ahead import ScreenAhead
@@ -65,10 +66,12 @@ from .dispatch import DryRunOnly, MissingKey, SessionBrain, WireGate, WireSink, 
 
 HEADER = struct.Struct(">BdI")
 _SAYS_YES = re.compile(
-    r"(?:(?:yes|yeah|yep|yup|yea|ya|sure|ok|okay|confirm|confirmed|approve|correct|go ahead|do it|go for it|please|please do|quit it|absolutely|definitely)\s*)+"
+    r"(?:(?:um+|uh+|oh|well)\s+)*(?:(?:yes|yeah|yep|yup|yea|ya|sure thing|sure|of course|ok|okay|confirm|confirmed|approve|correct|go ahead|do it|go for it|please|please do|quit it|absolutely|definitely)\s*)+"
 )
 _SAYS_NO = re.compile(
-    r"(?:(?:no|nope|nah|don't|do not|cancel|never ?mind|no thanks|don't do it|not now|keep it(?: open)?)\s*)+"
+    r"(?:(?:um+|uh+|oh|well|okay|ok|please)\s+)*"
+    r"(?:(?:no|nope|nah|don't|do not|cancel|never ?mind|no thanks|no thank you|don't do (?:it|that)|not now|not yet"
+    r"|(?:don't|do not) (?:quit|close|delete|send|move|do)(?: (?:it|that|them|this))?|leave it(?: open)?|keep it(?: open)?)\b\s*)+(?:please)?"
 )
 ACTION_TIMES_KEPT = 200
 MODES = {"dry-run", "background", "drive", "guide"}
@@ -94,6 +97,7 @@ FORM_S = 600.0
 BY_MAC = {
     "volume": ("The volume can only be changed on a Mac.", "Dry run, the volume was not changed"),
     "place": ("Windows can only be moved on a Mac.", "Dry run, nothing was moved"),
+    "close": ("Windows can only be closed this way on a Mac.", "Dry run, the window stays open"),
     "pass": ("A page can only be passed to another browser on a Mac.", "Dry run, no page was opened"),
     "float": ("Picture in picture only works on a Mac.", "Dry run, the video stays where it is"),
 }
@@ -260,7 +264,16 @@ def log(line: str) -> None:
 
 # Words that ask for nothing on their own, unless QwenFall just asked something.
 FILES_WORDS_S = 8.0  # the model's wording of a request about files
-_SAME_AGAIN = re.compile(r"(?:and |do (?:it|that) |)(?:again|once more|one more time|one more|more)[.!]*", re.I)
+_SAME_AGAIN = re.compile(
+    r"(?:and |do (?:it|that) |)(?:again|once more|one more time|one more|more)(?:,? (?:again|please))?[.!]*", re.I
+)
+
+
+def _plain_words(text: str) -> str:
+    """Without case and punctuation, for "yes" and "no"."""
+    return " ".join(re.sub(r"[^\w' ]+", " ", text.lower().replace("\u2019", "'")).split())
+
+
 _NO_REQUEST = re.compile(
     r"\W*(?:(?:yeah|yes|yep|yup|no|nope|ok|okay|right|well|so|and|but|um+|uh+|uhm|hm+|mhm|huh|oh|ah|like)\W*)+", re.I
 )
@@ -324,6 +337,7 @@ class Session:
         self._published_tasks: dict[int, tuple[str, bool, bool]] = {}
         self._last_note_id = 0
         self.serial = 0
+        self.cmd_id = None  # none given out yet: a move of the pointer may come before the first line (23 December)
         self.used_cmd_id = None  # the last number that went to the app: never sent again
         self.sent_cmd_id = None  # the last cmd_id sent in computer.commands (dispatch.py)
         self.pending = {}
@@ -408,7 +422,9 @@ class Session:
         self.action_times: deque[dict] = deque(maxlen=ACTION_TIMES_KEPT)
         self.media_seq = 0
         self.frame_guard = None  # optional per-frame privacy check (privacy.FrameGuard)
+        self.last_captions = None  # whether a video had its captions on before the last request about them
         self.ax_windows = []  # target window rects from the last ax.result, frame px
+        self.ax_title = None  # the title of the app's front window, from the same
         self.ax_frame = None  # [w, h] of the frame those rects belong to
         self.elements = ElementStore()  # accessibility element tables (ax.elements)
         # Acting modes: earlier tasks and how they ended, oldest first, so
@@ -784,11 +800,11 @@ class Session:
         key, title = self.asking
         if key not in self.pending:
             return False
-        said = re.sub(r"[^\w' ]+", " ", text.lower()).strip()
+        said = _plain_words(text)
         if _SAYS_NO.fullmatch(said):
             self.resolve(key, False)
             return True
-        if _SAYS_YES.fullmatch(said) or said == re.sub(r"[^\w' ]+", " ", title.lower()).strip():
+        if _SAYS_YES.fullmatch(said) or said == _plain_words(title):
             self.resolve(key, True)
             return True
         return False
@@ -939,6 +955,9 @@ class Session:
                     required and (replay or not routines.match(self.routines, d["text"], exact=True))
                 ):
                     raise ValueError("unknown routine")
+                if not replay and not required and isinstance(d["text"], str) and is_stop(d["text"]):
+                    await self.stop()  # "stop" typed while a task runs was refused as busy
+                    return
                 # Typed by the user, unless it is a History replay: a replayed
                 # title may be model text, so it never becomes a user task.
                 await self.start(d["text"], user=not replay)
@@ -1182,6 +1201,7 @@ class Session:
             b.page_text = self.page_text
             b.page_address = self.page_address
             b.app_windows = lambda: self.ax_windows
+            b.app_title = lambda: self.ax_title
         if planning and not self.local and self.mode == "background" and resolve_platform(self.platform) == "macos":
             b.hints.append(BACKGROUND_HINT)
         if planning and self.draw_notes:
@@ -1504,11 +1524,16 @@ class Session:
             intent = instant.match(
                 text, last_scroll=self.last_scroll, now=self.clock.now(), platform=self.platform, app=app
             )
+            if intent is None and plain and (mode or self.mode) == "drive" and resolve_platform(self.platform) == "macos" and not self.target_app:
+                intent = instant.video_beside(text, self.platform, app)
             if plain and pressed is not None and _SAME_AGAIN.fullmatch(text.strip()):
                 if self.clock.now() - pressed[0] <= instant.REPEAT_WINDOW_S:
                     intent = pressed[1]  # "zoom in", "next tab": the same key
             if intent is not None:
                 return self.start_instant(text, intent, mode, decider, user=user)
+        if plain and only_forbids(text) and self.revised(text) is None:
+            await self.emit("error", code="audio", message="OK, I won't. Nothing was done.")
+            return None
         self.require_key(provider or self.cfg.provider)
         # A scripted planner (fake:demo and friends) replays fixed clicks and
         # keys without looking at the screen: never let them reach a real app.
@@ -1785,13 +1810,13 @@ class Session:
                 if shown is not None and self.mode != "dry-run":
                     await off_loop(files.show_in_finder, shown.show, self.mode == "drive", shown.opens)
             summary = ". ".join(
-                did[-1:] if not (work.moved or work.copied) else [w for w in did if not w.startswith("Opened ")] or did
+                did[-1:] if not (work.moved or work.copied or work.cloned) else [w for w in did if not w.startswith("Opened ")] or did
             )
             self.tasks.note(f"files: {summary}", t.id)
             self.remember(t, summary)
             if work.copied:
                 summary += ". The card or drive still has them"
-            elif work.moved and not undoes:
+            elif (work.moved or work.cloned) and not undoes:
                 summary += ". Say \u201cput it back\u201d to undo"
         except files.FilesError as exc:
             summary = None
@@ -2059,6 +2084,13 @@ class Session:
             raise placing.PlacingError(f"In Private mode only {self.target_app} can be moved.")
         return placing.change(want, self.target_app or (front if isinstance(front, str) else ""))
 
+    def _close(self, want):
+        """The window in front, of the app that is named or in front; in Private mode only of the shared one."""
+        front, named = self.state.get("frontmost_app"), want.partition(" ")[2]
+        if self.target_app and named and named != self.target_app.lower():
+            raise placing.PlacingError(f"In Private mode only a window of {self.target_app} can be closed.")
+        return closing.change(want, self.target_app or (front if isinstance(front, str) else ""))
+
     def _pass(self, want):
         """The page in front, opened in another browser; not in Private mode, where only one app is shared."""
         if self.target_app:
@@ -2086,7 +2118,7 @@ class Session:
             if self.mode == "dry-run":
                 summary = dry
             else:
-                does = {"volume": volume.change, "place": self._place, "pass": self._pass, "float": self._float}[intent.kind]
+                does = {"volume": volume.change, "place": self._place, "close": self._close, "pass": self._pass, "float": self._float}[intent.kind]
                 summary = await asyncio.to_thread(does, intent.text)
             self.tasks.note(f"instant: {summary}", t.id)
         except (volume.VolumeError, placing.PlacingError) as exc:
@@ -2114,10 +2146,19 @@ class Session:
                 frame = self.ring.newest() or await self.ring.wait_first()
                 if frame is None:
                     raise instant.InstantError("No screen frame yet: QwenFall needs Screen Recording to act.")
+                front = self.state.get("frontmost_app")
+                if intent.kind == "open" and not intent.browser and intent.text.startswith(("http://", "https://")) and instant.is_browser(front):
+                    # 23 December: "google harbor seals" in Safari opened in Zen, the default browser, beside the user.
+                    intent = replace(intent, browser=front)
+                if intent.kind == "video" and intent.browser == "?":
+                    frame, intent = await self.browser_with_video(intent, frame, decider)
                 if intent.kind == "video":
                     lines = await self.video_keys(intent.text, frame)
                 else:
-                    lines = instant.plan(intent, frame.width, frame.height, self.pointer_px(frame))
+                    window = await self.front_window(frame) if intent.kind in ("scroll", "repeat") else None
+                    lines = instant.plan(intent, frame.width, frame.height, self.pointer_px(frame), window)
+                    if intent.browser and self.mode == "drive" and self.state.get("frontmost_app") == intent.browser:
+                        lines = engines.typed_open(intent.browser, intent.text) or lines
                 b = self.direct_brain(decider)
                 await self.publish_tasks()
                 if intent.kind == "new":
@@ -2126,7 +2167,9 @@ class Session:
                         await self.comes_to_front(b, intent.text)
                         await b.raw(lines[1:])
                 else:
-                    await b.raw(lines)
+                    await b.raw(lines, intent.browser if intent.kind == "open" else "")
+                    if intent.kind == "video" and intent.text.startswith("captions"):
+                        await self.no_captions(frame)
                     if self.searches_instead(intent, b):
                         # A refused line ends its brain. A Stop from the user cancels this job instead.
                         b = self.direct_brain(decider)
@@ -2187,6 +2230,27 @@ class Session:
         await self.publish_tasks()
         await self.label("Listening")
 
+    async def browser_with_video(self, intent, frame, decider):
+        """Another app is in front: the browser furthest in front comes forward, if its page has a player."""
+        code = "from qwenfall.passing import on_top; print(on_top())"
+        done = await asyncio.to_thread(subprocess.run, [sys.executable, "-c", code], capture_output=True, text=True, timeout=10)
+        name = (done.stdout.strip().splitlines() or [""])[-1]
+        if not name:
+            raise instant.InstantError("I see no video: no browser window is on the screen.")
+        b = self.direct_brain(decider)
+        await b.raw([f"open {quote(name)}"])
+        await self.comes_to_front(b, name)
+        frame = self.ring.newest() or frame
+        controls = None
+        for _ in range(3):  # a browser lists nothing the first time that it is asked
+            with suppress(Exception):
+                async with asyncio.timeout(0.8):
+                    controls = await self.controls(frame)
+            if controls and instant.has_player(controls):
+                return frame, replace(intent, browser="")
+            await asyncio.sleep(0.3)
+        raise instant.InstantError(f"I see no video on the page that is open in {name}.")
+
     async def video_keys(self, want, frame):
         """The keys for "pause the video"; the page's own button says whether it plays."""
         front = self.state.get("frontmost_app")
@@ -2198,13 +2262,12 @@ class Session:
         focus = self.state.get("ax_focus")
         in_text = isinstance(focus, dict) and focus.get("role") in TEXT_ROLES
         if want == "skip_ad":
-            for el in controls or []:
-                if el.get("role") not in ("AXStaticText", "AXImage") and instant.SKIP_AD.fullmatch(
-                    str(el.get("title") or el.get("label") or "")
-                ):
-                    return [f'click {el["x"] + el["w"] // 2} {el["y"] + el["h"] // 2} "Skip ad"']
+            if spot := instant.skip_ad_button(controls):
+                return [f'click {spot[0]} {spot[1]} "Skip ad"']
             raise instant.InstantError("I see no ad that can be skipped yet.")
-        lines = instant.video_lines(want, controls, instant.is_browser(front), in_text)
+        self.last_captions = instant.captions_on(controls)
+        window = next((w for w in self.ax_windows if len(w) == 4), None) if controls else None
+        lines = instant.video_lines(want, controls, instant.is_browser(front), in_text, window)
         if not lines and want.startswith("captions"):
             raise instant.InstantError(
                 "They are that way already." if lines is not None else "I see no captions button here."
@@ -2219,8 +2282,20 @@ class Session:
             # The owner, 21 December: out of the Ask panel, or anything else, before the key.
             return [f"click {spot[0]} {spot[1]}", *(line for line in lines if line != "press tab")]
         if not lines:
-            raise instant.InstantError("It is paused already." if want == "pause" else "It is playing already.")
+            already = {"pause": "It is paused already.", "mute": "It is muted already.", "unmute": "Its sound is on already."}
+            raise instant.InstantError(already.get(want, "It is playing already."))
         return lines
+
+    async def no_captions(self, frame):
+        """After the key: a button that says "unavailable" and is off had no captions to show."""
+        await asyncio.sleep(0.4)
+        controls = None
+        with suppress(Exception):
+            async with asyncio.timeout(0.8):
+                controls = await self.controls(self.ring.newest() or frame)
+        names = [str(el.get("title") or el.get("label") or "") for el in controls or [] if el.get("role") != "AXStaticText"]
+        if instant.captions_on(controls) is False and any(instant.NO_CAPTIONS.match(n) for n in names) and self.last_captions is not True:
+            raise instant.InstantError("YouTube has no captions for this video.")
 
     FRONT_WAIT_S = 6.0  # an app that has to start first takes a few seconds
     FRONT_SETTLE_S = 0.3  # in front, but its window may not take keys yet
@@ -2408,6 +2483,8 @@ class Session:
         wins = reply.get("windows")
         self.ax_windows = [r for r in wins if isinstance(r, list)] if isinstance(wins, list) else []
         self.ax_frame = reply.get("frame")
+        title = reply.get("title")
+        self.ax_title = title if isinstance(title, str) else None
         if self.frame_guard is not None:
             self.frame_guard.learn(self.ax_frame, self.ax_windows)
         return [e for e in reply.get("elements", []) if isinstance(e, dict)]
@@ -2430,6 +2507,19 @@ class Session:
         reply = await self.request(key, "ax.query", 0.6, query_id=key, page=True)
         url = reply.get("url") if reply else None
         return url if isinstance(url, str) else None
+
+    async def front_window(self, frame):
+        """The window in front, in `frame`'s pixels: the half with the keys when it is split. None when the app
+        does not say it (about 20 ms)."""
+        if "ax.query" not in self.capabilities or self.local:
+            return None
+        key = "ax_" + uuid.uuid4().hex
+        with suppress(Exception):
+            reply = await self.request(key, "ax.query", 0.4, query_id=key, page=True) or {}
+            wins = [w for w in reply.get("windows") or [] if isinstance(w, list) and len(w) == 4]
+            if reply.get("frame") == [frame.width, frame.height] and wins:
+                return wins[0]
+        return None
 
     async def controls(self, frame):
         """The front app's controls in `frame`'s pixels, to correct a

@@ -11,32 +11,34 @@ import asyncio
 import re
 import time
 from contextlib import suppress
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from difflib import SequenceMatcher
 
-from ..commands import NORM1000, quote
-from ..instant import is_browser
+from ..commands import NORM1000, Command, format_command, parse_line, quote
+from ..engines import engine
+from ..instant import is_browser, player_shows, skip_ad_button
 from ..open_links import instant_link
-from ..skips import Skip
+from ..skips import Landing, Skip, clock, first_keys, key_speed, keys_left, pressed, seek_bar, video_at
 from ..types import Frame
 from ..websites import google_search, is_results, website
 from . import exam as ex
 from . import pages
 from . import video_asks as va
 from .aim import FIELD_ROLES, TEXT_ROLES, _usable, covers
-from .answers import FOLLOWS_UP, chat_with, same_name, wants_lookup
+from .answers import FOLLOWS_UP, chat_with, is_group, is_their_chat, same_name, wants_lookup
 from .cards import covered, name_of, stems
 from .eyes import find
 from .forms import FormSteps
 from .look import _ask, _or_nothing, answer_from_page, blank_page, covered_by_popup, find_on_page, youtube_video
 from .prompt import asks_us, carries, looks_up, may_need_facts, page_is_here
-from .sheet import SheetSteps
+from .sheet import AT_ONCE, SheetSteps, browser_tabs, lettered, solve, tabs_over_page, update_box
 from .videos import open_title, same_page, same_picture, same_title, topic_search
 from .views import asks_views, of_the_open_one
 from .writing import type_lines
 
 CUT_AT = 119  # the app lists 120 characters of a text at most (LiveSupport.swift, ElementContext.nameLimit)
 
+AD_S = 25.0  # for an ad to end, or to be skipped by the user, before a skip in the video
 READ_SCREENS = 3  # of a page that a search led to
 RESULTS_TRIED = 3  # websites, one after the other, before the results page itself
 RESULTS_WAIT = 5  # seconds, at most, for the results to come
@@ -62,6 +64,7 @@ _OPEN_ON = re.compile(
     r"\s+(?:on|in|using|with)\s+(?:the\s+)?(?P<browser>[a-z]+(?: [a-z]+)??)(?:\s+(?:browser|app))?(?:,?\s+please)?[\s.!?]*",
     re.I,
 )
+SUBMIT_DOES = "sends in or checks the answer to this one question"
 _HEADING = re.compile(
     r"\W*(?:question|problem|exercise)\s*#?\s*(\d{1,3})\W*", re.I
 )  # alone: a heading, not "Question 3 of 12"
@@ -73,10 +76,12 @@ _CHAT_FIELD = re.compile(
 CHAT_WAIT_S = 150.0  # Gemini may think a minute or two before its one line
 CHAT_STILL_S = 45.0  # nothing new in the chat's reply for so long: it is stuck
 CHAT_STILL_BUSY_S = 90.0  # ... with its Stop button there: it may be thinking
+CHAT_SENT_LOOKS = 4  # looks, 1.5 s apart, for a sign that the question reached the chat
 CHAT_ASKS = 3  # the same question goes to the chat three times at most
 _SEARCH_FIELD = re.compile(r"\W*search\W*", re.I)
 _MESSAGE_FIELD = re.compile(r"\W*(?:i?message|text message|rcs message|message)\W*", re.I)
 _NOT_A_CHAT = re.compile(r"\W*(?:messages? (?:with|in|from)|photos?|links?|locations?|documents?)\b", re.I)
+CHAT_CLICKS = 4  # on the person in the results, when the app refuses the click
 MESSAGE_PROMPT = """The user asked: {task}
 Write the text message for {who}, with the facts this page shows. Reply with only the message, one to three short sentences, as the user would write it."""
 POPUP_CLOSE = "the button that closes the pop-up over the page: its X, or No thanks"
@@ -85,6 +90,11 @@ Answer that from what you know, in a concise way: one short sentence, then at mo
 KNOWN_NOTE = "(I could not read it on the web, so this is from what I know.)"
 READ_SCROLL = 800  # of 1000: the next part, with a little of the last
 HUNT_SCROLL = 600  # towards a choice: less, so that it is not passed
+COPY_SCREENS = 4  # of a question in words, copied for the chat
+# Not the bare answer: how it is worked out, or what the question says.
+_WANTS_HOW = re.compile(r"\b(?:explain\w*|how|why|walk me|steps?|help me|understand|get this|show (?:me )?(?:your|the) work|break (?:it|this)|what (?:question|problem|number) ?#?\d+ (?:is|says|asks|means))\b", re.I)
+_SEVERAL = re.compile(r"\b(?:questions|problems|exercises|answers|all|every|each|these|those)\b", re.I)
+BAR = 0.03  # of the screen: the top of a window, with its red and yellow buttons
 EXAM_SCREENS = 5  # of one question: pictures for the chat, scrolls to a choice or to Submit
 COMMENT_SCREENS = 5
 GEMINI_SUMMED = "Summary's up in the Ask panel"
@@ -201,6 +211,17 @@ def starts_with_search(task: str) -> bool:
     return asks_the_web(task) and wants_lookup(task) and not _ON_THIS_MAC.search(task) and not page_is_here(task)
 
 
+def _is_a_name(text: str) -> bool:
+    """ "Nora Lind", "Ana de Souza"; not "Nora is coming later", a message among the results."""
+    words = re.findall(r"[^\W\d_][\w'\u2019.-]*", re.sub(r"\s+(?:from|at)\s+(?:the\s+)?\w+$|\s*\(.*\)", "", text))
+    small = [w for w in words[len(words) == 1 :] if w[0].islower()]
+    return 0 < len(words) <= 5 and not re.search(r"[?!:;]|\.\s*$", text) and all(w in {"de", "da", "di", "del", "van", "von", "der", "la", "el", "al", "bin"} for w in small)
+
+
+def _letters(text: str) -> str:
+    return re.sub(r"[\W_]+", "", text.lower())
+
+
 def _words(text: str) -> set[str]:
     return set(re.findall(r"[^\W_]+", text.lower())) - {"the", "a", "an"}
 
@@ -296,15 +317,10 @@ def search_name(task: str, who: str) -> str:
     """The fullest name the task gives them: "Jordan REED" for Jordan, said after "Jordan2"."""
     best = who
     for m in re.finditer(rf"\b{re.escape(who)}((?:\s+[A-Z][\w'-]*){{0,2}})", task):
-        words = [
-            w
-            for w in m[1].split()
-            if w.lower() not in _NOT_IN_A_NAME and not w.lower().startswith(("imessage", "message", "on"))
-        ]
         cut = []
         for w in m[1].split():
-            if w not in words:
-                break
+            if w.lower() in _NOT_IN_A_NAME or w.lower().startswith(("imessage", "message", "on")) or _SAYS.match(task, m.start(1) + m[1].index(w)):
+                break  # 23 December: "Text Nora Happy Birthday" looked for a Nora Happy Birthday
             cut.append(w)
         if len(cand := " ".join([who, *cut])) > len(best):
             best = cand
@@ -329,6 +345,15 @@ _NOT_IN_A_NAME = {
     "a",
     "i",
 }
+
+
+# Where a message begins, though it is written with a capital.
+_SAYS = re.compile(
+    r"(?:happy|merry|hi|hello|hey|hiya|thanks?|congrats|congratulations|welcome|sorry|yes|yeah|yep|no|nope|okay|ok|lol|see|what|what's|when|where"
+    r"|who|why|how|how's|are|is|it|it's|i'm|i'll|i've|we|we're|we'll|you|you're|your|my|do|don't|did|can|could|please|call|come|just|let's|get well"
+    r"|good (?:morning|night|evening|afternoon|luck|job|bye|to)|goodnight|love (?:you|ya|u|it))\b(?!-)",
+    re.I,
+)
 
 
 def deletes_comment(task: str) -> bool:
@@ -377,6 +402,17 @@ def _inside(area, x: int, y: int) -> bool:
     return area is None or area[0] <= x < area[0] + area[2] and area[1] <= y < area[1] + area[3]
 
 
+def _shown(wins: list[list[int]], win: list[int]) -> float:
+    """How much of a window is not under the ones in front of it, in pixels."""
+    x, y, w, h = win
+    front = wins[: wins.index(win)]
+    free = sum(
+        not any(_inside(r, x + w * (2 * i + 1) // 32, y + h * (2 * j + 1) // 32) for r in front)
+        for i in range(16) for j in range(16)
+    )  # fmt: skip
+    return free / 256 * w * h
+
+
 def _part(frame: Frame, area) -> tuple[Frame, int, int]:
     """That part of the screen, and where its corner is; all of it without one."""
     part = ex.cut(frame, area) if area is not None else None
@@ -400,10 +436,18 @@ class Steps(SheetSteps, FormSteps):
     _page = ""  # that address, as this turn began
     _page_before = ""  # ... and as the turn before began
     _to_channel: pages.ToChannel | None = None
+    app_title = None  # the title of the front app's window, as the last reading of its controls found it
+    _chat_pick = ("", -1, 0)  # both as loop.py sets them for each run
+    _chat_short = False  # nobody has the full name: searched by the first word alone
+    _chat_line = ("", 0)
     app_windows = None  # the front app's windows on the screen, front first, frame px: [[x, y, w, h], ...]
     _placed = False  # this turn's click is where code looked already
     _measured = False  # this turn's scroll is as far as code wants it, not a small model's guess
     solver = None  # the bigger model, for the questions of an exam
+    _landing: Landing | None = None  # where a skip should have gone, until that is checked
+    _skip_due: tuple | None = None  # a skip that waits for one step before it: the end of an ad, a look at the bar
+    _bar_awake = False  # the pointer woke the video's bar in this task
+    _ads_skipped = 0
     last_posted = ""  # what the user had typed into a page before
     exam_left: ex.Exam | None = None  # a run that waits for the user
 
@@ -449,15 +493,69 @@ class Steps(SheetSteps, FormSteps):
         label = " ".join(name.replace('"', "'").split())[:60]
         return f"click {round(x * 1000 / frame.width)} {round(y * 1000 / frame.height)} {quote(label)}"
 
+    def _seen(self, frame: Frame, area=None) -> tuple[int, int]:
+        """(top, bottom) of what a page can show on the screen: a window may end above the bottom of the screen."""
+        wins = self._windows()
+        r = area or (wins[0] if wins else None)
+        if r is None or min(frame.height, r[1] + r[3]) - max(0, r[1]) < 150:
+            return 0, frame.height
+        return max(0, r[1]), min(frame.height, r[1] + r[3])
+
+    def _shown_now(self) -> Frame | None:
+        ring = getattr(self, "ring", None)
+        return ring.newest() if ring is not None else None
+
+    def _stride(self, dy: int) -> int:
+        """`dy` for a window as tall as the screen, made less for a lower one: 23 December, in a window of two thirds of
+        the screen a scroll of 800 went past what had not been read."""
+        frame, wins = self._shown_now(), self._windows()
+        if frame is None or not wins:
+            return dy
+        shown = min(min(frame.height, y + h) - max(0, y) for _, y, _, h in wins)
+        return dy if shown < 150 else round(dy * min(1.0, shown / (0.85 * frame.height)))
+
+    def _mid_scroll(self, dy: int) -> str:
+        """In the middle of the window in front, wherever it is; of the screen when no window is known."""
+        frame, wins = self._shown_now(), self._windows()
+        if frame is not None and wins:
+            x, y, w, h = wins[0]
+            left, right, top, bottom = max(0, x), min(frame.width, x + w), max(0, y), min(frame.height, y + h)
+            if right - left >= 200 and bottom - top >= 150:
+                return f"scroll {round((left + right) * 500 / frame.width)} {round((top + bottom) * 500 / frame.height)} 0 {self._stride(dy)}"
+        return f"scroll 500 500 0 {dy}"
+
     def _scroll(self, dy: int) -> str:
         self._fresh_step()
         self._measured = True
+        windows = self._windows()
+        if windows and (frame := self.ring.newest()) is not None:  # not beside a window that takes up half of the screen
+            x, y, w, h = windows[0]
+            left, right = max(0, x), min(frame.width, x + w)
+            top, bottom = max(0, y), min(frame.height, y + h)
+            if right - left >= 200 and bottom - top >= 150:
+                return f"scroll {round((left + right) * 500 / frame.width)} {round((top + 0.55 * (bottom - top)) * 1000 / frame.height)} 0 {dy}"
         return f"scroll 500 550 0 {dy}"
 
-    async def _new_frame(self, before: Frame, seconds: float, same=same_page) -> Frame:
+    def _on_view(self, frame: Frame | None) -> tuple[int, int, int, int] | None:
+        """The windows of the app, when they leave much of the screen to others: only there a page can change."""
+        wins = self._windows()
+        if frame is None or not wins:
+            return None
+        left, top = max(0, min(r[0] for r in wins)), max(0, min(r[1] for r in wins))
+        w, h = min(frame.width, max(r[0] + r[2] for r in wins)) - left, min(frame.height, max(r[1] + r[3] for r in wins)) - top
+        return (left, top, w, h) if min(w, h) >= 150 and w * h < 0.75 * frame.width * frame.height else None
+
+    def _same_picture(self, a: Frame | None, b: Frame | None) -> bool:
+        return same_picture(a, b, self._on_view(b))
+
+    def _same_page(self, a: Frame | None, b: Frame | None) -> bool:
+        return same_page(a, b, self._on_view(b))
+
+    async def _new_frame(self, before: Frame, seconds: float, same=None) -> Frame:
         """The newest frame, once it shows something else than `before` did."""
+        same = same or self._same_page
         until = time.monotonic() + seconds
-        while (f := self.ring.newest()) is not None and (same(before, f) or blank_page(f)) and not self._stopping():
+        while (f := self.ring.newest()) is not None and (same(before, f) or blank_page(f, self._on_view(f))) and not self._stopping():
             left = until - time.monotonic()
             if left <= 0:
                 break
@@ -516,7 +614,7 @@ class Steps(SheetSteps, FormSteps):
         ):
             return ""
         r = self._result
-        if blank_page(frame) and (r is None or r.screens == 0):
+        if blank_page(frame, self._on_view(frame)) and (r is None or r.screens == 0):
             return ""
         if r is None:
             last = self._ran[-1] if self._ran else None
@@ -537,7 +635,7 @@ class Steps(SheetSteps, FormSteps):
         if r.back:  # on the list of results again
             r.back = False
             for _ in range(4):
-                if same_page(r.page, self.ring.newest()) or self._stopping():
+                if self._same_page(r.page, self.ring.newest()) or self._stopping():
                     break
                 last = self.ring.newest().seq
                 await self.ring.wait_for(lambda g, seq=last: g.seq > seq, 1.0)
@@ -545,7 +643,7 @@ class Steps(SheetSteps, FormSteps):
             r.clicks == 0
             or r.clicks == 1
             and r.screens == 0
-            and same_page(r.before, await self._new_frame(r.before, 2.5))
+            and self._same_page(r.before, await self._new_frame(r.before, 2.5))
         ):
             frame = self.ring.newest() or frame
             spot = None
@@ -566,7 +664,7 @@ class Steps(SheetSteps, FormSteps):
             r.before = frame
             return self._click(*spot, frame, r.title)
         frame = self.ring.newest() or frame
-        if same_page(r.before, frame) and r.screens == 0:
+        if self._same_page(r.before, frame) and r.screens == 0:
             return await self._results_answer()  # two clicks, and still the results
         if r.screens == 0 and await self._named(_VIDEO_PAGE):
             # 20 December: a YouTube video was the result it picked, and nothing was read from it. A website instead.
@@ -585,7 +683,7 @@ class Steps(SheetSteps, FormSteps):
             r.screens > 1 and getattr(self.ring, "changes", 0) <= self._ran_changes[-1]
         )  # the last scroll moved nothing
         if r.screens < READ_SCREENS and not end:
-            return self._scroll(READ_SCROLL)
+            return self._scroll(self._stride(READ_SCROLL))
         return await self._results_answer()
 
     def _earlier(self) -> str:
@@ -602,7 +700,7 @@ class Steps(SheetSteps, FormSteps):
             r.tried.append(r.title)
             r.title = await self._pick_result(r.page)
             if r.title:
-                moved = r.clicks > 0 and not same_page(r.page, self.ring.newest())
+                moved = r.clicks > 0 and not self._same_page(r.page, self.ring.newest())
                 r.clicks = r.screens = 0
                 if moved:
                     r.back = True
@@ -741,7 +839,7 @@ class Steps(SheetSteps, FormSteps):
             host, before = self._site
             self._site = None
             now = await self._new_frame(before, 6.0)
-            if same_page(before, now) or self._stopping():
+            if self._same_page(before, now) or self._stopping():
                 return ""  # the model looks
             return f"done {quote(f'Opened {host}')}"
         if turn != 1 or not self._leads() or not (m := _OPEN_ON.fullmatch(self.task)):
@@ -770,6 +868,18 @@ class Steps(SheetSteps, FormSteps):
             return ""
         if app != "Messages" or self._chat_find == "over":
             return ""
+        if self._chat_find == "written":
+            return await self._send_written(who)
+        if self._chat_find == "picked" and len(self._ran) <= self._chat_pick[1]:
+            # 22 December: the results had come up after the picture that the click was made for, so the app
+            # refused it. The message was typed all the same, into the search field. At the same spot it runs now.
+            self._chat_clicked = False
+            self.feedback = [f for f in self.feedback if "the screen moved while" not in f and not f.startswith("You clicked ")]
+            self._log("chat_click_refused", who=who, clicks=self._chat_pick[2])
+            if self._chat_pick[2] >= CHAT_CLICKS:
+                return self._not_sent(f"I could not open the conversation with {who}, so I sent nothing.")
+            self._chat_find = "typed"
+            return await self._search_chat(frame, who)
         if self._chat_clicked:
             held = self._held_message
             await self._check_chat(self.ring.newest() or frame)
@@ -785,14 +895,83 @@ class Steps(SheetSteps, FormSteps):
         if not line or self._chat_find == "sent":
             return ""
         self.feedback = [f for f in self.feedback if line not in f]
-        self._chat_find = "sent"
+        self._chat_line = line, 0
+        return await self._write_message(frame)
+
+    async def _write_message(self, frame: Frame) -> str:
+        """The message into its field, not sent yet."""
+        line, times = self._chat_line
+        self._chat_find, self._chat_line = "written", (line, times + 1)
         field = await self._app_field(_MESSAGE_FIELD)
         start = self._click(*field[:2], self.ring.newest() or frame, "the message field") + "\n" if field else ""
         self._fresh_step()
-        return f"{start}{line}\npress return\ndone {quote(f'Message sent to {who}')}"
+        return f"{start}{line}"
+
+    async def _send_written(self, who: str) -> str:
+        """Return, unless the message stands in the search field. 22 December: it did, and "Message sent" was said."""
+        line, times = self._chat_line
+        cmd = parse_line(line)
+        text = str(getattr(cmd, "args", {}).get("text", ""))
+        where = await self._until(lambda: self._written_in(text), 1.5) if text.strip() else None
+        self._log("message_written", where=where or "unknown", times=times)
+        if where == "search":
+            field = await self._app_field(_SEARCH_FIELD)
+            clear = self._click(*field, self.ring.newest(), "Search") + "\npress cmd+a\npress delete\n" if field else ""
+            if times < 2 and field:
+                return clear + await self._write_message(self.ring.newest())
+            return clear + self._not_sent(f"The message for {who} did not go into its field, so I sent nothing.")
+        if where != "message":
+            # 23 December: Return was pressed all the same, and "Message sent" was said of what nobody had seen.
+            why = "other words stand in the message field too" if where == "more" else "I cannot see it in the message field"
+            return self._not_sent(f"I wrote the message for {who}, but {why}, so I did not send it. Please look at it.")
+        self._chat_find = "sent"
+        self._fresh_step()
+        return f"press return\ndone {quote(f'Message sent to {self._chat_pick[0] or who}')}"
+
+    def _not_sent(self, why: str) -> str:
+        """Said, and the run ends with it: the model is not to send it after all."""
+        self._chat_find, self._held_message, self._in_chat = "over", "", False
+        return f"say {quote(why)}"
+
+    async def _written_in(self, text: str) -> str | None:
+        """Which field has the text: "message" or "search"; "more" when the message field has other words as well (a
+        draft of the user's); None when neither shows it."""
+        frame = self.ring.newest()
+        controls = (await self.controls(frame) if self.controls is not None and frame is not None else None) or []
+        want, found = _letters(text) or "".join(text.split()), set()  # only a smiley: as it is
+        for el in controls:
+            value = str(el.get("value") or "")
+            has = _letters(value) if _letters(text) else "".join(value.split())
+            if el.get("role") not in FIELD_ROLES or not has:
+                continue
+            names = [" ".join(str(el.get(k) or "").split()) for k in ("title", "label", "placeholder", "help")]
+            if any(_MESSAGE_FIELD.fullmatch(n) for n in names):
+                if has == want or len(value) >= CUT_AT and want.startswith(has):
+                    found.add("message")
+                elif want[:60] in has:
+                    found.add("more")
+            elif want[:60] in has and any(_SEARCH_FIELD.fullmatch(n) for n in names):
+                found.add("search")
+        return next((k for k in ("message", "more", "search") if k in found), None)
+
+    async def _chat_title(self, who: str, seconds: float = 0.0) -> str:
+        """The title of Messages' window, which is the open conversation's name; "" when the app does not tell it.
+        A moment is left for the click to change it."""
+        if self.app_title is None or self.frontmost_app() != "Messages" or self.controls is None:
+            return ""
+
+        async def theirs():
+            if (now := self.ring.newest()) is not None:
+                await self.controls(now)
+            return is_their_chat(who, self.app_title() or "")
+
+        await self._until(theirs, seconds)
+        title = " ".join((self.app_title() or "").split())
+        return "" if title == "Messages" else title
 
     async def _search_chat(self, frame: Frame, who: str) -> str:
-        name = search_name(self.task, who)
+        full = search_name(self.task, who)
+        name = who if self._chat_short else full
         if self._chat_find == "":
             if (
                 may_need_facts(self.task)
@@ -818,11 +997,34 @@ class Steps(SheetSteps, FormSteps):
             return f"{go}\npress cmd+a\ntype {quote(name)}"
         if self._chat_find == "typed":
             self._chat_find = "picked"
-            if hit := await self._until(lambda: self._top_chat(name), 3.0):
-                return self._click(*hit, self.ring.newest() or frame, name)
+            ran, clicks = len(self._ran), self._chat_pick[2] + 1
+            seen = await self._until(lambda: self._chats_for(name), 3.0) or []
+            if seen:  # the rest of the list may be a moment behind
+                await asyncio.sleep(0.3)
+                seen = await self._chats_for(name) or seen
+            # "Text Nora Smith Dinner Is Ready": Nora Smith is in the list, and no Nora Jones will do.
+            hits = [c for c in seen if " " in c[2] and f"{full} ".lower().startswith(f"{c[2]} ".lower())] if self._chat_short else seen
+            if len(hits) == 1:
+                self._chat_pick = hits[0][2], ran, clicks
+                return self._click(*hits[0][:2], self.ring.newest() or frame, name)
+            if hits:
+                return self._not_sent(f"There are several: {' | '.join(c[2] for c in hits[:4])}. I sent nothing. Which one do you mean?")
+            if groups := await self._groups_with(name):
+                return self._not_sent(f"I found no conversation with only {full}, just {' | '.join(groups[:3])}. I sent nothing. Which one do you mean?")
+            if is_group(name) and await self._lists_chats():
+                return self._not_sent(f"I found no conversation with {'both ' if name.lower().split().count('and') == 1 and ',' not in name else ''}{name}, so I sent nothing.")
+            if near := [c[2] for c in seen] or await self._longer_names(name):
+                return self._not_sent(f"I found no conversation with {full}, only {' | '.join(near[:4])}. I sent nothing. Who do you mean?")
+            if self._chat_short:
+                return self._not_sent(f"I found no conversation with {full}, so I sent nothing.")
+            if full != who and not is_group(name) and await self._lists_chats():
+                # Nobody is called that: the second word may belong to the message, or they are in there by another name.
+                self._chat_short, self._chat_find = True, ""
+                return await self._search_chat(frame, who)
+            self._chat_pick = "", ran, clicks
             if spot := await find(
                 self.eyes,
-                f'the first conversation under "Conversations" in the search results: {name}',
+                f'the first conversation under "Conversations" in the search results: {name}' + ("" if is_group(name) else ", alone and not in a group"),
                 self.ring.newest() or frame,
             ):
                 return self._click(*spot, self.ring.newest() or frame, name)
@@ -840,24 +1042,62 @@ class Steps(SheetSteps, FormSteps):
         ]  # fmt: skip
         return (min(found)[1], min(found)[2]) if found else None
 
-    async def _top_chat(self, name: str) -> tuple[int, int] | None:
-        """The topmost conversation in the search results with all of the name's words."""
+    async def _top_chat(self, name: str) -> tuple[int, int, str] | None:
+        """The conversation in the search results that is meant, when it is only one."""
+        found = await self._chats_for(name)
+        return found[0] if len(found) == 1 else None
+
+    async def _chats_for(self, name: str) -> list[tuple[int, int, str]]:
+        """The conversations in the search results that `name` can mean, each once. For one person, never a group: 22
+        December, "Mom, Dad, and Nora" stood above Nora's own. For a group, the one with nobody else in it."""
+        found: dict[str, tuple[int, int, str]] = {}
+        for c in await self._chats_with(name):
+            if is_their_chat(name, c[2]) if is_group(name) else not is_group(c[2]) and _is_a_name(c[2]):
+                found.setdefault(c[2].lower(), c)
+        rows = list(found.values())
+        want = re.findall(r"[^\W_]+", name.lower())
+        if not rows:  # "Nora from the gym", or one that is no name at all: the title says whose it is once it is open
+            return [c for c in await self._chats_with(name) if not is_group(c[2])][:1] if not is_group(name) else []
+        have = [re.findall(r"[^\W_]+", c[2].lower()) for c in rows]
+        # Called exactly that; else with that word in the name as it was said; else by that first name.
+        for fits in (lambda h: h == want, lambda h: set(want) <= set(h) and h[0] == want[0], lambda h: set(want) <= set(h)):
+            if best := [c for c, h in zip(rows, have) if fits(h)]:
+                return best
+        return rows
+
+    async def _lists_chats(self) -> bool:
+        """The app tells what is in its window: then nobody in the results is nobody at all."""
+        frame = self.ring.newest()
+        return bool(self.controls is not None and frame is not None and await self.controls(frame))
+
+    async def _longer_names(self, name: str) -> list[str]:
+        """People whose name only begins like that: "Dana" for "Dan"."""
+        found = await self._chats_with(name, whole=False)
+        return list(dict.fromkeys(c[2] for c in found if not is_group(c[2]) and _is_a_name(c[2])))
+
+    async def _groups_with(self, name: str) -> list[str]:
+        """The groups that this person is in, when the results have no conversation with them alone."""
+        return [] if is_group(name) else list(dict.fromkeys(c[2] for c in await self._chats_with(name) if is_group(c[2])))
+
+    async def _chats_with(self, name: str, whole: bool = True) -> list[tuple[int, int, str]]:
         frame = self.ring.newest()
         controls = (await self.controls(frame) if self.controls is not None and frame is not None else None) or []
-        words = re.findall(r"[^\W_]+", name.lower())
+        # The results lie over the list of conversations: what is under them cannot be clicked.
+        controls = [el for el in controls if el.get("layer") == "popover"] or controls
+        words = [w for w in re.findall(r"[^\W_]+", name.lower()) if w != "and"]
         found = []
         for el in controls:
             seen = name_of(el)
             have = re.findall(r"[^\W_]+", seen.lower())
             if (
                 el.get("role") in FIELD_ROLES or not words or _NOT_A_CHAT.match(seen) or len(seen) > 80
-                or not all(any(h.startswith(w) or same_name(w, h) for h in have) for w in words)
+                or not all(any(same_name(w, h) or not whole and h.startswith(w) for h in have) for w in words)
             ):  # fmt: skip
                 continue
             x, y = el["x"] + min(el["w"] // 2, 120), el["y"] + el["h"] // 2
             if 0 < x < frame.width and 0 < y < frame.height:
-                found.append((y, x))
-        return (min(found)[1], min(found)[0]) if found else None
+                found.append((x, y, " ".join(seen.split())))
+        return sorted(found, key=lambda c: c[1])
 
     async def _arrived(self, frame: Frame) -> str:
         """ "Go to the exams for MA 11010" is done when "Study by Exam" on that
@@ -867,7 +1107,7 @@ class Steps(SheetSteps, FormSteps):
         if card is None or not self._leads() or not goes_there(self.task, card[0]):
             return ""
         now = await self._new_frame(card[1], 5.0)
-        if same_page(card[1], now) or self._stopping():
+        if self._same_page(card[1], now) or self._stopping():
             return ""
         return f"done {quote(f'Opened: {card[0]}')}"
 
@@ -924,15 +1164,22 @@ class Steps(SheetSteps, FormSteps):
         if way.stage != "look" or not pages.on_a_video(self._page):
             way.stage = "over"
             return ""  # the model looks
-        controls = await self._controls_now(frame) or []
-        if link := pages.owner_link(controls, frame.width, frame.height):
+        link = pages.owner_link(await self._controls_now(frame) or [], frame.width, frame.height)
+        for _ in range(6 if way.scrolls else 0):
+            # 23 December: a long page was still on its way to the top when it was looked at, and was scrolled past the row.
+            if link is not None or self._stopping():
+                break
+            await asyncio.sleep(0.2)
+            self._reading = None  # asked anew
+            link = pages.owner_link(await self._controls_now(frame) or [], frame.width, frame.height)
+        if link:
             way.stage, way.name, way.url = "clicked", name_of(link), pages.channel_home(link["url"])
             return self._click(link["x"] + link["w"] // 2, link["y"] + link["h"] // 2, frame, way.name or "the channel")
         way.scrolls += 1
         if way.scrolls > 2:
             way.stage = "over"
             return ""
-        return self._scroll(-9000 if way.scrolls == 1 else HUNT_SCROLL)  # to the top; in theater mode it is lower
+        return self._scroll(-9000 if way.scrolls == 1 else self._stride(HUNT_SCROLL))  # to the top; in theater mode it is lower
 
     async def _show_video(self, frame: Frame) -> str:
         """The video with a known title, from YouTube's results: clicked, and
@@ -955,7 +1202,7 @@ class Steps(SheetSteps, FormSteps):
                     shown = v.said.rstrip(" .") + ". I did not find it on YouTube; these are the results."
                     return f'answer {quote(shown)}\ndone "answered"'
                 v.before = None
-                return self._scroll(READ_SCROLL)
+                return self._scroll(self._stride(READ_SCROLL))
             el = closest_link(await self._controls_now(frame) or [], seen)
             spot = (
                 (el["x"] + min(el["w"] // 2, 150), el["y"] + min(el["h"] // 2, 30))
@@ -1010,7 +1257,7 @@ class Steps(SheetSteps, FormSteps):
                     c.stage = "over"
                     return f"say {quote('I did not find that comment on this page, so nothing was deleted.')}"
                 c.screens += 1
-                return self._scroll(700)
+                return self._scroll(self._stride(700))
             c.text = seen
             spot = await find(self.eyes, f'the comment text "{seen[:100]}"', frame)
             if spot is None:
@@ -1142,7 +1389,7 @@ class Steps(SheetSteps, FormSteps):
         if v is None:
             if turn != 1 or not self._leads():
                 return ""
-            v = va.VideoAsk("views", "", loose=True) if asks_views(self.task) else va.video_ask(self.task)
+            v = va.VideoAsk("views", "", loose=True, sends=va.sends_to(self.task)[0]) if asks_views(self.task) else va.video_ask(self.task)
             if v is None:
                 return ""
             self._asks = v
@@ -1164,7 +1411,7 @@ class Steps(SheetSteps, FormSteps):
             read = await self.page_text() if self.page_text is not None else None
             if not read or not (shown := of_the_open_one(read[0])):
                 return ""
-            return f'answer {quote(f"This video has {shown}.")}\ndone "answered"'
+            return f'answer {quote(f"This video has {shown}.{v.unsent()}")}\ndone "answered"'
         if v.stage == "ask":
             if hit := await self._named(_ASK_FIELD, FIELD_ROLES):
                 v.stage = "type"
@@ -1243,10 +1490,18 @@ class Steps(SheetSteps, FormSteps):
                 return self._click(*hit[:2], self.ring.newest() or frame, hit[2])
             if v.screens < TRANSCRIPT_SCREENS:
                 v.screens += 1
-                return self._scroll(READ_SCROLL)
+                return self._scroll(self._stride(READ_SCROLL))
             return self._no_transcript(v)
-        if said := await self._until(self._transcript_there, 8.0):
+        if said := await self._until(self._transcript_there, 8.0 if v.again or v.tab else 4.0):
             return await self._from_transcript(v, said, frame)
+        if not v.again and not v.tab and not self._stopping():
+            # 23 December: an advert below the video opened or went as the button was pressed, and the press fell beside it.
+            v.again = True
+            self._reading = None  # where it is now
+            if hit := await self._named(_TRANSCRIPT):
+                return self._click(*hit[:2], self.ring.newest() or frame, hit[2])
+            if said := await self._until(self._transcript_there, 4.0):
+                return await self._from_transcript(v, said, frame)
         if not v.tab and (hit := await self._named(re.compile(r"\W*transcript\W*", re.I))):
             v.tab = True
             return self._click(*hit[:2], self.ring.newest() or frame, hit[2])
@@ -1274,6 +1529,85 @@ class Steps(SheetSteps, FormSteps):
         dy = max(300, v.ask_y - 300)
         v.down, v.downs, v.ask_y = v.down + dy, v.downs + 1, 0
         return self._scroll(dy)
+
+    async def _skip_keys(self, skip: Skip, frame: Frame, away: bool = False, back: list[str] | tuple = ()) -> str:
+        """The keys for `skip`, then `back` (the way back to the video). Without its last line when the video's
+        own bar can say where it went: `_skip_checked` looks at it in the next turn."""
+        lines, tab, end = skip.lines(), ["press tab"] * away, f"done {quote(skip.words())}"
+        at = await self._video_bar(frame) if pressed(lines) else None
+        if isinstance(at, str):  # the ad's own Skip button, then this again
+            self._skip_due = skip, away, back
+            return at
+        if at == (0, 0):
+            return f"say {quote('An ad is playing. Ask me again when the video starts.')}"
+        if skip.by and at and not self._bar_awake and (place := seek_bar(await self._controls_now(self.ring.newest() or frame))):
+            # 23 December: once the player hides its buttons, its bar stands still (0:02 for half a minute). Two small
+            # moves of the pointer over the video wake it; one does not.
+            x, y = place["x"] + place["w"] // 2, max(1, place["y"] - place["w"] // 4)
+            self._skip_due, self._bar_awake = (skip, away, back), True
+            return f"move {x} {y}\nwait 90\nmove {x + 6} {y + 2}\nwait 60"
+        if at is None or skip.middle:
+            return "\n".join([*tab, *lines, *back, end])
+        goal = at[0] + skip.seconds if skip.by else skip.seconds
+        if goal >= at[1] > 0:
+            return "\n".join([*back, f"say {quote(f'This video ends at {clock(at[1])}.')}"])
+        base = at[0] if skip.by else 0
+        lines = first_keys(lines, base, at[1])
+        self._landing = Landing(max(0, goal), base, pressed(lines), end, at[1], time.monotonic())
+        return "\n".join([*tab, *lines, *back])
+
+    async def _video_bar(self, frame: Frame, length: int = 0) -> tuple[int, int] | str | None:
+        """Where the video is and how long, by its own bar; None when the page has none. An ad has a bar as well (23
+        December: "This video ends at 0:05"): it is waited for, and (0, 0) stands for one that goes on.
+        A line is the click on its Skip button. `length`: that of the video, when it is known."""
+        until, waited = time.monotonic() + AD_S, False
+        while True:
+            self._reading = None
+            controls = await self._controls_now(self.ring.newest() or frame)
+            at = video_at(controls)
+            ad = player_shows(controls) == "ad" or at is not None and length and abs(at[1] - length) > 2
+            if not ad or self._stopping():
+                return at
+            if not waited:
+                self._log("skip_ad", at=at)
+            if (spot := skip_ad_button(controls)) and self._ads_skipped < 3:
+                self._ads_skipped += 1
+                return f'click {spot[0]} {spot[1]} "Skip ad"'
+            if time.monotonic() > until:
+                return 0, 0
+            waited = True
+            await asyncio.sleep(0.8)
+
+    async def _skip_checked(self, frame: Frame) -> str:
+        """After the keys of a skip: the rest of the way, or "done"."""
+        if self._skip_due is not None:
+            (skip, away, back), self._skip_due = self._skip_due, None
+            await asyncio.sleep(0.1)
+            return await self._skip_keys(skip, frame, away, back)
+        if (it := self._landing) is None:
+            return ""
+        await asyncio.sleep(0.25)  # the bar follows the keys
+        asked = time.monotonic()
+        at = await self._video_bar(frame, it.length)
+        if isinstance(at, str):
+            return at
+        if at == (0, 0):  # the skip itself was done: the video goes on there after the ad
+            self._landing = None
+            return it.end
+        it.since += max(0.0, time.monotonic() - asked - 0.5)  # an ad holds the video
+        passed = min(time.monotonic() - it.since, 5.0)  # it may have played on
+        moved = at[0] - it.base if at else 0
+        speed = it.speed or key_speed(moved - passed / 2 * (moved > 0), it.asked)
+        off = it.goal - at[0] if at else 0
+        self._log("skip_landed", at=at and at[0], goal=it.goal, asked=it.asked, speed=speed)
+        if at is None or it.tries >= 2 or speed is None or -2 - passed * speed <= off <= 2:
+            self._landing = None
+            return it.end
+        if not (keys := keys_left(off, speed)):
+            self._landing = None
+            return it.end
+        it.speed, it.tries = speed, it.tries + 1
+        return "\n".join(keys)
 
     def _back_to_video(self, v: va.VideoAsk) -> list[str]:
         down, v.down = v.down, 0
@@ -1339,7 +1673,7 @@ class Steps(SheetSteps, FormSteps):
             if v.kind != "summary"
             else "I read the transcript, but could not summarize it. Try again."
         )
-        return f'answer {quote(shown)}\ndone "answered"'
+        return f'answer {quote(shown + v.unsent())}\ndone "answered"'
 
     def _no_transcript(self, v: va.VideoAsk) -> str:
         v.stage = "over"
@@ -1348,7 +1682,7 @@ class Steps(SheetSteps, FormSteps):
             if v.asked
             else "This video has no Ask button and no transcript, so I cannot tell what is said in it."
         )
-        return f'answer {quote(shown)}\ndone "answered"'
+        return f'answer {quote(shown + v.unsent())}\ndone "answered"'
 
     async def _video_says(self, v: va.VideoAsk, said: str, frame: Frame, gemini: bool = False) -> str:
         """To the user, into a new note, or to that moment of the video.
@@ -1370,21 +1704,21 @@ class Steps(SheetSteps, FormSteps):
                 )
             self._fresh_step()
             # In the field of the panel the keys would be letters.
-            away = ["press tab"] if v.asked or self._in_text_field() else []
-            return "\n".join([*away, *lines, *self._back_to_video(v), f"done {quote(Skip(at).words())}"])
+            away = bool(v.asked or self._in_text_field())
+            return await self._skip_keys(Skip(at), frame, away, self._back_to_video(v))
         if gemini and v.kind == "summary" and not v.note:
             v.stage = "over"
             self.answer = said  # the user has it, in the panel; a follow-up is about it
-            return f"done {quote(GEMINI_SUMMED)}"
+            return f"done {quote(f'{GEMINI_SUMMED}.{v.unsent()}' if v.sends else GEMINI_SUMMED)}"
         title = await open_title(self.provider, frame) if v.note else ""
         v.stage = "over"
         if not v.note:
-            return "\n".join([*self._back_to_video(v), f"answer {quote(va.short(said, 1500))}", 'done "answered"'])
+            return "\n".join([*self._back_to_video(v), f"answer {quote(va.short(said, 1500) + v.unsent())}", 'done "answered"'])
         text = f"{title}\n{va.short(said, 1500)}" if title else va.short(said, 1500)
         if getattr(self.gate, "confirmations", True):
             text = text.replace("\n- ", "; ").replace("\n", "; ")  # a line break counts as Return, which asks first
         self._fresh_step()
-        return "\n".join(['open "Notes"', "press cmd+n", *type_lines(text), 'done "Saved in a new note"'])
+        return "\n".join(['open "Notes"', "press cmd+n", *type_lines(text), f"done {quote('Saved in a new note' + ('.' + v.unsent() if v.sends else ''))}"])
 
     # ----------------------------------------------- one problem on the screen
     async def _solve_shown(self, frame: Frame, turn: int) -> str:
@@ -1396,6 +1730,8 @@ class Steps(SheetSteps, FormSteps):
         shots = self._problem_shots
         if turn != 1 and not shots or self.cfg.dry_run or self.cfg.guide or getattr(self, "revising", False):
             return ""
+        if turn == 1 and (told := await self._tell_items(frame)):
+            return told
         solver = next((p for p in (self.provider, self.solver) if getattr(p, "describes", False)), None)
         # "Pick the answer" where no question with choices is open: the answer in words is better than none.
         if solver is None or not (
@@ -1427,8 +1763,8 @@ class Steps(SheetSteps, FormSteps):
         x, y = round((k[0] + k[2] / 2) * 1000 / frame.width), round((k[1] + k[3] / 2) * 1000 / frame.height)
         if said == "MORE" and not ended and len(shots) < 3:
             self._fresh_step()
-            return f"scroll {x} {y} 0 {READ_SCROLL}"
-        back = f"scroll {x} {y} 0 {-READ_SCROLL * (len(shots) - 1 + ended)}\n" if len(shots) > 1 or ended else ""
+            return f"scroll {x} {y} 0 {self._stride(READ_SCROLL)}"
+        back = f"scroll {x} {y} 0 {-self._stride(READ_SCROLL) * (len(shots) - 1 + ended)}\n" if len(shots) > 1 or ended else ""
         self._problem_shots = []
         if said in ("", "MORE"):
             words = (
@@ -1439,6 +1775,32 @@ class Steps(SheetSteps, FormSteps):
             return f'{back}answer {quote(words)}\ndone "answered"'
         return f'{back}answer {quote(said)}\ndone "answered"'
 
+    async def _tell_items(self, frame: Frame) -> str:
+        """ "Tell me the answer to question 4": solved from the page's own words, when it has them all on the screen.
+        "" for everything else: then the screen is read as a picture."""
+        if not ex.on_screen(self.task) or _WANTS_HOW.search(self.task) or self._named_chat or not is_browser(self.frontmost_app()):
+            return ""
+        items, controls = await self._items_now(frame)
+        if wanted := ex.numbered(self.task):
+            items = [it for it in items if it.number in wanted]
+            if sorted(it.number for it in items) != sorted(wanted):
+                return ""
+        elif len(items) > 1 and not _SEVERAL.search(self.task):
+            return ""
+        if not items or len(items) > AT_ONCE or lettered(items) or any(it.pictured or self._cut_below(it, controls, frame) for it in items):
+            return ""
+        found = await solve(self.solver or self.provider, items, None)
+        self._log("told_from_page", asked=len(items), answered=len(found))
+        if len(found) < len(items) or any(a == ["MORE"] for a, _ in found.values()):
+            return ""
+        rows = []
+        for i, it in enumerate(items):
+            answer, why = found[i]
+            texts = [it.choices[ord(a) - 65][0] for a in answer if len(a) == 1 and a.isalpha() and ord(a) - 65 < len(it.choices)] if it.choices else []
+            head = f"Question {it.number or i + 1}: " if len(items) > 1 or it.number else ""
+            rows.append(f"{head}{' and '.join(ex.plain_maths(t) for t in texts or answer)}." + (f"\n{ex.plain_maths(why)}" if why else ""))
+        return f"answer {quote(chr(10).join(rows) if len(rows) == 1 else (chr(10) * 2).join(rows))}\ndone \"answered\""
+
     async def _problem_area(self, frame: Frame) -> tuple[int, int, int, int] | None:
         """Where on the screen the problem is: beside an open chat, or in the
         window on the side that the user names. None: all of it."""
@@ -1446,7 +1808,7 @@ class Steps(SheetSteps, FormSteps):
 
     def _side_area(self, frame: Frame) -> tuple[int, int, int, int] | None:
         """The window on the side of the screen that the user names."""
-        side = re.search(r"\b(left|right)\b", self.task, re.I)
+        side = re.search(r"\b(left|right)\b(?! (?:answers?|choices?|options?|ones?|solutions?|letters?|away|now)\b)", self.task, re.I)
         wins = self._windows()
         if side is None or len(wins) < 2:
             return None
@@ -1454,6 +1816,45 @@ class Steps(SheetSteps, FormSteps):
         left, top = max(0, x), max(0, y)
         w, h = min(x + w, frame.width) - left, min(y + h, frame.height) - top
         return (left, top, w, h) if w >= 200 and h >= 150 else None
+
+    async def _tabs_aside(self, frame: Frame) -> Frame:
+        """Zen's tabs off the page (compact mode): they go when the pointer leaves them. Its box about an update holds
+        them there: that is closed first, unless the user speaks of updates, or wants nothing clicked."""
+        if self.cfg.guide or self.controls is None or engine(self.frontmost_app()) != "gecko":
+            return frame
+        if not re.search(r"\bupdat|\b(?:don.?t|do not|never|without) (?:click|touch|press)", self.task, re.I):
+            wins = self._windows()
+            if box := update_box(await self._controls_now(frame) or [], wins[0] if wins else None):
+                line = parse_line(f'click {box["x"] + box["w"] // 2} {box["y"] + box["h"] // 2} "Dismiss"')
+                if self._stopping() or not isinstance(line, Command):
+                    return frame
+                self._log("update_box_closed")
+                if (await self.executor.execute(replace(line, raw=format_command(line)), self.ring.newest() or frame)).error:
+                    return frame
+                await asyncio.sleep(0.6)
+                self._reading = None
+                frame = self.ring.newest() or frame
+        if not (edge := tabs_over_page(await self._controls_now(frame) or [])):
+            return frame
+        wins = self._windows()
+        x, y, w, h = wins[0] if wins else (0, 0, frame.width, frame.height)
+        right = min(x + w, frame.width)
+        spot = max((edge + right) // 2, min(edge + 60, right - 30)), min(y + h, frame.height) - max(40, h // 8)
+        self._log("tabs_over_page", edge=edge)
+        for at in (spot, (spot[0] + 8, spot[1] - 4)):
+            move = parse_line(f"move {at[0]} {at[1]}")
+            if self._stopping() or not isinstance(move, Command):
+                return frame
+            if (await self.executor.execute(replace(move, raw=format_command(move)), self.ring.newest() or frame)).error:
+                return frame
+            await asyncio.sleep(0.05)
+        for _ in range(6):
+            await asyncio.sleep(0.25)
+            self._reading = None
+            frame = self.ring.newest() or frame
+            if self._stopping() or not tabs_over_page(await self._controls_now(frame) or []):
+                break
+        return frame
 
     # --------------------------------------------------------------- an exam
     async def _work_exam(self, frame: Frame, turn: int) -> str:
@@ -1477,13 +1878,18 @@ class Steps(SheetSteps, FormSteps):
                 if e.tell:
                     number = 0  # one problem, wherever it is from
                 elif (number := await self._question_number(frame, e)) is None:
-                    return ""  # no question is open: the model finds the way there
+                    # 23 December: one look too early said no, and the model did the exam its own way: wrong. Look again.
+                    frame = await self._new_frame(frame, 1.5)
+                    if (number := await self._question_number(frame, e)) is None:
+                        return ""  # no question is open: the model finds the way there
                 e.number = number or None
                 self._exam = e
                 # A question is read from its top.
         for _ in range(12):  # looks that need no line of their own
             if self._stopping() or e.stage == "over":
                 return ""
+            if not e.via and (app := self.frontmost_app()) and not is_browser(app):
+                return self._exam_over(e, f"I stopped, as {app} came in front of the page.")  # 23 December: its buttons were clicked
             line = await getattr(self, f"_exam_{e.stage}")(e, self.ring.newest() or frame)
             if line is not None:
                 return line
@@ -1500,29 +1906,34 @@ class Steps(SheetSteps, FormSteps):
     async def _exam_read(self, e: ex.Exam, frame: Frame) -> str | None:
         if e.via:
             return await self._exam_relay(e, frame)
-        if not e.shots or not same_picture(e.shots[-1], frame):
-            e.shots.append(frame)
         area = await self._exam_area(e, frame)
+        # After a scroll any line at another place counts: a dark page with little on it looks the same on the whole.
+        if not e.shots or (ex.moved(e.shots[-1], frame, area or self._on_view(frame)) if e.scrolled else not self._same_picture(e.shots[-1], frame)):
+            e.shots.append(frame)
+        e.stem = list(dict.fromkeys([*e.stem, *await self._question_stem(e, frame, area)]))
         shown = await self._choices_shown(e, frame, area)
+        await self._keep_page(e, frame)
         if (
-            (e.submits or shown and e.count == 1)
-            and e.scrolled < 2 * READ_SCROLL
+            (e.submits or e.long or shown and e.count == 1 or await self._more_choices(shown, frame))
+            and e.scrolled < 2 * READ_SCROLL  # as far down as in a tall window, in smaller steps
             and await self._goes_on_below(e, frame, area)
         ):
             # 21 December, question 7: choices A to C were on the screen, the right one (E) below;
             # the solver took C as the best fit. Not all choices are on the screen: they go on below.
             # (Not in a run over many without submitting: on a worksheet the next question is below.)
             self._log("exam_more_below", number=e.number, screens=len(e.shots))
-            e.scrolled += READ_SCROLL
-            return await self._exam_scroll(e, frame, READ_SCROLL)
+            e.scrolled += self._stride(READ_SCROLL)
+            return await self._exam_scroll(e, frame, self._stride(READ_SCROLL))
         # Only the exam's window: a chat beside it has a question and an answer of its own.
-        found = await ex.solve_choice(self.solver or self.provider, [_part(f, area)[0] for f in e.shots], 280.0, 6000)
-        self._log("exam_solved", number=e.number, choice=found[0] if found else "", screens=len(e.shots))
+        text = await self._plain_question(frame, area, e) if not e.tries else ""
+        view = area or self._on_view(frame)  # not what else is on the screen
+        found = await ex.solve_choice(self.solver or self.provider, [_part(f, view)[0] for f in e.shots], 280.0, 6000, text)
+        self._log("exam_solved", number=e.number, choice=found[0] if found else "", screens=len(e.shots), own_words=bool(text))
         if found and found[0] == "MORE":
             if len(e.shots) >= 4:
                 return self._exam_over(e, "I could not see the whole question.")
-            e.scrolled += READ_SCROLL
-            return await self._exam_scroll(e, frame, READ_SCROLL)
+            e.scrolled += self._stride(READ_SCROLL)
+            return await self._exam_scroll(e, frame, self._stride(READ_SCROLL))
         if found is None:
             e.tries += 1
             return (
@@ -1538,6 +1949,29 @@ class Steps(SheetSteps, FormSteps):
             return await self._exam_scroll(e, frame, dy)
         return None
 
+    async def _keep_page(self, e: ex.Exam, frame: Frame) -> None:
+        """What the app lists of this part of the question, to put its words together when it is longer than the window."""
+        now = [el for el in await self._controls_now(frame) or [] if _usable(el) or el.get("role") == "AXStaticText"]
+        if not e.scrolled:
+            e.pages = [now]  # from the top, also when it is read once more
+        elif not e.pages or e.pages[-1] != now:
+            e.pages.append(now)
+
+    async def _plain_question(self, frame: Frame, area, e: ex.Exam | None = None) -> str:
+        """The question in the page's own words, when it is plain writing and all of it is on the screen, or was on the
+        screens that `e` has kept."""
+        if area is None:
+            windows = self._windows()
+            area = tuple(windows[0]) if windows else (0, 0, frame.width, frame.height)
+        if e is not None and len(e.pages) > 1:
+            controls = ex.joined(e.pages)
+            if controls:
+                area = (area[0], area[1], area[2], max(area[3], max(el["y"] + el["h"] for el in controls) - area[1]))
+        else:
+            controls = [el for el in await self._controls_now(frame) or [] if _usable(el) or el.get("role") == "AXStaticText"]
+        read = await self.page_text() if controls and self.page_text is not None else None
+        return ex.plain_question(controls, area, read[0] if read else [])
+
     async def _exam_relay(self, e: ex.Exam, frame: Frame) -> str | None:
         """The question as text into the AI chat on the screen (Gemini), not
         solved here. With graphs or pictures, or longer than the screen, it
@@ -1550,18 +1984,49 @@ class Steps(SheetSteps, FormSteps):
         if spot is None:
             return self._exam_over(e, f"I found no field to write to {e.via}. Open it beside the question.")
         area = self._question_area(frame, spot)
+        e.stem = list(dict.fromkeys([*e.stem, *await self._question_stem(e, frame, area)]))
         again, e.resend = e.resend, False  # the chat gave no answer: the same text again
+        if again:
+            # 22 December, 22:36: the guard against typing a text twice held it back, and Return went into an empty field.
+            self._lost += [t for t in self._typed if e.asked and _letters(e.asked)[:40] in _letters(t.text)]
+            self._fresh_step()
         # The 4B: right in 3 s, 4 of 4; the 27B lost a minus sign in 22 s. It sees only the exam: with the chat
         # beside it, question 4 was copied as question 3, from the chat's window (21 December, 19:45).
+        ended = False
+        if e.seen is not None:  # scrolled down for the rest of it
+            seen, e.seen = e.seen, None
+            frame = await self._new_frame(seen, 1.5, lambda a, b: not ex.moved(a, b, area))
+            ended = not ex.moved(seen, frame, area)
+            if not ended:
+                e.parts.append(_part(frame, area)[0])
         look = _part(frame, area)[0]
+        # Without waiting for the 4B, when the page's own words are all of it.
+        own = ""
+        if not (again or e.tell or e.tries):
+            await self._keep_page(e, frame)
+            own = await self._plain_question(frame, area, e)
+        if own and not ended and await self._goes_on_below(e, frame, area):
+            own = ""
+            if area is not None and max(1, len(e.parts)) < COPY_SCREENS:
+                # Plain writing so far, and it goes on: the rest of it first, without a copy of this part by the 4B.
+                e.parts = e.parts or [look]
+                e.seen, e.scrolled = frame, e.scrolled + self._stride(READ_SCROLL)
+                self._log("exam_reads_on", number=e.number, screens=len(e.parts))
+                return await self._exam_scroll(e, frame, self._stride(READ_SCROLL))
         text = (
             e.asked
             if again
+            else own
+            if own
+            else e.copied  # the end of the page: all of it is copied
+            if ended
             else await (
-                ex.copy_problem(self.provider, look, self.task) if e.tell else ex.copy_question(self.provider, look)
+                ex.copy_problem(self.provider, look, self.task)
+                if e.tell
+                else ex.copy_question(self.provider, e.parts if len(e.parts) > 1 else look)
             )
         )
-        self._log("exam_relay", via=e.via, copied=len(text), again=again)
+        self._log("exam_relay", via=e.via, copied=len(text), again=again, own_words=bool(own))
         if not text:
             e.tries += 1
             if e.tries < 2:
@@ -1573,14 +2038,25 @@ class Steps(SheetSteps, FormSteps):
             text = ex.NO_TEXT
         if not again:
             e.copied = text
-            # The owner, 21 December: a question with a graph goes to the chat with a screenshot.
-            e.figure = (
-                text == ex.NO_TEXT or ex.needs_picture(text) or e.submits and await self._goes_on_below(e, frame, area)
-            )
+            # The owner, 21 December: a question with a graph goes to the chat with a screenshot. 22 December: one in
+            # words never does. When it goes on below, it is scrolled and copied again, from all its screens.
+            e.figure = text == ex.NO_TEXT or ex.needs_picture(text) and not ex.cut_off(text)
+            if (
+                not e.figure and not ended and area is not None and len(e.parts) < COPY_SCREENS
+                and (e.submits or e.long or not e.tell and ex.one_choice(text) or not e.tell and await self._more_choices(await self._choices_shown(e, frame, area), frame))
+                and await self._goes_on_below(e, frame, area)
+            ):  # fmt: skip
+                e.parts = e.parts or [look]
+                e.seen, e.scrolled = frame, e.scrolled + self._stride(READ_SCROLL)
+                self._log("exam_copy_below", number=e.number, screens=len(e.parts))
+                return await self._exam_scroll(e, frame, self._stride(READ_SCROLL))
         e.asked, e.tries, e.pictures, e.pasted, e.repasted = ex.only_words(text), 0, 0, None, False
         self._log("exam_relay_figure", sent=e.figure and area is not None)
         if e.figure and area is not None:
             e.stage = "picture"
+            if e.scrolled:  # the figure was further down: the screenshots begin at the top
+                dy, e.scrolled, e.seen = -e.scrolled, 0, frame
+                return await self._exam_scroll(e, frame, dy)
             return await self._exam_picture(e, frame)
         return f"{self._into_chat(e, spot, frame)}\n{await self._exam_ask(e, frame)}"
 
@@ -1636,8 +2112,8 @@ class Steps(SheetSteps, FormSteps):
                 # One problem that the user only wants to know: a worksheet has others below it.
                 goes_on = not e.tell or e.pictures < 3 and ex.has_choices(e.copied)
                 if goes_on and e.pictures < EXAM_SCREENS and await self._goes_on_below(e, frame, area):
-                    e.seen, e.scrolled = frame, e.scrolled + READ_SCROLL
-                    return await self._exam_scroll(e, frame, READ_SCROLL)
+                    e.seen, e.scrolled = frame, e.scrolled + self._stride(READ_SCROLL)
+                    return await self._exam_scroll(e, frame, self._stride(READ_SCROLL))
                 return f"{self._into_chat(e, spot, frame)}\n{await self._exam_ask(e, frame)}"
         elif e.seen is not None:
             frame = await self._new_frame(e.seen, 1.5, lambda a, b: not ex.moved(a, b, area))
@@ -1660,6 +2136,15 @@ class Steps(SheetSteps, FormSteps):
         e.stage, e.waited, e.scrolled, e.seen = "wait", time.monotonic(), 0, None
         return lines
 
+    async def _still_in_field(self, e: ex.Exam) -> tuple[int, int] | None:
+        """Where the chat's field is, when the question still stands in it: Return did not send it."""
+        frame, key = self.ring.newest(), _letters(e.asked)[:40]
+        controls = (await self.controls(frame) if self.controls is not None and frame is not None else None) or []
+        for el in controls:
+            if key and el.get("role") in FIELD_ROLES and key in _letters(str(el.get("value") or "")):
+                return el["x"] + el["w"] // 2, el["y"] + el["h"] // 2
+        return None
+
     async def _exam_wait(self, e: ex.Exam, frame: Frame) -> str | None:
         """Until the chat has finished: its "Final answer" in the window's text,
         no Stop button, and the reply the same for three seconds. Without the
@@ -1667,12 +2152,28 @@ class Steps(SheetSteps, FormSteps):
         answer was clicked while Gemini was still writing."""
         letter, until, last, same, seen = "", e.waited + CHAT_WAIT_S, None, 0, []
         new_at, busy, stuck = e.waited, False, False
+        looks, at_first, sent, e.lost_ask = 0, None, not e.asked, False
         while time.monotonic() < until and not self._stopping():
             await asyncio.sleep(1.5)
             read = await self.page_text() if self.page_text is not None else None
             if read and read[0]:
                 reply = ex.chat_reply(read[0], e.asked)
                 busy = any(ex.CHAT_BUSY.fullmatch(b) for b in read[1])
+                if not sent:
+                    looks += 1
+                    at_first = at_first if at_first is not None else read[0]
+                    in_field = await self._still_in_field(e)
+                    key = _letters(e.asked)[:40]
+                    sent = not in_field and (busy or read[0] != at_first or any(key in _letters(t) for t in read[0]))
+                    if in_field and looks >= 2 and e.returns < 2:
+                        e.returns += 1
+                        self._log("exam_return_again", number=e.number)
+                        self._fresh_step()
+                        return f"{self._click(*(e.field or in_field), self.ring.newest() or frame, f'Ask {e.via}')}\npress return"
+                    if not sent and looks >= CHAT_SENT_LOOKS:
+                        # 22 December: typed into Gemini's new start page, which kept none of it. 47 s went by, three times.
+                        stuck = e.lost_ask = True
+                        break
                 same = same + 1 if reply and reply == last else 0
                 if reply != last:
                     new_at = time.monotonic()
@@ -1706,6 +2207,8 @@ class Steps(SheetSteps, FormSteps):
             stop = await self._named(ex.CHAT_BUSY) if busy else None
             return self._click(*stop[:2], frame, stop[2]) if stop else None
         self._log("exam_chat", via=e.via, letter=letter, seconds=round(time.monotonic() - e.waited, 1))
+        if not letter and e.lost_ask:
+            return self._exam_over(e, f"The question did not get into {e.via}: its field stayed empty. Click into it once, then ask me again.")
         if not letter:
             return self._exam_over(
                 e,
@@ -1750,7 +2253,15 @@ class Steps(SheetSteps, FormSteps):
         """As the 2B sees it, on the exam's part of the screen."""
         look, left, top = await self._exam_look(e, frame)
         spot = await find(self.eyes, what, look)
-        return (spot[0] + left, spot[1] + top) if spot else None
+        if not spot:
+            return None
+        spot = spot[0] + left, spot[1] + top
+        # 23 December: "the circle with the letter A" was found on the window's own buttons, and the click minimized it.
+        wins = self._windows()
+        if wins and not any(x <= spot[0] < x + w and y + BAR * frame.height <= spot[1] < y + h for x, y, w, h in wins):
+            self._log("exam_find_off_page", spot=list(spot))
+            return None
+        return spot
 
     async def _exam_look(self, e: ex.Exam, frame: Frame) -> tuple[Frame, int, int]:
         """What a model gets to look at: without the chat, when there is one.
@@ -1763,25 +2274,96 @@ class Steps(SheetSteps, FormSteps):
         "Question 7" is on the screen outside the list of questions, else as
         the 4B reads it (0: a question without a number; None: no question).
         21 December: a look of the 4B each time, up to four after Next."""
+        if (heading := await self._heading_number(frame, e)) is not None:
+            self._log("exam_number_read", number=heading)
+            return heading
+        area = await self._exam_area(e, frame) if e is not None else None
+        return await ex.question_number(self.provider, _part(frame, area)[0])
+
+    async def _heading_number(self, frame: Frame, e: ex.Exam | None = None) -> int | None:
+        """The one "Question 7" on the screen, from the page's own text."""
         controls = await self._controls_now(frame) or []
         area = await self._exam_area(e, frame) if e is not None else None  # the chat has "Question 3" too
-        links = [el for el in controls if el.get("role") in ("AXLink", "AXButton", "AXRow", "AXCell") and _usable(el)]
-        seen = set()
+        links = [el for el in controls if el.get("role") in ("AXLink", "AXButton", "AXRow", "AXCell", "AXRadioButton", "AXTab") and _usable(el)]
+        sidebar, seen = browser_tabs(controls, area), {}
         for el in controls:
             m = _HEADING.fullmatch(name_of(el)) if el.get("role") in TEXT_ROLES and _usable(el) else None
             if m:
                 x, y = el["x"] + el["w"] // 2, el["y"] + el["h"] // 2
                 if (
-                    0 < x < frame.width
+                    max(0, sidebar) < x < frame.width
                     and 0 < y < frame.height
                     and _inside(area, x, y)
                     and not any(covers(link, x, y) for link in links)
                 ):
-                    seen.add(int(m[1]))
-        if len(seen) == 1:
-            self._log("exam_number_read", number=next(iter(seen)))
-            return seen.pop()
-        return await ex.question_number(self.provider, _part(frame, area)[0])
+                    seen[int(m[1])] = " ".join(name_of(el).split())
+        if len(seen) != 1:
+            return None
+        # A tab called "Question 7", in the sidebar of Zen: the page itself does not say it.
+        read = await self.page_text() if self.page_text is not None else None
+        if read and read[0] and all(seen[n] not in " ".join(t.split()) for n in seen for t in read[0]):
+            return None
+        return next(iter(seen))
+
+    async def _question_stem(self, e: ex.Exam, frame: Frame, area=None) -> list[str]:
+        """The texts of the question on the screen, without its choices and what else changes on a page."""
+        controls = await self._controls_now(frame) or []
+        sidebar = browser_tabs(controls, area)
+        first = min((y for _, y in (await self._choices_shown(e, frame, area)).values()), default=frame.height)
+        out = []
+        for el in sorted(controls, key=lambda el: el.get("y") or 0):
+            said = " ".join(str(el.get("value") or el.get("title") or "").split())
+            if (
+                el.get("role") == "AXStaticText" and _usable(el) and el["x"] >= sidebar - 4 and len(said) >= 12 and not ex.STATUS.search(said)
+                and not ((m := _CHOICE.match(said)) and not ex.a_sentence(said, m[1]))
+                and 0.1 * frame.height < el["y"] + el["h"] // 2 < first and _inside(area, el["x"] + el["w"] // 2, el["y"] + el["h"] // 2)
+            ):  # fmt: skip
+                out.append(said)
+        return out[-3:] if first < frame.height else out  # right above the choices, not a line at the top that changes by itself
+
+    async def _question_there(self, e: ex.Exam, frame: Frame) -> bool | None:
+        """Whether the page still has the question that was read; None when it cannot be told. 23 December: without a
+        number in its heading, the next question on a white page passed for the same one in the picture, Next was
+        pressed again, and a question was skipped."""
+        read = await self.page_text() if e.stem and self.page_text is not None else None
+        if not read or not read[0]:
+            return None
+        area = await self._exam_area(e, frame)
+        now = await self._question_stem(e, frame, area)
+        every = {" ".join(t.split()) for t in read[0]} | {" ".join(name_of(el).split()) for el in await self._controls_now(frame) or []}
+        every = {t for t in every if ex.ASK_LINE.strip()[:40] not in t}  # the chat has the question too, as it was asked there
+        gone = [t for t in e.stem if not any(x == t or len(t) >= CUT_AT and x.startswith(t) for x in every)]
+        if not gone:
+            return True
+        # Something else is there in its place: not a page that is still loading, or another window's text.
+        new = [t for t in read[0] if e.told and t not in e.told and len(t) >= 12 and not ex.STATUS.search(t) and not ex.TAKEN.search(t) and ex.ASK_LINE.strip()[:40] not in t]
+        return False if new or any(t not in e.stem for t in now) else None
+
+    async def _note_told(self, e: ex.Exam, frame: Frame) -> None:
+        """What the page says before it is sent in, or left."""
+        read = await self.page_text() if self.page_text is not None else None
+        e.told = {name_of(el) for el in await self._controls_now(frame) or [] if el.get("role") == "AXStaticText"} | {*(read[0] if read else ())}
+
+    async def _submit_shown(self, e: ex.Exam, frame: Frame) -> str:
+        """The name of the page's own Submit, when it lists one."""
+        area = await self._exam_area(e, frame)
+        controls = await self._controls_now(frame) or []
+        shown = [name_of(el) for el in controls if el.get("role") not in TEXT_ROLES and _usable(el) and _inside(area, el["x"] + el["w"] // 2, el["y"] + el["h"] // 2)]
+        read = await self.page_text() if self.page_text is not None else None
+        return next((name for name in (*shown, *(read[1] if read else ())) if ex.SUBMITS.fullmatch(name)), "")  # also below the screen
+
+    async def _exam_went_on(self, e: ex.Exam, frame: Frame) -> int | None:
+        """The number of the next question (0: it has none), when that is open; not what the page says about the last one."""
+        now = await self._heading_number(frame, e)
+        if now and e.number:
+            return now if now == e.number + 1 else None
+        if await self._question_there(e, frame) is not False:
+            return None
+        now = await self._question_number(frame, e)
+        if now is None or now and e.number:
+            return now if now and now == e.number + 1 else None
+        area = await self._exam_area(e, frame)
+        return now if await self._submit_shown(e, frame) or await self._choices_shown(e, frame, area) else None
 
     async def _sent_by_controls(self, frame: Frame, e: ex.Exam) -> str | None:
         """What Submit did, from the exam window's own controls: "sent" when
@@ -1808,7 +2390,11 @@ class Steps(SheetSteps, FormSteps):
         shown = [el for el in controls if el.get("role") not in FIELD_ROLES and _usable(el) and mine(el)]
         page = [el for el in shown if el.get("layer") != "dialog"]
         if any(ex.SUBMITS.fullmatch(name_of(el)) for el in page):
-            return None
+            # 23 December: the button stays on some pages, the 4B said that nothing was sent, and Submit was pressed on and on.
+            said = [name_of(el) for el in page if el.get("role") == "AXStaticText"]
+            if e.told and self.page_text is not None and (read := await self.page_text()):
+                said += read[0]  # also below the screen
+            return "sent" if any(len(t) <= 90 and t not in e.told and ex.TAKEN.search(t) for t in said) else None
 
         def in_its_place(el) -> bool:  # Boilerexams: Next where Submit was
             return (
@@ -1828,7 +2414,12 @@ class Steps(SheetSteps, FormSteps):
     def _windows(self) -> list[list[int]]:
         """The app's windows on the screen, front first, in frame pixels, as
         the last reading of its controls found them."""
-        return [w for w in (self.app_windows() if self.app_windows is not None else []) if len(w) == 4]
+        wins = [w for w in (self.app_windows() if self.app_windows is not None else []) if len(w) == 4]
+        # 23 December: a notice of Zen's over the page came first, and the questions were looked for in it alone.
+        most = max((w * h for _, _, w, h in wins), default=0)
+        inside = lambda r, o: o[2] * o[3] > 2 * r[2] * r[3] and r[0] >= o[0] - 4 and r[1] >= o[1] - 4 and r[0] + r[2] <= o[0] + o[2] + 4 and r[1] + r[3] <= o[1] + o[3] + 4  # noqa: E731
+        # In a short window that notice is more than an eighth of it: no window of a browser is that low.
+        return [r for r in wins if r[2] * r[3] >= 0.12 * most and not (r[3] < 200 and any(inside(r, o) for o in wins))]
 
     def _behind(self, spot: tuple[int, int]) -> bool:
         """The spot is in a window of the app that is not the front one: a
@@ -1844,7 +2435,9 @@ class Steps(SheetSteps, FormSteps):
         wins = self._windows()
         inside = [r for r in wins if not (r[0] <= field[0] < r[0] + r[2] and r[1] <= field[1] < r[1] + r[3])]
         if inside:
-            x, y, w, h = max(inside, key=lambda r: r[2] * r[3])
+            # What the user sees most of. 22 December: a wider window behind the exam's was taken for it, and
+            # the screenshots had a strip of Gemini in them.
+            x, y, w, h = max(inside, key=lambda r: _shown(wins, r))
         elif len(wins) > 1 and (behind := next((r for r in wins[1:] if wins[0][0] - r[0] >= 200), None)):
             # The chat's window lies over a wide one with the exam: what is left of it.
             x, y, w, h = behind[0], behind[1], wins[0][0] - behind[0], behind[3]
@@ -1880,15 +2473,27 @@ class Steps(SheetSteps, FormSteps):
         shown = await self._choices_shown(e, frame, area)
         ys = [y for _, (_, y) in sorted(shown.items())]
         if len(ys) < 2 or ys != sorted(ys):
-            return True
+            # The app does not list the choices. A Submit that the 4B sees ends the question all the same.
+            return await self._button(frame, ex.SUBMITS, SUBMIT_DOES, ex.ENDS_ALL, strict=True, within=area) is None
         apart = sorted(b - a for a, b in zip(ys, ys[1:], strict=False))[(len(ys) - 1) // 2]
-        if ys[-1] + (0.5 if apart > 150 else 0.3) * apart > frame.height:
+        floor = self._seen(frame, area)[1]
+        if ys[-1] + (0.5 if apart > 150 else 0.3) * apart > floor:
             return True  # the last one is cut off; a graph has to be there whole
         read = await self.page_text() if self.page_text is not None else None
         last = max((ex.last_choice(texts, _CHOICE) for texts in read), default="") if read else ""
         if last >= max(shown):  # the page's own text, also what is below the screen
             return last > max(shown)
-        return ys[-1] + apart >= frame.height  # with room for one more, and none there, it was the last
+        return ys[-1] + apart >= floor  # with room for one more, and none there, it was the last
+
+    async def _more_choices(self, shown: dict, frame: Frame) -> bool:
+        """The page's own text names a choice after the last one on the screen. 23 December: without submitting, the
+        rest of a long question was not looked at, and the best of the choices on the screen was taken."""
+        if self.page_text is None or not (read := await self.page_text()):
+            return False
+        if len(shown) < 2:  # "a. Oxygen", "1. Oxygen": the first are on the screen, and the last is not
+            names = {" ".join(name_of(el).split()) for el in await self._controls_now(frame) or [] if _usable(el) and el["y"] + el["h"] // 2 < 0.98 * frame.height}
+            return any((row := ex.small_row(texts)) and {*row[:2]} <= names and row[-1] not in names for texts in read)
+        return max((ex.last_choice(texts, _CHOICE) for texts in read), default="") > max(shown)
 
     async def _choice_control(self, e: ex.Exam, frame: Frame) -> tuple[int, int] | None:
         """The choice with that letter on the question page."""
@@ -1907,8 +2512,9 @@ class Steps(SheetSteps, FormSteps):
         found: dict[str, tuple[int, int]] = {}
         rects: dict[str, tuple[int, int, int, int]] = {}
         named: list[tuple[str, int, int, int, int]] = []
+        sidebar = browser_tabs(controls, area)  # a tab called "A recipe" is no choice A
         for el in controls:
-            m = _CHOICE.match(name_of(el))
+            m = _CHOICE.match(name_of(el)) if el.get("x", 0) >= sidebar - 4 else None
             if not m or el.get("role") in FIELD_ROLES or not _usable(el) or ex.a_sentence(name_of(el), m[1]):
                 continue  # a sentence: the question itself, "A 10-foot ladder is leaning ..."
             x, y = el["x"] + min(el["w"] // 2, 40), el["y"] + el["h"] // 2
@@ -1983,7 +2589,7 @@ class Steps(SheetSteps, FormSteps):
             )
         if e.tries == 2:  # it may be above or below what the screen shows
             e.tries += 1
-            dy, e.scrolled = (-e.scrolled, 0) if e.scrolled else (READ_SCROLL, READ_SCROLL)
+            dy, e.scrolled = (-e.scrolled, 0) if e.scrolled else (self._stride(READ_SCROLL), self._stride(READ_SCROLL))
             e.seen = frame
             return await self._exam_scroll(e, frame, dy)
         shown = await self._choices_shown(e, frame) if e.tries != 1 else {}
@@ -1994,17 +2600,17 @@ class Steps(SheetSteps, FormSteps):
         if spot is None and len(row) > 1 and e.hunts < EXAM_SCREENS:
             # Other choices are on the screen, this one is further down (or up): nothing to click yet.
             e.hunts += 1
-            dy = HUNT_SCROLL if e.letter > row[-1] else -HUNT_SCROLL
+            dy = self._stride(HUNT_SCROLL) if e.letter > row[-1] else -self._stride(HUNT_SCROLL)
             e.scrolled = max(0, e.scrolled + dy)
             e.seen = frame
             self._log("exam_choice_off_screen", want=e.letter, shown=row)
             return await self._exam_scroll(e, frame, dy)
-        if spot is not None and e.hunts < EXAM_SCREENS and spot[1] > 0.92 * frame.height:
+        if spot is not None and e.hunts < EXAM_SCREENS and spot[1] > self._seen(frame, await self._exam_area(e, frame))[1] - 0.08 * frame.height:
             # Half below the screen: whether it is selected could not be seen after the click. Once.
             e.hunts = EXAM_SCREENS
-            e.scrolled += HUNT_SCROLL
+            e.scrolled += self._stride(HUNT_SCROLL)
             e.seen = frame
-            return await self._exam_scroll(e, frame, HUNT_SCROLL)
+            return await self._exam_scroll(e, frame, self._stride(HUNT_SCROLL))
         if spot is None:
             names = [
                 f'the answer choice {e.letter}: "{e.text}"' if e.text else f"the answer choice {e.letter}",
@@ -2014,6 +2620,8 @@ class Steps(SheetSteps, FormSteps):
         e.tries += 1
         if spot is None:
             return None
+        if shown:  # the question itself, when only the text over it was on the screen that was read first
+            e.stem = list(dict.fromkeys([*e.stem, *await self._question_stem(e, frame, await self._exam_area(e, frame))]))
         e.clicked, e.at = (frame, spot[0], spot[1]), spot
         click = self._click(*spot, frame, f"choice {e.letter}")
         if e.tries == 1 and self._behind(spot):
@@ -2033,7 +2641,7 @@ class Steps(SheetSteps, FormSteps):
         hit = await self._button(
             frame,
             ex.SUBMITS,
-            "sends in or checks the answer to this one question",
+            SUBMIT_DOES,
             ex.ENDS_ALL,
             strict=True,
             within=area,
@@ -2043,23 +2651,41 @@ class Steps(SheetSteps, FormSteps):
             if ended or e.tries >= EXAM_SCREENS:
                 return self._exam_over(e, "I selected the answer, but found no button to submit it.")
             e.tries += 1
-            e.scrolled += READ_SCROLL
+            e.scrolled += self._stride(READ_SCROLL)
             e.seen = frame
-            return await self._exam_scroll(e, frame, READ_SCROLL)
+            return await self._exam_scroll(e, frame, self._stride(READ_SCROLL))
         e.tries, e.stage, e.before, e.submit_at, e.seen = 0, "sent", frame, hit[:2], None
+        e.sends += 1
+        await self._note_told(e, frame)
         return self._click(*hit[:2], frame, hit[2])
+
+    def _exam_on_its_own(self, e: ex.Exam, now: int) -> str | None:
+        """23 December: after Submit the page goes on by itself. Its Next would leave the new question out, its Submit send it in empty."""
+        self._log("exam_sent", number=e.number, went="on")
+        e.done.append((e.number, e.letter, e.text, "", e.why))
+        if len(e.done) >= e.count:
+            return self._exam_over(e)
+        e.next_question(now or None)
+        return None
 
     async def _exam_sent(self, e: ex.Exam, frame: Frame) -> str | None:
         """What Submit did. It is pressed once: where it was, Next may be now."""
         if e.before is not None:
-            frame = await self._new_frame(e.before, 3.0, same_picture)
+            frame = await self._new_frame(e.before, 3.0, self._same_picture)
+        if e.sends and (now := await self._exam_went_on(e, frame)) is not None:
+            return self._exam_on_its_own(e, now)
         went = await self._sent_by_controls(frame, e)
         if went is None:
             went = await ex.after_submit(self.provider, (await self._exam_look(e, frame))[0])
         self._log("exam_sent", number=e.number, went=went)
-        if went == "open" and e.tries == 0:
-            await self.ring.wait_for(lambda g, seq=frame.seq: g.seq > seq, 1.5)  # it may still be sending
+        for _ in range(3 if went == "open" and e.tries == 0 else 0):
+            if went != "open" or self._stopping():
+                break
+            # It may still be sending. 23 December: pressed again too early, it is Next that is there by then.
+            await self.ring.wait_for(lambda g, seq=frame.seq: g.seq > seq, 1.5)
             frame = self.ring.newest() or frame
+            if (now := await self._exam_went_on(e, frame)) is not None:
+                return self._exam_on_its_own(e, now)
             went = await self._sent_by_controls(frame, e) or await ex.after_submit(
                 self.provider, (await self._exam_look(e, frame))[0]
             )
@@ -2082,8 +2708,7 @@ class Steps(SheetSteps, FormSteps):
             choices = f" ({buttons})" if buttons else ""
             return f"say {quote(f'The page asks you something: {asks or chr(34)}{choices}. That is yours to choose. Pick one, then say: go on.')}"
         if went == "open":
-            e.tries += 1
-            if e.tries < 3:
+            if e.sends < 3:
                 e.stage = "submit"
                 return None
             return self._exam_over(e, "I pressed Submit, but the page did not take the answer.")
@@ -2095,6 +2720,9 @@ class Steps(SheetSteps, FormSteps):
     async def _exam_next(self, e: ex.Exam, frame: Frame) -> str | None:
         if len(e.done) >= e.count:
             return self._exam_over(e)
+        if e.sends and (now := await self._exam_went_on(e, frame)) is not None:
+            e.next_question(now or None)  # it went on by itself after all
+            return None
         area = await self._exam_area(e, frame)
         ended = False
         if e.seen is not None:
@@ -2109,11 +2737,22 @@ class Steps(SheetSteps, FormSteps):
             # Boilerexams without submitting: the arrow at the top of the page, off the screen when the
             # choice was further down (21 December, 21:41). Up to it, else down to the end of the page.
             e.ways, e.seen = e.ways + 1, frame
-            return await self._exam_scroll(e, frame, -9000 if e.ways == 1 else READ_SCROLL)
+            return await self._exam_scroll(e, frame, -9000 if e.ways == 1 else self._stride(READ_SCROLL))
+        if hit is None and not e.submits and ex.says_no_submit(self.task) and (stuck := await self._submit_shown(e, frame)):
+            return self._exam_over(e, f"The page goes on only after {quote(stuck)}, and you said not to submit.")
         if hit is None:
             return self._exam_over(e, "That was the last question, or I found no way to the next one.")
-        e.stage, e.before = "moved", frame
+        e.stage, e.before, e.address = "moved", frame, await self._read_page()
+        await self._note_told(e, frame)
         return self._click(*hit[:2], frame, hit[2])
+
+    async def _no_way_back(self, e: ex.Exam) -> str:
+        """Why "back" would not lead to a question: the page says that the exam is over, or its address is still the
+        same, so that "back" leaves the exam (and closes the tab in Zen, when nothing was open in it before)."""
+        read = await self.page_text() if self.page_text is not None else None
+        if read and any(len(t) <= 200 and ex.FINISHED.search(t) for t in read[0]) and not any(ex.SUBMITS.fullmatch(b) for b in read[1]):
+            return "That was the last question."
+        return "That was the last question, or the page did not go on." if e.address and e.address == await self._read_page() else ""
 
     async def _question_link(self, frame: Frame, number: int, area=None) -> tuple[int, int, str] | None:
         """ "Question 4" in a list beside the page: exactly that one."""
@@ -2133,21 +2772,23 @@ class Steps(SheetSteps, FormSteps):
 
     async def _exam_moved(self, e: ex.Exam, frame: Frame) -> str | None:
         """Exactly one question on, or back to where that is."""
-        frame = await self._new_frame(e.before, 4.0, same_picture)
+        frame = await self._new_frame(e.before, 4.0, self._same_picture)
         now = await self._question_number(frame, e)
-        for _ in range(3):
-            if now is not None and not (e.number and now == e.number) or self._stopping():
+        same = await self._question_there(e, frame)
+        for i in range(3 if e.number else 5):  # without a number, a question left out would not be noticed: more patience
+            if now is not None and not (e.number and now == e.number) and not (not now and same) or self._stopping():
                 break
             # Still loading, most likely.
-            if not await self.ring.wait_for(lambda g, seq=frame.seq: g.seq > seq, 1.5) and now is not None:
+            if not await self.ring.wait_for(lambda g, seq=frame.seq: g.seq > seq, 1.5) and now is not None and i >= (1 if e.number else 3):
                 break
             frame = self.ring.newest() or frame
             now = await self._question_number(frame, e)
+            same = await self._question_there(e, frame)
         want = e.number + 1 if e.number else None
         self._log("exam_moved", was=e.number, now=now)
         if now is None and e.scrolled:
             # Submit was further down, and the next question may open there: its heading is above.
-            dy, e.scrolled = -(e.scrolled + READ_SCROLL), 0
+            dy, e.scrolled = -(e.scrolled + self._stride(READ_SCROLL)), 0
             return await self._exam_scroll(e, frame, dy)
         if now is None or now and want and now > want:
             # The front page, or a question left out: back once.
@@ -2161,11 +2802,13 @@ class Steps(SheetSteps, FormSteps):
             e.before = frame
             if want and (hit := await self._question_link(frame, want, await self._exam_area(e, frame))):
                 return self._click(*hit[:2], frame, hit[2])
+            if why := await self._no_way_back(e):
+                return self._exam_over(e, why)
             self._fresh_step()
             return "press cmd+["
         if now and e.number and now < e.number:
             return self._exam_over(e, "That was the last question.")  # it begins again
-        if now and now == e.number or not now and same_picture(e.before, frame):
+        if now and now == e.number or not now and (self._same_picture(e.before, frame) if same is None else same):
             e.tries += 1
             if e.tries > 2:
                 return self._exam_over(e, "That was the last question, or the page did not go on.")

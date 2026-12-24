@@ -20,7 +20,7 @@ MAX_WORDS = 22
 
 # The command, and what it does in other words: with those a 4B model takes fewer of them for "resume the video".
 KNOWN = {
-    "pause the video": "", "resume the video": "it was paused", "mute the video": "", "turn on captions": "subtitles",
+    "pause the video": "", "resume the video": "it was paused", "mute the video": "", "unmute the video": "its sound is off and is to come back", "turn on captions": "subtitles",
     "turn off captions": "", "theater mode": "", "exit theater mode": "", "full screen": "the video fills the screen, or stops doing so",
     "next video": "", "restart the video": "from its beginning", "speed up the video": "it plays faster", "slow down the video": "it plays slower",
     "normal speed": "", "skip the ad": "", "volume up": "louder", "volume down": "less loud", "volume mute": "no sound at all",
@@ -109,15 +109,17 @@ _HAS_TO_SAY = {
     "theater": r"theat|cinema|wide",
     "tab": r"\btabs?\b|\bpage|closed",
     "speed": r"speed|pace|veloc|boost|hurry|rush|rapid|crawl|fast|slow|quick|\dx|\bx\b|rate|times|normal",
-    "ad": r"\bads?\b|advert|commercial|sponsor|skip",
+    "ad": r"\bads?\b|advert|commercial|sponsor|promo|interrupt|\bskip(?:ping)?(?:\s+(?:it|this|that|the\s+button))?\W*$",  # not "skip this song"
     "channel": r"channel|page|profile|youtuber|creator|guy|person|\bhis\b|\bher\b|\btheir\b|\bhe\b|\bshe\b|\bthey\b",
     "resume": r"play|resume|continu|carry|go on|keep|paus|watch|start|video|freez",
     "restart": r"start|begin|again|over|replay|rewind|first|top",
     "full screen": r"full|screen|big|fill|whole|max",
+    "go back": r"back|prev|last|before|return|earlier|prior|undo|rewind|again|miss|repeat",
     "next video": r"video|vid\b|clip|skip|\bone\b|watch|play",
     "find on this page": r"search|page|look|word|something",
     "next tab": r"next|right|over|forward|switch|change|other|after",
     "previous tab": r"prev|left|back|last|before",
+    "unmute": r"unmute|sound|audio|volume|hear|silen|mute|noise|quiet",
     "mute": r"mute|silen|quiet|\boff\b|shut|kill|cut|sound|hush|zero|nois",
     "zoom": r"zoom|big|small|large|clos|near|wide|shrink|scale|tiny|enlarg|size|expand|magnif",
     "summarize": r"summar|about|recap|gist|short|explain|happen|point|tell|sum|rundown|break",
@@ -126,8 +128,20 @@ _NTH_VIDEO = re.compile(r"\b(first|second|third|fourth|fifth|sixth)\s+(?:youtube
 _ACTS = re.compile(
     r"\b(?:send|text|tell|e-?mail|reply|message|delete|remove|trash|buy|order|pay|post|comment|like|subscribe|unsubscribe|follow|share|download|upload|save|write|type|print|call"
     r"|remind|alarm|timer|schedule|quit|log|sign|install|move|rename|copy|paste|settings?|brightness|bluetooth|wi-?fi|playlist|folder|files?|click|press|select|translate|draw|questions?|problems?|buttons?|links?|transcript)\b", re.I)  # fmt: skip
+# 23 December: a small model reads "don't pause the video" as "pause the video", and leaves out "if an ad comes on".
+_NOT_SO = re.compile(r"^\W*(?:(?:please|no|hey|and|so|but|just)[\s,]+)*(?:don'?t|do\s+not|never|stop\s+(?!playing|showing)[a-z]+ing)\b|\bi\s+(?:didn'?t|did\s+not|never)\s+(?:say|said|ask|asked|want|wanted|mean|meant)\b|\b(?:doesn'?t|does\s+not|isn'?t|won'?t)\s+work|\bis(?:n'?t|\s+not)?\s+(?:broken|working)\b", re.I)
+_TURNS_OFF = ("turn off captions", "exit theater mode")
+_LATER = re.compile(
+    r"\b(?:if|unless|whenever|as\s+soon\s+as)\b(?!\s+(?:you\b|possible|(?:it|that)(?:'s|\s+is|\s+isn't)\s+(?:ok|okay|alright|all\s*right|possible|not\s+too|too)|it\s+would))"
+    r"|\b(?:when|once|until|after)\s+(?:(?:the|an?|this|it|my)\s+)?(?:\w+\s+)?(?:comes?|ends?|starts?|stops?|finish(?:es)?|is\s+(?:over|done|finished))\b|\bin\s+(?:\S+\s+)?(?:\S+\s+)(?:minutes?|hours?)\W*$", re.I)
+# Things of the Mac or of an app, not of the page or its video
+_NOT_THE_PAGE = re.compile(r"\b(?:mic|microphone|notifications?|autoplay|record(?:ing)?|lock|shut\s*down|(?:restart|speed\s+up|slow\s+down)\s+(?:my|the|this)\s+(?:computer|mac|macbook|laptop|app|quiz|exam|game|chat|download))\b|^\W*(?:never\s?mind|cancel)\W*$", re.I)
+_NOT_THE_SOUND = re.compile(r"\b(?:font|text|price|heat|temperature|thermostat|lights?|brightness|zoom|size|opacity|contrast|offer|invitation)\b", re.I)
+# "By 20 percent" is no level, and "play it 2 times" no speed
+_BY_SO_MUCH = re.compile(r"\bby\s+(?:\d|[a-z]+(?:ty|teen|ten|five)\b|half\b)", re.I)
+_SO_OFTEN = re.compile(r"(?<!at )(?<!to )(?<![.\d])\b(?:\d|one|two|three)\s+times\b(?!\s+(?:the\s+)?(?:speed|normal|faster|as|quicker))", re.I)
 _TWO_THINGS = re.compile(r"\b(?:and|then)\b(?!\s+(?:a\s+half|play\s+it|make\s+it))", re.I)
-_QUESTION = re.compile(r"^\W*(?:what|who|whose|why|how|which|is|are|was|were|does|do|did|has|have|should)\b", re.I)
+_QUESTION = re.compile(r"^\W*(?:what|who|whose|why|how|which|is|are|was|were|does|do|did|has|have|should)\b|\b(?:how\s+(?:to|do|does|can|would|you)|(?:through|with|by|in|on)\s+(?:what|which)|know\s+(?:how|if|what))\b|^\W*in\s+\w+\s+mode\s+(?:is|does)\b", re.I)
 
 
 _NO_ACT = re.compile(r"\b(?:would|'d)\s+like\b|\bthe\s+text\b(?!\s+(?:to|from))", re.I)  # "I would like it to be quiet"
@@ -143,7 +157,7 @@ def may_reword(text: str) -> bool:
         and len(said) <= 160
         and '"' not in said
         and "\n" not in text.strip()
-        and not (_ACTS.search(_NO_ACT.sub("", said)) or _TWO_THINGS.search(said) or _QUESTION.match(said))
+        and not (_ACTS.search(_NO_ACT.sub("", said)) or _NOT_THE_PAGE.search(said) or _TWO_THINGS.search(said) or _QUESTION.search(said))
     )
 
 
@@ -181,7 +195,16 @@ def checked(text: str, said: str) -> str:
     if "google" in text.lower() and "tube" not in text.lower() and (m := re.fullmatch(r"search YouTube for (.+)", line, re.I)):
         line, low = f"search YouTube for {m[1]}", low
         return "" if checked(re.sub(r"\bgoogle\b", "youtube", text, flags=re.I), line) != line else f"search Google for {m[1]}"
-    if any(w.isdigit() and w not in _words(line) for w in heard):
+    said_so = text.replace("\u2019", "'")
+    if _NOT_SO.search(said_so) and (low not in _TURNS_OFF or re.search(r"\b(?:off|hide|remove|exit|leave|close)\b", said_so, re.I)):
+        return ""
+    if not low.startswith("skip to the part") and _LATER.search(said_so) or low.startswith("volume") and _NOT_THE_SOUND.search(said_so):
+        return ""
+    if re.match(r"volume \d", low) and _BY_SO_MUCH.search(said_so) or low.startswith("play it at") and _SO_OFTEN.search(said_so):
+        return ""
+    # "The page before this one": no number (23 December: the prompt's own example did not pass)
+    counted = _words(re.sub(r"\b(this|that|the|next|last|previous|other|another|new|right|left|which)\s+one\b", r"\1", text, flags=re.I))
+    if any(w.isdigit() and w not in _words(line) for w in counted):
         return ""
     for word, needs in _HAS_TO_SAY.items():
         if re.search(rf"\b{word}\b", low) and not re.search(needs, text, re.I):

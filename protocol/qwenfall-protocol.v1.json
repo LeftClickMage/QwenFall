@@ -24,7 +24,7 @@
   "x-modes": ["dry-run", "background", "drive", "guide"],
   "x-default-mode": "dry-run",
   "x-capabilities": ["ax.query", "ax.elements", "live", "voice.out", "draw", "draw.visible", "routines"],
-  "x-client-errors": ["stale_target", "no_frame_mapping", "no_target_app", "off_target_window", "off_target_element", "element_disabled", "background_focus", "bad_command", "draw_limit", "draw_secure_field", "draw_paused"],
+  "x-client-errors": ["stale_target", "system_prompt", "no_frame_mapping", "no_target_app", "off_target_window", "off_target_element", "element_disabled", "background_focus", "bad_command", "draw_limit", "draw_secure_field", "draw_paused"],
   "x-observed-via": ["ax-press", "ax-focus", "ax-insert", "ax-value", "ax-confirm", "pid-events", "hid-events", "dry-run", "noop", "overlay"],
   "x-draw": {
     "description": "Drawing on the user's screen: shapes, ink and the written answer card, sent as ordinary computer.commands lines (acknowledged with observed.via overlay, never posting input) in every mode, Guide included. The brain sends the lines below only to clients whose session.create capabilities include draw; without it only point and the four v1 lines (circle X Y R, arrow X1 Y1 X2 Y2, highlight X Y W H, clear) go out. draw.visible: the client lets its drawing layer into the frames it sends, so the model sees its own marks. Coordinates are frame pixels; #N is an element of the named table (WireCommand.element) and the drawing follows that element. The macOS client implements all of it.",
@@ -353,7 +353,8 @@
         "frame": {"$ref": "#/$defs/Size"},
         "text": {"type": "array", "items": {"type": "string"}, "description": "Only for a query with text: the static texts of the window in reading order, also those scrolled away. Never from a password field."},
         "buttons": {"type": "array", "items": {"type": "string"}, "description": "Only for a query with text: the names of its buttons."},
-        "url": {"type": "string", "description": "Only for a query with page: the http(s) address of the page in the front window, without a user name or password in it."}
+        "url": {"type": "string", "description": "Only for a query with page: the http(s) address of the page in the front window, without a user name or password in it."},
+        "title": {"type": "string", "description": "The title of the app's front window. Not for a query with text or page."}
       },
       "examples": [{"query_id": "ax_1", "app": "FixtureApp", "elements": [{"role": "button", "title": "Search", "x": 700, "y": 130, "w": 68, "h": 28}], "frame": [1280, 800]}]
     },

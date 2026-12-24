@@ -116,6 +116,41 @@ public final class Executor {
         }
         return out
     }
+    /// The programs behind macOS's own questions: may this app record the screen, a password for a change.
+    static let promptOwners: Set<String> = ["UserNotificationCenter", "SecurityAgent", "coreautha", "universalAccessAuthWarn"]
+    /// What may be pressed there: a button that says no, or one that only closes it. Never one that allows something.
+    static let promptAnswers: Set<String> = ["ok", "cancel", "close", "don't allow", "deny", "not now", "later", "ignore", "dismiss"]
+
+    /// A press at that point would go to one of macOS's own questions, and not to a button in `promptAnswers`.
+    /// 23 December: such a question came up over a page, and three clicks meant for the page went to it; one a
+    /// little higher would have allowed what it asked. `info`: the windows, front first; `name`: of the button there.
+    static func pressesPrompt(_ info: [[String: Any]], x: Double, y: Double, name: () -> String?) -> Bool {
+        let top = info.first { w in
+            guard let b = w[kCGWindowBounds as String] as? [String: CGFloat], ((w[kCGWindowAlpha as String] as? NSNumber)?.doubleValue ?? 1) > 0,
+                  (w[kCGWindowOwnerPID as String] as? NSNumber)?.int32Value != ProcessInfo.processInfo.processIdentifier else { return false }
+            return CGRect(x: b["X"] ?? 0, y: b["Y"] ?? 0, width: b["Width"] ?? 0, height: b["Height"] ?? 0).contains(CGPoint(x: x, y: y))
+        }
+        guard let owner = top?[kCGWindowOwnerName as String] as? String, promptOwners.contains(owner) else { return false }
+        let said = (name() ?? "").replacingOccurrences(of: "\u{2019}", with: "'").trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        return !promptAnswers.contains(said)
+    }
+
+    /// The name of the button at a point of the screen; nil when there is none.
+    static func buttonName(x: Double, y: Double) -> String? {
+        var found: AXUIElement?
+        guard AXUIElementCopyElementAtPosition(AXUIElementCreateSystemWide(), Float(x), Float(y), &found) == .success, let found else { return nil }
+        let n = AXNode(found)
+        let facts = n.facts
+        return facts.role == "AXButton" ? (facts.title.isEmpty ? facts.label : facts.title) : nil
+    }
+
+    /// Whether a press at that point goes to one of macOS's own questions. Replaceable in tests.
+    public lazy var promptInTheWay: (Double, Double) -> Bool = { [unowned self] x, y in
+        guard self.poster is CGEventPoster,
+              let info = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] else { return false }
+        return Self.pressesPrompt(info, x: x, y: y) { Self.buttonName(x: x, y: y) }
+    }
+
     /// The `off_target_window` error line for the brain, plus a note for the
     /// user only. Another app's name never goes to the brain or a model: the
     /// error says just "blocked by another app's window", and the owner's name
@@ -229,6 +264,12 @@ public final class Executor {
                     var out = ExecOutcome(ok: false, error: msg.error, via: "none", planned: planned, cursor: cursor)
                     out.localNote = msg.localNote
                     return out
+                }
+            }
+            for e in planned where e.kind == .mouseDown {
+                let at = e.x.flatMap { x in e.y.map { (x: x, y: $0) } } ?? pointerLocation()
+                if promptInTheWay(at.x, at.y) {
+                    return ExecOutcome(ok: false, error: "system_prompt: a question of macOS covers that spot", via: "none", planned: planned, cursor: cursor)
                 }
             }
             let t = clock.now()

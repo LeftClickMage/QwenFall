@@ -388,7 +388,7 @@ def footage(top: Path, kind: str, stopped: Callable[[], bool] = lambda: False, d
         )
         if not deep:
             folders[:] = []
-        names = sorted(n for n in names if not n.startswith("."))
+        names = sorted(n for n in names if not n.startswith(".") and (not os.path.islink(here / n) or os.path.exists(here / n)))
         if kind == "whole":
             found += [Clip(here / n, inside / n) for n in names]
             continue
@@ -493,7 +493,7 @@ def copy_one(source: Path, target: Path, stopped: Callable[[], bool], place: Cal
     replaces a file. False when it was stopped: then nothing is left of it."""
     if os.path.lexists(target):
         raise FileExistsError(17, "File exists", str(target))
-    part = target.with_name(f".{target.name[:200]}.qwenfall-part")
+    part = target.with_name(f".{target.name[:100]}.qwenfall-part")  # a name has room for 255, and an emoji counts twice
     part.unlink(missing_ok=True)
     try:
         size = 0

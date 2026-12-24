@@ -247,6 +247,26 @@ import Testing
         return r
     }
 
+    /// 23 December: clicks meant for a page went to "… would like to record this computer's screen", over the page.
+    @Test func noClickAnswersAQuestionOfMacOS() {
+        let info = [row(97, layer: 8, 100, 100, 200, 300, name: "UserNotificationCenter"), row(500, layer: 0, 0, 0, 1000, 1000, name: "Zen")]
+        func blocked(_ x: Double, _ y: Double, _ name: String?) -> Bool { Executor.pressesPrompt(info, x: x, y: y) { name } }
+        #expect(blocked(150, 150, nil) && blocked(150, 150, "Allow") && blocked(150, 150, "Always Allow") && blocked(150, 150, "Open System Settings"))
+        #expect(!blocked(150, 150, "Don\u{2019}t Allow") && !blocked(150, 150, "OK") && !blocked(150, 150, "Cancel"))  // the user may say these
+        #expect(!blocked(600, 600, nil))  // the page beside it
+        #expect(!Executor.pressesPrompt(info.reversed(), x: 150, y: 150) { nil })  // it is behind the page
+
+        let poster = RecordingPoster()
+        let ex = Executor(mode: .drive, poster: poster)
+        ex.promptInTheWay = { x, _ in x < 300 }
+        let m = Mapping(shotW: 1000, shotH: 1000, display: DisplayGeometry(id: 1, x: 0, y: 0, widthPt: 1000, heightPt: 1000, scale: 1))
+        let hit = ex.execute(.click(x: 150, y: 150, button: .left, count: 1), mapping: m)
+        #expect(!hit.ok && hit.error?.hasPrefix("system_prompt") == true && poster.log.isEmpty)
+        #expect(ex.execute(.click(x: 600, y: 600, button: .left, count: 1), mapping: m).ok)
+        ex.pointerLocation = { (150, 150) }
+        #expect(!ex.execute(.holdMouse(button: .left), mapping: m).ok && ex.held.isEmpty)
+    }
+
     /// Every layer counts: a floating panel, banner, Dock or menu from
     /// another app over the target takes the click, so the point is refused.
     @Test func clickStackCountsWindowsOnEveryLayer() {

@@ -16,7 +16,7 @@ import re
 
 MAX_CHARS = 160
 _BEFORE = re.compile(
-    r"^(?:(?:(?:hey|ok|okay)\s+)?(?:siri|google|alexa|computer)\s*[,.!]\s*|(?:hey|ok|okay|alright|so|now|then|and|just|please|yo|yeah|yep|bro|dude|man|bruh|uh+|um+|quickly|actually|excuse\s+me|sorry|hi|hello)[\s,]+"
+    r"^(?:(?:(?:hey|ok|okay)\s+)?(?:siri|google|alexa|computer)\s*[,.!]\s*|(?:hey|ok|okay|alright|so|now|then|and|just|please|yo|yeah|yep|bro|dude|man|bruh|uh+|um+|quickly|actually|excuse\s+me|sorry|hi|hello|oh+|oops|whoops|wait|hold\s+on|hang\s+on)[\s,]+"
     r"|(?:can|could|would|will)\s+(?:you|we|i)\s+(?:please\s+|just\s+|go\s+ahead\s+and\s+)*(?=\S)"
     r"|(?:i\s+(?:want|need)|i'd\s+like|i\s+would\s+like)\s+(?:you\s+)?to\s+|let's\s+|let\s+us\s+|(?:let\s+me|help\s+me|i\s+wanna|you\s+can)\s+"
     r"|go\s+ahead\s+and\s+|try\s+to\s+|try\s+and\s+|find\s+and\s+(?=open\b)"
@@ -27,10 +27,11 @@ _BEFORE = re.compile(
 # "Would you mind turning off the captions": the verb as it is said without that
 _MIND = re.compile(r"^(?:(?:please|hey|hi|um|uh)[\s,]+)*(?:would|do)\s+you\s+mind\s+(?P<v>[a-z]+?)ing\b", re.I)
 _DOUBLED = re.compile(r"(?:tt|pp|nn|gg|bb|dd|mm|rr)$")
-_NO_E = ("clos", "mut", "tak", "minimiz", "minimis", "mak", "hid", "resum", "sav", "paus", "remov", "mov", "writ", "typ", "chang", "summariz", "restor", "reduc", "increas", "decreas", "silenc", "activat", "enabl", "disabl", "giv", "plac", "resiz", "relocat", "locat", "arrang", "maximiz", "maximis", "replicat", "duplicat", "navigat", "brows")
+_NO_E = ("clos", "mut", "tak", "minimiz", "minimis", "mak", "hid", "resum", "sav", "paus", "remov", "mov", "writ", "typ", "chang", "summariz", "restor", "reduc", "increas", "decreas", "silenc", "activat", "enabl", "disabl", "giv", "plac", "resiz", "relocat", "locat", "arrang", "maximiz", "maximis", "replicat", "duplicat", "navigat", "brows", "leav", "exercis", "continu", "toggl", "revers", "advanc", "eras", "stor", "delet", "renam", "creat", "shar")
 # What is looked at, said on top: "this page I am looking at", "this window that is open"
 _THE_ONE = re.compile(r"\s+(?:(?:that|which)\s+)?(?:(?:i\s+am|i'm|we're|we\s+are)\s+(?:currently\s+)?(?:looking\s+at|on|seeing|viewing|reading|watching|using)|(?:is|are)\s+(?:currently\s+)?(?:open|showing|up|(?:on|in\s+front\s+of)\s+(?:my|the|me)(?:\s+(?:computer\s+)?screen)?)|(?:i\s+have|i've\s+got)\s+open)(?:\s+(?:right\s+)?now)?$", re.I)
-_LITTLE = re.compile(r"\b(this|that|the|my)\s+(?:little|current|whole)\s+(?=(?:web\s*)?(?:page|tab|window|app|application|program|document|video|site|website)\b)", re.I)
+# "The little window" is another one than the window in front: a small video, perhaps (23 December).
+_LITTLE = re.compile(r"\b(this|that|the|my)\s+(?:little(?!\s+window)|current|whole)\s+(?=(?:web\s*)?(?:page|tab|window|app|application|program|document|video|site|website)\b)", re.I)
 
 
 def _verb(stem: str) -> str:
@@ -39,7 +40,7 @@ def _verb(stem: str) -> str:
 
 
 _AFTER = re.compile(
-    r"(?:[\s,]+(?:please|for\s+me|real\s+quick|really\s+quick|quickly|right\s+now|now|thanks|thank\s+you|bro|dude|man|bruh|my\s+guy|if\s+you\s+(?:can|could|would|please|(?:don't|wouldn't|do\s+not|would\s+not)\s+mind)|if\s+(?:that's|that\s+is|it's)\s+(?:ok|okay|all\s*right|possible)|so\s+(?:that\s+)?i\s+(?:can|could)\s+(?!not\b)\S.*|on\s+(?:my|this|the)\s+(?:computer|mac|laptop)|real\s+fast|quick|asap|for\s+(?:a|one)\s+(?:sec|second|minute|moment|bit)))+$",
+    r"(?:[\s,]+(?:please|for\s+me|real\s+quick|really\s+quick|quickly|right\s+now|now|(?:thanks|thank\s+you)(?:\s+(?:so|very)\s+much|\s+a\s+lot)?|bro|dude|man|bruh|my\s+guy|if\s+you\s+(?:can|could|would|please|(?:don't|wouldn't|do\s+not|would\s+not)\s+mind)|if\s+(?:that's|that\s+is|it's)\s+(?:ok|okay|all\s*right|possible)|so\s+(?:that\s+)?i\s+(?:can|could)\s+(?!not\b)\S.*|on\s+(?:my|this|the)\s+(?:computer|mac|laptop)|real\s+fast|quick|asap|for\s+(?:a|one)\s+(?:sec|second|minute|moment|bit)|or\s+(?:something|whatever|so)))+$",
     re.I,
 )
 
@@ -53,9 +54,19 @@ _FILLS = [
     re.compile(rf"^\W*(?:(?:{_UM}|(?:so|and|but|okay|ok|yeah)\s+like|like|you know|i mean|basically|so|okay|ok|well|yeah|yo|hey|alright)(?:{_GAP}|\s+(?={_UM}\b))|{_UM}\s+)+", re.I),  # at the start: "like, scroll down"
     re.compile(rf"(?:{_GAP}{_FILLER})+(?:{_GAP}|\W*$)|{_GAP}{_UM}\s+|\s+{_UM}(?:{_GAP}|\s+|\W*$)", re.I),  # set off by commas, or no word at all
 ]
+# "Can you like, mute it", "skip ahead like ten seconds" (23 December): no comma sets this "like" apart. Never "make it look like",
+# "can you like this video" (that one is to be liked) or "play Just Like, Heaven".
+_LIKE = re.compile(
+    r"(?P<a>(?:\b(?:can|could|will|would)\s+you(?:\s+just)?|^\W*(?:just|so|please)))\s+like(?:\s*,(?!\s*(?:this|that|the|it|his|her|their|my|a)\b)\s*|\s+(?=(?:pause|play|resume|skip|go|turn|mute|unmute|scroll|open|close|set|put|make|speed|slow|rewind|restart|start|stop|zoom|reload|refresh|switch|quit|search|look\s+up|pull\s+up|take|show)\s+\S))"
+    r"|(?P<c>\b(?:to|at))\s+like\s*,?\s+(?=(?:\d[\d.:]*x?|(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[\s-](?:one|two|three|four|five|six|seven|eight|nine))?|half|max|(?:double|normal|regular|half|quarter|twice\s+the)\s+speed)\W*$)"
+    r"|(?P<b>\b(?:ahead|back|backwards?|forwards?|skip(?:ping)?|rewind|go|to|by|for|at|in|up|down))\s+like\s*,?\s+(?=(?:\d|(?:a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|ninety|half)\b(?!\s+of\b))[\w\s.:-]{0,24}\b(?:seconds?|secs?|minutes?|mins?|hours?|percent|half|times|speed)\b)",
+    re.I,
+)
 _TWICE = re.compile(r"\b([a-z']+(?:\s+[a-z']+){0,3})(?:\s*(?:,|\.{2,}|\u2026|\u2014|--)\s*)\1\b", re.I)  # "the... the page", "scroll, scroll down"
+# A name can be doubled too: "play New York, New York" looked for "New York" (23 December).
+_NAMED_TWICE = re.compile(r"\b(?:[Pp]lay|[Ww]atch|[Ss]earch|[Ff]ind|[Gg]oogle|[Ll]ook(?:ing)?\s+(?:up|for)|[Pp]ut\s+on)\b.*?\b([A-Z][\w']*(?:\s+[A-Z][\w']*){0,3}),\s*\1\b(?!')")
 _DOTS = re.compile(r"\s*(?:\.{2,}|\u2026)\s*(?=\S)")
-_SPOKEN_SITE = re.compile(r"\b([a-z0-9-]{2,}) dot (com|org|net|edu|io|gov|tv|ai|co|app|dev|me|us|uk)\b", re.I)
+_SPOKEN_SITE = re.compile(r"\b(?!(?:the|an) )([a-z0-9-]{2,}) dot (com|org|net|edu|io|gov|tv|ai|co|app|dev|me|us|uk)\b", re.I)
 _MISHEARD = [(re.compile(rx, re.I), right) for rx, right in ((r"\bcapshuns?\b|\bcap shuns\b", "captions"), (r"\b(?:you|u) ?tube\b", "YouTube"), (r"\bvidjos?\b|\bvidya\b", "video"), (r"\bg ?mail\b", "Gmail"),
     # A card or a camera, letter by letter: "the x q d card", "f s seven"
     (r"\b(?:x|ex)[ .-]?(?:q|cue|queue)[ .-]?d\b", "XQD"), (r"\bf[ .-]?s[ .-]?(?:7|seven)\b", "FS7"), (r"\bs[ .-]?x[ .-]?s\b(?= card)", "SxS"), (r"\b(?:s d|esdee|s\.d\.)(?= card)", "SD"), (r"\bc ?f ?express\b", "CFexpress"))]
@@ -65,7 +76,7 @@ _CALLED = re.compile(r"^\W*(?:(?:hey|hi|ok|okay|yo)\s+(?:siri|alexa|google|compu
 
 
 _FIGURES = "zero one two three four five six seven eight nine".split()
-_POINT = re.compile(rf"\b({'|'.join(_FIGURES)})\s+point\s+({'|'.join(_FIGURES)})\b", re.I)
+_POINT = re.compile(rf"\b({'|'.join(_FIGURES)})\s+point\s+((?:{'|'.join(_FIGURES)})(?:[\s-]+(?:{'|'.join(_FIGURES)}))*)\b", re.I)
 _COURTEOUS = re.compile(
     r"^(?:please[\s,]+)?(?:(?:would|will|could|can)\s+you\s+(?:please\s+)?(?:be\s+(?:so\s+)?(?:kind|nice|good)\s+(?:enough\s+)?(?:as\s+)?to\s+|(?=mind\s+[a-z]+ing\b))|i(?:'d|\s+would)\s+(?:really\s+)?(?:like|love|want|need)\s+(?:for\s+)?you\s+to\s+|i\s+(?:need|want)\s+you\s+to\s+"
     r"|i\s+(?:was|am)\s+wondering\s+if\s+you\s+(?:can|could)\s+|do\s+you\s+think\s+you\s+(?:can|could)\s+|i(?:'d|\s+would)\s+(?:appreciate\s+it|be\s+grateful)\s+if\s+you\s+(?:can|could|would)\s+|if\s+you\s+(?:don't|wouldn't|do\s+not|would\s+not)\s+mind[\s,]+)(?:please\s+)?", re.I)
@@ -76,7 +87,7 @@ def plain_ask(text: str) -> str:
     """ "Would you be so kind as to open the Finder, if you wouldn't mind?" -> "open the Finder" (22 December)."""
     said = text.replace("\u2019", "'")
     out = _COURTEOUS.sub("", said, count=1)
-    if re.search(r"\b(?:tell|ask|send|say|let\s+\w+\s+know|thank|email|invite|post|title|name|called|named|search|look\s+up|play)\b", out, re.I) and _THANKS.search(out):
+    if re.search(r"\b(?:tell|ask|send|say|let\s+\w+\s+know|thank|email|invite|post|title|name|called|named|search|look\s+up|play)\b", _THANKS.sub("", out), re.I) and _THANKS.search(out):
         return text  # "tell Anna thank you": that is what she is to be told
     if m := re.match(r"mind\s+([a-z]+?)ing\b", out, re.I) if out != said else None:
         out = _verb(m[1]) + out[m.end() :]
@@ -101,11 +112,13 @@ def without_ums(text: str) -> str:
         before = out
         out = _FILLS[0].sub("", out)
         out = _FILLS[1].sub(" ", out)
-        out = _TWICE.sub(r"\1", out)
+        out = _LIKE.sub(lambda m: f"{m['a'] or m['b'] or m['c']} ", out)
+        if not _NAMED_TWICE.search(out):
+            out = _TWICE.sub(r"\1", out)
         if out == before:
             break
-    out = _SPOKEN_SITE.sub(r"\1.\2", _DOTS.sub(" ", out))
-    out = _POINT.sub(lambda m: f"{_FIGURES.index(m[1].lower())}.{_FIGURES.index(m[2].lower())}", out)
+    out = _SPOKEN_SITE.sub(r"\1.\2", _SPOKEN_SITE.sub(r"\1.\2", _DOTS.sub(" ", out)))  # twice: "bbc dot co dot uk"
+    out = _POINT.sub(lambda m: f"{_FIGURES.index(m[1].lower())}.{''.join(str(_FIGURES.index(w)) for w in re.split(r'[^a-z]+', m[2].lower()))}", out)
     out = plain_ask(out)
     for rx, right in _MISHEARD:
         out = rx.sub(right, out)
@@ -118,6 +131,8 @@ def trimmed(text: str) -> str:
     said = " ".join(text.replace("\u2019", "'").split()).strip(" .,!?")
     said = _MIND.sub(lambda m: _verb(m["v"]), said)
     said = _AFTER.sub("", _BEFORE.sub("", said)).strip(" .,!?")
+    said = re.sub(r"^i(?:'d|\s+would)\s+like\s+", "i want ", said, flags=re.I)  # "I'd like captions"
+    said = re.sub(r"^(\w+(?:\s\w+)?)(?:[\s,.!]+\1)+$", r"\1", said, flags=re.I)  # "pause pause pause"
     return _LITTLE.sub(r"\1 ", _THE_ONE.sub("", said))
 
 
@@ -139,6 +154,13 @@ _TWO = r"(?:2|two|2\.0)(?:\s*x|\s+times)?"
 # (what is said, the same in words that the rules know). The whole request has to match.
 _SAME: list[tuple[str, str]] = [
     # a video
+    (rf"(?:(?:turn\s+on|enable|activate|use|start|open|switch\s+on|put\s+on|go\s+(?:in)?to|make|put|set|switch|change|have|get)\s+)?(?:(?:the\s+)?you\s?tube(?:'s)?(?:\s+(?:video|player))?)\s+(?:(?:go|be|needs\s+to\s+be|should\s+be|play)\s+)?(?:(?:in|into|to|on)\s+)?{_THEATER}(?:\s+on)?|(?:turn\s+on|enable|activate|use|start|open|switch\s+(?:on|to)|put\s+on|go\s+(?:in)?to)\s+{_THEATER}(?:\s+(?:on|for|in)\s+{_IT})?", "theater mode"),
+    (rf"(?:cut|kill|stop|remove|disable|silence|mute|shut\s+off|turn\s+off)\s+(?:the\s+)?(?:sound|audio|noise|volume)\s+(?:on|of|for|in|from)\s+{_VID}|(?:shut|quiet|hush)\s+{_VID}(?:\s+(?:up|now|down\s+completely))|let\s+{_VID}\s+(?:fall|go|be)\s+(?:silent|quiet|mute)", "mute the video"),
+    (rf"(?:enable|restore|bring\s+back|give\s+me|put|turn|switch|get)\s+(?:back\s+)?(?:on\s+)?(?:the\s+)?(?:sound|audio)\s+(?:back\s+)?(?:on\s+)?(?:on|of|for|in|to)\s+{_VID}|make\s+{_VID}\s+(?:audible|play\s+(?:the\s+)?sound)|un-?\s?(?:pause|silence|mute)\s+(?:the\s+)?(?:sound|audio)\s+(?:on|of|for|in)\s+{_IT}", "unmute the video"),
+    (rf"(?:expand|enlarge|maximi[sz]e|blow\s+up)\s+{_VID}(?:\s+to\s+(?:the\s+)?(?:full|whole)\s+screen)?", "full screen"),
+    (rf"(?:play|start|show|watch|run)\s+{_IT}\s+(?:again\s+)?from\s+{_START}\s+(?:again|(?:one|once)\s+more(?:\s+time)?)|(?:reset|set|take|bring)\s+{_VID}\s+(?:back\s+)?to\s+{_START}", "restart the video"),
+    (rf"start\s+(?:playing\s+)?{_VID}\s+(?:playing\s+)again|(?:hit|press|click|tap)\s+(?:on\s+)?play\s+(?:on|for)\s+{_IT}|start\s+{_VID}\s+(?:back\s+)?up(?:\s+again)?", "resume the video"),
+    (rf"skip\s+{_VID}\s+and\s+(?:go|move|jump|skip)\s+(?:on\s+)?to\s+the\s+next(?:\s+(?:one|video|clip))?|(?:move|go|skip|jump)\s+(?:on\s+|ahead\s+|along\s+)?to\s+the\s+(?:following|next)\s+(?:video|vid|clip)", "next video"),
     (rf"(?:hit|press|click|tap)\s+(?:on\s+)?(?:the\s+)?pause(?:\s+button)?|(?:hold|freeze|halt|stop|pause)\s+(?:playing\s+)?{_VID}|(?:stop\s+playing|pause(?:\s+{_IT})?|(?:video|you\s?tube)\s+pause)", "pause the video"),
     (rf"(?:put|set)\s+{_IT}\s+on\s+pause|make\s+{_IT}\s+(?:stop(?:\s+playing)?|pause)", "pause the video"),
     (rf"(?:hit|press|click|tap)\s+(?:on\s+)?(?:the\s+)?play(?:\s+button)?|(?:un-?\s?pause|resume)(?:\s+{_IT})?|let\s+{_IT}\s+(?:play|continue|keep\s+going)", "resume the video"),
@@ -146,13 +168,13 @@ _SAME: list[tuple[str, str]] = [
     (rf"(?:play|start)\s+{_IT}\s+(?:again\s+)?from\s+(?:here|where\s+(?:i|it|we)\s+(?:was|were|stopped|left\s+off|paused))", "resume the video"),
     (rf"mute\s+{_IT}|(?:take|turn|switch|get)\s+(?:the\s+)?(?:sound|audio|volume)\s+off\s+(?:of\s+)?{_VID}|(?:turn|switch)\s+off\s+the\s+(?:sound|audio|volume)\s+(?:of|on|for|in)\s+{_VID}", "mute the video"),
     (rf"(?:turn|switch)\s+{_VID}'s\s+(?:sound|audio|volume)\s+off|make\s+{_VID}\s+(?:silent|quiet|mute)|silence\s+{_VID}|(?:turn|switch)\s+(?:the\s+)?(?:sound|audio)\s+off\s+(?:on|for|in)\s+{_VID}", "mute the video"),
-    (rf"unmute\s+{_IT}", "unmute the video"),
+    (rf"unmute\s+{_IT}|(?:take|get|bring)\s+{_IT}\s+off\s+(?:of\s+)?mute", "unmute the video"),
     (rf"(?:turn|put|get|switch|bring|pull)\s+{_CC}\s+(?:back\s+)?(?:on|up){_FOR_IT}|(?:bring|pull)\s+up\s+{_CC}{_FOR_IT}|open\s+{_CC}{_FOR_IT}", "turn on captions"),
     (rf"(?:show(?:\s+me)?|see|have|get|read|display|enable|activate|use|add|start|turn\s+on|put\s+on|switch\s+on|i\s+(?:want|need)|give\s+me|give\s+{_VID})\s+{_CC}{_FOR_IT}|{_CC}\s+(?:back\s+)?on|make\s+{_CC}\s+(?:show(?:\s+up)?|appear|visible)", "turn on captions"),
     (rf"(?:show|see)\s+(?:me\s+)?the\s+words\s+(?:on|of|in|for)\s+{_VID}", "turn on captions"),
     (rf"(?:take|turn|switch|put|get)\s+{_CC}\s+off{_FOR_IT}|(?:take|turn|switch)\s+off\s+{_CC}{_FOR_IT}|(?:remove|hide|disable|deactivate|close|stop|clear|lose|kill|get\s+rid\s+of|no(?:\s+more)?|stop\s+showing)\s+{_CC}{_FOR_IT}", "turn off captions"),
     (rf"i\s+(?:don't|do\s+not)\s+(?:want|need|like)\s+(?:to\s+see\s+)?{_CC}{_FOR_IT}|make\s+{_CC}\s+(?:go\s+away|disappear)|{_CC}\s+(?:off|away)", "turn off captions"),
-    (rf"(?:take|get|bring)\s+{_IT}\s+out\s+of\s+{_THEATER}|(?:(?:go|back|get|come)\s+)+out\s+of\s+{_THEATER}|(?:undo|no\s+more|end|exit|leave|quit|stop|close|disable|turn\s+off)\s+{_THEATER}", "exit theater mode"),
+    (rf"(?:take|get|bring)\s+{_IT}\s+out\s+of\s+{_THEATER}|(?:(?:go|back|get|come)\s+)+out\s+of\s+{_THEATER}|(?:undo|no\s+more|end|exit|leave|quit|stop|close|disable|deactivate|remove|kill|drop|cancel|turn\s+off|switch\s+off|get\s+rid\s+of)\s+(?:(?:the\s+)?you\s?tube(?:'s)?\s+)?{_THEATER}(?:\s+(?:on|for|in)\s+{_IT})?", "exit theater mode"),
     (rf"(?:put|set|switch|change|turn|make|watch|play|open)\s+{_IT}\s+(?:(?:in|into|to|on)\s+)?{_THEATER}|(?:(?:i\s+want|do|set|change\s+to|change|give\s+me|get\s+(?:in|into)|go\s+(?:in|into|to))\s+)?{_THEATER}(?:\s+on)?", "theater mode"),
     (rf"(?:(?:put|set|switch|change|make|turn|open|watch|play)\s+{_IT}\s+)?(?:(?:go|switch|change|get)\s+)?(?:(?:in|into|to)\s+)?(?:the\s+)?{_FULL}(?:\s+{_IT})?|(?:turn\s+on|open|activate|enable|enter|start|use)\s+{_FULL}", "full screen"),
     (rf"(?:get|go|back|come)\s+out\s+of\s+{_FULL}|(?:exit|leave|close|quit|stop|end|turn\s+off|disable)\s+{_FULL}|(?:take|get)\s+{_IT}\s+out\s+of\s+{_FULL}|no\s+more\s+{_FULL}", "exit full screen"),
@@ -160,13 +182,13 @@ _SAME: list[tuple[str, str]] = [
     (rf"(?:restart|replay|rewatch)(?:\s+{_IT})?|(?:start|begin)\s+{_IT}\s+(?:over|again)(?:\s+again)?|start\s+(?:over|again)\s+{_VID}|begin\s+{_VID}\s+again", "restart the video"),
     (rf"(?:(?:play|start|watch|begin)\s+(?:{_IT}\s+)?(?:again\s+|over\s+)?from|(?:go|jump|skip|bring\s+(?:it|me)|take\s+(?:it|me))\s+(?:all\s+the\s+way\s+)?(?:back\s+)?to|rewind\s+(?:{_IT}\s+)?(?:all\s+the\s+way\s+)?(?:back\s+)?to)\s+{_START}", "restart the video"),
     (rf"(?:speed\s+(?:up|{_IT}\s+up)|(?:make|play)\s+{_IT}\s+(?:go\s+)?(?:a\s+(?:bit|little)\s+)?faster|(?:play|go)\s+(?:a\s+(?:bit|little)\s+)?faster|(?:a\s+(?:bit|little)\s+)?faster)|(?:increase|raise|turn\s+up)\s+(?:the\s+)?(?:playback\s+|video\s+)?speed", "speed up the video"),
-    (rf"(?:slow\s+(?:down|{_IT}\s+down)|(?:make|play)\s+{_IT}\s+(?:go\s+)?(?:a\s+(?:bit|little)\s+)?slower|(?:play|go)\s+(?:a\s+(?:bit|little)\s+)?slower|(?:a\s+(?:bit|little)\s+)?slower)|(?:decrease|lower|reduce|turn\s+down)\s+(?:the\s+)?(?:playback\s+|video\s+)?speed", "slow down the video"),
+    (rf"(?:slow\s+(?:down|{_IT}\s+down)|(?:make|play)\s+{_IT}\s+(?:go\s+)?(?:a\s+(?:bit|little)\s+)?slower|(?:play|go)\s+(?:a\s+(?:bit|little)\s+)?slower|(?:a\s+(?:bit|little)\s+)?slower)|(?:decrease|lower|reduce|turn\s+down)\s+(?:the\s+)?(?:playback\s+|video\s+)?speed|slow\s+(?:{_IT}\s+down|down\s+{_VID})\s+(?:just\s+)?a\s+(?:bit|little(?:\s+bit)?)", "slow down the video"),
     (rf"double\s+(?:the\s+)?(?:playback\s+|video\s+)?speed(?:\s+of\s+{_IT})?|speed\s+{_IT}\s+up\s+(?:by\s+)?(?:double|two\s+times|twice)|speed\s+up\s+{_IT}\s+(?:by|to)\s+(?:double|{_TWO})(?:\s+speed)?|(?:set|change|put|turn)\s+(?:the\s+)?(?:playback\s+|video\s+)?speed\s+(?:up\s+)?(?:to|at)\s+double|(?:make|have|get|let)\s+{_IT}\s+(?:play|go|run|playing)\s+(?:at|in|on)\s+(?:double(?:\s+speed)?|{_TWO}(?:\s+speed)?)", "play it at 2x"),
     (rf"(?:go|move|scroll)\s+down\s+(?:just\s+)?(?:a\s+(?:little(?:\s+bit)?|bit|tad|touch)|some|slightly)|(?:scroll|move|go)\s+(?:{_PAGE}|this|it)\s+down\s+a\s+(?:bit|little)", "scroll down a bit"),
     (rf"(?:go|move|scroll)\s+up\s+(?:just\s+)?(?:a\s+(?:little(?:\s+bit)?|bit|tad|touch)|some|slightly)|(?:scroll|move|go)\s+(?:{_PAGE}|this|it)\s+up\s+a\s+(?:bit|little)", "scroll up a bit"),
     (r"(?:return|go|head|get|take\s+me|bring\s+me)\s+(?:back\s+)?(?:to\s+)?(?:the\s+)?(?:previous|last|prior)\s+(?:web\s*)?(?:page|site|website|screen)|back\s+(?:one|a)\s+page|(?:one|a)\s+page\s+back|hit\s+(?:the\s+)?back(?:\s+button)?|(?:click|press|tap)\s+(?:the\s+)?back(?:\s+button)?", "go back"),
-    (rf"(?:(?:set|change|put|turn)\s+)?(?:the\s+)?(?:playback\s+|video\s+)?speed\s+(?:(?:to|at|up\s+to)\s+)?{_TWO}|(?:put|play|watch|run|speed|set|make)\s+{_IT}\s+(?:up\s+)?(?:(?:on|at|to)\s+)?(?:{_TWO}(?<!\d)(?<!two)|double)(?:\s+(?:the\s+)?speed)?|(?:go|play)\s+(?:at\s+)?(?:2\s*x|double\s+speed)|twice\s+(?:the|as)\s+(?:speed|fast)|double\s+(?:the\s+)?speed", "play it at 2x"),
-    (rf"(?:(?:go|put|set|play|make|change|turn)\s+)?(?:(?:{_IT}|the\s+(?:playback\s+)?speed)\s+)?(?:back\s+)?(?:(?:to|at)\s+)?(?:(?:the\s+)?(?:normal|regular|original|default)(?:\s+playback)?(?:\s+speed)|1\s*x(?:\s+speed)?)|(?:set|make|put|change|turn)\s+the\s+(?:playback\s+)?speed\s+(?:back\s+)?(?:to\s+)?(?:normal|regular)|reset\s+the\s+(?:playback\s+)?speed", "normal speed"),
+    (rf"(?:(?:set|change|put|turn)\s+)?(?:the\s+)?(?:playback\s+|video\s+)?speed\s+(?:(?:to|at|up\s+to)\s+)?{_TWO}|(?:put|play|watch|run|speed|set|make)\s+{_IT}\s+(?:up\s+)?(?:(?:on|at|to)\s+{_TWO}(?<!\d)(?<!two)|(?:(?:on|at|to)\s+)?(?:(?:2|two)\s*x|double|{_TWO}\s+speed))(?:\s+(?:the\s+)?speed)?|(?:go|play)\s+(?:at\s+)?(?:2\s*x|double\s+speed)|twice\s+(?:the|as)\s+(?:speed|fast)|double\s+(?:the\s+)?speed", "play it at 2x"),
+    (rf"(?:(?:go|put|set|play|make|change|turn)\s+)?(?:(?:{_IT}|the\s+(?:playback\s+)?speed)\s+)?(?:back\s+)?(?:(?:to|at)\s+)?(?:(?:the\s+)?(?:normal|regular|original|default)(?:\s+playback)?(?:\s+speed)|1\s*x(?:\s+speed)?)|(?:set|make|put|change|turn)\s+the\s+(?:playback\s+)?speed\s+(?:back\s+)?(?:to\s+)?(?:normal|regular)|reset\s+the\s+(?:playback\s+)?speed|(?:make|get)\s+the\s+(?:playback\s+)?speed\s+(?:back\s+to\s+)?normal(?:\s+again)?", "normal speed"),
     (rf"(?:skip|close|dismiss|get\s+rid\s+of|get\s+past|get\s+through|go\s+past|remove)\s+{_AD}|(?:press|click|hit|tap)\s+(?:on\s+)?(?:the\s+)?skip(?:\s+ads?)?(?:\s+button)?", "skip the ad"),
     (rf"(?:jump|move|go|get|skip)\s+(?:me\s+)?(?:past|over|through)\s+{_AD}|(?:bypass|ditch|end|stop)\s+{_AD}", "skip the ad"),
     (rf"(?:play|run|show|start|watch)\s+{_IT}\s+(?:over\s+)?again|(?:hit|press|click|tap)\s+(?:the\s+)?replay(?:\s+button)?|(?:play|run|start|show|watch)\s+{_IT}\s+(?:again\s+)?(?:from|at)\s+{_START}(?:\s+again)?|rewind\s+(?:{_IT}\s+)?and\s+(?:play|start)\s+(?:{_IT}\s+)?again", "restart the video"),
@@ -187,9 +209,17 @@ _SAME: list[tuple[str, str]] = [
     (rf"(?:stop|disable|cut\s+off)\s+(?:all\s+)?(?:of\s+)?{_SOUND}|{_SOUND}\s+off", "volume mute"),
     (rf"(?:bump|boost|raise|increase|up)\s+(?:up\s+)?{_SOUND}(?:\s+up)?(?:\s+a\s+(?:bit|little|notch|tad))?|(?:turn|bump|kick)\s+(?:it|{_SOUND})\s+up\s+a\s+(?:notch|tad|bit|little)", "volume up"),
     (rf"(?:lower|decrease|reduce|drop)\s+{_SOUND}(?:\s+a\s+(?:bit|little|notch|tad))?|(?:turn|bring|take|quiet)\s+(?:it|{_SOUND})\s+down\s+a\s+(?:notch|tad|bit|little)", "volume down"),
-    (rf"(?:make|turn|set|put|crank)\s+(?:{_IT}|{_SOUND})\s+(?:up\s+)?(?:all\s+the\s+way\s+up|all\s+the\s+way|as\s+(?:loud|high)\s+as\s+(?:possible|it\s+(?:goes|can(?:\s+go)?)))|max\s+out\s+{_SOUND}|(?:at\s+)?full\s+blast|(?:the\s+)?(?:highest|loudest|max(?:imum)?|full)\s+(?:volume|sound)|crank\s+{_SOUND}\s+to\s+(?:the\s+)?max", "volume 100%"),
+    (rf"(?:make|turn|set|put|crank)\s+(?:{_IT}|{_SOUND})\s+(?:up\s+)?(?:all\s+the\s+way\s+up|all\s+the\s+way|as\s+(?:loud|high)\s+as\s+(?:possible|it\s+(?:goes|can(?:\s+go)?)))|max\s+out\s+{_SOUND}|(?:at\s+)?full\s+blast|(?:the\s+)?(?:highest|loudest|max(?:imum)?|full)\s+(?:volume|sound)|crank\s+(?:it|{_SOUND})\s+to\s+(?:the\s+)?max(?:imum)?", "volume 100%"),
     (rf"(?:put|set|have|get|make|turn|bring|leave|i\s+want)?\s*{_SOUND}\s+(?:in|to|at)\s+(?:the\s+)?(?:middle|half\s*way(?:\s+point)?|half)", "volume 50%"),
     (r"i\s+can(?:'t|\s*not)\s+hear\s+(?:it|this|anything|the\s+video|a\s+thing|him|her|them)|(?:it's|this\s+is|that's|it\s+is)\s+too\s+quiet|(?:a\s+)?(?:bit\s+|little\s+)?(?:more|louder)\s+(?:volume|sound)", "volume up"),
+    (r"turn\s+(?:up\s+the\s+(?:music|tv|song)|the\s+(?:music|tv|song)\s+up)|(?:sound|audio)\s+up", "volume up"),
+    (r"turn\s+(?:down\s+the\s+(?:music|tv|song)|the\s+(?:music|tv|song)\s+down)|(?:sound|audio)\s+down", "volume down"),
+    (rf"(?:make|get)\s+(?:{_IT}|{_SOUND})\s+(?:just\s+)?a\s+(?:bit|little(?:\s+bit)?)\s+louder|(?:just\s+)?a\s+(?:bit|little(?:\s+bit)?)\s+louder", "volume up a bit"),
+    (rf"(?:make|get)\s+(?:{_IT}|{_SOUND})\s+(?:just\s+)?a\s+(?:bit|little(?:\s+bit)?)\s+(?:quieter|softer|less\s+loud|lower)|(?:just\s+)?a\s+(?:bit|little(?:\s+bit)?)\s+(?:quieter|softer|less\s+loud)", "volume down a bit"),
+    (rf"(?:make\s+(?:{_IT}|{_SOUND})\s+)?(?:way|much|a\s+lot)\s+louder", "volume up a lot"),
+    (rf"(?:make\s+(?:{_IT}|{_SOUND})\s+)?(?:way|much|a\s+lot)\s+(?:quieter|softer)", "volume down a lot"),
+    (rf"shut\s+off\s+{_SOUND}|mute\s+all\s+(?:the\s+)?(?:sound|audio|noise)|make\s+it\s+silent", "volume mute"),
+    (r"(?:not\s+(?:so|that|as)|less)\s+loud", "volume down"),
     (rf"(?:pump|crank|turn|bring|push|jack)\s+(?:up\s+(?:{_SOUND}|it)|(?:{_SOUND}|it)\s+up)|(?:make|get)\s+(?:{_IT}|{_SOUND})\s+(?:a\s+(?:bit|little)\s+)?louder|(?:a\s+(?:bit|little)\s+)?louder|crank\s+{_SOUND}", "volume up"),
     (r"(?:it's|this\s+is|that's|it\s+is|the\s+(?:video|volume|sound)\s+is)\s+(?:way\s+)?too\s+loud|(?:a\s+)?(?:bit\s+|little\s+)?(?:less|quieter)\s+(?:volume|sound)", "volume down"),
     (rf"(?:turn|bring|take)\s+(?:down\s+(?:{_SOUND}|it)|(?:{_SOUND}|it)\s+down)|(?:make|get)\s+(?:{_IT}|{_SOUND})\s+(?:a\s+(?:bit|little)\s+)?(?:quieter|softer|less\s+loud|lower)|(?:a\s+(?:bit|little)\s+)?(?:quieter|softer)", "volume down"),
@@ -199,6 +229,12 @@ _SAME: list[tuple[str, str]] = [
     (rf"(?:head|race|zip|drop|shoot)\s+(?:all\s+the\s+way\s+)?(?:down\s+)?to\s+the\s+(?:bottom|end)(?:\s+of\s+{_PAGE})?|(?:hit|reach|find|show\s+me)\s+the\s+(?:bottom|end)\s+of\s+{_PAGE}", "scroll to the bottom"),
     (rf"(?:head|race|zip|shoot)\s+(?:all\s+the\s+way\s+)?(?:back\s+)?(?:up\s+)?to\s+the\s+(?:top|start)(?:\s+of\s+{_PAGE})?|(?:hit|reach|show\s+me)\s+the\s+top\s+of\s+{_PAGE}", "scroll to the top"),
     (rf"(?:move|scroll|go|slide|pull|bring)\s+(?:{_PAGE}|the\s+view|this(?:\s+document)?|it)\s+(?:way\s+)?down\s+(?:a\s+(?:lot|bunch|ton)|a\s+whole\s+lot|way\s+(?:more|further))|go\s+(?:way\s+)?down\s+a\s+lot", "scroll down a lot"),
+    (r"(?:scroll|go)\s+way\s+down", "scroll down a lot"),
+    (r"(?:scroll|go)\s+way\s+up", "scroll up a lot"),
+    (r"scroll\s+(?:a\s+(?:little(?:\s+bit)?|bit)|one\s+notch)\s+down|scroll\s+down\s+(?:one|a)\s+notch", "scroll down a bit"),
+    (r"scroll\s+(?:a\s+(?:little(?:\s+bit)?|bit)|one\s+notch)\s+up|scroll\s+up\s+(?:one|a)\s+notch", "scroll up a bit"),
+    (r"scroll\s+half\s+a\s+(?:page|screen)\s+down", "scroll down half a page"),
+    (r"scroll\s+half\s+a\s+(?:page|screen)\s+up", "scroll up half a page"),
     (rf"(?:move|scroll|slide|go|pull|bring)\s+(?:down\s+)?(?:the\s+view|this\s+document|{_PAGE})(?:\s+down)?(?:\s+(?:a\s+(?:little(?:\s+bit)?|bit)))?(?<!page)(?<!view)(?<!document)(?<!site)(?<!screen)|(?:see|show\s+me)\s+(?:what\s+is|what's|more)\s+(?:further\s+)?(?:down|below)(?:\s+(?:on\s+)?(?:the|this)\s+(?:page|screen))?", "scroll down"),
     (rf"(?:move|scroll|bring|take|slide)\s+(?:{_PAGE}|this|it)\s+(?:back\s+)?(?:up\s+)?to\s+the\s+(?:very\s+)?top", "scroll to the top"),
     (rf"make\s+{_PAGE}\s+(?:reload|refresh)", "reload"),
@@ -219,8 +255,8 @@ _SAME: list[tuple[str, str]] = [
     (r"(?:hit|tap|push|click|press)\s+(?:the\s+)?tab(?:\s+(?:key|button))", "press tab"),
     (rf"(?:go|scroll|jump|take\s+me|bring\s+me|get|move)\s+(?:all\s+the\s+way\s+)?(?:back\s+)?(?:up\s+)?to\s+the\s+(?:very\s+)?top(?:\s+of\s+{_PAGE})?|(?:go|scroll)\s+(?:back\s+)?all\s+the\s+way\s+(?:back\s+)?up|(?:back\s+to\s+(?:the\s+)?)?top\s+of\s+(?:the\s+|this\s+)?page|back\s+to\s+(?:the\s+)?top", "scroll to the top"),
     (rf"(?:go|scroll|jump|take\s+me|bring\s+me|get|move)\s+(?:all\s+the\s+way\s+)?(?:down\s+)?to\s+the\s+(?:very\s+)?(?:bottom|end)(?:\s+of\s+{_PAGE})?|(?:go|scroll)\s+all\s+the\s+way\s+down|bottom\s+of\s+(?:the\s+|this\s+)?page", "scroll to the bottom"),
-    (rf"(?:scroll|move|go)(?:\s+(?:{_PAGE}|this|it))?\s+(?:further\s+)?down(?:\s+(?:on\s+)?{_PAGE})?(?:\s+(?:more|further|some\s+more))?|scroll(?:\s+(?:further|lower|on))?|go\s+lower|page\s+down|scroll\s+down\s+a\s+page", "scroll down"),
-    (rf"(?:scroll|move|go)(?:\s+(?:{_PAGE}|this|it))?\s+(?:further\s+|back\s+)?up(?:\s+(?:on\s+)?{_PAGE})?(?:\s+(?:more|further|some\s+more))?|scroll\s+higher|go\s+higher|page\s+up|scroll\s+up\s+a\s+page", "scroll up"),
+    (rf"(?:scroll|move|go)(?:\s+(?:{_PAGE}|this|it))?\s+(?:further\s+)?down(?:\s+(?:on\s+)?{_PAGE})?(?:\s+(?:more|further|some\s+more))?|scroll(?:\s+(?:further|lower|on))?|go\s+lower|page\s+down|scroll\s+down\s+a\s+page|keep\s+(?:on\s+)?scrolling\s+down", "scroll down"),
+    (rf"(?:scroll|move|go)(?:\s+(?:{_PAGE}|this|it))?\s+(?:further\s+|back\s+)?up(?:\s+(?:on\s+)?{_PAGE})?(?:\s+(?:more|further|some\s+more))?|scroll\s+higher|go\s+higher|page\s+up|scroll\s+up\s+a\s+page|keep\s+(?:on\s+)?scrolling\s+up", "scroll up"),
     (r"(?:(?:go|switch|move|change|jump|skip)\s+)?(?:to\s+)?(?:the\s+)?(?:next|right)\s+tab|(?:(?:go|switch|move)\s+to\s+)?(?:the\s+)?tab\s+(?:to|on)\s+the\s+right|(?:go|move|switch)\s+(?:over\s+)?(?:one|a)\s+tab(?:\s+(?:over|to\s+the\s+right|right|forward))?|(?:switch|change)\s+tabs?", "next tab"),
     (r"(?:(?:go|switch|move|change|jump|skip)\s+)?(?:back\s+)?(?:to\s+)?(?:the\s+)?(?:previous|prev|last|left)\s+tab|(?:(?:go|switch|move)\s+to\s+)?(?:the\s+)?tab\s+(?:to|on)\s+the\s+left|(?:go\s+|move\s+)?back\s+(?:one|a)\s+tab|(?:go|move)\s+(?:one|a)\s+tab\s+(?:back|left|to\s+the\s+left)", "previous tab"),
     (r"(?:(?:open(?:\s+up)?|make|create|start|give|get|add|i\s+(?:want|need))\s+(?:me\s+)?)?(?:a\s+|an\s+)?(?:(?:brand\s+)?new|another|fresh|blank|empty)\s+(?:browser\s+)?tab|add\s+a\s+tab", "new tab"),
@@ -228,9 +264,9 @@ _SAME: list[tuple[str, str]] = [
     (r"(?:open|re-?open|restore|bring\s+back|get\s+back|get)\s+(?:(?:the|that|my|a)\s+)?(?:last\s+)?(?:tab|page)\s+(?:that\s+)?(?:i|we)\s+(?:just\s+|last\s+)?closed|(?:get|bring|give)\s+(?:me\s+)?(?:my|the|that)\s+(?:last\s+|closed\s+)?tab\s+back|undo\s+(?:close|closing)\s+(?:the\s+)?tab", "reopen the last tab"),
     (r"(?:(?:go|navigate|take\s+me|click|press|hit|page|get)\s+)?back(?:\s+(?:one|a)(?:\s+page)?)?|(?:go\s+(?:back\s+)?to\s+)?(?:the\s+)?previous\s+page|go\s+back\s+to\s+the\s+last\s+page|(?:press|click|hit)\s+(?:on\s+)?the\s+back\s+button", "go back"),
     (r"(?:go|navigate|take\s+me|click|press|hit)\s+forward(?:\s+(?:one|a)(?:\s+page)?)?|forward\s+(?:one|a)\s+page|(?:press|click|hit)\s+(?:on\s+)?the\s+forward\s+button", "go forward"),
-    (r"(?:refresh|reload)(?:\s+(?:(?:the|this|my|that)\s+)?(?:web\s*)?(?:page|site|website|browser|tab|it|this|that))?", "reload"),
-    (rf"zoom(?:\s+(?:{_PAGE}|it|this))?\s+in{_MORE}(?:\s+on\s+(?:{_PAGE}|this|it))?|(?:enlarge|magnify)\s+{_PAGE}|(?:make|get)\s+(?:{_PAGE}|(?:the\s+)?(?:text|words|letters|font|everything))\s+(?:a\s+(?:bit|little)\s+)?(?:bigger|larger)|(?:bigger|larger)\s+(?:text|font|words)", "zoom in"),
-    (rf"zoom(?:\s+(?:{_PAGE}|it|this))?\s+out{_MORE}(?:\s+(?:on|of)\s+(?:{_PAGE}|this|it))?|shrink\s+{_PAGE}|(?:make|get)\s+(?:{_PAGE}|(?:the\s+)?(?:text|words|letters|font|everything))\s+(?:a\s+(?:bit|little)\s+)?smaller|smaller\s+(?:text|font|words)", "zoom out"),
+    (r"(?:refresh|reload)(?:\s+(?:(?:the|this|my|that)\s+)?(?:web\s*)?(?:page|site|website|browser|tab|it|this|that))?|(?:press|click|hit|tap)\s+(?:on\s+)?(?:the\s+)?(?:refresh|reload)(?:\s+button)?", "reload"),
+    (rf"zoom(?:\s+(?:{_PAGE}|it|this))?\s+in{_MORE}(?:\s+on\s+(?:{_PAGE}|this|it))?|(?:enlarge|magnify)\s+{_PAGE}|(?:make|get)\s+(?:{_PAGE}|(?:the\s+)?(?:text|words|letters|font|everything))\s+(?:a\s+(?:bit|little)\s+)?(?:bigger|larger)|(?:bigger|larger)\s+(?:text|font|words)|(?:increase|raise)\s+the\s+zoom", "zoom in"),
+    (rf"zoom(?:\s+(?:{_PAGE}|it|this))?\s+out{_MORE}(?:\s+(?:on|of)\s+(?:{_PAGE}|this|it))?|shrink\s+{_PAGE}|(?:make|get)\s+(?:{_PAGE}|(?:the\s+)?(?:text|words|letters|font|everything))\s+(?:a\s+(?:bit|little)\s+)?smaller|smaller\s+(?:text|font|words)|(?:decrease|reduce|lower)\s+the\s+zoom", "zoom out"),
     (r"(?:press|hit|click|do|make)\s+(?:an?\s+|the\s+)?undo|undo\s+(?:the\s+last\s+(?:thing|change|step)|what\s+i\s+(?:just\s+)?did|my\s+(?:last\s+)?(?:change|mistake|edit))|take\s+(?:that|it)\s+back", "undo"),
     (rf"(?:find|search)\s+(?:something\s+)?(?:on|in|through)\s+{_PAGE}|(?:open|bring\s+up|pull\s+up|show)\s+(?:the\s+)?(?:find|search)(?:\s+bar)?\s+(?:on|in|for)\s+{_PAGE}|(?:command|control|cmd|ctrl)\s*\+?\s*f", "find on this page"),
     (r"(?:(?:make|create|start|open(?:\s+up)?|add|begin|write)\s+(?:me\s+)?)?(?:a\s+|another\s+)?(?:(?:brand\s+)?new|blank|empty|fresh)\s+(?:blank\s+|empty\s+)?note(?:\s+(?:in|on)\s+(?:the\s+|my\s+)?notes(?:\s+app)?)?", "make a new note"),
@@ -339,6 +375,10 @@ def skips(text: str) -> list[str]:
     """The same skip in words that skips.py knows, if it is one: that file reads the time."""
     said = trimmed(text) if len(text) <= MAX_CHARS else ""
     said = re.sub(r"\bhalf\s+a\s+minute\b", "30 seconds", said, flags=re.I)
+    said = re.sub(r"\ba\s+couple\s+(?:of\s+)?(?=(?:minutes|seconds)\b)", "2 ", said, flags=re.I)
+    # "Go back a bit", "skip ahead a few seconds": one press of the key
+    said = re.sub(r"(?<=\s)a\s+(?:few\s+(?:more\s+)?seconds|(?:little|tiny)\s+bit|bit|little)$", "10 seconds", said, flags=re.I)
+    said = re.sub(r"\ba\s+few\s+minutes\b", "3 minutes", said, flags=re.I)
     out = [said] if said else []
     for rx, plain in _SKIPS:
         if m := rx.fullmatch(said):

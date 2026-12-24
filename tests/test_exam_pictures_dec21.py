@@ -150,9 +150,54 @@ def test_never_more_than_five(monkeypatch):
     assert e.pictures == steps.EXAM_SCREENS and e.stage == "wait"
 
 
-def test_choices_below_the_screen_go_as_a_screenshot_too(monkeypatch):
-    page, e, _ = relaying(monkeypatch, PLAIN, UP)
-    assert asyncio.run(page._exam_relay(e, page.frame)).startswith("copy ") and e.stage == "picture"
+def test_a_question_in_words_that_goes_on_below_is_copied_from_all_its_screens(monkeypatch):
+    """The owner, 22 December: with only text in the question, no screenshot goes to Gemini."""
+    page, e, seen = relaying(monkeypatch, "Find a. A) 1 B) 2 C)", UP)  # the screen ends at C
+    assert asyncio.run(page._exam_relay(e, page.frame)) == "scroll 250 500 0 800" and (e.stage, e.scrolled) == ("read", 800)
+    page.frame, page.shown = screen(500), [FIELD, *DOWN]
+    lines = asyncio.run(page._exam_relay(e, page.frame)).split("\n")
+    assert not any(x.startswith("copy") or "cmd+v" in x for x in lines) and lines[1].startswith('type "Find a.')
+    assert [type(f) for f in seen] == [Frame, list] and len(seen[1]) == 2
+    assert lines[-1] == "scroll 250 500 0 -800" and (e.stage, e.pictures) == ("wait", 0)
+
+
+def test_at_the_end_of_the_page_the_copy_is_used_as_it_is(monkeypatch):
+    page, e, seen = relaying(monkeypatch, PLAIN, UP)
+    asyncio.run(page._exam_relay(e, page.frame))
+    lines = asyncio.run(page._exam_relay(e, page.frame)).split("\n")
+    assert lines[1] == f'type "{PLAIN}{ex.ASK_LINE}"' and len(seen) == 1
+
+
+def test_a_figure_further_down_the_screenshots_begin_at_the_top(monkeypatch):
+    page, e, _ = relaying(monkeypatch, "Which one is it? A) 1 B) 2", UP)
+    asyncio.run(page._exam_relay(e, page.frame))
+    page, _, _ = relaying(monkeypatch, "Which one is it? A) 1 B) 2 C) [picture]", DOWN)
+    page.frame = screen(500)
+    assert asyncio.run(page._exam_relay(e, page.frame)) == "scroll 250 500 0 -800" and (e.stage, e.scrolled) == ("picture", 0)
+    page.frame = screen(300)
+    assert asyncio.run(page._exam_picture(e, page.frame)).startswith("copy ")
+
+
+def test_choices_that_are_not_listed_and_a_submit_that_is_seen(monkeypatch):
+    """22 December: the app listed nothing of the page, so every question seemed to go on below."""
+    page, _, _ = submitting(monkeypatch)
+    page.shown = [FIELD, *(button(t, 60 + 80 * i, 20) for i, t in enumerate(["Back", "Share", "Downloads"]))]
+    assert asyncio.run(page._goes_on_below(None, page.frame, (0, 0, 720, 900))) is False
+    page, _, _ = submitting(monkeypatch, there=False)
+    page.shown = [FIELD, *(button(t, 60 + 80 * i, 20) for i, t in enumerate(["Back", "Share", "Downloads"]))]
+    assert asyncio.run(page._goes_on_below(None, page.frame, (0, 0, 720, 900))) is True
+
+
+@pytest.mark.parametrize(("text", "cut"), [("Find a. A) 3 B) 4 C)", True), ("Which graph? A) B) C)", False), ("Which graph is it? A) 3 B)", False), ("Find a. A) 3 B) 4", False), ("Pick. A) 3 B) [picture]", False)])  # fmt: skip
+def test_a_choice_that_the_screen_cut_off_is_no_picture(text, cut):
+    assert ex.cut_off(text) is cut
+
+
+def test_the_exam_is_the_window_that_is_seen_not_the_widest():
+    """22 December: a wider window behind it, and a strip of Gemini in every screenshot."""
+    page = Page("Solve every question using Gemini on the right")
+    page.app_windows = lambda: [[720, 0, 720, 900], [0, 0, 700, 900], [0, 0, 960, 900]]
+    assert page._question_area(page.frame, (1200, 840)) == (0, 0, 700, 900)
 
 
 def test_the_whole_question_on_the_screen_goes_as_text(monkeypatch):
@@ -274,6 +319,14 @@ def test_a_next_in_the_chats_window_is_not_the_exams():
     assert asyncio.run(page._exam_next(e, page.frame)) == 'click 458 800 "Next"'
 
 
+def ask_one(sizes):
+    async def ask(_provider, _prompt, frame, _tokens):
+        sizes.append((frame.width, frame.height))
+        return "Next"
+
+    return ask
+
+
 def test_the_words_on_the_button_are_read_where_it_was_found(monkeypatch):
     sizes, replies = [], iter(["Submit", "D", "none", ""])
 
@@ -284,7 +337,10 @@ def test_the_words_on_the_button_are_read_where_it_was_found(monkeypatch):
     monkeypatch.setattr(ex, "_ask", ask)
     for there in (True, False, False, True):
         assert asyncio.run(ex.button_there(None, screen(), (1439, 899), ex.SUBMITS)) is there
-    assert set(sizes) == {(260, 90)}
+    assert set(sizes) == {(80, 40)}  # the spot stays its middle, also in the corner
+    sizes.clear()
+    monkeypatch.setattr(ex, "_ask", one := ask_one(sizes))
+    assert asyncio.run(ex.button_there(one, screen(), (690, 800), ex.GOES_ON)) and sizes == [(130, 68)]  # not Retry beside it
 
 
 def test_the_next_question_opened_further_down_is_read_from_its_top(monkeypatch):

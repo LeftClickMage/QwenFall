@@ -181,6 +181,7 @@ _ABOUT_A_JOB = re.compile(r"\b(?:resume|cover letter|careers?|applicants?|candid
 _JOB_SITES = re.compile(r"myworkday|workday|greenhouse\.io|lever\.co|icims|taleo|smartrecruiters|joinhandshake|ashbyhq|jobvite|brassring|successfactors", re.I)
 _SAYS_SEND = re.compile(r"\b(?:submit\w*|send(?:ing)?|(?:turn|hand)(?:ing)? (?:it|this|that|them|in|my \w+|the \w+)|finali[sz]e)\b", re.I)
 _SAYS_NOT = re.compile(r"\b(?:don'?t|dont|do not|never|not|without|before|until|no|stop (?:before|at))\b[^.;]{0,30}\b(?:submi|send|turn|hand)", re.I)
+_SCHOOL_WORK = re.compile(r"\b(?:quiz(?:zes)?|exams?|tests?|questions?|homework|worksheets?|assignments?|problem sets?)\b", re.I)
 _SAYS_PAY = re.compile(r"\b(?:buy|order|purchase|pay|check ?out|get me|trial|subscri\w*)\b", re.I)
 
 
@@ -205,6 +206,9 @@ def sends_unasked(task: str, name: str, controls: list[dict], address: str = "",
         return "" if sends else "send the application"
     if _SUBMITS_WORK.fullmatch(name):
         return "" if sends or re.search(r"\bfinish (?:the|this|my) (?:quiz|exam|test|attempt)\b", said, re.I) and not _SAYS_NOT.search(said) else "hand in the work"
+    # 23 December: "Don't do the quiz" went to the 4B, and it clicked a plain "Submit".
+    if _BARE.fullmatch(name) and not sends and (_SAYS_NOT.search(said) or _SCHOOL_WORK.search(said)):
+        return "hand in the work"
     if _BARE.fullmatch(name) and not sends and (waiting or _application(controls, address)):
         boxes = sum(el.get("role") in ("AXTextField", "AXTextArea", "AXComboBox", "AXPopUpButton", "AXRadioButton", "AXCheckBox", "AXIncrementor") and "search" not in name_of(el).lower() for el in controls)
         if boxes < 2 and re.fullmatch(r"\W*apply(?: now)?\W*", name, re.I) and re.search(r"\bappl", said, re.I):

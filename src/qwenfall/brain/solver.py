@@ -84,6 +84,12 @@ def in_a_hurry(task: str) -> bool:
 async def is_problem(provider, task: str) -> bool:
     """Whether `task` asks for the answer to something that must be worked out.
     Only for requests that are answered in words: the planner's model acts."""
+    from .exam import on_screen, only_tells  # exam.py is large, and most requests end before it is needed
+
+    if only_tells(task) and on_screen(task) and not in_a_hurry(task):
+        # 23 December: in "tell me the answer to question 4, don't click anything" the word "click" passed for something
+        # to do, and the small model answered by itself: 12 times 12 is 12.
+        return True
     if _MOVES.match(task.strip()) or asks_to_act(task) and not wants_answer(task):
         return False
     if wants_stronger(task):

@@ -8,6 +8,7 @@ import pytest
 from qwenfall import instant
 from qwenfall.brain import steps, video_asks as va
 from qwenfall.commands import NORM1000, parse_line
+from qwenfall.skips import pressed
 from qwenfall.types import Frame
 from test_failed_runs_dec19 import _live, _screen_moves_after_each_action, as_brain_host, hunt
 
@@ -237,9 +238,13 @@ class Page(steps.Steps):
             ["Dislike this video", "Share"] if self.video else []
         )  # the whole window
 
+    async def _controls_now(self, frame):
+        return await self.controls(frame)
+
     async def go(self):
         for turn in range(1, 25):
-            if not (written := await self._about_video(self.frame, turn)):
+            written = await self._skip_checked(self.frame) or await self._about_video(self.frame, turn)
+            if not written:
                 return None
             for line in written.split("\n"):
                 cmd = parse_line(line)
@@ -299,6 +304,21 @@ def test_without_ask_the_transcript_goes_to_the_model_here():
     )
     assert "these are the words number 39" in page.provider.asked[-1]
     assert [r for r in page.ran if "Show transcript" in r] and not [r for r in page.ran if r.startswith("type")]
+
+
+def test_a_press_that_fell_beside_the_button_is_made_again():
+    class Shifts(Page):
+        presses = 0
+
+        def act(self, cmd, line):
+            if "Show transcript" in line:
+                self.presses += 1
+                if self.presses == 1:
+                    return  # an advert pushed the button away
+            super().act(cmd, line)
+
+    page = Shifts("Summarize this video", Model("It is about words."))
+    assert "Answered from the transcript" in asyncio.run(page.go()) and page.presses == 2
 
 
 def test_without_either_it_says_so():
@@ -786,3 +806,26 @@ def test_comments_are_no_transcript():
         "12 seconds it is new",
     ]
     assert len(va.transcript(spoken)) == 4
+
+
+def test_the_part_where_is_reached_at_double_speed(monkeypatch):
+    """23 December, 03:55: "Skipped to 4:05" was at 8:11, for the keys go twice as far at double speed."""
+
+    class Bar(PanelPage):
+        at = 60
+
+        async def controls(self, frame):
+            bar = dict(role="AXSlider", title="Seek slider", x=30, y=720, w=900, h=8, value=f"{self.at} of 1800")
+            return [bar] + [c for c in await super().controls(frame) if c.get("title") != "12:34"]
+
+        def act(self, cmd, line):
+            self.at = 0 if line == "press 0" else self.at + 2 * pressed([line])
+            if cmd.verb != "press" or line == "press return":
+                super().act(cmd, line)
+
+    async def reads(_provider, _frame, _question):
+        return "12:34"
+
+    monkeypatch.setattr(va, "read_answer", reads)
+    page = Bar("skip to the part of the video where he talks about the price", Model("no"), ask="row")
+    assert asyncio.run(page.go()) == 'done "Skipped to 12:34"' and abs(page.at - 754) <= 5, page.ran

@@ -22,7 +22,6 @@ from ..types import Frame
 from .aim import _usable
 from .cards import name_of
 from .sheet import _mid, _same_row, _spot, is_on, list_lines
-from .videos import same_picture
 
 NUMBER = "AXIncrementor"  # a box for a number, or a piece of a date
 BOXES = ("AXTextField", "AXTextArea", "AXComboBox", NUMBER)
@@ -363,10 +362,18 @@ def pick_option(want: str, names: list[str]) -> int | None:
     if all_.count(w) == 1:
         return all_.index(w)
     for test in (lambda n: n.startswith(w + " "), lambda n: w.startswith(n + " "), lambda n: f" {w} " in f" {n} "):
-        hits = [i for i, n in enumerate(all_) if n and test(n)]
+        hits = [i for i, n in enumerate(all_) if n and test(n) and not _another(w, n)]
         if len(hits) == 1:
             return hits[0]
     return None
+
+
+def _another(want: str, name: str) -> bool:
+    """The words are in it, and it is something else (23 December): "Not Hispanic or Latino" for "Hispanic", "I am not a
+    veteran" for "veteran", "West Virginia" for "Virginia" while the list shows only its end."""
+    if re.search(r"\b(?:not|non|never)\b", name.split(want)[0]) and not re.search(r"\b(?:not|non|never|no)\b", want):
+        return True
+    return name.replace(" ", "_") in _STATES.values() or "outlying" in name and "outlying" not in want
 
 
 _STATES = dict(
@@ -557,7 +564,7 @@ class FormSteps:
     async def _form_start(self, w: Form, frame: Frame) -> str | None:
         """Past "Apply" and "Apply Manually", to the first page of fields."""
         if w.before is not None:
-            frame = await self._new_frame(w.before, 4.0, same_picture)
+            frame = await self._new_frame(w.before, 4.0, self._same_picture)
             w.before = None
         fields, controls = await self._fields_now(frame)
         if self._form_signs_in(controls):
@@ -611,17 +618,18 @@ class FormSteps:
                 w.seen.add(f.key)
                 self._form_missing(w, f, f"I could not enter {quote(value)}")
                 continue
-            if f.el["y"] + f.el["h"] > 0.86 * frame.height and not w.ended:
+            roof, floor = self._seen(frame)
+            if f.el["y"] + f.el["h"] > floor - 0.14 * frame.height and not w.ended:
                 break  # a bar at the bottom may lie over it: further down first
             if f.kind == "popup":
                 if lines:
                     break  # the boxes above it first
-                if f.el["y"] > 0.55 * frame.height and not w.ended and (f.searches or w.tried.get(f.key)) and w.scrolls < SCREENS:
+                if f.el["y"] > roof + 0.55 * (floor - roof) and not w.ended and (f.searches or w.tried.get(f.key)) and w.scrolls < SCREENS:
                     w.placed = _places(controls)
                     w.before, w.scrolls, w.stage = frame, w.scrolls + 1, "scrolled"  # its list may open below the screen
-                    return self._scroll(int(f.el["y"] - 0.3 * frame.height))
+                    return self._scroll(int(f.el["y"] - roof - 0.3 * (floor - roof)))
                 w.tried[f.key] = w.tried.get(f.key, 0) + 1
-                w.open, w.stage, w.before = f, "pick", frame
+                w.open, w.stage, w.before, w.waits = f, "pick", frame, 0  # 23 December: the second long list of a page got no letters
                 self._list_was = {_spot(el) for el in await self._controls_now(frame) or []}
                 return self._click(*_mid(f.el), frame, details.clean_label(f.label))
             w.tried[f.key] = w.tried.get(f.key, 0) + 1
@@ -665,7 +673,7 @@ class FormSteps:
         until, entered = time.monotonic() + 1.0, set(w.entered)
         w.entered = []
         if w.before is not None and not entered:
-            frame = await self._new_frame(w.before, 1.0, same_picture)
+            frame = await self._new_frame(w.before, 1.0, self._same_picture)
         while True:
             fields, _ = await self._fields_now(frame)
             here = [f for f in fields if f.key in entered]
@@ -687,7 +695,7 @@ class FormSteps:
     async def _form_pick(self, w: Form, frame: Frame) -> str | None:
         """The list of a drop-down is open: the line that is the user's answer."""
         f = w.open
-        frame = await self._new_frame(w.before, 1.5, same_picture)
+        frame = await self._new_frame(w.before, 1.5, self._same_picture)
         self._reading = None
         controls = await self._controls_now(frame) or []
         value = f.answer(self.form_details or {})
@@ -699,20 +707,23 @@ class FormSteps:
             w.stage = "check"
             return self._click(*_mid(shown[i]), frame, names[i])
         w.stage = "fill"
+        ways = other_words(value, f.asks or f.label) or [value]
+        if details.kind_of(f.label) == "degree" or details.kind_of(f.label) == "state" and len(value) > 2:
+            ways = [value, *ways]  # 23 December: "VA" was typed into a list of whole names, and Virginia was "not in it"
         if f.searches and w.waits == 1:
             w.waits, w.stage = 2, "searched"
             return "press return"
         if w.waits < 1:
             w.waits += 1
             w.stage = "typed"  # a long list: its first letters bring the line up
-            ways = other_words(value, f.asks or f.label) or [value]
-            if details.kind_of(f.label) == "degree":
-                ways = [value, *ways]
             return f"type {quote(ways[min(w.tried.get(f.key, 1), len(ways)) - 1])}"
         w.waits = 0
         if not shown:  # the list cannot be read: the letters typed have moved to its line, and the check reads the box
             w.stage = "check"
             return "press return"
+        if details.kind_of(f.label) == "state" and w.tried.get(f.key, 1) < len(ways):
+            self._fresh_step()
+            return "press escape"  # and once more with the other way to write it
         w.seen.add(f.key)
         self._form_missing(w, f, f"{quote(value)} is not in its list" + (f": {', '.join(names[:6])}" if 0 < len(names) <= 12 else ""))
         self._fresh_step()
@@ -720,7 +731,7 @@ class FormSteps:
 
     async def _form_searched(self, w: Form, frame: Frame) -> str | None:
         """The results are there after a while. One that fits all alone, some pages pick by themselves."""
-        f, frame = w.open, await self._new_frame(w.before, 1.5, same_picture)
+        f, frame = w.open, await self._new_frame(w.before, 1.5, self._same_picture)
         value = f.answer(self.form_details or {})
         w.waits, names = 0, []
         for _ in range(7):
@@ -760,7 +771,7 @@ class FormSteps:
             return None
         w.placed = _places((await self._fields_now(frame))[1])
         w.before, w.scrolls, w.stage = frame, w.scrolls + 1, "scrolled"
-        return self._scroll(560)
+        return self._scroll(self._stride(560))
 
     async def _form_scrolled(self, w: Form, frame: Frame) -> str | None:
         # 22 December: a white form is so empty that the next screen of it passed for the same picture, and half of it was
@@ -772,7 +783,7 @@ class FormSteps:
                 break
             await asyncio.sleep(0.15)
             frame = self.ring.newest() or frame
-        w.ended = now == w.placed if now and w.placed else bool(w.placed) and same_picture(w.before, frame)
+        w.ended = now == w.placed if now and w.placed else bool(w.placed) and self._same_picture(w.before, frame)
         w.stage = "fill"
         return None
 
@@ -791,7 +802,7 @@ class FormSteps:
         return self._click(*hit[:2], frame, hit[2])
 
     async def _form_arrived(self, w: Form, frame: Frame) -> str | None:
-        frame = await self._new_frame(w.before, 5.0, same_picture)
+        frame = await self._new_frame(w.before, 5.0, self._same_picture)
         fields, controls = await self._fields_now(frame)
         texts = [_text(el) for el in controls if el.get("role") == "AXStaticText"]
         if any(re.search(r"\berrors? found\b|\bis required and must\b|\bplease (?:correct|fix)\b", t, re.I) for t in texts):

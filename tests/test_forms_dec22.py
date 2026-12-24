@@ -183,7 +183,7 @@ class Job(Site):
 
 @pytest.fixture(autouse=True)
 def pictures(monkeypatch):
-    monkeypatch.setattr(forms, "same_picture", lambda a, b: a.jpeg == b.jpeg)
+    monkeypatch.setattr("qwenfall.brain.steps.same_picture", lambda a, b, *_: a.jpeg == b.jpeg)
 
 
 def test_an_application_up_to_the_last_step():

@@ -430,7 +430,9 @@ def read_jobs(text: str, said: str) -> list[f.Step] | None:
                 source = _to_place(got["from"])
                 what = replace(what, source=_there(source)) if source else what
             own = what.name and f" {_flat(what.name)} " not in heard
-            step = None if own or f._NOT_A_FILE.search(got["what"]) and not what.kind else f.Step("move", what=what, to=_in_tree(place, tree))
+            # 23 December: "copy the essay to Documents" took it out of Downloads
+            copies = re.search(r"\b(?:cop(?:y|ies|ying)|duplicate)\b", text, re.I) and (line.lower().startswith("copy") or not re.search(r"\b(?:mov(?:e|ing)|transfer)\b", text, re.I))
+            step = None if own or f._NOT_A_FILE.search(got["what"]) and not what.kind else f.Step("copy" if copies else "move", what=what, to=_in_tree(place, tree))
         elif kind == "rename":
             what = f._what(got["what"])
             good = what is not None and what.name and not what.every and f" {_flat(what.name)} " in heard
@@ -529,6 +531,8 @@ def tree_and_files(said: str, app: str | None) -> list[f.Step] | None:
         if not made or len(made) != 1 or made[0].do != "create":
             continue
         tree = made[0]
+        if not (tree.name or tree.paths):
+            continue  # one without a name is found as "it", not by name
         names = sorted({p[-1] for p in tree.paths or ((tree.name,),)}, key=len, reverse=True)
         to = re.search(
             rf"\s+(?:in|into|inside(?: of)?|to|under)\s+(?:the |that |my )?(?P<n>{'|'.join(map(re.escape, names))}|it|there|that(?: {f._FOLDER})?)(?:\s+(?:{f._FOLDER}|one))?$|\s+(?P<t>there)$",

@@ -338,9 +338,12 @@ public struct AXResult: Codable, Equatable, Sendable {
     public var buttons: [String]?
     /// For a query with `page`: the address of the page in the front window.
     public var url: String?
+    /// The title of the app's front window, with its elements.
+    public var title: String?
     public init(queryID: String, app: String?, elements: [AXElementInfo], windows: [[Int]]? = nil, frame: [Int]? = nil,
-                text: [String]? = nil, buttons: [String]? = nil, url: String? = nil) {
+                text: [String]? = nil, buttons: [String]? = nil, url: String? = nil, title: String? = nil) {
         self.text = text
+        self.title = title
         self.url = url
         self.buttons = buttons
         query_id = queryID
@@ -745,7 +748,7 @@ public struct ErrorEvent: Codable, Equatable, Sendable {
 }
 
 public enum QwenFall {
-    public static let version = "0.3.0"
+    public static let version = "0.4.0"
     public static let clientName = "QwenFall.app/\(version)"
     /// Value put in kCGEventSourceUserData on every event QwenFall posts, so the
     /// listen-only tap can tell agent input from user input. Same as the Python core.

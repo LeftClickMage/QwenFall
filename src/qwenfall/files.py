@@ -23,17 +23,20 @@ import os
 import plistlib
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import threading
 import time
+import unicodedata
 from dataclasses import dataclass, field, replace
 from difflib import SequenceMatcher
 from functools import lru_cache
 from pathlib import Path
 
-from . import cards
+from . import cards, naming
 from .floating import asked as floats_a_video
+from .here import known_name, site_here
 from .instant import _PLEASE_SUFFIX, _POLITE, is_browser, to_place
 from .passing import asked as passes_a_page
 from .wordings import asks_for_downloads
@@ -179,6 +182,7 @@ class Step:
     blank: tuple[tuple[str, ...], ...] = ()  # ... those of them that are empty files
     at: tuple[str, ...] = ()  # ... and the one that "it" is afterwards
     other: Step | None = None  # what it means when there is no such folder: "inside of most recent shoot"
+    added: naming.Added | None = None  # rename: words that are added to the old names, of one file or many
 
 
 def _strip(words: str) -> str:
@@ -296,6 +300,10 @@ def _kind(word: str) -> str:
     return _KIND_WORDS.get(low) or _KIND_WORDS.get(low.removesuffix("s")) or ""
 
 
+# "The document title", "the file tab", "the PDF text": something in a window. "The title PDF" is a file.
+_OF_A_WINDOW = re.compile(
+    r"(?:buttons?|links?|icons?|tabs?|menus?|windows?|title|text|section|outline|quality|page|bar|box|field|settings?|options?|converters?|readers?|viewers?|editors?)", re.I
+)
 _NUMBERS = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten".split())}
 
 
@@ -305,6 +313,7 @@ def _what(words: str) -> What | None:
     words = words.strip(" ,.!?")
     if not words:
         return None
+    words = re.sub(r"^(?:what(?:'s| is)|(?:all (?:of )?)?(?:the )?contents) (?:in|inside|of|inside of) (?=\w)", "everything in ", words, flags=re.I)
     if re.fullmatch(r"it|them|that one", words, re.I):
         return What(before=True)
     if _SELECTED.fullmatch(words):
@@ -320,13 +329,13 @@ def _what(words: str) -> What | None:
             return replace(inner, source=_innermost(inner.source, source)) if inner and not inner.before else None
     if (
         m := re.fullmatch(
-            rf"(?P<w>everything|all (?:of )?(?:the |my |those |these )?{_KINDS_MANY}|(?:the|those|these) (?:files|folders|pdfs|documents|screenshots)) (?:in|inside(?: of)?) (?P<s>.+)",
+            rf"(?P<w>everything|(?:every|each)(?: single)? {_KIND}|all (?:of )?(?:the |my |those |these )?{_KINDS_MANY}|(?:the|those|these) (?:files|folders|pdfs|documents|screenshots)) (?:in|inside(?: of)?) (?P<s>.+)",
             words,
             re.I,
         )
     ) and (source := _place(m["s"])):
         return replace(_what(m["w"]), source=source)
-    bare = _strip(words)
+    bare = re.sub(r"^that (?=\w)", "", _strip(words), flags=re.I)  # "that essay"; "this essay" is the one they look at
     if m := re.fullmatch(
         rf"(?P<k>{_KIND}) (?:that )?i(?:'ve| have)? (?:just |last )+(?:downloaded|saved|made|took|added|got)",
         bare,
@@ -367,6 +376,8 @@ def _what(words: str) -> What | None:
     if m := re.fullmatch(rf"(?P<n>.+?) (?P<k>{_KIND})", bare, re.I):  # "the homework pdf", "the Calc 3 folder"
         return What(name=_name(m["n"]), kind=_kind(m["k"]))
     if m := re.fullmatch(rf"(?P<k>{_KIND}) (?P<n>.+)", bare, re.I):  # "the file homework.pdf"
+        if _OF_A_WINDOW.fullmatch(m["n"]):
+            return None
         return What(name=_name(m["n"]), kind=_kind(m["k"]))
     return What(name=_name(bare))
 
@@ -378,7 +389,8 @@ _SHOWS = (
 )
 _MAKES = r"(?:make|create|add|start)"
 _DROPS = r"(?:delete|trash|remove|throw (?:away|out)|get rid of)"
-_VERBS = rf"(?:select|highlight|group|{_DROPS}|{_MOVES}|{_SHOWS}|{_MAKES}|rename|new {_FOLDER})"
+_COPIES = r"(?:copy|duplicate)"
+_VERBS = rf"(?:select|highlight|group|{_COPIES}|{_DROPS}|{_MOVES}|{_SHOWS}|{_MAKES}|rename|new {_FOLDER})"
 _SPLIT = re.compile(
     rf"(?:\s*[,.;]+)?\s+(?:and then|and|then|after that,?)\s+(?:then\s+)?(?={_VERBS}\b)|\s*[,.;]+\s+(?={_VERBS}\b)",
     re.I,
@@ -408,6 +420,8 @@ _NO_NAME = re.compile(
 )  # fmt: skip
 
 
+# "Where is the download button", "open the PDF on this page"
+_ON_SCREEN = re.compile(r"(?:buttons?|links?|icons?)|(?:on )?(?:this|that) (?:page|site|channel|website|app|screen)", re.I)
 _RENAMES = re.compile(r"(?P<what>\brename .+?) (?:to|as|into) (?P<name>.+)", re.I | re.S)
 
 
@@ -453,6 +467,8 @@ def _step(said: str, finder: bool, app: str, first: bool) -> Step | None:
             names.append(place.name)
             place = place.inside
         if any(_NO_NAME.fullmatch(n) and not _A_SHOOT.fullmatch(n) for n in names if n):
+            return None
+        if step.do in ("show", "select") and any(_ON_SCREEN.fullmatch(n) for n in (*names, step.what.source.name if step.what and step.what.source else "")):
             return None
     return step
 
@@ -510,7 +526,7 @@ def _read_step(said: str, finder: bool, app: str, first: bool) -> Step | None:
     said = said.strip(" ,.!?")
     if finder and _UP.fullmatch(said):
         return Step("up")
-    if m := re.match(rf"(?:{_MAKES}(?: me)?(?: an?| another| the)?(?: new)?|new) {_FOLDER}\b", said, re.I):
+    if m := re.match(rf"(?:{_MAKES}(?: me)?(?: an?| another| the)?(?: new| empty)*|new) {_FOLDER}\b", said, re.I):
         # "... in Documents called Physics", "... called Physics in Documents"
         before, called, name = _cut(said[m.end() :].strip(), rf"\b{_CALLED}\b")
         where = None
@@ -551,6 +567,8 @@ def _read_step(said: str, finder: bool, app: str, first: bool) -> Step | None:
         ):
             return None
         return Step("rename", what=what, name=_name(m["name"]))
+    if step := _copy_step(said, finder, first):
+        return step
     if m := re.fullmatch(rf"(?P<verb>{_MOVES}) (?P<rest>.+)", said, re.I):
         return _move(m["verb"].lower(), m["rest"], finder, first)
     if m := re.fullmatch(
@@ -558,6 +576,45 @@ def _read_step(said: str, finder: bool, app: str, first: bool) -> Step | None:
     ):
         return _show(m["verb"].lower(), m["rest"], finder, bool(m["f"]), first)
     return None
+
+
+_A_COPY = re.compile(
+    rf"(?:{_MAKES}|{_MOVES}|save)(?: me)? (?:an? |another )?(?:copy|copies|duplicate) of (?P<w>.+?)(?P<to> {_INTO} .+)?", re.I
+)
+
+_A_COPY_OF = (  # "make a copy of the notes in Calc 3 in a new folder called Backup" is read like "copy the notes ..."
+    rf"^(?:(?:{_MOVES}|save) (?:an? |another )?(?:copy|copies|duplicate) of (?=.+ {_INTO} )"
+    rf"|{_MAKES} (?:an? |another )?(?:copy|copies|duplicate) of (?=.+ {_INTO} (?:an?|the) new {_FOLDER} ))"
+)
+
+
+def _copy_step(said: str, finder: bool, first: bool) -> Step | None:
+    """ "Copy the essay to my desktop", "duplicate the resume": files on this Mac. Cards are read in `card_request`.
+    Text is copied more often than files, so it has to be clear that a file is meant."""
+    if re.search(rf"{_DISK}|{_A_CARD}|\bpaste\b", said, re.I) or _SHOOT.search(said):
+        return None
+    sure = re.search(rf"\b(?:to|into|in|on|onto) .*\b(?:{_FOLDER}|desktop|downloads)\b", said, re.I) is not None  # nobody copies text to a folder
+    m = re.fullmatch(rf"(?P<verb>{_COPIES}) (?P<rest>.+)", said, re.I)
+    if m is None:
+        return None
+    beside = m["verb"].lower() == "duplicate" and not re.search(r"\b(?:to|into|onto)\b", m["rest"], re.I)
+    step = None if beside else _move("move", m["rest"], finder, first)
+    if beside and (what := _what(m["rest"])) and not _NOT_A_FILE.search(m["rest"]):
+        step = Step("move", what=replace(what, selected=True, before=False) if what.before and first and finder else what)
+    if step is None or step.what is None or step.what.container or _ON_SCREEN.fullmatch(step.what.name):
+        return None
+    what = step.what
+    named = what.kind or what.source or what.before and not first or _FILE_WORD.search(what.name)
+    named = named or any(_PAPER.search(n) for n in re.split(r",| and ", what.name))
+    if not (finder or (named or sure) and not what.selected) or what.every and not (finder or what.source or what.name):
+        return None
+    return replace(step, do="copy")
+
+
+def _later_cut(rest: str, cuts: list[re.Match], cut: re.Match) -> bool:
+    return any(
+        (what := _what(rest[: c.start()])) is not None and what.source and _place(rest[c.end() :], True) for c in cuts if c.start() > cut.start()
+    )
 
 
 def _move(verb: str, rest: str, finder: bool, first: bool) -> Step | None:
@@ -576,6 +633,8 @@ def _move(verb: str, rest: str, finder: bool, first: bool) -> Step | None:
         what, to = What(container=True) if made else _what(said_what), _place(said_to, True)
         if what is None:
             continue
+        if what.every and not (what.name or what.source) and cut not in strong and _later_cut(rest, cuts, cut):
+            continue  # "everything on my desktop in the Old Stuff folder"
         sure = to is not None
         if to is None:
             to = _place(said_to)
@@ -600,6 +659,10 @@ def _move(verb: str, rest: str, finder: bool, first: bool) -> Step | None:
     return None
 
 
+# "The most recent pdf in downloads" is no folder of that name
+_NEWEST = re.compile(rf"(?:the |my )?(?:most recent|newest|latest|last) (?:(?:\d{{1,2}}|{'|'.join(_NUMBERS)}) )?(?!{_FOLDER}\b)(?:{_KINDS_MANY}|{_KIND})\b", re.I)
+
+
 def _show(verb: str, rest: str, finder: bool, said_finder: bool, first: bool) -> Step | None:
     opens = verb.startswith("open")
     rest = re.sub(
@@ -617,13 +680,14 @@ def _show(verb: str, rest: str, finder: bool, said_finder: bool, first: bool) ->
     ):
         return None  # "a picture of a cat"
     place = _place(rest, True)
-    if place is not None and not place.new:
+    if place is not None and not place.new and not _NEWEST.match(rest):
         bare = place.known is not None and place.inside is None and not re.search(rf"\b{_FOLDER}\b", rest, re.I)
         if opens and bare and first and not said_finder:
             return None  # "open Downloads" opens it already
-        return Step("show", to=place)
+        itself = re.fullmatch("it|that|them", rest, re.I) is not None  # not "that folder"
+        return Step("show", to=place, opens=opens and itself and not said_finder, name="it" if itself else "")
     if said_finder or (finder or not first) and re.match(r"go|navigate|take|open", verb) and not (opens and first):
-        if (place := _place(rest)) is not None and not place.new:
+        if (place := _place(rest)) is not None and not place.new and not _NEWEST.match(rest):
             return Step("show", to=place)
     what = _what(rest)
     if (
@@ -829,6 +893,31 @@ def _read_day(words: str) -> tuple[str, str] | None:
 _CALLED_THAT = re.compile(rf"\b{_CALLED} [^,.?!]+?(?=$|[,.?!]| (?:in|on|into|inside|and|then|from|with)\b)", re.I)
 
 
+# "... the videos from the SD card into a folder called A and the photos into a folder called B"
+_AND_THE_OTHERS = re.compile(
+    rf",? and (?:then )?(?:(?:put|copy|move) )?(?P<w>(?:all )?(?:the |my )?(?:{'|'.join(names for _, names in _DISK_KINDS)}|raws?|jpe?gs?)) (?P<to>(?:to|into|in|onto|on) .+)$", re.I
+)
+
+
+def _two_goals(said: str) -> list[Step] | None:
+    """23 December: all of it went into one folder. [] when the two are not clear."""
+    m, disk = _AND_THE_OTHERS.search(said), _DISK_NAME.search(said)
+    if m is None or disk is None or disk.start() > m.start():
+        return None
+    first = said[: m.start()]
+    if not re.search(r"\b(?:to|into|onto|in|inside) (?!(?:the |my |this |that )?" + _DISK + r")", first[disk.end() :], re.I) and not re.search(
+        r"\b(?:to|into|onto)\b", first[: disk.start()], re.I
+    ):
+        return None  # "... from the card and the photos in Downloads"
+    out = []
+    for part in (first, f"copy {m['w']} from the {disk['d']} {m['to']}"):
+        steps = card_request(part)
+        if not steps or len(steps) != 1 or steps[0].do != "copy":
+            return []
+        out += steps
+    return out
+
+
 def card_request(said: str) -> list[Step] | None:
     """Showing an SD card or USB drive, or copying from it. "Move" and "take"
     copy too: what is on the card stays there.
@@ -838,6 +927,8 @@ def card_request(said: str) -> list[Step] | None:
     downloads?"), so this looks for the parts: which disk, which files, of which
     day, a new folder or not, and where to."""
     said = _NOT_WIPE.sub("", said).strip(" ,.!?")
+    if (two := _two_goals(said)) is not None:
+        return two or None
     said = re.sub(
         rf"\bthe [b-z] (?=(?:{_KINDS_MANY}|clips|footage)\b)", "the ", said, flags=re.I
     )  # "the f videos", a slip of the tongue
@@ -846,8 +937,8 @@ def card_request(said: str) -> list[Step] | None:
     if camera:  # "today's Canon photos"
         said = said[: camera.start()] + said[camera.end() :]
     shoot = _SHOOT.search(_CALLED_THAT.sub(" ", said)) is not None
-    if not disks and not shoot or _QUESTION.match(said):
-        return None
+    if not disks and (not shoot or re.search(r"\b(?:pull|bring)(?: \w+)? up\b", said, re.I)) or _QUESTION.match(said):
+        return None  # "pull up yesterday's video" is no copying
     if m := _DISK_SHOWS.fullmatch(said):
         return [Step("show", to=Place(disk=m["d"]))]
     # One clause each, and the ones that only tell where the files are go
@@ -1166,6 +1257,8 @@ _SLANG = re.compile(r"\b(?:yoink|chuck|plop|slap|shove|pop|yeet|sling|scoot|shif
 _UMS = re.compile(r"(?:^|(?<=[\s,]))(?:uh+|um+|yo|like(?=,)|you know(?=,)|okay so|ok so)[\s,]+|,\s*(?:like|you know|uh+|um+)(?=,|$)", re.I)
 
 
+# 23 December: a folder "Trip thanks". In "rename it to Thanks" it is the name.
+_THANKS = re.compile(r"(?<!\bto)(?<!\bas)(?<!\binto)(?<!\bcalled)(?<!\bnamed)[\s,.!]+(?:thanks|thank you|thx)(?: (?:so|very) much| a lot)?[\s.!]*$", re.I)
 # No folder is called that: a sentence was not taken apart.
 _TOO_MUCH = re.compile(
     rf"\b(?:{_CALLED}|(?:a|an|new|the) {_FOLDER}|{_FOLDER} (?:in|inside|within|called))\b|^(?:new|this|all|please) \w|\b(?:to|in|into) new\b|,|\. \w|\bplease\b|\b(?:in|from|to) the$"
@@ -1175,6 +1268,7 @@ _TOO_MUCH = re.compile(
 def plainer(text: str) -> str:
     """Without the "uh" and the reason why, and with "move" for the slang."""
     text = _UMS.sub("", text).strip(" ,") if _UMS.search(text) else text
+    text = _THANKS.sub("", text)
     return _paths_said(_SLANG.sub("move", _WHY.sub("", text)))
 
 
@@ -1209,7 +1303,7 @@ def _run_together(path: str) -> list[str]:
 
 def _paths_said(text: str) -> str:
     """Folders in each other that are said as a path: "Footage/FS7 inside Camping Rest", "Camping Rest, Footage, FS7, put it all in there"."""
-    if "/" in text:
+    if "/" in text and re.search(_A_CARD, text, re.I):  # `_place` reads "to School/Chemistry" itself
         text = _SLASHED.sub(lambda m: f"{m['p']} {_nested([x.strip() for x in m['path'].split('/')])}", text)
     if m := _LISTED.match(text):
         return f"{m['do']} into {_nested([re.sub('^then ', '', x.strip()) for x in m['path'].split(',')])}"
@@ -1218,10 +1312,20 @@ def _paths_said(text: str) -> str:
     return text
 
 
+_IN_THIS_WINDOW = re.compile(r"\b(?:open|pull|bring|go|load|show|launch|get|visit)\b.*\bthis window\b", re.I)
+
+
 def file_request(text: str, app: str | None = None, recent: bool = False) -> list[Step] | None:
     if isinstance(text, str):
         if passes_a_page(text, is_browser, app or "") or to_place(text, app) or floats_a_video(text, is_browser):
             return None  # "move the current site from Helium to Firefox", "open Finder and move it to the right half": no files
+        in_front, a_folder = (app or "").lower(), re.search(rf"\b(?:{_FOLDER}|finder)\b", text, re.I)
+        if (site := site_here(text)) and (in_front != "finder" or not known_name(text)):
+            return None  # 22 December: "open Gemini in this window", and "this window" was Safari's
+        if not site and not a_folder and in_front not in ("", "finder", "qwenfall") and _IN_THIS_WINDOW.search(text):
+            return None
+        if (more := naming.asked(text)) is not None:
+            return _added_names(more, (app or "").lower() == "finder")
         text = "show my downloads" if asks_for_downloads(text) else plainer(text)
     steps = _file_request(text, app, recent)
     if steps is None and isinstance(text, str):
@@ -1244,6 +1348,12 @@ def file_request(text: str, app: str | None = None, recent: bool = False) -> lis
     return steps
 
 
+# "Send a message: move all the PDFs ..." is no moving, and these folders are not Finder's
+_A_MESSAGE = re.compile(
+    rf"send\b[^:]{{0,60}}:|{_MAKES}(?: me)? (?:an? |another |the )?(?:new )?(?:bookmarks?|favou?rites?|e-?mail|g?mail|smart|shared|playlist|chat) {_FOLDER}\b", re.I
+)
+
+
 def _file_request(text: str, app: str | None = None, recent: bool = False) -> list[Step] | None:
     """What to do with which files, when that is all `text` asks for. `app` is
     the one in front; `recent`: the last thing done was a move, so "it" is that."""
@@ -1262,9 +1372,12 @@ def _file_request(text: str, app: str | None = None, recent: bool = False) -> li
         flags=re.I,
     )
     said = re.sub(r"^(?:in|using|on) (?:the )?finder[\s,]+|\b(?:uh|um)[\s,]+", "", said, flags=re.I)
-    said = re.sub(r"^(?:please|now|just|also)[\s,]+", "", said, flags=re.I)
+    said = re.sub(r"^(?:(?:please|now|just|also|actually|wait|sorry|no)[\s,]+)+", "", said, flags=re.I)
+    if _A_MESSAGE.match(said):
+        return None
     said = re.sub(rf"\s+dot\s+({'|'.join(_EXTENSIONS)})\b", r".\1", said, flags=re.I)  # "resume dot pdf"
     said = re.sub(r"\s+instead$", "", said, flags=re.I)
+    said = re.sub(r"\b(there|it|them|folder|desktop|documents|downloads),? (?:too|as well|also)$", r"\1", said, flags=re.I)
     said = re.sub(
         rf"\b({_FOLDER}s?) call (?!it\b|that\b|them\b|this\b)(?=\w)", r"\1 called ", said, flags=re.I
     )  # heard for "called"
@@ -1295,10 +1408,20 @@ def _file_request(text: str, app: str | None = None, recent: bool = False) -> li
     return steps or other
 
 
+def _added_names(more: naming.Added, finder: bool) -> list[Step] | None:
+    """ "Rename these three PDFs to have December 22 at the end"."""
+    what = _what(more.what) if more.what else What(selected=True)
+    if what is None or what.before:
+        what = What(selected=True)
+    if not finder and (what.selected or _NOT_A_FILE.search(more.what) or not (what.kind or what.source or _PAPER.search(more.what))):
+        return None  # "these", with another app in front
+    return [Step("rename", what=what, name=more.words, added=more)]
+
+
 def _on_this_mac(said: str, app: str | None, recent: bool) -> list[Step] | None:
     from . import folders
 
-    said = folders.plain(said)
+    said = folders.plain(re.sub(_A_COPY_OF, "copy ", said, count=1, flags=re.I))
     # "Take the lab report and put it on my desktop"
     said = re.sub(
         r"^(?:take|get|grab) (.+?)(?:\s*[,.]\s*(?:and )?(?:then )?| and (?:then )?)(put|move|place|drop|stick|throw|drag) (?:it|them) (?:(in(?:to|side(?: of)?)? )|(on|to) )?(?=\w)",
@@ -1329,20 +1452,24 @@ def _on_this_mac(said: str, app: str | None, recent: bool) -> list[Step] | None:
     maker = folders.Maker()
     if (
         (chain := folders.chained(said)) is not None
-        and re.match(rf"(?:{_MOVES}|take|get|grab) ", chain[0], re.I)
+        and re.match(rf"(?:{_MOVES}|{_COPIES}|take|get|grab) ", chain[0], re.I)
         and not _elsewhere(said)
         and not re.search(r"\b(?:except|unless|but not|other than|besides|apart from)\b", said, re.I)
     ):
-        words = re.sub(rf"^(?:{_MOVES}|take|get|grab) ", "", chain[0], flags=re.I)
-        step = _step(f"move {words} into a new folder", finder, app or "", not recent)
-        if step is not None and step.do == "move" and step.what.name.lower() != words.lower():
+        words = re.sub(rf"^(?:{_MOVES}|{_COPIES}|take|get|grab) ", "", chain[0], flags=re.I)
+        do = "copy" if re.match(_COPIES, chain[0], re.I) else "move"
+        step = _step(f"{do} {words} into a new folder", finder, app or "", not recent)
+        if step is not None and step.do == do and step.what.name.lower() != words.lower():
             return [replace(step, to=chain[1])]
     if re.search(r"\b(?:except|unless|but not|other than|besides|apart from)\b", said, re.I):
         return None  # leaving that out would move too much
     for part in _SPLIT.split(said):
-        first = not steps and not (recent and re.search(r"\b(?:it|them)\b", part, re.I))
+        points_back = rf"\b(?:it|them)\b|^(?:{_MOVES}|{_COPIES}|{_MAKES}|open)\b.*\b(?:there|that(?: new)? {_FOLDER})$"
+        first = not steps and not (recent and re.search(points_back, part.strip(" ,.!?"), re.I))
         part = _by_name(part, steps)
-        maker.follows = bool(steps)
+        if m := _A_COPY.fullmatch(part.strip(" ,.!?")):  # "make a copy of the notes": no folder is made, and the app Notes is not meant
+            part = f"{'copy' if m['to'] else 'duplicate'} {m['w']}{m['to'] or ''}"
+        maker.follows = bool(steps) or recent
         if re.match(rf"{_MAKES}\b", part, re.I) and _elsewhere(re.sub(r"\b(?:empty|blank) ", "", part, flags=re.I)):
             return None
         try:
@@ -1416,20 +1543,31 @@ _SKIP_DIRS = {
     "Caches",
 }
 _PACKAGE = re.compile(
-    r"\.(?:app|photoslibrary|photolibrary|musiclibrary|tvlibrary|bundle|framework|xcodeproj|playground|pages|numbers|key|rtfd|fcpbundle|imovielibrary|band|logicx|sparsebundle)$",
+    r"\.(?:app|photoslibrary|photolibrary|musiclibrary|tvlibrary|bundle|framework|xcodeproj|playground|pages|numbers|key|rtfd|fcpbundle|imovielibrary|band|logicx|sparsebundle|aplibrary|lrdata|lrlibrary|cocatalog|theater|download|xcworkspace|xcarchive|workflow|dsym|m?pkg|plugin|kext|prefpane|dvdmedia)$",
     re.I,
 )
 
 
+def _key(name: str) -> str:
+    """The same for two names that a Mac's disk takes for one: capitals, and an é written in two ways."""
+    return unicodedata.normalize("NFC", name).lower()
+
+
 def words_of(name: str) -> list[str]:
-    """ "Calc_3 (final)", "calc three final" -> calc 3 final."""
+    """ "Calc_3 (final)", "calc three final" -> calc 3 final. Without accents:
+    "resume" is said for "Résumé", and many names have the accent as a letter of its own."""
+    name = unicodedata.normalize("NFC", re.sub("[\u0300-\u036f]", "", unicodedata.normalize("NFD", name)))
     name = re.sub(r"(?<=[a-z])(?=[A-Z])|(?<=[A-Za-z])(?=\d)|(?<=\d)(?=[A-Za-z])", " ", name)
     return [_NUMBER_WORDS.get(w, w) for w in re.findall(r"[^\W_]+", name.lower())]
 
 
+# Names that differ only in one of these are different things: "Homework 3" and "Homework 4", "Section A" and "Section B".
+_TELLS_APART = re.compile(rf"\d+|[ivx]+|[a-ru-z]|{'|'.join((*_MONTHS, *cards._WEEK))}")
+
+
 def likeness(said: str, name: str, folder: bool) -> int:
     """How well a file's name is what was said: 4 the same, 1 only nearly, 0 no."""
-    if said.lower() == name.lower():
+    if _key(said) == _key(name):
         return 5
     stem = name if folder else os.path.splitext(name)[0]
     want, full, short = words_of(said), words_of(name), words_of(stem)
@@ -1452,9 +1590,18 @@ def likeness(said: str, name: str, folder: bool) -> int:
                     break
     if n > 1 and all(w in full for w in want):
         return 2
+    if any(_TELLS_APART.fullmatch(w) and w not in full for w in want):
+        return 0  # 23 December: "homework 5" moved Homework 4
     return 1 if len(a) > 3 and len(b) > 3 and SequenceMatcher(None, a, b).ratio() >= 0.84 else 0
 
 
+def _ending(path: Path) -> str:
+    """ ".pdf", ".tar.gz"; none in "Dr. Smith notes" and "Report v1.2"."""
+    m = re.search(r"(?:\.tar)?\.(?:[A-Za-z0-9]*[A-Za-z][A-Za-z0-9]*|\d{3})$", path.name)
+    return m[0] if m and m.start() and not _is_folder(path) else ""
+
+
+_UNFINISHED = re.compile(r"\.(?:crdownload|download|part|partial|opdownload)$", re.I)
 # What a Mac or a camera calls every file: no name for a folder.
 _CAMERA_NAME = re.compile(
     r"(?:screen ?shot|screen recording|img|image|dsc|dscf|mvi|photo|untitled|clip)(?:[\W\d_]|at\b)*", re.I
@@ -1477,12 +1624,30 @@ def _count(paths: list[Path]) -> str:
     return " and ".join(kinds)
 
 
+def _ends(moves: list[tuple[Path, Path]]) -> list[Path]:
+    """Where things are in the end: a file that was moved and then renamed is one file."""
+    return list(dict.fromkeys(new for i, (_, new) in enumerate(moves) if all(new != old for old, _ in moves[i + 1 :])))
+
+
+def _outermost(paths: list[Path]) -> list[Path]:
+    """Without what is in a folder that is one of them too, and goes along with it."""
+    every = set(paths)
+    return [p for p in dict.fromkeys(paths) if every.isdisjoint(p.parents)]
+
+
 def _called(folder: Path) -> str:
     """ "Media in To Run Free": there is more than one Media."""
+    if folder.name == "com~apple~CloudDocs":
+        return "iCloud Drive"
     many = folder.name.lower() in ("media", "footage", "clips", "videos", "photos", "audio", "exports", "renders")
     return (
         f"{folder.name} in {folder.parent.name}" if many and folder.parent.name not in _PLACES.values() else folder.name
     )
+
+
+def _in_the_way(path: Path) -> bool:
+    """Something has this name; also a file that is only in iCloud, which is ".essay.pdf.icloud" here."""
+    return os.path.lexists(path) or os.path.lexists(path.with_name(f".{path.name}.icloud"))
 
 
 def _same_file(old: Path, new: Path) -> bool:
@@ -1510,6 +1675,44 @@ def move_one(source: Path, target: Path) -> None:
     if os.path.lexists(target):
         raise FileExistsError(errno.EEXIST, os.strerror(errno.EEXIST), str(target))
     os.rename(source, target)
+
+
+def clone_one(source: Path, target: Path) -> None:
+    """A copy on the same disk, of a file or a whole folder. It never replaces, and is there whole or not at all."""
+    code = errno.ENOTSUP
+    if sys.platform == "darwin":
+        libc = ctypes.CDLL(None, use_errno=True)
+        if libc.clonefile(os.fsencode(source), os.fsencode(target), 0x1) == 0:  # CLONE_NOFOLLOW: a link stays a link
+            return
+        code = ctypes.get_errno()
+    if code not in (errno.ENOTSUP, errno.EXDEV):
+        raise OSError(code, os.strerror(code), str(target))
+    if os.path.lexists(target):
+        raise FileExistsError(errno.EEXIST, os.strerror(errno.EEXIST), str(target))
+    part = target.with_name(f".{os.getpid()}-{time.monotonic_ns()}.qwenfall-part")
+    try:
+        if source.is_dir() and not source.is_symlink():
+            shutil.copytree(source, part, symlinks=True)
+        else:
+            shutil.copy2(source, part, follow_symlinks=False)
+        move_one(part, target)
+    finally:
+        if part.is_dir() and not part.is_symlink():
+            shutil.rmtree(part, ignore_errors=True)
+        else:
+            part.unlink(missing_ok=True)
+
+
+def _date_added(path: Path) -> float:
+    """When it came into its folder, as Finder's "Date Added"; 0 when macOS does not say."""
+    if sys.platform != "darwin":
+        return 0
+    asks = struct.pack("=HHIIIII", 5, 0, 0x10000000, 0, 0, 0, 0)  # ATTR_CMN_ADDEDTIME
+    got = ctypes.create_string_buffer(32)
+    if ctypes.CDLL(None).getattrlist(os.fsencode(path), asks, got, len(got), 1):  # FSOPT_NOFOLLOW
+        return 0
+    size, seconds, parts = struct.unpack_from("=Iqq", got.raw)
+    return seconds + parts / 1e9 if size >= 20 else 0
 
 
 def trash_one(path: Path) -> Path:
@@ -1602,6 +1805,7 @@ class Action:
     step: Step
     moves: list[tuple[Path, Path]] = field(default_factory=list)
     copies: list[tuple[Path, Path]] = field(default_factory=list)
+    clones: list[tuple[Path, Path]] = field(default_factory=list)  # copies on this Mac
     trash: list[Path] = field(default_factory=list)
     create: Path | None = None
     above: list[Path] = field(default_factory=list)  # new folders that `create` goes in, the outer one first
@@ -1624,7 +1828,12 @@ class Done:
     at: float
     moves: list[tuple[Path, Path]]
     created: list[Path]
-    copied: list[Path] = field(default_factory=list)
+    copied: list[Path] = field(default_factory=list)  # from a card or drive
+    cloned: list[Path] = field(default_factory=list)  # on this Mac
+    # What "it", "there" and "them" are in the next request
+    items: list[Path] = field(default_factory=list)
+    folder: Path | None = None
+    that: Path | None = None
 
     @property
     def deleted(self) -> bool:
@@ -1640,14 +1849,16 @@ class Files:
         self.last = last  # the request before, for "put it back"
         self.that: Path | None = None  # "that folder": the one just made or moved
         self.folder: Path | None = None  # what the step before was about: "there", "in it"
-        self.items: list[Path] = [new for _, new in last.moves if not in_trash(new)] if last else []  # "it", "them"
+        self.items: list[Path] = [p for p in last.items if os.path.lexists(p)] if last else []  # "it", "them"
         self.moved: list[tuple[Path, Path]] = []
         self.created: list[Path] = []
         self.copied: list[Path] = []
+        self.cloned: list[Path] = []
         self.progress = lambda done, of: None
         self.target: Path | None = None  # where a copy goes
         self.into = ""  # the same in words
         self.stop = threading.Event()
+        self.finished = False  # one step at least
         self._front: Path | None = None
         self._beside: Path | None = None  # where the files to move are: a folder next to them comes first
         self._moving: set[Path] = set()  # these cannot be where they go
@@ -1767,8 +1978,10 @@ class Files:
                 return cards.choose(cards.disks(), place.disk).path
             except cards.CardError as exc:
                 raise FilesError(str(exc)) from None
-        if place is None or place.there:
-            return (self.that if place and place.it else None) or self.folder or self.front()
+        if place is None:
+            return self.folder or self.front()
+        if place.there:
+            return (self.that if place.it else None) or self.folder or self.before(place.it) or self.front()
         if place.here:
             return self.front()
         if place.known is not None:
@@ -1778,12 +1991,21 @@ class Files:
                 else self.home / place.known
             )
             if not path.is_dir():
-                raise FilesError(f"There is no {path.name} folder here.")
+                raise FilesError(f"There is no {_called(path)} folder here.")
             return path
         inside = self.place(place.inside, moves) if place.inside else None
         if place.new:
             raise FilesError("Say which folder you mean.")
         return self.named(place, inside, moves)
+
+    def before(self, it: bool) -> Path | None:
+        """ "Move the essay into it", after a request that made a folder (23 December: it went to the folder Finder showed)."""
+        if self.last is None or time.monotonic() - self.last.at > UNDO_S:
+            return None
+        folder = self.last.that if it and self.last.that else self.last.folder
+        if folder is not None and not folder.is_dir():
+            raise FilesError(f"{_quoted(folder)} is not there any more.")
+        return folder
 
     def named(self, place: Place, inside: Path | None, moves: bool = True) -> Path:
         found = [p for p in self.search(place.name, True, inside) if p not in self._moving]
@@ -1897,7 +2119,9 @@ class Files:
     def find(self, what: What, finder_in_front: bool, moves: bool = True) -> list[Path]:
         try:
             return self.find_files(what, finder_in_front, moves)
-        except FilesError:
+        except FilesError as exc:
+            if (found := self.find_otherwise(what, exc)) is not None:
+                return found
             if not what.said:
                 raise
             # "Move test video files to Media": a folder with just that name
@@ -1907,19 +2131,40 @@ class Files:
                 raise
             return found
 
+    def find_otherwise(self, what: What, exc: FilesError) -> list[Path] | None:
+        """ "The notes in Calc 3" was read as one name, and "the invoice from March" as a folder March."""
+        if not what.name or what.every or what.newest or what.selected:
+            return None
+        if what.source is None and (m := re.fullmatch(r"(.+) (?:in|inside|from) (?:the |my )?(.+)", what.name, re.I)):
+            folders = [p for p in self.search(m[2], True) if likeness(m[2], p.name, True) >= 4]
+            inner = _what(m[1])
+            if len(folders) != 1 or inner is None or not inner.name:
+                return None
+            found = self.search(inner.name, None, folders[0], (what.kind or inner.kind).replace("item", ""))
+            return found if len(found) == 1 else None
+        if isinstance(exc, NoFolder) and what.source is not None and what.source.name and what.source.inside is None:
+            name = f"{what.name} {what.source.name}"
+            found = [p for p in self.search(name, None, None, what.kind) if likeness(name, p.name, _is_folder(p)) >= 3]
+            return found if len(found) == 1 else None
+        return None
+
     def find_files(self, what: What, finder_in_front: bool, moves: bool = True) -> list[Path]:
         if what.before:
             if not self.items:
                 raise FilesError("Say which file you mean.")
             return self.items
         if what.container:
-            if (that := self.that or self.folder) is None:
+            if (that := self.that or self.folder or self.before(True)) is None:
                 raise FilesError("Say which folder you mean.")
             return [that]
         if what.selected:
             found = self.finder(_SELECTION)
             if not found:
                 raise FilesError("Nothing is selected in Finder. Select it first, or say its name.")
+            if what.source:  # 23 December: "remove this from my cart" put what was selected in the Trash
+                inside = self.place(what.source, moves)
+                if any(inside not in p.parents for p in found):
+                    raise FilesError(f"What is selected in Finder is not in {inside.name}.")
             return found
         source = self.place(what.source, moves) if what.source else None
         if source is None and what.every and what.name:
@@ -1939,7 +2184,7 @@ class Files:
             found = [
                 p
                 for p in self.entries(source)
-                if self.of_kind(p, what.kind) and (not what.name or likeness(what.name, p.name, _is_folder(p)) >= 2)
+                if self.of_kind(p, what.kind) and (likeness(what.name, p.name, _is_folder(p)) >= 2 if what.name else not self.stays(p))
             ]
             if what.newest:
                 found = sorted(found, key=self.added, reverse=True)[: what.newest]
@@ -2006,8 +2251,20 @@ class Files:
 
     @staticmethod
     def added(path: Path) -> float:
-        info = path.stat()
-        return max(info.st_mtime, info.st_ctime, getattr(info, "st_birthtime", 0))
+        """When it was made, changed or put in its folder. Not `st_ctime`: opening an old file sets that too."""
+        info = path.lstat()
+        return max(info.st_mtime, getattr(info, "st_birthtime", 0), _date_added(path) or info.st_ctime)
+
+    def library(self, path: Path) -> bool:
+        """What Photos, Music and TV keep everything in, where they look for it."""
+        return path.parent in {self.home / p for p in ("Pictures", "Music", "Movies")} and (
+            re.search(r"\.(?:photoslibrary|photolibrary|musiclibrary|tvlibrary)$", path.name, re.I) is not None
+            or f"{path.parent.name}/{path.name}" in ("Music/Music", "Music/iTunes", "Movies/TV")
+        )
+
+    def stays(self, path: Path) -> bool:
+        """Not meant by "everything", or by "the last download": a download that still runs, and the Photos library."""
+        return _UNFINISHED.search(path.name) is not None or self.library(path)
 
     # --------------------------------------------------------------- steps
 
@@ -2022,6 +2279,15 @@ class Files:
 
     def look_up(self, step: Step, finder_in_front: bool) -> Action:
         """Everything that can go wrong goes wrong here, before anything moves."""
+        try:
+            return self.looked_up(step, finder_in_front)
+        except OSError as exc:  # a card that was pulled out meanwhile
+            name = Path(os.fsdecode(exc.filename)) if exc.filename else None
+            if name is not None and cards.VOLUMES in name.parents:
+                raise FilesError("The card or drive could not be read any more. Nothing was copied.") from None
+            raise FilesError(f"{_quoted(name) if name else 'That'} could not be read: {exc.strerror or exc}.") from None
+
+    def looked_up(self, step: Step, finder_in_front: bool) -> Action:
         if step.other is not None:
             try:
                 return self.look_up(replace(step, other=None), finder_in_front)
@@ -2036,27 +2302,41 @@ class Files:
             if (
                 self.last is None
                 or time.monotonic() - self.last.at > UNDO_S
-                or not (self.last.moves or self.last.created or self.last.copied)
+                or not (self.last.moves or self.last.created or self.last.copied or self.last.cloned)
                 or any(in_trash(old) for old, _ in self.last.moves)
             ):
                 raise FilesError("There is no move to undo.")
             act.undoes = True
             act.moves = [(b, a) for a, b in reversed(self.last.moves)]
-            act.words = (
-                f"Put {_count([b for _, b in self.last.moves])} back" if self.last.moves else "Removed the new folder"
-            )
+            act.words = f"Put {_count(_ends(self.last.moves))} back"
             if self.last.copied:
                 self.look_up_uncopy(act)
+            elif self.last.cloned:
+                self.look_up_unclone(act)
+            elif not self.last.moves:
+                act.words = self.unmade_words()
             if self.last.deleted:  # the Trash cannot be looked into
                 n = len(self.last.moves)
                 act.words = f"Put {_quoted(self.last.moves[0][0]) if n == 1 else f'{n} things'} back"
         elif step.do == "show":
             if step.what is not None:
                 found = self.find(step.what, finder_in_front, moves=False)
-                act.opens = step.opens and not _is_folder(found[0]) and found[0].suffix.lower().lstrip(".") in _OPENS
-                act.show, act.words = found, f"{'Opened' if act.opens else 'Here is'} {_quoted(found[0])}"
+                act.opens = step.opens and len(found) == 1 and not _is_folder(found[0]) and found[0].suffix.lower().lstrip(".") in _OPENS
+                act.show, act.words = found, f"{'Opened' if act.opens else 'Here is' if len(found) == 1 else 'Here are'} {_count(found)}"
             else:
-                folder = self.place(step.to, moves=False)
+                if step.name == "it" and self.folder is None and self.items and self.before(True):  # "open it", after a move
+                    found = [p for p in self.items if os.path.lexists(p)]
+                    act.opens = step.opens and len(found) == 1 and not _is_folder(found[0]) and found[0].suffix.lower().lstrip(".") in _OPENS
+                    act.show, act.words = found, f"{'Opened' if act.opens else 'Here is' if len(found) == 1 else 'Here are'} {_count(found)}"
+                    return act
+                try:
+                    folder = self.place(step.to, moves=False)
+                except NoFolder:  # "show me the lab report in Finder"
+                    where = self.place(step.to.inside, moves=False) if step.to.inside else None
+                    if not step.to.name or not (found := self.search(step.to.name, False, where)):
+                        raise
+                    act.show, act.words = found, f"Here {'is' if len(found) == 1 else 'are'} {_count(found)}"
+                    return act
                 act.show, act.words = (
                     [folder],
                     f"Opened {_called(folder) if folder != self.home else 'your home folder'}",
@@ -2066,7 +2346,7 @@ class Files:
             act.show, act.words = found, f"Selected {_count(found)}"
         elif step.do == "trash":
             self.look_up_trash(step, act, finder_in_front)
-        elif step.do == "copy":
+        elif step.do == "copy" and step.what.source and step.what.source.disk:
             self.look_up_copy(step, act)
         elif step.do == "create":
             step = self.name_in(step)
@@ -2089,12 +2369,15 @@ class Files:
             act.create, act.show, act.words = path, [path], f"Made the folder {_quoted(path)} in {where.name}"
         elif step.do == "rename":
             found = self.find(step.what, finder_in_front)
+            if step.added is not None:
+                self.look_up_added(step.added, act, found)
+                return act
             if len(found) != 1:
                 raise FilesError("Say which one to rename.")
             old = found[0]
             name = " ".join(step.name.replace("/", "-").replace(":", "-").split())[:200]
-            if not _is_folder(old) and old.suffix and not name.lower().endswith(old.suffix.lower()):
-                name += old.suffix
+            if not name.lower().endswith(_ending(old).lower()):
+                name += _ending(old)
             if not name or name.startswith("."):
                 raise FilesError("That is not a name for a file.")
             act.moves = [(old, old.with_name(name))]
@@ -2103,9 +2386,33 @@ class Files:
             self.look_up_move(step, act, finder_in_front)
         for i, (old, new) in enumerate(act.moves):
             # Undoing two steps: these files are back only once their folder is.
-            later = act.undoes and any(target == old or target in old.parents for _, target in act.moves[:i])
-            self.check(old, new, act.undoes, later)
+            back = [target for _, target in act.moves[:i]] if act.undoes else []
+            self.check(old, new, act.undoes, any(target == old or target in old.parents for target in back))
+            if act.undoes and not new.parent.is_dir() and not any(p in new.parents for p in back):
+                raise FilesError(f"{_quoted(new.parent)}, where it was, is not there any more. Nothing was moved.")
+        for old, new in act.clones:
+            self.check(old, new, False)
         return act
+
+    def look_up_added(self, more: naming.Added, act: Action, found: list[Path]) -> None:
+        """The same words at the end, or in front, of every name; the ending ".pdf" stays the last."""
+        if more.count and more.count != len(found):
+            raise FilesError(f"You said {more.count}, but {len(found)} {'is' if len(found) == 1 else 'are'} selected. Nothing was renamed.")
+        for old in sorted(found, key=lambda p: -len(p.parts)):  # what is in a folder, before the folder itself
+            ending = _ending(old)
+            stem = old.name.removesuffix(ending)
+            name = naming.added(stem, more.words, more.end) + ending
+            if name.startswith(".") or len(name.encode()) > 250:
+                raise FilesError("That is not a name for a file.")
+            if name != old.name:
+                act.moves.append((old, old.with_name(name)))
+        if not act.moves:
+            raise FilesError(f"\u201c{more.words}\u201d is in {'the name' if len(found) == 1 else 'every name'} already.")
+        for old, new in act.moves:
+            self.check(old, new, False, False)
+        act.show = [new for _, new in act.moves]
+        first = act.moves[0][1].name.replace(":", "/")
+        act.words = f"Renamed {_quoted(act.moves[0][0])} to \u201c{first}\u201d" if len(act.moves) == 1 else f"Added \u201c{more.words}\u201d to {len(act.moves)} names"
 
     def look_up_tree(self, step: Step, act: Action, where: Path) -> None:
         """Folders in folders. One that is there already is used, not made again."""
@@ -2241,13 +2548,13 @@ class Files:
             if not self.allowed(to):
                 raise FilesError("QwenFall only copies into folders in your home folder.")
         self.target = to
-        there = set() if act.create else {p.name.lower() for p in to.iterdir()} if to.is_dir() else set()
+        there = set() if act.create else {_key(p.name) for p in to.iterdir()} if to.is_dir() else set()
         taken: set[str] = set()
         new, have, pairs = [], 0, []
 
         def busy(name: Path) -> bool:
             deep = len(name.parts) > 1
-            return str(name).lower() in taken or (os.path.lexists(to / name) if deep else name.name.lower() in there)
+            return _key(str(name)) in taken or (os.path.lexists(to / name) if deep else _key(name.name) in there)
 
         # IMG_0001.CR3 and IMG_0001.JPG are one photo: they get the same new name
         shots: dict[tuple, list[cards.Clip]] = {}
@@ -2269,7 +2576,7 @@ class Files:
                     both = [(p, n) for p, n in both[1:] if not busy(n)]
                 else:
                     new.append(clip)
-                taken.update(str(n).lower() for _, n in both)
+                taken.update(_key(str(n)) for _, n in both)
                 pairs += [(p, to / n) for p, n in both]
         if not new:
             raise FilesError(f"{to.name} already has {'it' if have == 1 else f'all {have} of them'}.")
@@ -2315,6 +2622,31 @@ class Files:
             self.check(path, None, False)
         act.words = f"Moved the {'copy' if len(mine) == 1 else f'{len(mine)} copies'} to the Trash"
 
+    def look_up_unclone(self, act: Action) -> None:
+        mine = [p for p in self.last.cloned if os.path.lexists(p)]
+        if not mine:
+            raise FilesError("The copies are not there any more.")
+        for path in mine:
+            self.check(path, None, False)
+        act.trash = mine
+        words = f"Moved {'the copy' if len(mine) == 1 else f'{len(mine)} copies'} to the Trash"
+        act.words = f"{act.words}. {words}" if act.moves else words
+
+    def unmade_words(self) -> str:
+        """What undoing "make a folder" removes: only what is still empty."""
+        made, full = self.last.created, []
+        for path in reversed(made):
+            if path.is_dir() and any(p.name != ".DS_Store" and (p in full or p not in made) for p in path.iterdir()):
+                full.append(path)
+            elif path.is_file() and path.stat().st_size:
+                full.append(path)
+        gone = [p for p in made if p not in full and os.path.lexists(p)]
+        stays = f"{_quoted(full[-1])} is not empty any more, so it stays" if full else ""
+        if not gone:
+            raise FilesError(f"{stays or 'It is not there any more'}.")
+        words = f"Removed the new {'folder' if gone[0].is_dir() else 'file'}{'' if len(gone) == 1 else ' and what was made in it' if gone[0] in gone[-1].parents else 's'}"
+        return f"{words}. {stays}" if stays else words
+
     def copy_selected(self, step: Step, act: Action, found: list[Path]) -> None:
         """ "Move these to Downloads", and they are on a card."""
         files = []
@@ -2331,20 +2663,34 @@ class Files:
 
     def look_up_move(self, step: Step, act: Action, finder_in_front: bool) -> None:
         found = self.find(step.what, finder_in_front)
+        if step.to is None:
+            return self.look_up_beside(act, found)
         if step.to.new or step.to.maybe:
             step = self.name_in(step)
         if all(cards.VOLUMES in p.parents for p in found):
             return self.copy_selected(step, act, found)
+        found = _outermost(found)
         self._beside, self._moving = found[0].parent, set(found)
-        to = self.dest(step.to, act, found[0].parent, self.name_for(step.what, found))
+        name = self.name_for(step.what, found)
+        try:
+            to = self.dest(step.to, act, found[0].parent, name)
+        except NoFolder:
+            if not step.what.every or step.what.name:
+                raise
+            self._moving = set()  # "everything on my desktop in the Old Stuff folder", which is on the desktop itself
+            to = self.dest(step.to, act, found[0].parent, name)
         if to in act.above:
             act.create = to
             act.above.remove(to)
         found = [p for p in found if p != to]  # "everything in Downloads to the PDFs folder in Downloads"
         here = [p for p in found if p.parent == to]
         if not found or len(here) == len(found):
-            raise FilesError(f"{_count(here) if here else 'That'} is already in {to.name}.")
-        taken = [p for p in found if p.parent != to and os.path.lexists(to / p.name)]
+            raise FilesError(f"{_count(here) if here else 'That'} {'are' if len(here) > 1 else 'is'} already in {to.name}.")
+        taken, names = [], set()
+        for p in found:
+            if p.parent != to and (_key(p.name) in names or _in_the_way(to / p.name)):
+                taken.append(p)  # two of the files can have one name as well
+            names.add(_key(p.name))
         act.moves = [(p, to / p.name) for p in found if p.parent != to and (p not in taken or len(found) == 1)]
         if not act.moves:
             raise FilesError(f"{to.name} already has files with those names. Nothing was replaced or moved.")
@@ -2362,11 +2708,26 @@ class Files:
         origin = f" from {sources.pop()}" if len(sources) == 1 else ""
         act.question = f"Move {_count(moving)}{origin} to {into}" if len(moving) > 1 else ""
         act.show = [to / moving[0].name] if len(moving) == 1 and not _is_folder(moving[0]) else [to]
+        if step.do == "copy":
+            act.clones, act.moves = act.moves, []
+            act.words, act.question = act.words.replace("Moved", "Copied", 1), act.question.replace("Move", "Copy", 1)
+            act.words = act.words.replace(" stayed, as ", " not copied, as ")
+
+    def look_up_beside(self, act: Action, found: list[Path]) -> None:
+        """ "Duplicate the resume": "resume copy.pdf" next to it, as Finder does it."""
+        for path in _outermost(found):
+            ending = _ending(path)
+            stem = path.name.removesuffix(ending)
+            names = (path.with_name(f"{stem} copy{f' {i}' if i > 1 else ''}{ending}") for i in range(1, 1000))
+            act.clones.append((path, next(p for p in names if not os.path.lexists(p))))
+        act.show = [new for _, new in act.clones]
+        act.words = f"Made a copy of {_count(found)}"
+        act.question = f"Make a copy of {_count(found)}" if len(found) > 1 else ""
 
     def look_up_trash(self, step: Step, act: Action, finder_in_front: bool) -> None:
         """What is selected goes once. What was only named is shown to the
         user first, unless it is one thing with just that name."""
-        found = list(dict.fromkeys(self.find(step.what, finder_in_front)))
+        found = _outermost(self.find(step.what, finder_in_front))
         if step.what.selected and len(found) > MAX_ITEMS:
             raise FilesError(f"That is {len(found)} files, more than QwenFall deletes at once.")
         for path in found:
@@ -2374,9 +2735,14 @@ class Files:
         act.trash, act.words = found, f"Moved {_count(found)} to the Trash"
         act.question = f"Move {_count(found)} from {found[0].parent.name} to the Trash"
         sure = len(found) == 1 and (
-            step.what.before or likeness(step.what.name, found[0].name, _is_folder(found[0])) >= 4
+            step.what.before and not (self.last and self.last.copied) or likeness(step.what.name, found[0].name, _is_folder(found[0])) >= 4
         )
         act.always_ask = not (step.what.selected or sure)
+        if step.what.before and not self.moved and finder_in_front and not act.always_ask:
+            try:  # "it" is the file of the request before, or the one they have clicked on since
+                act.always_ask = set(self.finder(_SELECTION)).isdisjoint(found)
+            except FilesError:
+                act.always_ask = True
 
     @staticmethod
     def name_for(what: What, found: list[Path]) -> str:
@@ -2400,17 +2766,20 @@ class Files:
             raise FilesError("QwenFall only moves files in your home folder, and never hidden or system ones.")
         if old in main:
             raise FilesError(f"The {old.name} folder belongs to macOS, so it stays where it is.")
+        if self.library(old) and not back:
+            raise FilesError(f"{_quoted(old)} is where macOS keeps your photos, music or films, so it stays as it is.")
         if new is not None and (old == new.parent or old in new.parents):
             raise FilesError(f"{_quoted(old)} cannot go into itself.")
         if not back and not later and not os.path.lexists(old):
             raise FilesError(f"{_quoted(old)} is not there any more.")
         if new is None:
             return
-        if os.path.lexists(new) and not _same_file(old, new):
+        if _in_the_way(new) and not _same_file(old, new):
             raise FilesError(f"{new.parent.name} already has {_quoted(new)}. Nothing was replaced or moved.")
 
     def carry_out(self, act: Action) -> None:
         """Moves what was looked up, and remembers it for "put it back"."""
+        self.finished = False
         try:
             for path in [*act.above, *([act.create] if act.create else []), *act.below]:
                 path.mkdir()
@@ -2425,6 +2794,11 @@ class Files:
                     break
                 move_one(old, new)
                 self.moved.append((old, new))
+            for old, new in act.clones:
+                if self.stop.is_set():
+                    break
+                clone_one(old, new)
+                self.cloned.append(new)
             for i, (source, target) in enumerate(act.copies):
                 if self.stop.is_set():
                     break
@@ -2467,13 +2841,17 @@ class Files:
                 errno.ENOSPC: "the disk is full",
             }
             raise FilesError(self.part(act, why.get(exc.errno, exc.strerror or str(exc)))) from None
-        self.that = None
+        self.that, self.finished = None, True
         if act.moves:
-            self.items = [new for _, new in act.moves]
+            self.items = _ends(act.moves)
             self.folder = self.items[0].parent
             self.that = (
                 self.items[0] if not act.create and len(self.items) == 1 and _is_folder(self.items[0]) else self.folder
             )
+        elif act.clones:
+            self.items = [new for _, new in act.clones]
+            self.folder = self.items[0].parent
+            self.that = self.items[0] if len(self.items) == 1 and _is_folder(self.items[0]) else self.folder
         elif act.copies:
             self.folder, self.items = self.target, list(self.copied)
         elif act.trash:
@@ -2481,7 +2859,7 @@ class Files:
         elif act.create is not None:
             self.folder, self.items = act.create, [act.create]
         elif act.it is not None:
-            self.folder, self.items = act.it, [act.it]
+            self.folder, self.items = act.it, act.show if len(act.show) > 1 else [act.it]
         elif act.show:
             first = act.show[0]
             self.folder, self.items = (first if _is_folder(first) else first.parent), act.show
@@ -2498,6 +2876,9 @@ class Files:
                 path.rmdir()
 
     def part(self, act: Action, why: str) -> str:
+        if act.trash or act.clones:
+            done = sum(old in act.trash for old, _ in self.moved) + sum(new in self.cloned for _, new in act.clones)
+            return f"Stopped: {why}. {done} of {len(act.trash) + len(act.clones)} {'copied' if act.clones else 'moved to the Trash'}."
         done = sum(m in self.moved for m in act.moves)
         return (
             f"Stopped: {why}. {done} of {len(act.moves)} moved; say \u201cput them back\u201d to undo."
@@ -2506,8 +2887,13 @@ class Files:
         )
 
     def done(self) -> Done | None:
-        return (
-            Done(time.monotonic(), list(self.moved), list(self.created), list(self.copied))
-            if self.moved or self.created or self.copied
-            else None
+        if not (self.moved or self.created or self.copied or self.cloned):
+            return None
+        items, folder, that = self.items, self.folder, self.that
+        if not self.finished:  # it stopped in the middle of its first step
+            items = _ends(self.moved) or self.copied or self.cloned or self.created[-1:]
+            folder = that = items[0] if _is_folder(items[0]) else items[0].parent
+        items = [p for p in items if not in_trash(p)]
+        return Done(
+            time.monotonic(), list(self.moved), list(self.created), list(self.copied), list(self.cloned), list(items), folder, that
         )

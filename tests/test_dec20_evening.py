@@ -31,6 +31,7 @@ class Page(steps.Steps):
         self._ran, self._ran_changes, self._result, self._page_answer = [], [0], None, ""
         self._screens, self._clicks, self.feedback, self.events = 0, [], [], []
         self._chat_find, self._facts_frame, self._site = "", None, None
+        self._typed, self._lost = [], []
         self._chat_clicked, self._in_chat, self._held_message = False, False, ""
         self.controls = self._controls
         self.page_text = None
@@ -131,12 +132,11 @@ def test_a_held_message_is_sent_once_their_conversation_is_seen_open():
         page._chat_clicked, page._in_chat, page._held_message = False, True, ""
 
     page._check_chat = check
+    written = asyncio.run(page._find_chat(page.frame))
+    assert written.split("\n")[1:] == ['type "An aperture is the opening that lets light into a camera."']
+    page.shown[0]["value"] = "An aperture is the opening that lets light into a camera."
     sent = asyncio.run(page._find_chat(page.frame))
-    assert sent.split("\n")[1:] == [
-        'type "An aperture is the opening that lets light into a camera."',
-        "press return",
-        'done "Message sent to Jordan"',
-    ]
+    assert sent.split("\n") == ["press return", 'done "Message sent to Jordan"']
     assert asyncio.run(page._find_chat(page.frame)) == ""  # once
 
 
@@ -296,7 +296,13 @@ def test_theater_mode_presses_t(said, want):
 
 def test_theater_mode_already_so_presses_nothing():
     assert instant.video_lines("theater", [button("Default view (t)", 0, 0), button("Pause (k)", 0, 0)], True) == []
-    assert instant.video_lines("theater_off", [button("Theater mode (t)", 0, 0), button("Pause (k)", 0, 0)], True) == []
+    window, player = [100, 30, 1200, 900], [button("Theater mode (t)", 0, 0), button("Pause (k)", 0, 0)]
+    beside, wide, narrow = (dict(button("Full screen (f)", x, 700), w=30) for x in (840, 1250, 1225))
+    assert instant.video_lines("theater_off", [*player, beside], True, window=window) == [] == instant.video_lines("theater_off", [*player, narrow], True, window=window)
+    # 23 December: the button says "Theater mode (t)" in theater mode too. The player is as wide as the page then.
+    assert instant.video_lines("theater_off", [*player, wide], True, window=window) == ["press t"] == instant.video_lines("theater", [*player, beside], True, window=window)
+    assert instant.video_lines("theater", [*player, wide], True, window=window) == []
+    assert instant.video_lines("theater_off", player, True) == ["press t"]  # it cannot be told
 
 
 @pytest.mark.parametrize(

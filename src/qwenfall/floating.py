@@ -7,6 +7,10 @@ one is opened through Accessibility, so the pointer stays where it is. A site
 with a menu of its own (YouTube) shows that first, and the browser's at the
 second time. No model and no picture of the screen is needed.
 
+23 December: Zen and Firefox have a key for it instead, and list every button
+of their small window (Close, Send back to tab, Play), so there the menu is
+not needed (`_enter_gecko`, `_leave`).
+
   asked(text)          "play", "on", "back" or "close", and " in helium" after it
   change(want, front)  does it, and says what happened
 
@@ -20,8 +24,9 @@ import subprocess
 import sys
 import time
 
+from .engines import engine
 from .passing import open_browsers, pick
-from .placing import _COURTESY, PlacingError, _get, _wait
+from .placing import _COURTESY, PlacingError, _by_id, _get, _keys, _to_front, _wait
 from .wordings import _verb
 
 TIMEOUT_S = 25
@@ -76,6 +81,13 @@ _WHY = re.compile(r" (?:so (?:that )?(?:i|we|it|my|the)\b|because|cause|cuz|sinc
 _NAMED = re.compile(r"\b(?:a|some|any|another|random) (?:[a-z]+ ){0,2}(?:video|movie|clip|show|film|episode|song|stream)\b(?! (?:window|player|mode|view|in a|overlay))")
 
 
+# The small window itself, moved or made bigger (23 December: opened a second one); and a picture in a frame.
+_ITS_SIZE = re.compile(
+    rf"\b(?:make|move|drag|slide|shift|resize|nudge) (?:the|my|this|that) (?:{_MODE.pattern})(?: (?:window|video|player|box))? (?:\w+ ){{0,2}}(?:small|smaller|tiny|big|bigger|large|larger|wider|to|into|over|up|down|left|right)\b"
+    r"|\bin (?:a|the|my) picture frame\b"
+)
+
+
 def _belongs(word: str) -> bool:
     if word in _KNOWN or word in _CLOSES or word in _LEAVES:
         return True
@@ -92,7 +104,7 @@ def asked(text: str, is_browser=lambda name: False) -> str | None:
     s = " ".join(re.sub(r"[^a-z0-9' ]+", " ", text.lower().replace("’", "'")).split())
     if not any(rx.search(s) for rx in (_MODE, _SMALL, _SMALL_ONE, _TO_PAGE)):
         return None
-    if re.search(r"\bmini ?player\b", s):
+    if re.search(r"\bmini ?player\b", s) or _ITS_SIZE.search(s):
         return None  # YouTube's own
     s = " ".join(_COURTESY.sub(" ", re.sub(r"\b(?:u+m+|u+h+|er+m*)\b", " ", s)).split())
     s = re.sub(r"\b(?:i )?(?:don't|do not) (?:use|want|need|like)\b(?=.* (?:anymore|any more|any longer)$)|\bno more\b|\bdone with\b", "stop", s)
@@ -275,6 +287,51 @@ def _own_windows(pid: int) -> list[int]:
     return [number for owner, number in _small_windows() if owner == pid]
 
 
+def _gecko_small(app) -> list:
+    """The small windows of Zen or Firefox. Told by the button that sends the video back, as the title is translated."""
+    import ApplicationServices as AS
+
+    windows = _get(AS.AXUIElementCreateApplication(app.processIdentifier()), "AXWindows") or []
+    return [w for w in windows if _by_id(w, "unpip") is not None]
+
+
+def _toggle_key(app, window) -> None:
+    """Option-Shift-Command-], the key of Zen and Firefox for picture in picture, for the video on the page in front."""
+    import ApplicationServices as AS
+    import Quartz
+
+    el = AS.AXUIElementCreateApplication(app.processIdentifier())
+    AS.AXUIElementPerformAction(window, "AXRaise")
+    _to_front(app, el)
+    if not _wait(lambda: _get(el, "AXFrontmost"), 1.5):
+        raise PlacingError(f"{app.localizedName()} did not come to the front. Click its window, then say it again.")  # another app would get the key
+    _keys(30, Quartz.kCGEventFlagMaskCommand | Quartz.kCGEventFlagMaskAlternate | Quartz.kCGEventFlagMaskShift)
+
+
+def _enter_gecko(app, window, plays: bool) -> str | None:
+    """As `_enter`, in Zen and Firefox."""
+    import ApplicationServices as AS
+
+    called = app.localizedName()
+    button, running = _button(_page(window))
+    if button is None:
+        return None
+    if _gecko_small(app):
+        return f"The video in {called} is in picture in picture already"
+    if plays and not running:
+        AS.AXUIElementPerformAction(button, "AXPress")
+        _wait(lambda: _button(_page(window))[1], 2.5)
+    _toggle_key(app, window)
+    if not (small := _wait(lambda: _gecko_small(app), 3)):
+        raise PlacingError(f"{called} did not open picture in picture for this video.")
+    if plays:
+        _play_in(small)
+    # The small window takes the keys here; the next request is about the page again.
+    AS.AXUIElementPerformAction(window, "AXRaise")
+    AS.AXUIElementSetAttributeValue(window, "AXMain", True)
+    return f"{'Playing' if plays else 'Put'} the video from {called} in picture in picture"
+
+
 def _standing(app) -> list:
     """The windows of an app with a page in them, the one in use first."""
     import ApplicationServices as AS
@@ -293,22 +350,29 @@ def _enter(app, window, plays: bool) -> str | None:
     """The video of `window` in a small window; None when it has no video that can."""
     import ApplicationServices as AS
 
+    if engine(app.localizedName()) == "gecko":
+        return _enter_gecko(app, window, plays)
     called = app.localizedName()
     videos, page = _videos(window)
     if not videos:
         return None
     button, running = _button(page)
+    ran = running
 
     def start():
+        nonlocal running
         _press(app, button)
-        return bool(_wait(lambda: _button(_page(window))[1], 2.5))
+        running = bool(_wait(lambda: _button(_page(window))[1], 2.5))
+        return running
 
     if plays and button is not None and not running:
-        running = start()  # first, as YouTube keeps a video that has not started off its page
+        start()  # first, as YouTube keeps a video that has not started off its page
     item = next((i for v in videos if (i := _pip_item(v)) is not None), None)
     if item is None and not plays and button is not None and not running and start():
         item = next((i for v in _videos(window)[0] if (i := _pip_item(v)) is not None), None)
     if item is None:
+        if running and not ran:
+            _press(app, _button(_page(window))[0])  # started for this, and to no use
         return None
     if str(_get(item, "AXTitle")).lower().startswith("exit") or _get(item, "AXMenuItemMarkChar"):
         AS.AXUIElementPerformAction(_get(item, "AXParent"), "AXCancel")
@@ -331,12 +395,12 @@ def _play_in(windows):
             return
 
 
-def _leave(what: str, browsers: list) -> str:
-    """Close the small window, or send the video back to its page."""
+def _leave(what: str, browsers: list, named: bool = False) -> str:
+    """Close the small window, or send the video back to its page. `named`: only that of `browsers`."""
     import ApplicationServices as AS
 
     done = "Closed picture in picture" if what == "close" else "Put the video back on its page"
-    for w in _agent_windows():
+    for w in _agent_windows() if not named or any(engine(a.localizedName()) == "webkit" for a in browsers) else []:
         buttons = [e for e in _all(w, 4) if _get(e, "AXRole") == "AXButton"]
         close = next((b for b in buttons if _get(b, "AXSubrole") == "AXCloseButton"), None)
         back = next((b for b in buttons if str(_get(b, "AXDescription")).lower() == "restore"), None)
@@ -345,6 +409,12 @@ def _leave(what: str, browsers: list) -> str:
             return done
     for app in browsers:
         pid = app.processIdentifier()
+        if engine(app.localizedName()) == "gecko":
+            for w in _gecko_small(app):
+                AS.AXUIElementPerformAction(_by_id(w, "close" if what == "close" else "unpip"), "AXPress")
+                if _wait(lambda app=app: not _gecko_small(app), 2):
+                    return done
+            continue
         if not _own_windows(pid):
             continue
         # That window takes no press; the video's own item, which is ticked now, switches it off.
@@ -376,10 +446,10 @@ def main(what: str, name: str = "", front: str = "") -> str:
             raise PlacingError(f"{name.title()} is not open.")
         browsers = [a for a in browsers if a.localizedName() == wanted[0]]
     if what in ("close", "back"):
-        return _leave(what, browsers)
+        return _leave(what, browsers, bool(name))
     for app in browsers:
         for window in _standing(app):
-            _wait(lambda window=window: _videos(window)[0], 1.2)  # not listed yet the first time that a browser is asked
+            _wait(lambda window=window: _button(_page(window))[0] or _videos(window)[0], 1.2)  # not listed yet the first time that a browser is asked
             if said := _enter(app, window, what == "play"):
                 return said
     where = " or ".join(dict.fromkeys(a.localizedName() for a in browsers))

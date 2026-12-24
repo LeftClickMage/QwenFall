@@ -96,7 +96,8 @@ class Age:
         if m is None:
             return False
         if self.how in ("new", "first", "top", "any"):
-            return True  # the first on a page in that order
+            # The first on a page in that order; old enough too, when that was asked (`Brain._next_screen`, far down).
+            return self.how != "first" or int(m[1]) * _unit(m[2]) >= self.days - 0.01
         unit = _unit(m[2])
         low, e = int(m[1]) * unit, 0.01
         if self.how == "min":
@@ -154,7 +155,7 @@ _NEW = re.compile(
     re.I,
 )
 _FIRST = re.compile(
-    r"\b(?:(?:very\s+)?first(?:[\s-]+ever)?|oldest|earliest)\b(?!\s+(?:\d+|two|three|four|five|few|couple|one|result|thing)\b)"
+    r"\b(?:(?:very\s+)?first(?:[\s-]+ever)?|oldest|earliest)\b(?!\s+(?:\d+|two|three|four|five|few|couple|one|result|thing|minutes?|seconds?|hours?|half|part|bit)\b)"
     r"(?=(?:\s+[^\s,.;]+){0,5}\s+(?:videos?|vids?)\b)",
     re.I,
 )
@@ -218,6 +219,7 @@ class Hunt:
     left: list = field(default_factory=list)  # titles whose click opened no video (an ad's page)
     here: bool = False  # "his newest video", with nobody named: of the channel that is open, or of the open video's
     views: Views | None = None  # how many it is to have; the page says so under each title (brain/views.py)
+    by_page: bool = False  # the page's own text gave the titles and ages of the screen before
     seen_views: str = ""  # those of the one that was clicked, as the page writes them
 
     @property
@@ -250,8 +252,18 @@ def _looked_up(task: str) -> re.Match | None:
     return None if m is None or re.match(r"(?:an?|the|any|some|one)\s+(?:\w+\s+)?(?:video|vid|clip|one)\b", m["name"], re.I) else m
 
 
+_UMS = re.compile(r"\b(?:um+|uh+|uhm|er|erm)\b[\s,.]*|[\s,]+(?:please|thanks|thank you|for me)(?=[\s.,!?]*$)", re.I)
+_BROWSER = (
+    r"(?:(?i:google chrome|microsoft edge|zen browser|chrome|safari|firefox|zen|helium|orion|vivaldi|my browser|the browser)|Arc|Brave|Edge|Opera|Dia)"
+)
+_WHERE = re.compile(rf"\s+(?i:on|in|using|with)\s+{_BROWSER}(?=[\s.,!?]*(?:$|\b(?i:and|then)\b))")
+_CHANNEL_CALLED = re.compile(r"\b(?i:(?:the|a)\s+(?:youtube\s+)?channel(?:\s+(?:called|named))?)\s+(?=@?[A-Z])(?!I\b)@?")
+
+
 def hunt_for(task: str) -> Hunt | None:
     """What to look for, when the request is for a video of some age; else None."""
+    # Not part of a name: "from Marques Brownlee please", "of MrBeast on Zen", "of the channel Tom Scott".
+    task = _CHANNEL_CALLED.sub("", _WHERE.sub("", _UMS.sub("", _UMS.sub("", " ".join(task.split())))))
     if not _looked_up(task) and (plain := their_video(task)):
         hunt = _hunt_for(plain)
         if hunt is not None and not hunt.name:
@@ -569,33 +581,39 @@ def topic_search(name: str) -> str:
     return f"https://www.youtube.com/results?search_query={quote_plus(name)}"
 
 
-def same_picture(a: Frame | None, b: Frame | None) -> bool:
-    """The page before may still be there after `open`: its videos are not the ones."""
+def _gray(f: Frame, size: tuple[int, int], area=None) -> Image.Image:
+    """The picture, or the part of it in `area`, small and without colour."""
+    with Image.open(BytesIO(f.jpeg)) as im:
+        gray, k = im.convert("L"), im.width / f.width
+    if area is not None:
+        x, y, w, h = area
+        gray = gray.crop((max(0, round(x * k)), max(0, round(y * k)), min(gray.width, round((x + w) * k)), min(gray.height, round((y + h) * k))))
+    return gray.resize(size)
+
+
+def same_picture(a: Frame | None, b: Frame | None, area=None) -> bool:
+    """The page before may still be there after `open`: its videos are not the ones.
+    `area`: compared only there. 23 December: in a window of a fifth of the screen, a page that had been scrolled
+    passed for the one before, and a question was answered without its last two choices."""
     if a is None or b is None or (a.width, a.height) != (b.width, b.height):
         return False
     try:
-        small = []
-        for f in (a, b):
-            with Image.open(BytesIO(f.jpeg)) as im:
-                small.append(im.convert("L").resize((64, 40)))
-    except OSError:
+        small = [_gray(f, (64, 40), area) for f in (a, b)]
+    except (OSError, ValueError):
         return False
     return ImageStat.Stat(ImageChops.difference(*small)).mean[0] < 3
 
 
-def same_page(a: Frame | None, b: Frame | None) -> bool:
+def same_page(a: Frame | None, b: Frame | None, area=None) -> bool:
     """The same, for pages of text: white with a few lines, two of them differ
     little on the whole (20 December: an article that had opened passed for
     the results before it). So the points that changed are counted: 3.5% of
     them there, 0.6% for the ring around a link that was pressed."""
-    if not same_picture(a, b):
+    if not same_picture(a, b, area):
         return False
     try:
-        small = []
-        for f in (a, b):
-            with Image.open(BytesIO(f.jpeg)) as im:
-                small.append(im.convert("L").resize((256, 160)))
-    except OSError:
+        small = [_gray(f, (256, 160), area) for f in (a, b)]
+    except (OSError, ValueError):
         return False
     counts = ImageChops.difference(*small).histogram()
     return sum(counts[24:]) < 0.02 * sum(counts)

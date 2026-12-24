@@ -1,0 +1,992 @@
+# Windows, pages and videos: @ the app in front, = what comes of it, ! what must not come of it (test_windows_and_pages_dec23b.py)
+@ Safari
+= place:window left
+move this window to the left
+um can you like move this window to the left half please
+snap the window left
+could you put my window on the left side of the screen
+this window goes on the left half
+tile this window on the left
+hey, shove this window over to the left
+I'd like this window on the left half of the screen
+place the current window at the left
+put this page on the left half
+dock the window to the left side
+push that window left
+make this window take up the left half of the screen
+resize this window to the left half
+split the screen with this window on the left
+stick this window on the left hand side
+move this browser window to the left
+move the window I'm looking at to the left side
+move the browser to the left half
+left half for this window
+get this window to the left half
+move this window two the left
+put this window in the left half of my display
+move this window to the left half so I can see my notes
+send this window left would you
+= place:window right
+move this window to the right half of the screen, thanks
+let's have this window on the right side
+i need this window on the right
+slide this window to the right side real quick
+move this window over to the right
+move this web page to the right side of the screen
+this window, right half
+put the window on right side
+make the window fill the right half of the screen
+shift this window to the right half of my mac
+= place:window top-left
+put this window in the top left corner
+move this window to the upper left
+top left corner for this window please
+move the window to the top left quarter
+this window should be in the upper left hand corner
+= place:window bottom-right
+move this window to the bottom right corner of my screen
+tuck this window in the lower right corner
+put this window bottom right
+shove the window down in the right corner
+make this window the bottom right quarter of the screen
+= place:window top
+move this window to the top half
+put this window on the upper half of the screen
+= place:window bottom
+move this window to the bottom half of the screen
+put my window in the lower half
+= place:window fill
+maximize this window
+maximise the window please
+make this window full screen
+make the window fill the screen
+blow this window up to full size
+make this window as big as it goes
+fill the screen with this window
+make this window take up the whole screen
+expand this window to the entire screen
+full screen this window
+can you make my window full size
+make the window huge
+i want this window to cover the whole display
+stretch this window over the full screen
+= place:tab left
+move this tab to the left half of the screen
+put this tab on the left side of my screen
+move just this tab to the left half
+take this tab and put it on the left half of the screen
+split this tab off to the left half of the screen
+pull this tab out and put it on the left half of the screen
+detach this tab and move it to the left half
+= place:tab right
+this tab to the right half
+put this tab in its own window on the right
+send the current tab to the right half of my screen
+i want this tab on the right half
+move this tab to the right side of the screen please
+= place:window left notes
+put Notes on the left
+move the Notes window to the left
+move Notes over to the left side of the screen
+put my notes app on the left half
+get notes on the left half of the screen
+Notes on the left half please
+notes to the left half
+snap notes to the left
+= place:window right google chrome
+put Google Chrome on the right half
+move the Google Chrome window to the right
+= place:window top-right spotify
+put Spotify in the top right corner
+move the spotify window to the upper right
+= place:window fill visual studio code
+maximize Visual Studio Code
+make Visual Studio Code fill the screen
+= place:window right messages
+move Messages to the right side
+have Messages on the right half
+drag the messages window to the right side of the screen
+= place:open right notes
+open Notes on the right half of the screen
+open notes and put it on the right
+launch Notes and move it to the right half
+pull up notes on the right half of my screen
+@ Zen
+= place:window right zen
+put Zen on the right half
+move the zen window to the right
+move Zen Browser to the right side of the screen
+put the Zen Browser window on the right half
+move zen to the right
+= place:tab right
+move this tab to the right half of my screen
+= place:tab left zen
+move this Zen tab to the left half of the screen
+@ Notes
+= place:window right
+move this window to the right
+put this app on the right half of the screen
+! place,close,quit,pass,float
+move the title to the left
+put this note at the top
+make the text on the left bold
+move this window to my other screen
+move this window to the second monitor
+move this window to the next desktop
+make this window smaller
+make this window a bit wider
+align the text right
+move the cursor to the left
+put the picture in the top right corner
+switch to the window on the left
+go to the right window
+which window is on the left
+what's in the top left corner
+put notes on my calendar for tomorrow
+is this window on the left half
+why is the window on the right
+undo
+swap the two windows
+put these two windows side by side
+move all windows to the left
+don't move the window to the left
+write "move this window to the left"
+type move this window to the left
+turn left at the light
+write that the window is on the right side
+click the button in the top right corner
+click the window on the left
+close the left panel
+open the menu at the top left
+@ Safari
+! place,close,quit,pass,float
+move this tab to the right
+move this tab to the end
+put this video on the left
+scroll this page to the bottom
+go to the bottom of this page
+go to the top of the page
+move this page to the bottom
+click on the tab on the left
+what does the right side of the screen say
+pin this tab
+duplicate this tab
+move this file to the left folder
+search for how to move a window to the left
+tell me how to maximize a window
+make the video full screen
+full screen
+fill in the form on the left side
+summarize the right half of the page
+answer the question at the top of this page
+move the map to the left
+rotate the image left
+= close:close
+close this window
+close the window please
+could you close this window for me
+um close this window
+go ahead and close this window
+shut this window
+get rid of this window
+I'm done with this window, close it
+I don't need this window anymore, close it
+close the current window
+close this browser window
+close this window right now
+please close the window I'm looking at
+kill this window
+can you shut the window down
+close out this window
+close out of this window
+exit this window
+dismiss this window
+close my window
+let's close this window
+you can close this window now
+would you mind closing this window
+hey close the window
+close that window
+close the front window
+close the window in front
+close this whole window
+this window can go
+make this window go away
+i want this window gone
+close this window, thanks
+close this window because I'm finished
+close up this window
+just close the window already
+close this window so I can focus
+clothes this window
+closed this window
+the window needs to be closed
+= close:close notes
+close the Notes window
+close my notes window
+close the window of Notes
+shut the notes window please
+could you close the Notes window for me
+close Notes' window
+close the window for Notes
+= close:close visual studio code
+close the Visual Studio Code window
+= close:close messages
+close the messages window
+get rid of the Messages window
+= quit:Safari
+quit this window
+quit the window
+quit this window please
+can you quit this window
+command q this window
+! close,quit,place
+close this window in the background
+the window won't close
+this window will not close
+i can't close this window
+i cannot close this window
+why can't I close this window
+don't close the window
+don't quit this window
+do not close this window
+never close this window
+close every window but this one
+close all the windows
+close all my Safari windows
+close both windows
+close the other windows
+close other windows
+close the left window
+close the window behind this one
+close the window on my other screen
+close my last window
+close the previous window
+close the private window
+close the incognito window
+close the pop-up window
+close the popup window
+close the small window
+close the preferences window
+close the settings window
+close the chat window
+close the download window
+close the login window
+close the error window
+close the dialog
+close the find bar
+close the sidebar
+close the panel
+close the menu
+close the ad
+close the banner
+close the video
+close the car window
+close the bathroom window
+close the window it's cold
+close the window it is raining
+close the window it's freezing in here
+the store window is closed
+the application window closes on Friday
+when does the application window close
+the application window closes tomorrow
+is the application window closed
+what happens if I close this window
+will I lose my work if I close this window
+should I close this window
+is it safe to close this window
+did you close the window
+have you closed this window
+remind me to close the window
+write close the window
+type close this window
+tell mom to close the window
+text Jordan close the window
+search for how to close a window
+search window closing
+how to close window
+say close this window
+translate close the window
+click close window
+click the close button
+move the window and close it
+close this window and open a new one
+close this window then open mail
+open a new window and close this one
+open the closed window
+reopen this window
+reopen the window I closed
+save this and close the window
+save and close this window
+save the window
+send this and close the window
+submit and close the window
+end the call window
+end the zoom call
+end the meeting
+end the program guide
+exit full screen
+exit full screen in this window
+exit full screen on this window
+exit the full screen window
+get this window out of full screen
+take this window out of full screen
+take this window down to half the size
+kill the process
+quit bothering me about this window
+quit moving the window
+quit it
+stop it
+i quit
+i quit my job
+drop this in the window
+drop the file in this window
+remove the text from this window
+delete the text in this window
+clear this window
+end of the window
+open the window
+window
+the window
+this window
+closer window
+make the window closer
+close up of the window
+close by window shop
+is the window closed
+close window seat
+close this email window in the calendar
+close the time window
+the time window is closing
+end the time window at five
+the window of opportunity is closing
+close the window to the left of this one
+close the bottom window
+close five windows
+close the top window
+close window number two
+close whichever window is empty
+close the empty window
+close the blank window
+close the window with the pdf
+close the window called homework
+close the homework window
+close the window that says essay
+close this window when the download is done
+close this window after it's saved
+close the window if it's saved
+close this window in an hour
+close this window at noon
+close this window tomorrow
+close this window without saving
+close this window but save first
+close the window and save my changes
+close this window and don't save
+force quit this window
+= pass:zen
+open this in Zen
+open this page in Zen
+put this page in Zen
+open this link in zen please
+can you open this website in Zen
+send this page to Zen
+move this page to Zen
+switch this page over to zen
+take this page to Zen
+let me see this page in zen
+um open this in zen browser
+show this page in Zen
+I want this page in Zen
+open the current page in Zen
+load this site in zen
+pull this page up in Zen
+continue this in Zen
+open what I'm looking at in Zen
+hand this page to zen
+move this tab to Zen
+open this tab in Zen
+open this video in Zen
+open this article in zen instead
+transfer this webpage to zen
+open the same page in Zen
+use Zen for this page
+i'd like to read this in Zen
+= pass:zen from safari
+move this page from Safari to Zen
+open this Safari page in Zen
+take what's open in Safari and open it in Zen
+open my Safari tab in zen
+= pass:google chrome
+open this in Google Chrome
+open this page in google chrome please
+= pass:chrome
+open this in Chrome
+send this over to Chrome
+= pass:helium
+open this link in Helium
+open this page in the Helium browser
+@ Zen
+= pass:safari
+open this in Safari
+open this page in safari
+put this page in Safari
+move this tab to safari
+could you open this website in Safari for me
+view this page in Safari
+bring this page up in Safari
+pass this page to safari
+I want to open this in Safari
+open this up in Safari
+open this in Safari for me please
+could you please move this page over to Safari
+open the page I'm on in Safari
+open this in safari real quick
+open this webpage using Safari
+let's look at this in Safari
+throw this page into Safari
+get this page open in Safari
+show me this page in safari instead
+= pass:safari from zen
+move this page from Zen to Safari
+open this Zen page in Safari
+send the page from Zen to Safari
+take this page from zen and open it in safari
+grab the page in zen and open it in Safari
+! pass,place,quit,close
+don't open this in Safari
+is this page open in Safari
+open Safari
+open a new tab in Safari
+search for cats in Safari
+open youtube in Safari
+open the first link in Safari
+open my homework in Safari
+download this in Safari
+bookmark this in Safari
+how do I open this in Safari
+what does this look like in Safari
+copy this link and send it to Sam
+open this in Notes
+open this in Preview
+open this file in Safari and Zen
+open this in a new tab
+open this in a new window
+open this in a private window
+open this link
+share this page with Anna
+send this page to Anna
+put this in my notes
+switch to Safari
+go to Safari
+close Safari and open this in Notes
+translate this page in Safari
+summarize this page in Safari
+read this page to me
+print this page
+! pass
+open this page in Zen on the left
+put this page in Safari on the left
+open this in Safari and put it on the right half
+open this in Safari on the left half of the screen
+move this page to Safari and close it here
+open this in Safari and scroll down
+open this page in Safari and Helium
+@ Safari
+= float:play
+play this video in picture in picture
+play my video in picture in picture mode
+can you play this in picture in picture
+play the video in pip
+keep playing the video in a small window
+play this in a little floating window
+watch this video in picture in picture
+= float:on
+put this video in picture in picture
+put the video in PiP
+picture in picture
+picture in picture please
+turn on picture in picture
+enter picture-in-picture mode
+make this video float
+pop this video out
+pop out the video
+put this video in a small window
+pip mode
+pip this
+enable pip for this video
+make the video picture in picture
+picture-in-picture this video
+put the YouTube video in picture in picture
+can i get this video in picture in picture
+um picture in picture
+switch to picture in picture
+i want picture in picture
+put this video in picture in picture so I can take notes
+put it in picture in picture
+use picture in picture
+= float:on in zen
+put the Zen video in picture in picture
+put the video in Zen in picture in picture
+= float:close
+close picture in picture
+close the picture in picture
+stop picture in picture
+get rid of the picture in picture
+close the pip window
+close the little video window
+close the small video window
+end picture in picture
+dismiss the pip
+i don't need picture in picture anymore
+close pip
+remove the floating video
+close the floating video
+= float:back
+exit picture in picture
+turn off picture in picture
+put the video back on the page
+put the video back in its tab
+leave picture in picture
+take the video out of picture in picture
+send the video back to its page
+move the video back to the tab
+get out of picture in picture
+bring the video back to the page
+! float
+what is picture in picture
+how does picture in picture work
+don't use picture in picture
+does this site support picture in picture
+insert a picture in the picture frame
+put the picture in the picture folder
+take a picture
+crop the picture in Photoshop
+install a picture in picture extension
+search for picture in picture
+open the picture in Preview
+pip install requests
+run pip install numpy
+type pip
+write about picture in picture
+find a video about cats and play it in picture in picture
+move the picture in picture window to the left
+make the picture in picture bigger
+make the pip smaller
+move the pip to the top right corner
+pause the picture in picture video
+mute the pip
+close the video
+minimize the video
+full screen the video
+pop out the chat
+open the mini player
+put the picture in my document
+play a video in picture in picture
+close this window
+close the small window
+put this picture in a picture frame
+email Pip
+text pip I'm late
+call pip
+put this window on the left and the video in picture in picture
+put the video in picture in picture and move this window to the left
+play this video in picture in picture and open Notes
+put the video in picture in picture and open my notes on the left half
+picture in picture and then open google docs
+= open:https://gemini.google.com
+open Gemini in this window
+open gemini here
+pull up Gemini in this window please
+open Gemini in this browser
+open gemini in a new tab
+go to gemini in this window
+= open:https://www.youtube.com
+open YouTube in this window
+open youtube here
+open YouTube in this browser window
+can you open YouTube in this window for me
+youtube in a new tab please
+bring up youtube in the current window
+open youtube in the window I'm in
+open youtube.com in this window
+= open:https://github.com
+open github.com here
+= open:https://mail.google.com
+open Gmail in this Safari window
+= open:https://docs.google.com/document
+open Google Docs in a new tab
+= open:https://www.wikipedia.org
+open wikipedia in this same window
+= open:https://www.reddit.com
+open reddit right here
+= open:https://www.netflix.com
+open netflix in this window so I can watch something
+= open:https://www.google.com/search?q=cats
+search google for cats in this window
+= open:https://www.youtube.com/results?search_query=piano
+search youtube for piano in this window
+@ Zen
+= open:https://gemini.google.com
+open Gemini in this Zen window
+= open:https://chatgpt.com
+open chatgpt in this window
+= open:https://www.amazon.com
+open amazon in this zen window
+@ Notes
+= open:https://www.youtube.com
+open youtube in this window
+open youtube in this browser
+@ Safari
+! open
+open the file here
+open the link here
+open this link in this tab
+open YouTube in this tab
+open youtube in another window
+open YouTube in a private window
+open youtube and netflix in this window
+don't open youtube here
+is youtube open here
+why is youtube open in this window
+youtube is open in this window
+write youtube here
+type youtube here
+click here
+close youtube in this window
+what is here
+come here
+sign in here
+open the door here
+open the second result here
+open my essay in this window
+open the folder here
+hide youtube here
+open youtube in this window and look for cats
+! close,quit
+toss this in the window
+put away the window cleaner
+kill the lights by the window
+end this chat in the window
+clear the search box in this window
+lose the window seat
+draw the window shade
+shut the window blinds
+bye
+the window disappeared
+where did my window go
+my window is gone
+my window disappeared
+the window vanished bring it back
+get my window back
+bring back the window I closed
+take me out of here
+get me out of this app
+drop down the window menu
+scratch that
+end of story
+make this window go to the left
+make this window go full screen
+take the window down a bit
+move this window away
+close the deal
+close enough
+close call
+close my eyes
+close the book
+close the file
+close the folder
+close the document
+close my essay
+close the browser and the window
+close the door and the window
+quit this tab
+close this tab
+close tab
+close the site
+close the note
+close the note window and delete the note
+close the finder and safari windows
+close Safari and Notes
+close the notes window and the safari window
+is it ok if I close this window
+do I need to close this window
+did this window close
+this window is about to close
+this window closes in five minutes
+this window will close automatically
+the message says close this window
+it says you can close this window
+it says this window can be closed
+it told me to close this window
+what does you may close this window mean
+click the link that says close window
+click on close window
+press close window
+press the close window button
+hit close window on the page
+find the close window button
+read the window closing notice
+answer this question about the window
+summarize this window
+summarise the closed window
+window shopping is over
+the bakery window closes soon
+draw a closed window
+add close the window to my list
+add close the window to my reminders
+make a note to close the window
+make a note that the window is closed
+tell him the window is closed
+email her that the window is closed
+search google for close the window
+play close the window on youtube
+play window by the band
+what time does the window close
+flash the window
+end this window's timer
+drop the window to the bottom
+drop this window into the corner
+discard changes in this window
+discard the changes in the window
+remove the bookmark from this window
+delete the last line in this window
+exit the window tour
+quit the tour in this window
+close the notification in this window
+end the presentation in this window
+stop the video in this window
+eject the disk
+eject the disk in this window
+destroy the enemy window
+erase the board window
+@ Notes
+! close,quit
+close the Safari window that has the pdf
+close the window in Safari with my homework
+quit Safari's private window
+close the window next to this one
+close the window underneath
+close the window above
+close the oldest window
+close the newest window
+close the window I just opened
+close the window I opened first
+close the first window
+close the big window
+close the front door window
+close the other notes window
+close the window of the kitchen
+= close:close safari
+close the Safari window
+shut the safari window
+@ Safari
+! place
+make the picture fill the screen
+make the video fill the window
+put the text box on the left side of the screen
+drag this image to the right half of the window
+move the left window to the right
+put the answer in the bottom right corner
+write my name in the top right corner
+add a page number in the bottom right corner
+maximize my score
+maximize the volume
+maximize the profit in question two
+fill the window with text
+fill the page
+what is the window on the right side called
+turn the page to the right
+move right
+go left
+move to the left
+move the slide to the left
+move the sidebar to the right
+put the sidebar on the left
+put the toolbar at the bottom
+the window is too big
+is this window full screen
+window on the left
+the picture on the left of the window
+look at the window on the left
+read the window on the right
+read the left half of the page
+answer what's on the right half of the screen
+use the calculator on the left
+use Notes on the left side of the screen
+use the calculator in the bottom right corner
+click Mail on the left
+click Notes in the top left corner
+click on Preview in the bottom right corner
+open Messages in the sidebar on the left
+the calendar on the right side is wrong
+find Notes in the top left corner
+show me the preview on the right side
+get the weather in the top right corner
+take the top left photos
+put my photos in the top left corner of the document
+send the preview on the left to Anna
+Finder is on the left
+Notes is in the way on the left
+is Notes on the left
+make this window half as big
+put this window back
+put this window where it was
+put this window on top
+bring this window to the front
+move this window up
+move the window down a little
+move this window a little to the left
+move this window slightly right
+nudge the window left a bit
+move the window left by an inch
+put this window in the middle
+center this window
+put this window in the left third
+make this window take up two thirds on the left
+move this window to the bottom of the pile
+move this window behind Notes on the left
+move this window to the left of Notes
+put Safari to the left of Notes
+put Safari next to Notes
+minimize Notes to the right side of the dock
+@ Zen
+= place:window left
+um move this window like to the left half
+yo put this window on the left side real quick
+would you be so kind as to move this window to the left
+I need you to move this window to the left half of my screen
+i want this window on the left, please
+left side of the screen for this window
+make this window go to the left half
+move this Window To The LEFT.
+have this window take the left half of the screen
+resize the current window so it fills the left half of the screen
+move this window all the way to the left
+the window should go on the left side
+put this website on the left half of my screen
+move this window to the left because I need room
+move this window to the left half so that I can work on something
+@ Finder
+= place:window right
+move this window to the right half
+= place:window right finder
+move the finder window to the right side
+move this Finder window to the right half
+@ Zen
+= close:close zen
+close the Zen window
+close this zen window please
+= quit:Zen
+quit this window
+could you quit this window now
+= close:close
+um, uh, close this window real quick
+close this window so I can see my desktop
+close this window since I'm done with it
+hey can you please close the window that's open
+i'm finished with this window, please close it
+this window isn't needed anymore, close it
+you can get rid of this window
+let's get rid of this window
+close this window immediately
+close the active window
+close the window that I'm in
+close the window on my screen
+close window
+close this window now thanks
+close this browser window
+= float:on
+put this video in picture in picture mode please
+can you put my video in picture in picture
+activate picture in picture
+open picture in picture
+show the video in a floating window
+make the video a small floating window
+picture in picture mode on
+picture in picture for this video
+= float:close
+close the picture in picture window
+kill picture in picture
+close out picture in picture
+stop the picture in picture
+hide the picture in picture
+= float:back
+put the video back into the tab
+return the video to its page
+exit pip
+take it out of picture in picture
+disable picture in picture
+go back from picture in picture
+@ Safari
+! place,pass,close,quit
+window to the left of me is open
+window to the right is broken
+window top left is too small
+window to the left of the door
+the window to the left
+what is this page in Safari
+is this page in Safari?
+this page in Safari is broken
+this page in Safari looks weird
+this link in Safari does not work
+turn the volume up in Zen
+turn off the sound in Zen
+turn on captions in Zen
+turn on dark mode in Zen
+stop the video in Safari
+stop this video in Safari
+pause this video in Zen
+end this in Zen
+cancel this in Zen
+keep this page in Safari
+leave this page open in Safari
+don't open this page in Zen on the left
+go to the top of the page in Zen
+go back to the top in Safari
+scroll to the bottom in Zen
+show me the end in Zen
+read the top in Zen
+open the link on the right in Safari
+click the button in Zen on the left
+write this in Zen on the left
+find this in Zen on the left
+search for this in Zen on the right
+close this page in Zen on the left
+half of the screen is black
+half the screen on the left is black
+why is half the screen on the left empty
+move the text to half the screen
+summarize half the screen on the left
+is this page in Zen on the left
+bookmark this page in Zen on the left
+type this in Zen on the left
+@ Zen
+= place:page left zen
+put this page in Zen on the left
+= place:page right safari
+open this page in Safari on the right half
+can you open this in Safari and put it on the right side of the screen please
+um, put this page in Safari on the right half
+open this website in safari and then move it to the right half
+@ Safari
+= place:page right zen
+open this page in Zen on the right side please
+put this page into Zen on the right half of my screen
+= place:page left google chrome
+open this page in Google Chrome on the left half
+= place:window left zen
+put Zen on the left
+move Zen to the left half
+move the Zen window to the left
+= place:window right zen
+put the window of Zen on the right half
+= place:open left zen
+open Zen on the left half of the screen
+open Zen and move it to the left half
+= place:window left safari
+move this Safari window to the left
+= place:window left
+split the screen with this window on the left
+move this window to the left
+= place:window fill zen
+make Zen full screen

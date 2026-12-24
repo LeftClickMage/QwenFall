@@ -10,6 +10,7 @@ the solver which choice is right, the planner what is on the screen now.
 from __future__ import annotations
 
 import asyncio
+import collections
 import math
 import re
 from contextlib import suppress
@@ -51,6 +52,13 @@ _NOT_SENT = re.compile(
     rf"|\b(?:tell(?:ing)? me|let(?:ting)? me know|show me|ask me|remind me)\s+(?:when|before|if|how|where)\b[^.;!?]{{0,30}}?\b{_SENT_IN}|\b{_SENT_IN}\s+(?:when|once|after|until|unless) i (?:say|tell|check|look|have)\b|\bwait\b[^.;!?]{{0,20}}\bbefore\b[^.;!?]{{0,20}}\b{_SENT_IN}",
     re.I,
 )
+# 23 December: "let me submit", "refrain from submitting", "you shouldn't submit", "submit nothing" were read as a yes.
+_THEIRS = re.compile(
+    rf"\blet me (?:be the one to |do the |handle the |take care of (?:the )?)?(?:\w+ )??{_SENT_IN}|\bi(?:'d| would) (?:rather|like to|prefer to|want to) (?:\w+ )??{_SENT_IN}|\bi(?:'m| am) (?:the one )?(?:who (?:will |is going to )?|to )?{_SENT_IN}"
+    rf"|\b(?:refrain from|resist|(?:should|must|can|could|may|need)(?:n'?t| not)|cannot|aren'?t (?:to|allowed to)|are not (?:to|allowed to)|not allowed to|forbidden to)\b[^.;!?]{{0,20}}?\b{_SENT_IN}"
+    rf"|\b{_SENT_IN}\s+(?:nothing|none|no (?:answers?|questions?)|is (?:my|up to me|for me|mine|on me|off))\b|\b(?:submission|submitting|submit button) is (?:my|up to|mine|off|for me)\b",
+    re.I,
+)
 _FORGET = re.compile(r"\b(?:do not|don'?t|dont|never) (?:forget|stop|skip|quit|be afraid)\b(?:(?!\b(?:do not|don'?t|dont|never|without)\b)[^.;!?]){0,60}", re.I)
 
 
@@ -60,13 +68,14 @@ def _typed(task: str) -> str:
 
 
 def says_no_submit(task: str) -> bool:
-    return _NOT_SENT.search(_FORGET.sub("", _typed(task))) is not None
+    said = _FORGET.sub("", _typed(task))
+    return _NOT_SENT.search(said) is not None or _THEIRS.search(said) is not None
 
 
 def submits_too(task: str) -> bool:
     """Whether the answers are to be sent in. Said both ways, they are not: that can be done later, and not undone."""
     said = _FORGET.sub(lambda m: re.sub(r"\b(?:do not|don'?t|dont|never)\b", "", m[0], flags=re.I), _typed(task))
-    return bool(_SUBMIT.search(said)) and not _NOT_SENT.search(said)
+    return bool(_SUBMIT.search(said)) and not _NOT_SENT.search(said) and not _THEIRS.search(said)
 
 
 _PICKS = re.compile(r"\b(?:click|select|choose|pick|press|tap|mark|enter|put)\b", re.I)
@@ -126,7 +135,7 @@ _RELAY = re.compile(
 )
 
 
-_UMS = re.compile(r"(?:(?<=^)|(?<=[\s,]))(?:u+h+|u+m+|ugh|yo|like(?=,)|you know(?=,)|(?<=,)\s*like)[\s,.]+|,\s*(?:like|you know|u+h+|u+m+)(?=,)", re.I)
+_UMS = re.compile(r"(?:(?<=^)|(?<=[\s,]))(?:u+h+|u+m+|ugh|yo|like(?=,)|you know(?=,)|(?<=,)\s*like)[\s,.]+|,\s*(?:like|you know|u+h+|u+m+)(?=,)|(?<=\band )like (?=(?:submit|click|pick|select|press|hit|do|solve|go|check)\b)", re.I)
 _SLANG = re.compile(
     r"(?P<a>\b(?:please |just |can you |you |and |to |then |go )*)\b(?:knock(?:ing)? (?:out|off)|smash|crush|blast through|power through|breeze through|get through|grind (?:out|through)|run through|take care of|handle|tackle|bang out|nail|ace|help me (?:to )?(?:finish|solve|answer|do|with)|help with) "
     r"(?=(?:all|every|each|this|these|those|the|my|\d|two|three|four|five|six|seven|eight|nine|ten|next|(?:\w+ ){0,4}(?:questions?|problems?|exercises?|homework|quiz|test|exam|worksheet|assignment)\b))",
@@ -140,13 +149,32 @@ _NO_CLICKS = re.compile(
 _TELLS = re.compile(r"\b(?:tell me|give me|say|read (?:me |it |the answer)|let me know|what(?:'s| is)|show me|explain|answer|peep)\b", re.I)
 
 
+# "I'll click it myself", "let me pick it"
+_CLICKS_THEMSELVES = re.compile(r"\b(?:i(?:'ll| will|'m going to| am going to| want to|'d like to)|let me) (?:then )?(?:click|select|pick|choose|press|mark|tap)(?: on)? (?:it|that|them|the answers?|the (?:right )?(?:one|choice)|one)(?: in)?(?: myself| on my own| after(?:wards)?)?(?=\W*(?:$|[,.;!]|and\b|but\b))", re.I)
+
+
+# "Don't select anything until you've answered them all", "don't click anything except the answers"
+_ONLY_UNTIL = re.compile(r"\W*(?:until|till|unless|before|except|but the|other than|besides|wrong|twice)\b", re.I)
+
+
+def _touches_nothing(task: str) -> bool:
+    """ "Don't click anything", "no clicking": not "don't click submit", not "anything else", not "anything until ..."."""
+    return any(
+        (re.match(r"\W*no\b", m[0], re.I) or re.search(r"\b(?:anything|nothing)\b", m[0], re.I))
+        and not _ONLY_UNTIL.match(task[m.end() :])
+        for m in _NO_CLICKS.finditer(task)
+    )
+
+
 def only_tells(task: str) -> bool:
     """ "Tell me the answer, but don't click anything"."""
     task = task.replace("\u2019", "'")
     m = _NO_CLICKS.search(task)
     if m is not None and re.search(r"\b(?:click|press|hit|tap|touch) (?:on )?(?:the )?(?:submit|check)(?: button)?\W*$", m[0], re.I) and not re.search(r"\b(?:anything|nothing)\b", m[0], re.I) or m is not None and re.match(r"\s*(?:on )?(?:the )?(?:submit|check)\b", task[m.end() :], re.I):
         return False  # "answer all the questions, but do not click submit"
-    return m is not None and not submits_too(task) and re.match(r"\s*else\b", task[m.end() :], re.I) is None and re.search(r"anything|nothing|clic?k", m[0], re.I) is not None and _TELLS.search(task) is not None and not _PICKS_ANSWER.search(_NO_CLICKS.sub(" ", task))
+    if m is not None and _ONLY_UNTIL.match(task[m.end() :]):
+        return False
+    return m is not None and not submits_too(task) and re.match(r"\s*(?:(?:anything|nothing|any(?:thing)? of (?:it|them))\s+)?else\b", task[m.end() :], re.I) is None and re.search(r"anything|nothing|clic?k|\b(?:select|pick|press|touch|tap|mark) (?:it|them|that|one|any)\b", m[0], re.I) is not None and (_TELLS.search(task) is not None or re.search(_SOLVES, task, re.I) is not None) and not _PICKS_ANSWER.search(_NO_CLICKS.sub(" ", task))
 
 
 # What a set of questions is called. "Lab" and "final" only where no other word follows ("the final version").
@@ -174,7 +202,7 @@ _SOLVE_ANSWER = re.compile(r"\b(solve|work out|figure out|do) ((?:the|this|that|
 def _meant(task: str) -> str:
     """ "Solve the answer on my left side of my screen" (21 December, 21:40): the question there.
     And "um, like, knock out these" is "solve these"."""
-    task = _UMS.sub(" ", _typed(task))
+    task = _CLICKS_THEMSELVES.sub("don't click anything", _UMS.sub(" ", _typed(task)))
     task = _SLANG.sub(lambda m: f"{m['a'] or ''}solve ", task)
     if _SUBMIT.search(task) or _PICKS_ANSWER.search(task):
         task = _N_MORE.sub(r"\1 \2 more questions", task)  # "do three more and submit each"
@@ -225,6 +253,8 @@ def tells(task: str) -> bool:
     (the owner, 21 December). With "select the answer", "submit" or more than
     one question it is an exam to work through."""
     said = _SENDS.sub(" ", _meant(task))
+    if _touches_nothing(said):
+        said = _NO_CLICKS.sub(" ", said)  # "ask Gemini this question, but don't click anything"
     return bool(
         relay_to(task) and _THIS_ONE.search(said) and not re.search(r"\b(?:essay|email|youtube|video|reddit)\b", said, re.I)
         and not any(rx.search(said) for rx in (_PICKS_IT, _SUBMIT, _ALL, _SOME, _NEXT))
@@ -233,7 +263,7 @@ def tells(task: str) -> bool:
 
 _WHICH_ONE = re.compile(r"\b(?:which|what)(?:'s| is)? (?:one|answer|choice|option|letter|the (?:right|correct) (?:one|answer|choice))\b.{0,40}?\b(?:right|correct|question|problem|exercise|this)\b.{0,30}?\b(?:click|select|pick|choose|tap|mark|press)\s+(?:on\s+)?(?:it|that)\b", re.I)
 _PICKS_ANSWER = re.compile(
-    r"\b(?:select|pick|choose|click|tap|press|mark|bubble)\b(?: on| in)?\b.{0,30}?\b(?:answers?|choices?|options?|letter|ones?|it|them)\b"
+    r"\b(?:select(?:ing)?|pick(?:ing)?|choos(?:e|ing)|click(?:ing)?|tap|press|mark|bubble)\b(?: on| in)?\b.{0,30}?\b(?:answers?|choices?|options?|letter|ones?|it|them)\b"
     # "Put the answer in the box", "type it in": not "type the answer in my notes".
     r"|\b(?:type|enter|put|write|input|fill)\b(?: in| out)?\s+(?:in )?(?:(?:the|my|your|its|all|right|correct|missing|each) ){0,3}(?:answers?|blanks?|box(?:es)?|it|them)\b(?: in(?:to)?(?: (?:the|each|its|that) (?:\w+ )?(?:box(?:es)?|blanks?|field|spaces?))?)?(?=\s*(?:$|[,.;!?]|and\b|but\b|for\b|without\b|to (?:this|the)\b|on (?:this|the) (?:page|screen)\b))",
     re.I,
@@ -300,10 +330,23 @@ _NOT_QUESTIONS = re.compile(
     r"\b(?:essay|emails?|notes?|youtube|videos?|reddit|folders?|files?|open|find|search|look up|go to|schedule|remind|message|text (?:him|her|them|my)|study guide|flash ?cards?|study|make|create|write)\b", re.I)  # fmt: skip
 
 
+# "Can you quit the quiz" (23 December, live): the small model made "solve all questions" of it.
+_DOES_ELSE = re.compile(
+    r"^\W*(?:(?:please|hey|hi|ok|okay|now|just|so|and|then|let'?s|(?:can|could|would|will)\s+(?:you|we|i)|(?:i|we)\s+(?:want|need|'?d\s+like|would\s+like)(?:\s+you)?\s+to|i'?d\s+like(?:\s+you)?\s+to|you\s+can|help\s+me|go\s+ahead\s+and)[\s,]+)*"
+    r"(?:quit|close|shut|leave|exit|end|cancel|abandon|drop|delete|remove|print|save|bookmark|share|send|forward|restart|reload|refresh|reset|scroll|zoom|skip|pause|minimi[sz]e|maximi[sz]e|hide|move|drag|resize|switch|rename|copy|download|upload|quiz\s+me"
+    r"|get\s+(?:me\s+|us\s+)?(?:out|away|rid|back)|(?:go|take\s+me|bring\s+me)\s+(?:back|away|out|to)|when|where|who|why|how\s+(?:long|many|much|hard|often)|(?:i|we)\s+(?:hate|love|like|failed|passed|have|had|took|got|finished|did|am|was))\b", re.I,
+)  # fmt: skip
+_BUT_SOLVES = re.compile(r"\b(?:solv\w*|answer(?:s|ed|ing)?|do(?:ing)?|complet\w*|finish(?:ing)?|work(?:ing)?\s+(?:out|through|on)|knock\w*|figure|pick(?:ing)?|select\w*|choos\w*|fill\w*|get\s+(?:\w+\s+){0,4}done|help|submit\w*|turn\s+\w+\s+in)\b", re.I)
+
+
+def _does_else(task: str) -> bool:
+    return (m := _DOES_ELSE.match(task)) is not None and not _BUT_SOLVES.search(task[m.end() :])
+
+
 def may_be_questions(task: str) -> bool:
     """About questions on the page, in a wording that the rules above do not read."""
-    return (
-        len(task) <= 400 and _ABOUT_QUESTIONS.search(task) is not None and not _NOT_QUESTIONS.search(task)
+    return not _does_else(task) and (
+        len(task) <= 400 and not _not_asked(_typed(task)) and _ABOUT_QUESTIONS.search(task) is not None and not _NOT_QUESTIONS.search(task)
         and exam_request(task) is None and not on_screen(task) and not _WRITTEN_OUT.search(task)
     )  # fmt: skip
 
@@ -325,7 +368,7 @@ def in_known_words(task: str, said: str) -> str:
     chat = CHATS.get(chat, "") if chat != "none" and re.search(rf"\b{re.escape(chat.split()[0][:4])}", task, re.I) else ""
     sends = submit == "yes" and submits_too(task)  # the word for it has to be the user's
     using = f" using {chat}" if chat else ""
-    if what == "tell":
+    if what == "tell" or _touches_nothing(_typed(task)):
         steps = " step by step" if re.search(r"\b(?:explain\w*|steps?|how|why|teach|walk|understand)\b", task, re.I) else ""
         return f"Solve this question on my screen{using}{steps}"
     end = " and submit each one" if sends else ""
@@ -367,17 +410,36 @@ def _whole(task: str) -> bool:
 _NOT_THESE = r"\b(?:essay|email|note|youtube|video|google|reddit|(?:make|create|write|generate) (?:me )?(?:an?|some|\d+|more|practice)|study guide|flash ?cards?|remind me (?:to (?!submit|check|turn|hand)|about|tomorrow|tonight|at|on|in|later)|remind me$|reminder|timer|alarm|calendar|lab (?:report|write-?up|notebook|partner|manual|safety)|test (?:tubes?|drive|results?|email|page)|laundry)\b"
 
 
+# "Don't do the quiz", "stop solving the exam", "did you solve this question?" (23 December: the first ones started it).
+_NOT_ASKED = re.compile(
+    rf"^\W*(?:(?:please|hey|ok(?:ay)?|no|wait|um+|uh+|actually|just)\W+)*(?:(?:do not|don'?t|dont|never|i (?:do not|don'?t|didn'?t) (?:want|need|ask)(?: you)? to)\s+(?:you\s+|ever\s+|start\s+(?:to\s+)?)?(?:solv\w+|do|doing|answer\w*|complete|finish|tak(?:e|ing)|work on|go through|touch)"
+    rf"|(?:stop|quit|cancel|pause|abort)(?: (?:solving|doing|answering|working on|taking|going through|with))?)\s+(?:any |all |every |each )?(?:(?:of )?(?:the|this|that|my|these|those|any|more)\s+)?(?:[\w'-]+\s+){{0,2}}?(?:questions?|problems?|exercises?|{_SET})\b"
+    r"|^\W*(?:did|have|has|why (?:did|have|are|were|do)|when did|how come|didn'?t|haven'?t|weren'?t|were|was) (?:you|we|i|it|that)\b(?!.*\bcan you\b)",
+    re.I,
+)
+
+
+def _not_asked(task: str) -> bool:
+    """ "Don't do the quiz": but "do not answer the problem. Turn it into text and put it into Gemini" goes on to ask for it."""
+    m = _NOT_ASKED.search(task)
+    return m is not None and not relay_to(re.sub(r"^[^.,;!?]*", "", task[m.end() :]))
+
+
 def exam_request(task: str) -> tuple[float, bool] | None:
     """(how many questions, whether to submit them) for a request to work
     through questions on the page; None for anything else, one question
     included, unless a chat is to answer it (`tells`)."""
     task = _meant(task)
+    if _not_asked(task):
+        return None
     if _EXPLAINS.search(task) and not relay_to(task) and not submits_too(task) and not _PICKS_IT.search(task):
         return None  # "walk me through how to solve these five": in words, nothing is clicked
     if only_tells(task) and not relay_to(task):
         return None  # on_screen: the answer in words
     if tells(task):
         return 1, False
+    if relay_to(task) and _touches_nothing(task):
+        return None  # "ask Gemini all the questions, but don't click anything"
     if relay_to(task) and _PICKS_IT.search(_SENDS.sub(" ", task)):
         submits = submits_too(task)
         many = _ALL.search(task) or re.search(
@@ -390,7 +452,7 @@ def exam_request(task: str) -> tuple[float, bool] | None:
         return (math.inf if many or _whole(task) else 1), submits
     if (m := _JUST_PICKS.search(task)) and not _WRITTEN_OUT.search(task) and not any(rx.search(task) for rx in (_ALL, _SOME, _NEXT)):
         return (math.inf if m["s"] and m["a"].lower() != "blank" and re.search(r"\bpage|screen|quiz|test|exam|here|all\b", task, re.I) else 1), submits_too(task)
-    if _WHICH_ONE.search(task) and not re.search(_NOT_THESE, task, re.I):
+    if _WHICH_ONE.search(task) and not _NOT_PICK.search(task) and not re.search(_NOT_THESE, task, re.I):
         return 1, submits_too(task)
     if (names := numbered(task)) and re.search(r"\b(?:do|doing|answer|complete|finish)\b", task, re.I) and not re.search(_NOT_THESE, task, re.I) and not _WRITTEN_OUT.search(task) and not re.search(r"\bwhat|how\b", task, re.I):
         return len(names), submits_too(task)
@@ -426,6 +488,7 @@ class Exam:
     stage: str = "read"
     number: int | None = None  # of the question that is open
     shots: list[Frame] = field(default_factory=list)  # the question, when it is longer than the screen
+    pages: list[list[dict]] = field(default_factory=list)  # the controls of each of its screens, for its own words
     letter: str = ""
     text: str = ""  # of the choice
     why: str = ""  # the solution in short
@@ -443,9 +506,17 @@ class Exam:
     asked: str = ""  # the question as typed into it
     waited: float = 0.0  # when it was sent
     asks: int = 0  # times the same question went to the chat again: it gave no answer
+    returns: int = 0  # times Return was pressed again for it: the text still stood in the field
+    address: str = ""  # the page's, when its Next was pressed
+    lost_ask: bool = False  # the last time, the chat never got it
     resend: bool = False  # the next relay types `asked` again, without copying the page
     figure: bool = False  # the question has graphs or pictures: the chat gets screenshots of it
     pictures: int = 0  # of the open question, pasted into the chat
+    parts: list[Frame] = field(default_factory=list)  # the screens of a question in words that goes on below, to copy it
+    stem: list[str] = field(default_factory=list)  # the question's own words, as the app lists them: are they still there?
+    long: bool = False  # the choices went on below the screen, as sheet.py saw
+    sends: int = 0  # times Submit was pressed for it
+    told: set[str] = field(default_factory=set)  # what the page said before Submit
     pasted: tuple[Frame, tuple[int, int], int] | None = (
         None  # the screen before the last paste, the chat's field, the controls around it
     )
@@ -462,7 +533,9 @@ class Exam:
         self.number, self.shots, self.stage, self.letter = number, [], "read", ""
         self.tries = self.scrolled = self.lost = self.asks = self.pictures = self.hunts = self.ways = 0
         self.resend, self.figure, self.seen, self.clicked = False, False, None, None
-        self.pasted, self.repasted = None, False
+        self.pasted, self.repasted, self.parts = None, False, []
+        self.returns, self.lost_ask = 0, False
+        self.stem, self.sends, self.told, self.pages = [], 0, set(), []
 
 
 SOLVE_PROMPT = """The screenshot{s} show{v} a question with answer choices (the user is practising). Solve it. Read every number and sign exactly as printed. Work it out step by step and check the result against the choices.
@@ -473,8 +546,9 @@ CHOICE: <the letter of the right choice; if the choices have no letters, count t
 TEXT: <that choice, as it is printed>"""
 
 
-async def solve_choice(provider, shots: list[Frame], seconds: float, tokens: int) -> tuple[str, str, str] | None:
-    """(letter, its text, the solution in short); ("MORE", "", "") when part of it is off the screen; None without an answer."""
+async def solve_choice(provider, shots: list[Frame], seconds: float, tokens: int, text: str = "") -> tuple[str, str, str] | None:
+    """(letter, its text, the solution in short); ("MORE", "", "") when part of it is off the screen; None without an answer.
+    With `text`, the question in the page's own words, no picture is looked at."""
     import asyncio
     import copy
 
@@ -488,11 +562,11 @@ async def solve_choice(provider, shots: list[Frame], seconds: float, tokens: int
     model = copy.copy(provider)
     try:
         async with asyncio.timeout(seconds):
-            if getattr(model, "describes", False):
+            if text or getattr(model, "describes", False):
                 # It reads no pictures: the 4B writes the question out (brain/described.py).
                 from .described import TEXT_SOLVE_PROMPT
 
-                text = await model.text_of(shots)
+                text = text or await model.text_of(shots)
                 if not text:
                     return None
                 prompt, shots = TEXT_SOLVE_PROMPT.format(text=text), []
@@ -568,6 +642,25 @@ def last_choice(texts: list[str], letters: re.Pattern) -> str:
         if m and m[1] == (chr(ord(last) + 1) if last else "A") and not a_sentence(text, m[1]):
             last = m[1]
     return last if last > "A" else ""
+
+
+_SMALL_ROW = (re.compile(r"\W*([a-j])[.):](?: |$)"), re.compile(r"\W*([1-9])[.):](?: |$)"))
+
+
+def small_row(texts: list[str]) -> list[str]:
+    """The choices of a page that calls them a. b. c. or 1. 2. 3.; [] when it names no such row. Numbers are choices only
+    right after a question: they are the questions themselves on a worksheet."""
+    texts = [" ".join(t.split()) for t in texts]
+    for rx, first in zip(_SMALL_ROW, "a1"):
+        row, before = [], ""
+        for text in texts:
+            m = rx.match(text)
+            if m and m[1] == chr(ord(first) + len(row)) and (row or first == "a" or before.endswith("?")):
+                row.append(text)
+            before = text
+        if len(row) > 2:
+            return row
+    return []
 
 
 def filled(frame: Frame, spot: tuple[int, int]) -> bool | None:
@@ -708,9 +801,11 @@ async def button_there(provider, frame: Frame, spot: tuple[int, int], names: re.
     """Whether a button named so is where the model pointed. 21 December,
     question 5: with Submit still far below, the 4B named it all the same, and
     a spot in the chat's window was clicked for it."""
-    w, h = min(frame.width, 260), min(frame.height, 90)
-    x, y = min(max(0, spot[0] - w // 2), frame.width - w), min(max(0, spot[1] - h // 2), frame.height - h)
-    part = cut(frame, (x, y, w, h))
+    # Its middle is the spot, also at the window's edge, and it is hardly wider than one button. 22 December: 260 px,
+    # moved in from the edge, had Retry in the middle and Next at its side; Next was "not there", and the page was scrolled.
+    w = max(40, min(65, spot[0], frame.width - spot[0]))
+    h = max(20, min(34, spot[1], frame.height - spot[1]))
+    part = cut(frame, (spot[0] - w, spot[1] - h, 2 * w, 2 * h))
     if part is None:
         return True  # not known
     said = await _ask(provider, WORDS_PROMPT, part, 12)
@@ -764,8 +859,11 @@ _FINAL = re.compile(r"\bfinal answer\s*(?:is\s*)?[:\-]?\s*\**\s*\(?([A-J])\b\)?"
 # Gemini's button while it writes ("Stop response"); ChatGPT's and Claude's too.
 CHAT_BUSY = re.compile(r"\W*stop(?: (?:response|responding|generating|answering|streaming))?\W*", re.I)
 # The question shows something to look at: Gemini gets a screenshot of the page with it.
+# 23 December: "one marble is drawn at random" is in words: two screenshots of it went to the chat.
 SHOWS = re.compile(
-    r"\b(?:graphs?|graphed|figures?|pictures?|diagrams?|plots?|plotted|sketch(?:ed)?|drawn|images?|shown|shaded|table|contour maps?|illustrat\w+|depict\w*)\b",
+    r"\b(?:graphs?|graphed|(?<!significant )figures?|pictures?|diagrams?|plots?(?! of land)|plotted|sketch(?:ed)?"
+    r"|drawn(?= (?:below|above|here|to scale|as (?:shown|follows)|on the|in the (?:figure|picture|diagram|plane|graph|margin))|\s*[:.]?\s*$)|(?<=as )drawn"
+    r"|images?(?! (?:of (?:\S+ ){1,5})?under\b)|shown(?! (?:that|to be)\b)|shaded|(?<!at a )(?<!at the )(?<!on a )(?<!round )table(?! tennis)|contour maps?|illustrat\w+|depict\w*)\b",
     re.I,
 )
 # 21 December, 19:46: "Choose the correct contour map (level curves of f): A) B) C) D) E)" went to
@@ -805,13 +903,183 @@ def only_words(text: str) -> str:
     return " ".join(text.split())
 
 
-async def copy_question(provider, frame: Frame, seconds: float = 120.0) -> str:
-    said = " ".join((await _ask(provider, COPY_PROMPT, frame, 500, seconds)).split()).strip("\"'` ")
+# The page after the last question. 23 December: "You finished the exam" was no question, so "back" was pressed, twice.
+FINISHED = re.compile(
+    r"\byou(?:'ve| have)? (?:now )?(?:finished|completed|reached the end)\b|\b(?:exam|quiz|test|assignment|practice|set) (?:is )?(?:now )?(?:complete[d]?|finished|over|submitted)\b"
+    r"|\byour (?:final )?(?:score|grade|result)s?\b|\byou (?:scored|got \d+)\b|\bend of (?:the |this )?(?:exam|quiz|test|questions|practice)\b|\bno more questions\b|\ball questions (?:answered|done|completed)\b"
+    r"|^\W*(?:(?:you(?:'re| are) )?all (?:done|finished)|that(?:'s| is) (?:all|it|the end)|congratulations|(?:quiz |exam |test |practice )?(?:results|summary)|thank you for (?:taking|completing)|review (?:your )?answers|nice work|great (?:work|job))\b",
+    re.I,
+)
+
+
+# What a page says beside a question changes while the question stays: the time left, "Not yet answered".
+STATUS = re.compile(r"\d:\d\d|\b(?:answered|saved|remaining|time left|left to|score|points?|marked|attempts?|progress|completed?|min(?:utes)?|sec(?:onds)?)\b|\d\s*%", re.I)
+# ... and what it says once an answer went in.
+TAKEN = re.compile(r"\b(?:correct|incorrect|wrong|right answer|well done|great job|good job|nice (?:work|job)|not quite|try again|(?:answer|response) (?:was |has been |is )?(?:submitted|recorded|saved|received)|your answer|explanation|solution)\b", re.I)
+
+
+def cut_off(text: str) -> bool:
+    """Words alone, and only the last choice has none: "A) 3 B) 4 C)". The screen ended there; it is no picture."""
+    bare = _wordless(text)
+    return len(bare) == 1 and bare[0][0] > 0 and bare[0][1] == len(text) and not SHOWS.search(text) and "[picture" not in text.lower() and bool(re.search(r"(?<![\w(])A\)\s*[^\s\[]", text[: bare[0][0]]))
+
+
+def one_choice(text: str) -> bool:
+    """"... A) 3": no question has a single choice. The others are below the screen."""
+    return len(re.findall(r"(?<![\w(])[A-J]\)", text)) == 1 and has_choices(text)
+
+
+FURTHER_DOWN = "\nThe screenshots are the same page, further down each time. What two of them show is copied once."
+
+
+async def copy_question(provider, frame: Frame | list[Frame], seconds: float = 120.0) -> str:
+    prompt = COPY_PROMPT + (FURTHER_DOWN if isinstance(frame, list) else "")
+    said = " ".join((await _ask(provider, prompt, frame, 500, seconds)).split()).strip("\"'` ")
     said = re.sub(r"^<\s*((?:question|problem|exercise|q)\s*#?\d{1,3})\s*>\s*", r"\1: ", said, flags=re.I).lstrip(
         "<> "
     )  # the form of the reply has <the question>  # "<Question 1>" from the form of the reply
     said = clean_copy(said)
     return "" if len(said) < 12 or not re.search(r"\bA[).:]", said) or said.lower().startswith("none") else said[:1500]
+
+
+_A_LABEL = re.compile(r"\(?([A-J])[).:]?")
+_NUMBER_HEAD = re.compile(r"\W*(?:question|problem|exercise)\s*#?\s*\d{1,3}(?:\s*(?:of|/)\s*\d+)?\W*", re.I)
+
+
+# In the name of a button a power or a fraction may have lost its form: 2^3 is "23", 1/3 is "1 3", x^2 is "x2".
+_MAY_BE_MATHS = re.compile(r"\d{3}|^(?!10$)\d\d+$|[a-z]\d|\b\w\s+\w\b(?!\w)|\d\s+\d|[\u2061-\u2064]|(?:^|\s)[^\w\s](?:\s|$)", re.I)
+
+
+def _named_choices(placed: list[dict]) -> list[tuple[dict, str]]:
+    """The choices by the names of their buttons ("A 3/8"): Safari lists nothing inside a radio button. [] when one
+    of them is not certain."""
+    found = []
+    for el in sorted((el for el in placed if el.get("role") == "AXRadioButton"), key=lambda e: e["y"]):
+        m = re.fullmatch(r"\(?([A-J])[).:]?\s+(\S.*)", " ".join(str(el.get("title") or el.get("label") or "").split()))
+        if not m or m[1] != chr(ord("A") + len(found)) or _MAY_BE_MATHS.search(m[2]) or found and abs(el["x"] - found[0][0]["x"]) > 14:
+            return []
+        found.append((el, m[2]))
+    return found if len(found) > 1 else []
+
+
+def joined(screens: list[list[dict]]) -> list[dict]:
+    """The controls of one page seen in parts, further down each time, as if all of it had been on the screen; [] when
+    two parts have too little in common to tell how far it was scrolled. 23 December: the 4B took 20 to 45 s to read a
+    question from two or three screenshots, and the right choice was not among what it saw."""
+
+    def key(el):
+        said = " ".join(str(el.get("title") or el.get("label") or el.get("value") or "").split())  # a choice's value is "0"
+        return (el.get("role"), said, el["x"], el["w"]) if said else None
+
+    placed = [[el for el in part if all(isinstance(el.get(k), int) for k in ("x", "y", "w", "h"))] for part in screens]
+    out = [dict(el) for el in placed[0]] if placed else []
+    for later in placed[1:]:
+        known: dict = {}
+        for el in out:
+            if (k := key(el)) is not None:
+                known.setdefault(k, []).append(el)
+        gaps = collections.Counter(at[0]["y"] - el["y"] for el in later if (at := known.get(key(el))) and len(at) == 1)
+        still = gaps.pop(0, 0)
+        if not gaps:
+            if still and all(key(el) in known for el in later):
+                continue  # the page did not move
+            return []
+        near = {gap: sum(n for other, n in gaps.items() if abs(other - gap) <= 2) for gap in gaps}  # Safari rounds: 424 and 423
+        down = max(near, key=lambda gap: (near[gap], gaps[gap]))
+        if near[down] < 2 and len(gaps) > 1 or down < 0:  # one is enough when nothing says otherwise: a long text, then one choice
+            return []
+        for el in later:
+            same = next((o for o in known.get(key(el), ()) if min(abs(o["y"] - el["y"]), abs(o["y"] - el["y"] - down)) <= 3), None)
+            if same is None:
+                out.append({**el, "y": el["y"] + down})
+            elif abs(same["y"] - el["y"] - down) <= 3:
+                same["h"] = max(same["h"], el["h"])  # it was cut off at the bottom
+    return out
+
+
+def plain_question(controls: list[dict], area: tuple[int, int, int, int], texts: list[str] = ()) -> str:
+    """The question in the page's own words, "" unless it is certain that nothing is missing from them.
+
+    23 December: the 4B copied "What is the chance that it is blue?" as "red" from the screenshot, and left out three
+    of four readings; the page had both word for word, and a copy takes it 8 to 13 s. But a page says nothing of a
+    formula that is drawn, and tells a power or a fraction in pieces ("x", "2"). So it has to look like plain writing:
+    a heading with a number, whole sentences below each other without a gap, then A, B, C in a column, each with one
+    text beside it, and no picture between them. Anything else is copied from the screenshot.
+    `texts` is all text of the page: a control's own is cut after 120 characters."""
+
+    def within(el, box) -> bool:
+        x, y = el["x"] + el["w"] // 2, el["y"] + el["h"] // 2
+        return box[0] <= x < box[0] + box[2] and box[1] <= y < box[1] + box[3]
+
+    placed = [el for el in controls if all(isinstance(el.get(k), int) for k in ("x", "y", "w", "h")) and within(el, area)]
+    links = [el for el in placed if el.get("role") == "AXLink"]
+    says = []
+    for el in placed:
+        said = " ".join(str(el.get("value") or el.get("title") or "").split())
+        if el.get("role") != "AXStaticText" or not said or any(within(el, (a["x"], a["y"], a["w"], a["h"])) for a in links):
+            continue
+        if len(said) >= 100:
+            whole = [t for t in (" ".join(t.split()) for t in texts) if t.startswith(said)]
+            if len(whole) != 1 and len({*whole}) != 1:
+                return ""
+            said = whole[0]
+        says.append((el["y"], el["x"], el, said))
+    says.sort(key=lambda t: t[:2])
+    own = " ".join(" ".join(t.split()) for t in texts)
+    if any(_NUMBER_HEAD.fullmatch(t[3]) and t[3] in own for t in says):
+        # What the page does not say is the browser's: Zen's sidebar has each tab's title and site beside the question.
+        # Only what stands wholly beside the page's own words goes: a line among them that the page does not say is a doubt.
+        # From the heading down: above it the text of a window can begin with the name of Zen's workspace.
+        top = min(t[0] for t in says if _NUMBER_HEAD.fullmatch(t[3]) and t[3] in own)
+        page = [el for y, _, el, said in says if y >= top and said in own]
+        left, right = min(el["x"] for el in page), max(el["x"] + el["w"] for el in page)
+        for y, x, el, said in says:  # right at the end of one of its lines it is a part of that: a formula that the page's text leaves out
+            if said not in own and any(abs(y - o["y"]) < 14 and -4 <= max(x - o["x"] - o["w"], o["x"] - x - el["w"]) < 24 for o in page):
+                return ""
+        says = [t for t in says if t[3] in own or left < t[2]["x"] + t[2]["w"] and t[2]["x"] < right]
+    heads = [i for i, (*_, said) in enumerate(says) if _NUMBER_HEAD.fullmatch(said)]
+    if len(heads) != 1:
+        return ""
+    says = says[heads[0] :]
+    head = says.pop(0)[2]
+    labels: list[int] = []
+    for i, (_, _, _, said) in enumerate(says):
+        m = _A_LABEL.fullmatch(said)
+        if m and m[1] == chr(ord("A") + len(labels)):
+            labels.append(i)
+    if not labels and (named := _named_choices([el for el in placed if el["y"] > head["y"]])):
+        first, last = named[0][0], named[-1][0]
+        stem, choices = [t for t in says if t[0] < first["y"]], [said for _, said in named]
+        if any(first["y"] <= t[0] < last["y"] + last["h"] for t in says):
+            return ""  # something beside the choices that is not in their names
+    elif len(labels) < 2:
+        return ""
+    else:
+        stem, choices = says[: labels[0]], []
+        first, last = says[labels[0]][2], says[labels[-1]][2]
+    # (A tab with a question for its title stands in another column than the question.)
+    if not stem or any(abs(says[i][1] - first["x"]) > 14 for i in labels) or max(t[1] for t in stem) - min(t[1] for t in stem) > 14:
+        return ""
+    for i, end in zip(labels, [*labels[1:], len(says)], strict=False):
+        label, middle = says[i][2], says[i][0] + says[i][2]["h"] / 2
+        beside = [t for t in says[i + 1 : end] if t[1] > label["x"]]
+        beside = [t for t in beside if t[0] - 6 <= middle <= t[0] + t[2]["h"] + 6] if i == labels[-1] else beside
+        if len(beside) != 1 or not (beside[0][0] - 6 <= middle <= beside[0][0] + beside[0][2]["h"] + 6):
+            return ""
+        choices.append(beside[0][3])
+    # The name of the exam may stand under the heading, as a link.
+    below = max([head["y"] + head["h"], *(a["y"] + a["h"] for a in links if head["y"] < a["y"] and a["y"] + a["h"] <= stem[0][0])])
+    for y, _, el, said in stem:
+        if y - below > 34 or y < below - 4 or len(said) < 8 or re.search(r"[A-Za-z]\d", said) or not re.match(r"[\"“'(]?[A-Z0-9]", said) or not re.search(r"[.?!:][\"”')]*$", said):
+            return ""  # a gap where a formula or a picture is, two texts in one line, x2 for a power, or half a sentence
+        below = y + el["h"]
+    if first["y"] - below > 44:
+        return ""
+    box = (area[0], head["y"], area[2], last["y"] + last["h"] - head["y"])
+    if any(el.get("role") not in ("AXStaticText", "AXRadioButton", "AXButton", "AXLink", "AXCheckBox", "AXCell", "AXRow") and within(el, box) for el in placed):
+        return ""  # a picture, a field, a table: something that is not said here
+    text = " ".join(said for *_, said in stem) + "".join(f" {chr(65 + i)}) {c}" for i, c in enumerate(choices))
+    return "" if needs_picture(text) or len(text) > 1500 else text
 
 
 _ON_SCREEN = re.compile(
@@ -825,9 +1093,11 @@ def on_screen(task: str) -> bool:
     """ "Solve the question on the left side of my screen": one problem to
     read there and to answer in words, not one that the request itself has."""
     task = _meant(task)
+    if _not_asked(task):
+        return False
     if only_tells(task):
         said = _NO_CLICKS.sub(" ", task)
-        return re.search(r"\b(?:question|problem|exercise|quiz|test|homework|answer)\b", said, re.I) is not None and not relay_to(task) and not _WRITTEN_OUT.search(said)
+        return re.search(r"\b(?:questions?|problems?|exercises?|quiz|test|homework|answers?)\b", said, re.I) is not None and not relay_to(task) and not _WRITTEN_OUT.search(said)
     if _THIS_ONE.search(task) and re.search(r"\b(?:explain\w*|walk me through|help me understand|(?:don'?t|do not) (?:get|understand)|break (?:it |this )?\w* ?down)\b", task, re.I) and not any(rx.search(task) for rx in (_PICKS_IT, _SUBMIT, _ALL, _SOME, _NEXT)):
         return not relay_to(task) and not _WRITTEN_OUT.search(task)  # "I don't get this question", "explain this problem to me"
     return bool(
@@ -947,7 +1217,7 @@ def shown_answer(e: Exam) -> str:
 def clean_copy(said: str) -> str:
     """What is left of the reply's form: "the question> ...", "</the question>",
     "Question 2 Spring 2017 Exam 1> ..." and "... is> A) ..." (21 December)."""
-    said = re.sub(r"<\s*/?\s*the question\s*>", " ", said, flags=re.I)
+    said = re.sub(r"<\s*/?\s*the question\s*>|</\s*question\s*>", " ", said, flags=re.I)
     said = re.sub(r"^\s*the question\s*>\s*", "", said, flags=re.I)
     said = re.sub(r"^((?:question|problem|exercise)\b[^<>:=\-]{0,60}?)\s*>\s*", r"\1: ", said, flags=re.I)
     said = re.sub(

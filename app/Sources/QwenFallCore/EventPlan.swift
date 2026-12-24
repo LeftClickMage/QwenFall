@@ -76,10 +76,35 @@ public struct HeldState: Equatable, Sendable {
 
 public enum EventPlanner {
     public static let scrollPxPerLine = 40
+    static let scrollStep = 10  // lines in one wheel event
     public static let clickArriveMs = 30, clickHoldMs = 40
     public static let typeChunk = 20  // CGEventKeyboardSetUnicodeString takes up to 20 UTF-16 units
 
     public enum PlanError: Error, Equatable { case noMapping }
+
+    /// `text` in pieces of `typeChunk` units at most, none cut beside a space where that can be helped.
+    /// 23 December, Zen: of 60 texts, 8 arrived with their words in another order. A piece that begins or ends with a
+    /// space can set off macOS's "double space makes a full stop", which Zen then puts in a wrong place, and the
+    /// rest of the text is typed there.
+    static func chunks(of text: String) -> [String] {
+        var out: [String] = []
+        var rest = Substring(text)
+        while !rest.isEmpty {
+            var end = rest.startIndex, units = 0
+            while end < rest.endIndex, units == 0 || units + rest[end].utf16.count <= typeChunk {
+                units += rest[end].utf16.count
+                end = rest.index(after: end)
+            }
+            var cut = end
+            while cut < rest.endIndex, cut > rest.startIndex, rest[cut].isWhitespace || rest[rest.index(before: cut)].isWhitespace {
+                cut = rest.index(before: cut)
+            }
+            if cut == rest.startIndex { cut = end }  // spaces only, or a single letter between two
+            out.append(String(rest[..<cut]))
+            rest = rest[cut...]
+        }
+        return out
+    }
 
     /// Translate one command into OS events. Mutates `held` for hold/release.
     public static func plan(_ cmd: Command, mapping: Mapping?, held: inout HeldState) throws -> [OSEvent] {
@@ -128,23 +153,20 @@ public enum EventPlanner {
                 let l = -Int((Double(d) / Double(scrollPxPerLine)).rounded())
                 return l != 0 ? l : (d > 0 ? -1 : 1)
             }
-            return [OSEvent(.mouseMove, x: gx, y: gy, flags: f), OSEvent(.scroll, x: gx, y: gy, flags: f, dx: lines(dx), dy: lines(dy))]
-        case .type(let text):
-            var evs: [OSEvent] = []
-            var chunk = ""
-            var units = 0
-            for ch in text {
-                let u = ch.utf16.count
-                if units + u > typeChunk {
-                    evs.append(OSEvent(.unicode, flags: f, text: chunk))
-                    chunk = ""
-                    units = 0
-                }
-                chunk.append(ch)
-                units += u
-            }
-            if !chunk.isEmpty { evs.append(OSEvent(.unicode, flags: f, text: chunk)) }
+            // In steps, like a wheel. 23 December, Zen: one event moves a page there at most, however many
+            // lines it says, so "scroll to the bottom" and "scroll down 3 pages" stopped after the first.
+            var (restX, restY) = (lines(dx), lines(dy))
+            var evs = [OSEvent(.mouseMove, x: gx, y: gy, flags: f)]
+            repeat {
+                let stepX = max(-scrollStep, min(scrollStep, restX)), stepY = max(-scrollStep, min(scrollStep, restY))
+                if evs.count > 1 { evs.append(OSEvent(.sleep, ms: 4)) }
+                evs.append(OSEvent(.scroll, x: gx, y: gy, flags: f, dx: stepX, dy: stepY))
+                restX -= stepX
+                restY -= stepY
+            } while restX != 0 || restY != 0
             return evs
+        case .type(let text):
+            return chunks(of: text).map { OSEvent(.unicode, flags: f, text: $0) }
         case .press(let keys):
             let mods = keys.filter(Keys.isModifier)
             let mains = keys.filter { !Keys.isModifier($0) }
@@ -155,9 +177,15 @@ public enum EventPlanner {
                 acc |= Keys.flags(for: [m])
                 evs.append(OSEvent(.keyDown, key: m, flags: acc))
             }
+            // 23 December, Safari: 25 quick presses of "down" moved a page by one step (40 px), as each new press ends the
+            // glide of the one before. Held for 0.1 s, every press moves it a whole step. Six seconds at most.
+            let steps = mains.count > 1 && Set(mains).count == 1 && ["up", "down"].contains(mains[0])
+            let holdMs = steps ? min(100, 5000 / mains.count) : 0
             for k in mains {
                 evs.append(OSEvent(.keyDown, key: k, flags: all))
+                if steps { evs.append(OSEvent(.sleep, ms: holdMs)) }
                 evs.append(OSEvent(.keyUp, key: k, flags: all))
+                if steps { evs.append(OSEvent(.sleep, ms: holdMs / 5)) }
             }
             for m in mods.reversed() {
                 acc &= ~Keys.flags(for: [m]) | f

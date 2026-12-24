@@ -234,10 +234,41 @@ _LEAD = re.compile(rf"^(?:(?:{_POLITE})\s+)+")
 _TRAIL = re.compile(rf"(?:\s+(?:{_POLITE}))+$")
 
 
+# "Hold on", "stop the task", "no, stop", said alone. 23 December: said while a question was on screen, they went to
+# the model as a new request. The same for push to talk, typed words and Live.
+_HALT = re.compile(
+    rf"(?:(?:um+|uh+|no|nope|oh|can you|could you|just|{_POLITE})\s+)*"
+    r"(?:(?:stop|cancel|abort)(?:\s+(?:it|that|this|everything|(?:the|this|that|my) (?:task|request)"
+    r"|(?:what you(?:'re| are) )?doing(?: (?:that|this|it))?|working|typing|scrolling|clicking))?"
+    r"|(?:wait|hold on|hang on)(?:\s+(?:a|one) (?:second|sec|minute|moment))?"
+    r"|(?:that's |that is )?enough|forget (?:about )?(?:it|that)|don't do (?:that|this|it)|don't)"
+    r"(?:\s+(?:please|now|right now|stop|wait))*"
+)
+
+
+# 23 December: "Don't do the quiz", said with nothing running, went to the model, which clicked Submit. Said alone it
+# asks for nothing; with "but", "just" or a second part it does.
+_FORBIDS = re.compile(
+    r"\W*(?:(?:please|no|nope|actually|hey|ok|okay|wait|um+|uh+|oh|and|so|just|qwenfall)\W+)*"
+    r"(?:(?:don['\u2019]?t|do not|never)(?:\s+(?:you\s+)?(?:ever|even|actually|try to|start to|go and))?|let['\u2019]?s not|(?:you\s+)?(?:don['\u2019]?t|do not)\s+(?:need|have)\s+to|(?:there['\u2019]?s\s+)?no need to"
+    r"|i\s+(?:don['\u2019]?t|do not)\s+want\s+(?:you\s+)?to)\s+"
+    r"(?:do|solve|answer|start|take|finish|complete|submit|send|hand|turn\s+in|click|press|touch|open|close|quit|delete|remove|move|rename|copy|buy|order|pay|type|write|post|reply|scroll|change|fill|select|pick|choose)\b"
+    r"(?P<rest>[^,;:.!?]*)[\s.!?]*(?:(?:please|thanks|thank you|ok|okay|yet|now)[\s.!?]*)*", re.I,
+)  # fmt: skip
+_BUT_DOES = re.compile(r"\b(?:but|just|only|instead|except|then|until|till|unless|before|after|when|while|if|without|rather|other than|and|so)\b", re.I)
+
+
+def only_forbids(text: str) -> bool:
+    """ "Don't do the quiz", "please don't submit it": something not to do, and nothing to do."""
+    m = _FORBIDS.fullmatch(text.strip())
+    return m is not None and _BUT_DOES.search(m["rest"]) is None
+
+
 def is_stop(text: str) -> bool:
     s = _norm(clean_transcript(text))
+    halts = _HALT.fullmatch(s) is not None and not re.search(r"\bdon't (?:please )?(?:stop|wait)\b", s)  # "don't stop" says go on
     s = _TRAIL.sub("", _LEAD.sub("", s)).strip()
-    if s in _STOP_WORDS:
+    if halts or s in _STOP_WORDS:
         return True
     # "stop, stop" / "arrête arrête"
     parts = s.split()

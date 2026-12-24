@@ -143,6 +143,23 @@ class Browser(steps.Steps):
         raise AssertionError(self.ran)
 
 
+def test_a_page_that_is_still_on_its_way_is_looked_at_again(monkeypatch):
+    class Gliding(Browser):
+        looks = 0
+
+        async def _controls_now(self, _frame):
+            self.looks += 1
+            return ROW if self.ran and self.looks > 4 else []
+
+    async def no_wait(_s):
+        return None
+
+    monkeypatch.setattr(steps.asyncio, "sleep", no_wait)
+    page = Gliding()
+    assert asyncio.run(page.go()) == 'done "On the channel of Rick Astley"'
+    assert [line.split()[0] for line in page.ran] == ["scroll", "click"]  # not scrolled past it
+
+
 def go(monkeypatch, **kw):
     async def no_wait(_s):
         return None

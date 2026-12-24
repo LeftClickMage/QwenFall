@@ -136,7 +136,9 @@ def test_wordings_of_the_second_night_batch():
         "search amazon for x q d card reader": ("open", "https://www.amazon.com/s?k=xqd+card+reader"),
     }.items():
         assert go(said) == want, said
-    assert go("new window", "Finder") is None and go("open an incognito window", "Firefox") is None
+    assert go("new window", "Finder") is None
+    assert go("open an incognito window", "Firefox") == go("open a private window", "Zen") == ("press", ("cmd", "shift", "p"))
+    assert go("open a private window", "Safari") == ("press", ("cmd", "shift", "n"))
     assert route(without_ums("copy all the clips from the f s seven card to Movies"))[0] == "files"
     assert without_ums("type x q d card") == "type x q d card"  # words to write stay
 

@@ -6,6 +6,7 @@ import re
 import sys
 import uuid
 from contextlib import suppress
+from dataclasses import replace
 from io import BytesIO
 
 from PIL import Image
@@ -30,6 +31,7 @@ from ..commands import (
     quote,
 )
 from ..elements import _clean_text
+from ..engines import typed_open
 from ..instant import InstantError, is_browser
 from ..platforms import resolve_platform
 from ..safety.gate import MODIFIER_KEYS, SafetyGate, Verdict, _unside
@@ -350,6 +352,12 @@ class WireSink(Executor):
                 s.last_scroll = (s.clock.now(), cmd.args["dx"], cmd.args["dy"])
             return res
         s.validate_mode(s.mode)
+        if cmd.verb == "open" and s.mode == "drive" and not s.target_app and (tab := self._as_a_tab(cmd)):
+            for line in tab:
+                done = await self.execute(parse_line(line, width=frame.width, height=frame.height), frame)
+                if done.error:
+                    break
+            return replace(done, command=cmd)
         newest = s.ring.newest()
         # A thumbnail that plays, a page that keeps moving a little: the
         # spot never stays the same for the seconds a small model thinks.
@@ -459,6 +467,15 @@ class WireSink(Executor):
             if isinstance(display, str) and display.isprintable() and len(display) <= 256:
                 result.opened_app = display
         return result
+
+
+    def _as_a_tab(self, cmd) -> list[str] | None:
+        """The keys for a page that goes to the browser in front, when that one has to be typed to (Zen)."""
+        front, where = str(self.s.state.get("frontmost_app") or ""), str(cmd.args.get("browser") or "")
+        to = cmd.args["text"]
+        if not where or where.lower() != front.lower() or to.lower().startswith("mailto:"):
+            return None
+        return typed_open(front, to if "://" in to else f"https://{to}")
 
 
 # Client refusals the planner can work around. Nothing was posted for any of
@@ -684,9 +701,14 @@ class SessionBrain(Brain):
                 # planner why and let it try another way on the next turn.
                 self._recoveries += 1
                 self.feedback.append(f"{cmd.raw} did not run ({error.split(':')[0]}): {hint}")
-            elif error == "app_not_in_front" and self._recoveries < MAX_RECOVERIES:
+            elif error in ("app_not_in_front", "outside_the_app") and self._recoveries < MAX_RECOVERIES:
                 # Held back here, before anything was sent; Brain._dispatch said why.
                 self._recoveries += 1
+            elif str(error or "").startswith("system_prompt"):
+                # The app never answers what macOS asks its user (may this app record the screen), nor clicks past it.
+                self.killswitch.trigger("macOS is asking you something, right over that spot. Answer it yourself, then ask me again")
+            elif error == "outside_the_app":
+                self.killswitch.trigger("I did not find that in the app in front")
             else:
                 self.killswitch.trigger("command failed or denied")
         elif cmd.verb == "note":
@@ -813,7 +835,8 @@ class SessionBrain(Brain):
         await self.report_updates()
         return result
 
-    async def raw(self, lines):
+    async def raw(self, lines, browser=""):
+        """`browser`: where an `open` line with a link goes; else the default one."""
         frame = self.ring.newest()
         if not frame or not lines:
             raise ValueError("need a frame and at least one command")
@@ -821,6 +844,8 @@ class SessionBrain(Brain):
         commands = [parse_line(line, width=frame.width, height=frame.height, elements=table) for line in lines]
         if any(not isinstance(c, Command) or "\n" in line or "\r" in line for c, line in zip(commands, lines)):
             raise ValueError("invalid command batch")
+        if browser:
+            commands = [replace(c, args={**c.args, "browser": browser}) if c.verb == "open" else c for c in commands]
         self.task = "Direct commands"
         self._direct = True
         try:

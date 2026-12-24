@@ -47,13 +47,17 @@ async def youtube_video(provider, frame: Frame, system: str) -> str:
     return next((w for w in ("yes", "ad", "no") if re.search(rf"\b{w}\b", said.lower())), "no")
 
 
-def blank_page(frame: Frame) -> bool:
+def blank_page(frame: Frame, area=None) -> bool:
     """A browser window that has not drawn its page: one colour where the page
-    goes. The top fifth (tabs, address bar) and the edges do not count."""
+    goes. The top fifth (tabs, address bar) and the edges do not count.
+    `area`: the window, when it takes up only a part of the screen."""
     try:
         with Image.open(BytesIO(frame.jpeg)) as im:
             im.draft("L", (frame.width // 4, frame.height // 4))
             gray = im.convert("L")
+            if area is not None:
+                k = gray.width / frame.width
+                gray = gray.crop(tuple(round(v * k) for v in (area[0], area[1], area[0] + area[2], area[1] + area[3])))
             w, h = gray.size
             part = gray.crop((w // 6, h // 5, w - w // 6, h - h // 8))
     except Exception:
@@ -64,13 +68,13 @@ def blank_page(frame: Frame) -> bool:
 
 
 async def _ask(
-    provider, prompt: str, frame: Frame | None, max_tokens: int, timeout_s: float = WHO_TIMEOUT_S, lines: bool = False
+    provider, prompt: str, frame: Frame | list[Frame] | None, max_tokens: int, timeout_s: float = WHO_TIMEOUT_S, lines: bool = False
 ) -> str:
     said = ""
     provider = copy.copy(provider)  # its clocks stay its own
     try:
         async with asyncio.timeout(timeout_s):
-            images = [frame] if frame else []
+            images = frame if isinstance(frame, list) else [frame] if frame else []
             async for chunk in provider.stream([Message("user", prompt)], images=images, max_tokens=max_tokens):
                 said += chunk
     except Exception:

@@ -117,4 +117,43 @@ import Testing
         let small = try EventPlanner.plan(.scroll(x: 5, y: 5, dx: 0, dy: -5), mapping: m, held: &held)
         #expect(small[1].dy == 1)
     }
+
+    /// 23 December: a piece with a space at its edge scrambled the text in Zen.
+    @Test func typedPiecesAreNotCutBesideASpace() throws {
+        var held = HeldState()
+        for text in ["Let f(x) = x^2 + 3x. What is f'(2)? A) 4 B) 5 C) 6 D) 7 E) 10 Which choice is correct?", "A lab measures the same rod four times, and writes it down.",
+                     "a", " ", "", String(repeating: " ", count: 45), "word " + String(repeating: "x", count: 50) + " end", "\u{1F600}\u{1F600} \u{1F600}\u{1F600}\u{1F600}\u{1F600}\u{1F600}\u{1F600}\u{1F600}\u{1F600}\u{1F600}\u{1F600} a b"] {
+            let pieces = try EventPlanner.plan(.type(text: text), mapping: nil, held: &held).compactMap(\.text)
+            #expect(pieces.joined() == text)
+            #expect(pieces.allSatisfy { $0.utf16.count <= 20 && !$0.isEmpty })
+            if text.contains("choice") || text.contains("rod") {
+                #expect(pieces.dropLast().allSatisfy { $0.last?.isWhitespace == false } && pieces.dropFirst().allSatisfy { $0.first?.isWhitespace == false })
+            }
+        }
+    }
+
+    /// 23 December: Zen moves one page for one event, whatever it says. The steps add up to the whole way.
+    @Test func aLongScrollIsManySteps() throws {
+        var held = HeldState()
+        let m = Mapping(shotW: 100, shotH: 100, display: DisplayGeometry(id: 1, x: 0, y: 0, widthPt: 100, heightPt: 100, scale: 1))
+        for (dx, dy) in [(0, 60_000), (0, -2_600), (900, 0), (-500, 1_000)] {
+            let steps = try EventPlanner.plan(.scroll(x: 5, y: 5, dx: dx, dy: dy), mapping: m, held: &held).filter { $0.kind == .scroll }
+            #expect(steps.count > 1 && steps.allSatisfy { abs($0.dx) <= 10 && abs($0.dy) <= 10 })
+            #expect(steps.map(\.dy).reduce(0, +) == -Int((Double(dy) / 40).rounded()))
+            #expect(steps.map(\.dx).reduce(0, +) == -Int((Double(dx) / 40).rounded()))
+        }
+    }
+
+    /// 23 December: Safari takes 25 quick presses for one. Up and down are held a moment each; the video keys are not.
+    @Test func arrowsPressedManyTimesAreHeld() throws {
+        var held = HeldState()
+        for (count, hold) in [(25, 100), (200, 25)] {
+            let evs = try EventPlanner.plan(.press(keys: Array(repeating: "down", count: count)), mapping: nil, held: &held)
+            #expect(evs.filter { $0.kind == .keyDown }.count == count && evs.filter { $0.kind == .keyUp }.count == count)
+            #expect(evs.map(\.ms).max() == hold && evs.map(\.ms).reduce(0, +) <= 6000)
+        }
+        for keys in [["down"], ["l", "l", "l"], ["cmd", "down"]] {
+            #expect(try EventPlanner.plan(.press(keys: keys), mapping: nil, held: &held).allSatisfy { $0.kind != .sleep })
+        }
+    }
 }

@@ -46,7 +46,7 @@ from ..commands import (
 )
 from ..decide import base as dq
 from ..decide.base import Decider
-from ..instant import is_browser
+from ..instant import is_browser, player_shows
 from ..open_links import instant_link
 from ..platforms import resolve_platform
 from ..providers.base import Message, Provider
@@ -69,7 +69,7 @@ from ..websites import (
 )
 from . import cards
 from .aim import _usable, aim, aim_by_task, covers, names_it
-from .answers import FOLLOWS_UP, asks_to_act, chat_with, from_knowledge, is_chat, is_question, same_name, wants_answer
+from .answers import FOLLOWS_UP, asks_to_act, chat_with, from_knowledge, is_chat, is_question, is_their_chat, same_name, wants_answer
 from .clean import clean, short_answer, tidy, without_commands
 from .effect import changed, name_of, only_selects, selected_at
 from .eyes import find
@@ -86,7 +86,7 @@ from .look import (
     what_they_want,
     youtube_video,
 )
-from .pages import ends_it, is_channel_videos, page_line, sends_unasked, unasked
+from .pages import ends_it, is_channel_videos, on_a_video, page_line, sends_unasked, unasked
 from .prompt import (
     acts_on_it,
     asks_us,
@@ -103,8 +103,8 @@ from .prompt import (
     words_on_page,
 )
 from .sheet import _spot
-from .steps import ROBOT_CHECK, ROBOT_WORDS, Steps, deletes_comment
-from .stream_guard import LOOP_TAIL, StreamGuard, looping
+from .steps import ROBOT_CHECK, ROBOT_WORDS, Steps, deletes_comment, search_name
+from .stream_guard import LOOP_TAIL, SameLines, StreamGuard, looping
 from .videos import (
     Age,
     Hunt,
@@ -125,8 +125,6 @@ from .videos import (
     page_kind,
     pick_for,
     read_hunt,
-    same_page,
-    same_picture,
     same_title,
     topic_search,
     videos_on,
@@ -134,7 +132,7 @@ from .videos import (
     wants_some_video,
     words_to_search,
 )
-from .views import views_for, with_views
+from .views import views_for, with_ages, with_views
 from .writing import type_lines, write_text, writing_request
 from .zoom import look_closer
 
@@ -369,9 +367,17 @@ AD_WORDS = re.compile(r"\b(?:sponsored|ad|ads|advertisement|promoted|visit site|
 FIRST_VIDEO_AGAIN = 'the thumbnail of the first video below any ad, one that does not say "Sponsored" or "Ad"'
 SCROLL_LEAST = 0.8
 NEARLY_PX = 280  # a video in the last row comes up whole, and stays on the screen
+FAR_SCREENS = 5  # of a channel's videos, before it is asked for the oldest first
 TOPIC_SCREENS = 6  # of a channel's videos, before the channel is searched for the topic
 SEARCH_SCREENS = 3  # of what that search gives, to find the newest
 HOVER_S = 0.35  # how long a card may take to show what it holds under the pointer
+# What is not in a window of the app in front, and is asked for by where it is or what it is.
+_ELSEWHERE = re.compile(
+    r"\b(?:left|right|other|both|behind|next to|beside|corner|desktop|dock|menu ?bar|status bar|top bar|notifications?|banner|pop-?ups?|dialog|alert|"
+    r"prompt|permission|floating|small|picture[- ]in[- ]picture|pip|overlay|windows?|side|here|coordinates?|control cent(?:er|re)|widgets?)\b",
+    re.I,
+)
+REST_S = 1.5  # at most, for a page to stand still after a scroll
 SEEK_SCROLL = 800  # of 1000: "scroll more each time"; what was at the bottom is at the top then
 SEEK_SCREENS = 20  # looked through for one thing; these scrolls do not use up the turns
 
@@ -395,6 +401,7 @@ def without_placeholder(cmd: Command) -> Command:
 
 BROWSERS = {
     "zen": "Zen",
+    "helium": "Helium",
     "zen browser": "Zen",
     "orion": "Orion",
     "orion browser": "Orion",
@@ -412,7 +419,7 @@ BROWSERS = {
     "dia": "Dia",
 }
 _IN_BROWSER = re.compile(
-    r"\b(?:on|in|using|with|via|through|open|opens|pull up|launch)\s+(?:the\s+)?("
+    r"\b(?:on|in|using|with|via|through|use|open|opens|pull up|launch)\s+(?:the\s+)?("
     + "|".join(sorted(BROWSERS, key=len, reverse=True))
     + r")\b",
     re.I,
@@ -755,7 +762,10 @@ class Brain(Steps):
         # that ran, the lines of this turn to skip, the ones skipped this turn
         # and last turn, and the spots the model insisted on.
         self._clicks: list[Clicked] = []
-        self._chat_find = ""  # Messages' search for the person: "", typed, picked, sent, over
+        self._chat_find = ""  # Messages' search for the person: "", typed, picked, written, sent, over
+        self._chat_pick = ("", -1, 0)  # the conversation clicked in the results, how many lines had run then, and the clicks so far
+        self._chat_short = False  # nobody in Messages has the full name of the request
+        self._chat_line = ("", 0)  # the message that was typed, and how often
         self._facts_frame: Frame | None = None  # the page with the facts for a message
         self._site: tuple[str, Frame] | None = None  # the site opened for "open X on Safari", and the picture before
         self._card: tuple[str, Frame] | None = None  # what was pressed on a card, and the picture before
@@ -1512,6 +1522,56 @@ class Brain(Steps):
         except Exception:
             return None  # the model's own point
 
+    async def _come_to_rest(self, cmd: Command, frame: Frame) -> tuple[Command, Frame]:
+        """After a scroll a page glides on for a moment. 23 December: "Show transcript" was read, and when the click came
+        "Videos" was in its place, and the page of the video was gone. So the control is looked for again until it stays
+        where it is, and clicked there."""
+        if self.table is not None or self.controls is None:
+            return cmd, frame
+        x, y = cmd.args["x"], cmd.args["y"]
+
+        def boxes(controls):
+            return [el for el in controls or [] if all(isinstance(el.get(k), int) for k in ("x", "y", "w", "h")) and name_of(el)]
+
+        under = [el for el in boxes(await self._controls_now(frame)) if el["x"] <= x < el["x"] + el["w"] and el["y"] <= y < el["y"] + el["h"]]
+        if not under:
+            return cmd, frame
+        first = last = min(under, key=lambda el: el["w"] * el["h"])
+        until = time.monotonic() + REST_S
+        while time.monotonic() < until and not self._stopping():
+            await asyncio.sleep(0.1)
+            try:
+                async with asyncio.timeout(AIM_TIMEOUT_S):
+                    now = boxes(await self.controls(frame))
+            except Exception:
+                break
+            again = [el for el in now if (el.get("role"), name_of(el), el["x"]) == (first.get("role"), name_of(first), first["x"])]
+            if not again:
+                break
+            was, last = last, min(again, key=lambda el: abs(el["y"] - last["y"]))
+            if abs(last["y"] - was["y"]) <= 1:
+                break
+        moved = last["y"] - first["y"]
+        if abs(moved) <= 2 or not 0 < y + moved < frame.height:
+            return cmd, frame
+        self._reading = None  # what was read before is old
+        self._log("click_followed", moved=moved)
+        return self._moved_to(cmd, x, y + moved, name_of(first)), self.ring.newest() or frame
+
+    async def _beside_the_app(self, cmd: Command, frame: Frame) -> bool:
+        """A click that the model aimed past every window of the app in front, onto another app's. 23 December: "can you
+        quit the quiz", with no quiz on the screen, pressed a button in a window behind; "resume the video" did too."""
+        x, y = cmd.args.get("x"), cmd.args.get("y")
+        if x is None or self.app_windows is None or _ELSEWHERE.search(self.task) or y < 0.036 * frame.height:  # the menu bar
+            return False
+        controls = await self._controls_now(frame)
+        wins = [w for w in self.app_windows() if len(w) == 4]
+        if not controls or not wins:
+            return False
+        # An open menu may reach out of its window: it is in the list.
+        boxes = wins + [[el[k] for k in ("x", "y", "w", "h")] for el in controls if all(isinstance(el.get(k), int) for k in ("x", "y", "w", "h"))]
+        return not any(a - 6 <= x <= a + w + 6 and b - 6 <= y <= b + h + 6 for a, b, w, h in boxes)
+
     async def _closer(self, cmd: Command, frame: Frame, sure: bool = False) -> Command | None:
         """`cmd`, about to click a spot that was clicked before. Moved to where a
         closer look finds the control, or None when that spot is dead: the
@@ -1723,6 +1783,7 @@ class Brain(Steps):
             )
             self.print(f"  REFUSED {cmd.raw}: {why}")
             self._log("ruled_out", what=what)
+            self._card = None  # 23 December: "Join" was not pressed, and the task ended with "Opened: Join this channel"
             self._finish_timing(timing)
             return
         repeated = not clicked_again and cmd.verb in MUTATING and self._repeats(cmd)
@@ -1861,6 +1922,19 @@ class Brain(Steps):
                 self.confirmed.append(f"{cmd.as_written} (not run)")
                 self.feedback.append(f"{cmd.as_written} did not run: {away}. Look at the new screenshot first.")
                 return
+        if placed and "x" in cmd.args and self._ran and self._ran[-1].verb == "scroll":
+            cmd, frame = await self._come_to_rest(cmd, frame)
+        if cmd.verb in CLICKS and not placed and await self._beside_the_app(cmd, frame):
+            timing.extra["error"] = "outside_the_app"
+            self._log("click_outside_app")
+            self._not_run(cmd)
+            self.confirmed.append(f"{cmd.as_written} (not run)")
+            self.feedback.append(
+                f"{cmd.as_written} did not run: that spot is outside the windows of the app in front, on something else that the "
+                'user did not ask for. Click only inside the app in front. If the task needs another app, write open "App name" '
+                "first. If what the user means is not on the screen, say so and write done."
+            )
+            return
         changes0 = getattr(self.ring, "changes", None)  # counted, not timed: see _settle
         seq0 = getattr(self.ring, "seq", None)
         shown0 = self.ring.latest(4) if cmd.verb in CLICKS else []
@@ -2167,8 +2241,11 @@ class Brain(Steps):
         self._placed = self._measured = False
         if turn == 1:
             self._problem_shots = []
+        if turn == 1 or self._exam is not None or self._sheet is not None:  # between two questions too
+            frame = await self._tabs_aside(frame)
         written = (
-            await self._work_form(frame, turn)
+            await self._skip_checked(frame)
+            or await self._work_form(frame, turn)
             or await self._work_sheet(frame, turn)
             or await self._work_exam(frame, turn)
             or await self._solve_shown(frame, turn)
@@ -2358,6 +2435,7 @@ class Brain(Steps):
 
         done_queued, n_acts, answered, worded = False, 0, False, False
         asks_person = False  # the page checks for a person: that is the user's to do
+        same = SameLines(self.task, ASKS_MORE_CLICKS.search(self.task) is not None)  # the lines of this reply that only go round
         opened, blind = "", False  # what this reply opened; a later line was aimed at the screen before
 
         def handle(parsed: list, now: float, ls: float | None) -> None:
@@ -2391,6 +2469,12 @@ class Brain(Steps):
                     self.print(f"dropped {p.raw}: a check for a person")
                     self._log("robot_check", turn=turn)
                     p, asks_person = parse_line("say " + quote(ROBOT_WORDS)), True
+                if p.verb not in REPLY_VERBS and not written and (times := same.too_often(p, self._in_text_field())):
+                    blind = True
+                    self.print(f"dropped {p.raw}: {times} times over")
+                    self._log("same_line_loop", turn=turn, raw=p.raw, times=times)
+                    self.feedback.append(f"{p.as_written} was written again and again, so the rest of your reply did not run. Look at the new screenshot and go on from there.")
+                    continue
                 if self._carried and p.verb not in REPLY_VERBS:
                     # 17 December: the summary was in a new note, and the model
                     # went back to the page and wrote a second one.
@@ -2572,7 +2656,7 @@ class Brain(Steps):
                 worded = worded or p.verb in ("answer", "say")
                 answered = answered or p.verb == "say" or p.verb == "answer" and "```" in p.args["text"]
                 p = without_placeholder(self._results_at_once(self._whole_field(self._over_the_page(p, frame))))
-                if p.verb == "open" and link_key(p) and (where := browser_named(self.task)):
+                if p.verb == "open" and link_key(p) and (where := browser_named(self.task) or self._browser_in_front()):
                     # 17 December: "open youtube.com on Zen" went to the default
                     # browser ten times; the model watched Zen and never saw it.
                     p = replace(p, args={**p.args, "browser": where})
@@ -3619,7 +3703,7 @@ class Brain(Steps):
         if self.cfg.dry_run or not getattr(self.provider, "brief", False) or not is_browser(self.frontmost_app()):
             return
         until = time.monotonic() + LOAD_WAIT_S
-        while (f := self.ring.newest()) is not None and blank_page(f) and not self._stopping():
+        while (f := self.ring.newest()) is not None and blank_page(f, self._on_view(f)) and not self._stopping():
             left = until - time.monotonic()
             if left <= 0 or not await self.ring.wait_for(lambda g, seq=f.seq: g.seq > seq, min(left, 1.0)):
                 return
@@ -3635,7 +3719,7 @@ class Brain(Steps):
             or not self._links
             or not getattr(self.provider, "brief", False)
             or not is_browser(self.frontmost_app())
-            or blank_page(frame)
+            or blank_page(frame, self._on_view(frame))
         ):
             return
         said = await reply_from_page(self.provider, frame, who, self._want, self.task)
@@ -3654,6 +3738,12 @@ class Brain(Steps):
             self.feedback.append(
                 f"{who} asks for: {self._want}. Look that up now: open {quote(google_search(self._want))}"
             )
+
+    def _browser_in_front(self) -> str:
+        """A page that is opened on the way goes where the user is. 23 December: with Safari in front and Zen the
+        default browser, "find a video on this channel" went on in Zen, and looked at the wrong page."""
+        front = self.frontmost_app() or ""
+        return front if is_browser(front) else ""
 
     async def _skip_in_video(self, frame: Frame) -> str:
         """The keys for "skip to twenty-two minutes", also at the end of a
@@ -3676,7 +3766,7 @@ class Brain(Steps):
             c.verb in CLICKS or c.verb == "open" or c.as_written == "press return" for c in self._ran
         ):
             return ""  # the video has to be opened first
-        if not (lines := skip.lines()):
+        if not skip.lines():
             self._skipped = True
             return f"say {quote('That is further than I can skip.')}"
         thinks = getattr(self.provider, "think_off", True) is False
@@ -3684,12 +3774,16 @@ class Brain(Steps):
             self.ahead_prompt or brief_prompt(self.task, self.cfg.language, self.eyes is not None, thinks=thinks) or ""
         )
         until = time.monotonic() + AD_WAIT_S
-        while (shows := await youtube_video(self.provider, frame, system)) == "ad" and time.monotonic() < until:
+        listed = False
+        while not (listed := player_shows(await self._controls_now(frame))) and (  # an ad too: `_video_bar` waits for it
+            (shows := await youtube_video(self.provider, frame, system)) == "ad" and time.monotonic() < until
+        ):
             if self._stopping() or self.killswitch.stopped:
                 return ""
             await asyncio.sleep(1.0)  # an ad takes no keys
-            frame = self.ring.newest() or frame
-        self._log("skip_video", shows=shows)
+            frame, self._reading = self.ring.newest() or frame, None
+        shows = "yes" if listed else shows
+        self._log("skip_video", shows=shows, listed=bool(listed))
         if shows == "no":
             self._skipped = alone is not None
             return f"say {quote('I see no open YouTube video to skip in.')}" if alone else ""
@@ -3697,9 +3791,7 @@ class Brain(Steps):
         if shows == "ad":
             return f"say {quote('An ad is playing. Ask me again when the video starts.')}"
         self.did_skip = skip
-        if self._in_text_field():
-            lines.insert(0, "press tab")  # in the search box, they would be letters
-        return "\n".join([*lines, f"done {quote(skip.words())}"])
+        return await self._skip_keys(skip, frame, away=self._in_text_field())  # in the search box, they would be letters
 
     async def _write_text(self) -> str:
         """The lines for "type me an essay about ..., 300 words" in an open note."""
@@ -3759,7 +3851,10 @@ class Brain(Steps):
             system = brief_prompt(self.task, self.cfg.language, self.eyes is not None, thinks=thinks) or ""
             for _ in range(3):
                 frame = self.ring.newest()
-                shows = "no" if blank_page(frame) else await youtube_video(self.provider, frame, system)
+                if await self._on_video_page():
+                    shows = "yes"
+                else:
+                    shows = "no" if blank_page(frame, self._on_view(frame)) else await youtube_video(self.provider, frame, system)
                 self._log("hunt_plays", shows=shows)
                 if shows != "no" or self._stopping():
                     break
@@ -3773,7 +3868,7 @@ class Brain(Steps):
                 hunt.stage, hunt.looks, hunt.before = ("start" if hunt.nth == 1 else "page"), 0, self.ring.newest()
                 return "press cmd+["
             if shows == "yes" and hunt.nth != 1 and self._sought:
-                playing = await open_title(self.provider, self.ring.newest())
+                playing = await self._title_now(self._sought)
                 if not same_title(playing, self._sought) and not self._stopping():
                     self._log("hunt_other_video", again=not hunt.wrong)
                     if not hunt.wrong:  # the click was beside it: back, and once more
@@ -3869,8 +3964,10 @@ class Brain(Steps):
                 return "open " + quote(channel_search(hunt.name))
         while hunt.stage in ("page", "channels"):
             frame = self.ring.newest()
-            if blank_page(frame) or 0 <= hunt.looks < 4 and same_picture(hunt.before, frame):
+            if blank_page(frame, self._on_view(frame)) or 0 <= hunt.looks < 4 and self._same_picture(hunt.before, frame):
                 kind = "loading"
+            elif hunt.stage == "page" and is_channel_videos(await self._read_page() or "") and len(await self._ages_on_page(hunt)) >= 3:
+                kind = "videos"  # its own text says so
             else:
                 kind = await page_kind(self.provider, frame)
             self._log("hunt_page", kind=kind)
@@ -3905,16 +4002,30 @@ class Brain(Steps):
                 hunt.looks += 1
                 await self.ring.wait_for(lambda f, seq=frame.seq: f.seq > seq, 1.0)
         if hunt.stage == "order":
-            frame = self.ring.newest()
-            spot = await find(self.eyes, f'the button "{hunt.order}"', frame) if self.eyes is not None else None
+            frame, self._reading = self.ring.newest(), None
+            spot = next(
+                (
+                    (el["x"] + el["w"] // 2, el["y"] + el["h"] // 2)
+                    for el in await self._controls_now(frame) or []
+                    if el.get("role") in ("AXButton", "AXRadioButton", "AXTab") and _usable(el) and name_of(el).strip() == hunt.order
+                    and 0 < el["y"] < frame.height
+                ),
+                None,
+            )  # fmt: skip
+            if spot is None and self.eyes is not None:
+                spot = await find(self.eyes, f'the button "{hunt.order}"', frame)
             if spot is None:
                 return self._hunt_over(f'Click "{hunt.order}" above the videos, then the first video.')
             hunt.stage, hunt.before = "ordered", frame
+            hunt.titles = tuple(t for t, *_ in await self._ages_on_page(hunt)) or None  # in the order that is to change
             return f"click {round(spot[0] * 1000 / frame.width)} {round(spot[1] * 1000 / frame.height)}"
         if hunt.stage == "ordered":
             for _ in range(5):
                 frame = self.ring.newest()
-                if not same_picture(hunt.before, frame) and await page_kind(self.provider, frame) == "videos":
+                rows = await self._ages_on_page(hunt)
+                if len(rows) >= 3 and tuple(t for t, *_ in rows) != hunt.titles or not rows and (
+                    not self._same_picture(hunt.before, frame) and await page_kind(self.provider, frame) == "videos"
+                ):  # fmt: skip
                     break
                 await self.ring.wait_for(lambda f, seq=frame.seq: f.seq > seq, 1.0)
                 if self._stopping():
@@ -3923,6 +4034,29 @@ class Brain(Steps):
                 return self._hunt_over(f'Click "{hunt.order}" above the videos, then the first video.')
             hunt.stage, hunt.sorted, hunt.ordered = "list", False, True  # not the newest first any more
         return await self._next_screen(hunt)
+
+    async def _on_video_page(self) -> bool:
+        """The address says that a video is open; it takes a moment after the click."""
+        for _ in range(6):
+            address = await self._read_page() or ""
+            if on_a_video(address) or not address or self._stopping():
+                return on_a_video(address)
+            await asyncio.sleep(0.35)
+        return False
+
+    async def _title_now(self, sought: str) -> str:
+        """The title of the video that is open: the window's own, once it is that of `sought`; else as the 4B reads it."""
+        for _ in range(4 if self.app_title else 0):
+            self._reading = None
+            await self._controls_now(self.ring.newest())  # its answer brings the title too
+            title = self.app_title() or ""
+            m = re.match(r"(?:\(\d+\+?\) )?(?P<title>.+?) - YouTube\b", title)
+            if m and same_title(m["title"], sought):
+                return m["title"]
+            if self._stopping() or not title:
+                break
+            await asyncio.sleep(0.4)
+        return await open_title(self.provider, self.ring.newest())
 
     async def _plays_now(self) -> str:
         """The title of the video that the model's own click opened, when a video
@@ -3939,7 +4073,7 @@ class Brain(Steps):
         ):
             return ""
         frame = await self._new_frame(last.before[-1], 3.0)
-        if self._stopping() or same_page(last.before[-1], frame) or blank_page(frame):
+        if self._stopping() or self._same_page(last.before[-1], frame) or blank_page(frame, self._on_view(frame)):
             return ""
         system = (
             brief_prompt(self.task, self.cfg.language, True, thinks=getattr(self.provider, "think_off", True) is False)
@@ -4020,7 +4154,23 @@ class Brain(Steps):
             hunt.stage = "over"
             return f"say {quote('I looked through the videos on this page and found none with that many views.' if hunt.views.low else 'I looked through the videos on this page and found none with so few views.')}"
         self._screens += 1
-        return "scroll 500 500 0 600"
+        return self._mid_scroll(600)
+
+    async def _ages_on_page(self, hunt: Hunt) -> list[tuple[str, dict, str]]:
+        """The videos on the screen with their ages, as the page's own text has them. [] when it lists too few:
+        the 4B reads the picture then (10 s a screen; 23 December: on a channel with several videos a day it ran
+        out of time a month back)."""
+        rows, frame = [], self.ring.newest()
+        for _ in range(5):
+            frame, self._reading = self.ring.newest() or frame, None
+            links = [
+                (t, el) for t, el in await self._watch_links(frame) if el["y"] + el["h"] // 2 >= 0.13 * frame.height
+            ]  # not behind the bar at the top
+            rows = with_ages(links, await self._controls_now(frame) or [], frame.height)
+            if self._stopping() or not links and not hunt.by_page or rows and tuple(t for t, *_ in rows) != hunt.titles:
+                break
+            await self.ring.wait_for(lambda f, seq=frame.seq: f.seq > seq, 0.6)  # the next ones are still loading
+        return rows if len(rows) >= 2 else []
 
     async def _next_screen(self, hunt: Hunt) -> str:
         """Reads the videos on the screen: the one that fits, or on down the page."""
@@ -4042,11 +4192,18 @@ class Brain(Steps):
                 hunt.stage, self._sought = "clicked", title
                 x, y = el["x"] + min(el["w"] // 2, 200), el["y"] + el["h"] // 2
                 return f"click {round(x * 1000 / frame.width)} {round(y * 1000 / frame.height)}"
-        listed = await videos_on(self.provider, self.ring.newest(), hunt.sorted, *([hunt.topic] if hunt.topic else []))
+        rows = await self._ages_on_page(hunt) if not hunt.topic else []  # a topic is told by the pictures
+        if self._stopping():
+            return ""
+        hunt.by_page = bool(rows)
+        spots = {t: el for t, el, _ in reversed(rows)}  # of two with one title, the one listed first
+        listed = [(t, a) for t, _, a in rows] or await videos_on(
+            self.provider, self.ring.newest(), hunt.sorted, *([hunt.topic] if hunt.topic else [])
+        )
         about = {(t, a) for t, a, *fits in listed if not hunt.topic or fits and fits[0]}  # going by the pictures
         gone = {" ".join(t.casefold().split()) for t in hunt.left}  # exactly: similar titles are other videos
         listed = [(t, a) for t, a, *_ in listed if " ".join(t.casefold().split()) not in gone]
-        self._log("hunt_list", screen=self._screens, videos=len(listed), about=len(about))
+        self._log("hunt_list", screen=self._screens, videos=len(listed), about=len(about), by_page=hunt.by_page)
         if hunt.age.how == "first" and any(days_old(a) > days_old(listed[0][1]) + 0.01 for _, a in listed):
             return self._hunt_over('Click "Oldest" above the videos, then the first video.')  # not in that order
         if hunt.age.how == "any":
@@ -4069,7 +4226,7 @@ class Brain(Steps):
             ]
             if at < SEARCH_SCREENS - 1 and not self._same_screens:
                 self._screens += 1
-                return "scroll 500 500 0 600"
+                return self._mid_scroll(600)
             if hunt.found:
                 # Several are "1y ago": then the one that has the topic in its title.
                 title, _, seen = min(
@@ -4078,13 +4235,14 @@ class Brain(Steps):
                 hunt.target = title
                 if not any(same_title(title, t) for t, _ in listed):
                     self._screens += 1
-                    return f"scroll 500 500 0 {-600 * max(1, at - seen)}"
+                    return self._mid_scroll(-600 * max(1, at - seen))
         if hunt.target:
             places = [i for i, (t, _) in enumerate(listed) if same_title(hunt.target, t)]
             places.sort(key=lambda i: listed[i][0] != hunt.target)
         place = places[0] if places else None
         if place is not None and (
             place < len(listed) - 4
+            or hunt.by_page  # with its title and its age: not cut off
             or hunt.inside
             or hunt.nearly
             or self._same_screens
@@ -4093,9 +4251,13 @@ class Brain(Steps):
         ):
             title, age = listed[place]
             hunt.stage, self._sought = "over", title
-            if hunt.plays and self.eyes is not None:
-                frame = self.ring.newest()
-                if spot := await find(self.eyes, f"the thumbnail of the video {quote(title)}", frame):
+            if hunt.plays and (title in spots or self.eyes is not None):
+                frame, el = self.ring.newest(), spots.get(title)
+                if spot := (
+                    (el["x"] + min(el["w"] // 2, 200), el["y"] + el["h"] // 2)
+                    if el
+                    else await find(self.eyes, f"the thumbnail of the video {quote(title)}", frame)
+                ):
                     if hunt.age.how == "any" or only_plays(self.task):  # "... and how it was created" is the topic
                         hunt.stage = "clicked"
                     return f"click {round(spot[0] * 1000 / frame.width)} {round(spot[1] * 1000 / frame.height)}"
@@ -4110,8 +4272,18 @@ class Brain(Steps):
         passed = (
             hunt.sorted and hunt.age.how in ("is", "max") and listed and days_old(listed[0][1]) > hunt.age.days + 0.01
         )
+        # The oldest are listed first and the first is too new: so are all that follow (23 December).
+        passed = passed or hunt.ordered and hunt.age.how == "first" and bool(hunt.age.days and listed) and not places
         late = self.clock.now() - self._started > self.cfg.max_seconds - 15
-        end = self._same_screens > 1 or self._screens >= SEEK_SCREENS
+        end = self._same_screens > 1 or self._screens >= SEEK_SCREENS * (2 if hunt.by_page else 1)
+        if (
+            hunt.sorted and hunt.age.how == "min" and hunt.by_page and not hunt.nearly and not hunt.ordered and not late
+            and self._screens >= FAR_SCREENS and days_old(hunt.oldest) < 0.35 * hunt.age.days
+        ):  # fmt: skip
+            # Hundreds of videos on: YouTube's own button shows the oldest first, and those are old enough.
+            hunt.age, hunt.stage, self._same_screens = Age(hunt.age.days, "first"), "order", 0
+            self._screens += 1
+            return self._mid_scroll(-3000 * self._screens)
         if (
             hunt.topic
             and hunt.handle
@@ -4134,7 +4306,7 @@ class Brain(Steps):
         self._screens += 1
         # Far from old enough: nothing is missed by going faster, as all that follow are older.
         fast = hunt.sorted and hunt.age.how == "min" and not hunt.nearly and days_old(hunt.oldest) < 0.6 * hunt.age.days
-        return f"scroll 500 500 0 {1800 if fast else NEARLY_PX if hunt.nearly else 600}"
+        return self._mid_scroll(1800 if fast else NEARLY_PX if hunt.nearly else 600)
 
     async def _seek(self, frame: Frame) -> str:
         """ "Scroll down and find me ...": looks for it on every screen, and
@@ -4203,7 +4375,7 @@ class Brain(Steps):
             or self.cfg.guide
             or not getattr(self.provider, "brief", False)
             or not is_browser(self.frontmost_app())
-            or blank_page(frame)
+            or blank_page(frame, self._on_view(frame))
         ):
             return
         # "Those classes" are in the answer before, when this follows up on it.
@@ -4243,31 +4415,40 @@ class Brain(Steps):
             self._say_want(chat_with(self.task))
         if self._in_chat or not (self._held_message or self._chat_clicked or look) or is_browser(self.frontmost_app()):
             return
+        if self._chat_find in ("picked", "over") and not self._chat_clicked:
+            return  # their conversation is about to be clicked, or there is none: looked at in vain (22 December, 4 s)
         self._chat_looked = True
         line, self._held_message = self._held_message, ""
         clicked, self._chat_clicked = self._chat_clicked, False
         who = chat_with(self.task)
         # The small pointing model reads it in a moment; the planner's model
         # looks again when that name is another one.
-        seen = await open_chat(self.eyes, frame) if self.eyes else ""
-        if not (seen and same_name(who, seen)):
-            seen = await open_chat(self.provider, frame) or seen
-        ok = same_name(who, seen) if seen else clicked
-        self._log("chat_open", who=who, ok=ok)
+        # The window's own title comes before both: 22 December, the 2B read "Nora" in the search field, and
+        # another conversation was open.
+        # With the surname, when the request has one: "Nora Jones" is not the Nora Smith that was meant.
+        meant = self._chat_pick[0] or search_name(self.task, who)
+        if title := await self._chat_title(meant, 2.0 if clicked else 0.0):
+            ok = is_their_chat(meant, title)
+        else:
+            seen = await open_chat(self.eyes, frame) if self.eyes else ""
+            if not (seen and is_their_chat(meant, seen)):
+                seen = await open_chat(self.provider, frame) or seen
+            ok = is_their_chat(meant, seen) if seen else clicked and (bool(self._chat_pick[0]) or meant == who)
+        self._log("chat_open", who=who, ok=ok, by="title" if title else "picture")
         if not ok:
             if line:
                 # Kept: the page its facts came from is gone.
                 self._held_message = line
                 self.feedback = [f for f in self.feedback if line not in f]
                 self.feedback.append(
-                    f'Another conversation is open. Now only click {who} in the list on the left, with label "{who}". '
+                    f'Another conversation is open. Now only click {meant} in the list on the left, with label "{meant}". '
                     f"The message is ready for after that: {line}"
                 )
             elif clicked:
                 self.feedback = [f for f in self.feedback if not f.startswith("You clicked ")]
                 self.feedback.append(
-                    f"That click did not open {who}'s conversation: another one is open. Find {who} in the list on the "
-                    f'left, or click Search and type the name, and click it, with label "{who}".'
+                    f"That click did not open {meant}'s conversation: another one is open. Find {meant} in the list on the "
+                    f'left, or click Search and type the name, and click it, with label "{meant}".'
                 )
             return
         self._in_chat = True

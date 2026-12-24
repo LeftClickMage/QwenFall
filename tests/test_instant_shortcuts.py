@@ -85,7 +85,6 @@ def test_shortcut_phrases_map_to_one_chord_per_platform(text, name):
         "forward",  # could mean forwarding an email
         "forward this to Anna",
         "reload the app",
-        "new tab with gmail",
         '"undo"',  # quoted: words to act on, never a shortcut
         "search 'this page'",
         "“go back”",

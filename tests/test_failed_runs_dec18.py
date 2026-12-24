@@ -211,7 +211,7 @@ def facts(
 
     monkeypatch.setattr(brain, "frontmost_app", front)
     monkeypatch.setattr(brain, "_page_shows", loaded)
-    monkeypatch.setattr("qwenfall.brain.loop.blank_page", lambda _: False)
+    monkeypatch.setattr("qwenfall.brain.loop.blank_page", lambda *_: False)
     monkeypatch.setattr("qwenfall.brain.loop.open_chat", seen)
     monkeypatch.setattr("qwenfall.brain.loop.what_they_want", wanted)
     monkeypatch.setattr("qwenfall.brain.loop.reply_from_page", written)
@@ -256,7 +256,7 @@ def test_a_look_up_is_answered_from_the_page(monkeypatch):
 
     monkeypatch.setattr(brain, "frontmost_app", lambda: "Safari" if brain._links else "Finder")
     monkeypatch.setattr(brain, "_page_shows", loaded)
-    monkeypatch.setattr("qwenfall.brain.loop.blank_page", lambda _: False)
+    monkeypatch.setattr("qwenfall.brain.loop.blank_page", lambda *_: False)
     monkeypatch.setattr("qwenfall.brain.loop.answer_from_page", says)
     assert asyncio.run(brain.run(task)).status == "done"
     assert brain.answer == "CS 25200 and ECE 20002."

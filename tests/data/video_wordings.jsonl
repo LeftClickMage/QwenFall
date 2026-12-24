@@ -1,0 +1,604 @@
+{"want": "ahead", "text": "Can you, uh, skip ahead twenty-five seconds?"}
+{"want": "ahead", "text": "Could you, uh, fast forward like fifteen seconds?"}
+{"want": "ahead", "text": "Could you, uh, skip forward like two minutes?"}
+{"want": "ahead", "text": "Fast forward a minute and a half"}
+{"want": "ahead", "text": "Fast forward thirty seconds"}
+{"want": "ahead", "text": "Forward thirty seconds"}
+{"want": "ahead", "text": "Forward twenty seconds"}
+{"want": "ahead", "text": "Go ahead five minutes"}
+{"want": "ahead", "text": "Go forward fifteen seconds"}
+{"want": "ahead", "text": "Go forward five minutes"}
+{"want": "ahead", "text": "Go forward one minute and ten seconds"}
+{"want": "ahead", "text": "Hey, could you, uh, jump forward fifteen seconds?"}
+{"want": "ahead", "text": "Hey, um, can you jump ahead thirty seconds?"}
+{"want": "ahead", "text": "Jump ahead forty-five seconds"}
+{"want": "ahead", "text": "Jump ahead thirty seconds"}
+{"want": "ahead", "text": "Jump ahead twenty seconds"}
+{"want": "ahead", "text": "Jump ahead two minutes"}
+{"want": "ahead", "text": "Jump forward a minute"}
+{"want": "ahead", "text": "Jump forward fifty seconds"}
+{"want": "ahead", "text": "Jump the video forward five minutes"}
+{"want": "ahead", "text": "Move ahead twenty seconds"}
+{"want": "ahead", "text": "Move forward ten seconds"}
+{"want": "ahead", "text": "Move forward two minutes"}
+{"want": "ahead", "text": "Skip ahead fifteen seconds"}
+{"want": "ahead", "text": "Skip ahead five minutes"}
+{"want": "ahead", "text": "Skip ahead ten seconds"}
+{"want": "ahead", "text": "Skip ahead three minutes"}
+{"want": "ahead", "text": "Skip forward fifteen seconds"}
+{"want": "ahead", "text": "Skip forward one minute"}
+{"want": "ahead", "text": "Skip forward ten minutes"}
+{"want": "ahead", "text": "So, can you, um, skip ahead twenty seconds?"}
+{"want": "ahead", "text": "So, um, skip forward twenty seconds for me?"}
+{"want": "ahead", "text": "Uh, could you skip forward like fifty seconds?"}
+{"want": "ahead", "text": "Uh, would you mind skipping like a minute ahead?"}
+{"want": "ahead", "text": "Um, could you skip ahead like ten seconds please?"}
+{"want": "ahead", "text": "Um, skip forward like one minute, please?"}
+{"want": "ahead", "text": "Would you, uh, skip forward like ten seconds please?"}
+{"want": "back", "text": "Could you, um, rewind the video by twenty seconds?"}
+{"want": "back", "text": "Go back fifteen seconds"}
+{"want": "back", "text": "Go back twenty seconds"}
+{"want": "back", "text": "Hey, can you skip back like ten seconds?"}
+{"want": "back", "text": "Hey, could you rewind that, um, thirty seconds?"}
+{"want": "back", "text": "Hey, would you mind rewinding it, um, ten seconds?"}
+{"want": "back", "text": "Jump back fifteen seconds"}
+{"want": "back", "text": "Jump back ten seconds"}
+{"want": "back", "text": "Skip back twenty seconds"}
+{"want": "back", "text": "Um, can you skip back like five seconds?"}
+{"want": "back", "text": "Um, could you skip back, like, fifteen seconds for me?"}
+{"want": "back", "text": "Um, would you mind rewinding the video by twenty seconds?"}
+{"want": "back", "text": "Um, would you mind, uh, skipping back ten seconds?"}
+{"want": "back", "text": "go back five seconds"}
+{"want": "back", "text": "go back one minute"}
+{"want": "back", "text": "go back ten seconds"}
+{"want": "back", "text": "go back thirty seconds"}
+{"want": "back", "text": "go back twenty-five seconds"}
+{"want": "back", "text": "go back two minutes"}
+{"want": "back", "text": "rewind five seconds"}
+{"want": "back", "text": "rewind one minute"}
+{"want": "back", "text": "rewind ten seconds"}
+{"want": "back", "text": "rewind thirty seconds"}
+{"want": "back", "text": "rewind twenty seconds"}
+{"want": "back", "text": "skip back fifteen seconds"}
+{"want": "back", "text": "skip back five seconds"}
+{"want": "back", "text": "skip back forty-five seconds"}
+{"want": "back", "text": "skip back ten seconds"}
+{"want": "captions_off", "text": "Can you turn off the captions"}
+{"want": "captions_off", "text": "Caption off"}
+{"want": "captions_off", "text": "Close the subtitles"}
+{"want": "captions_off", "text": "Deactivate captions"}
+{"want": "captions_off", "text": "Disable subtitles"}
+{"want": "captions_off", "text": "Disable the subtitles"}
+{"want": "captions_off", "text": "Get rid of the subtitles"}
+{"want": "captions_off", "text": "Hey, can you like, hide the subtitles real quick?"}
+{"want": "captions_off", "text": "Hey, can you like, turn off the captioning?"}
+{"want": "captions_off", "text": "Hey, could you like, get rid of the captions?"}
+{"want": "captions_off", "text": "Hey, could you like, turn off the captions please?"}
+{"want": "captions_off", "text": "Hey, would you mind turning off the subtitles?"}
+{"want": "captions_off", "text": "Hide captions"}
+{"want": "captions_off", "text": "Hide subtitles"}
+{"want": "captions_off", "text": "Kill the captions"}
+{"want": "captions_off", "text": "No more captions"}
+{"want": "captions_off", "text": "No subtitles"}
+{"want": "captions_off", "text": "Remove subtitles"}
+{"want": "captions_off", "text": "Remove the captions"}
+{"want": "captions_off", "text": "So, could you, like, disable the captions?"}
+{"want": "captions_off", "text": "So, um, could you turn off the closed captions?"}
+{"want": "captions_off", "text": "Stop showing subtitles"}
+{"want": "captions_off", "text": "Stop showing the subtitles"}
+{"want": "captions_off", "text": "Stop subtitles"}
+{"want": "captions_off", "text": "Stop the subtitles please"}
+{"want": "captions_off", "text": "Subtitles off"}
+{"want": "captions_off", "text": "Take off the subtitles"}
+{"want": "captions_off", "text": "Turn captions off"}
+{"want": "captions_off", "text": "Turn off CC"}
+{"want": "captions_off", "text": "Turn off captions"}
+{"want": "captions_off", "text": "Turn off closed captions"}
+{"want": "captions_off", "text": "Turn off subtitles"}
+{"want": "captions_off", "text": "Turn off the captions"}
+{"want": "captions_off", "text": "Turn off the subtitles"}
+{"want": "captions_off", "text": "Turn off those subtitles"}
+{"want": "captions_off", "text": "Turn subtitles off"}
+{"want": "captions_off", "text": "Turn the captions off"}
+{"want": "captions_off", "text": "Uh, can you please turn the captions off?"}
+{"want": "captions_off", "text": "Uh, would you mind disabling the subtitles for a sec?"}
+{"want": "captions_off", "text": "Uh, would you mind turning the captions off?"}
+{"want": "captions_off", "text": "Um, can you just disable the subtitles for me?"}
+{"want": "captions_off", "text": "Um, can you just turn the subtitles off, please?"}
+{"want": "captions_off", "text": "Um, can you turn those captions off for me, please?"}
+{"want": "captions_off", "text": "Um, could you just turn off the subtitles, please?"}
+{"want": "captions_on", "text": "Can you turn the captions on?"}
+{"want": "captions_on", "text": "Can you turn the subtitles on?"}
+{"want": "captions_on", "text": "Can you, like, turn the subtitles on, please?"}
+{"want": "captions_on", "text": "Can you, uh, please turn the captions on?"}
+{"want": "captions_on", "text": "Could you please, um, turn the captions on?"}
+{"want": "captions_on", "text": "Could you, uh, turn on the closed captions?"}
+{"want": "captions_on", "text": "Enable captions"}
+{"want": "captions_on", "text": "Enable subtitles"}
+{"want": "captions_on", "text": "Enable subtitles now"}
+{"want": "captions_on", "text": "Enable subtitles."}
+{"want": "captions_on", "text": "Enable the subtitles."}
+{"want": "captions_on", "text": "Get the subtitles on."}
+{"want": "captions_on", "text": "Hey, can you, like, turn on the captions?"}
+{"want": "captions_on", "text": "Hey, could you like, turn on the captions for me?"}
+{"want": "captions_on", "text": "Hey, turn on the subtitles."}
+{"want": "captions_on", "text": "Hey, would you please turn on the captions?"}
+{"want": "captions_on", "text": "Make the captions appear."}
+{"want": "captions_on", "text": "Please turn on the captions."}
+{"want": "captions_on", "text": "Put the captions on."}
+{"want": "captions_on", "text": "Put the subtitles on."}
+{"want": "captions_on", "text": "Show captions"}
+{"want": "captions_on", "text": "Show closed captions"}
+{"want": "captions_on", "text": "Show subtitles"}
+{"want": "captions_on", "text": "So, like, can you turn the subtitles on for this?"}
+{"want": "captions_on", "text": "Subtitles on please."}
+{"want": "captions_on", "text": "Switch on the captions."}
+{"want": "captions_on", "text": "Switch on the subtitles."}
+{"want": "captions_on", "text": "Turn captions on"}
+{"want": "captions_on", "text": "Turn on CC"}
+{"want": "captions_on", "text": "Turn on captions"}
+{"want": "captions_on", "text": "Turn on captions please"}
+{"want": "captions_on", "text": "Turn on closed captions"}
+{"want": "captions_on", "text": "Turn on closed captions."}
+{"want": "captions_on", "text": "Turn on subtitles"}
+{"want": "captions_on", "text": "Turn on subtitles now"}
+{"want": "captions_on", "text": "Turn on the captions"}
+{"want": "captions_on", "text": "Turn on the captions now."}
+{"want": "captions_on", "text": "Turn on the captions."}
+{"want": "captions_on", "text": "Turn on the subtitles"}
+{"want": "captions_on", "text": "Turn on the subtitles."}
+{"want": "captions_on", "text": "Turn subtitles on"}
+{"want": "captions_on", "text": "Turn the captions on for me."}
+{"want": "captions_on", "text": "Turn the captions on, please."}
+{"want": "captions_on", "text": "Turn the captions on."}
+{"want": "captions_on", "text": "Turn the subtitles on for me."}
+{"want": "captions_on", "text": "Turn the subtitles on."}
+{"want": "captions_on", "text": "Uh, hey, can you put the subtitles on?"}
+{"want": "captions_on", "text": "Um, can you please enable the subtitles?"}
+{"want": "captions_on", "text": "Um, can you please switch on the subtitles?"}
+{"want": "captions_on", "text": "Um, could you just enable the subtitles real quick?"}
+{"want": "captions_on", "text": "Would you mind turning the captions on, please?"}
+{"want": "faster", "text": "A bit faster"}
+{"want": "faster", "text": "Can you speed this up"}
+{"want": "faster", "text": "Faster please"}
+{"want": "faster", "text": "Go faster please"}
+{"want": "faster", "text": "Increase playback speed"}
+{"want": "faster", "text": "Increase the speed"}
+{"want": "faster", "text": "Make it faster"}
+{"want": "faster", "text": "Make it go faster"}
+{"want": "faster", "text": "Make it play faster"}
+{"want": "faster", "text": "Make it run faster"}
+{"want": "faster", "text": "Make the video faster"}
+{"want": "faster", "text": "Play faster"}
+{"want": "faster", "text": "Play it faster"}
+{"want": "faster", "text": "Run it faster"}
+{"want": "faster", "text": "Speed it up for me"}
+{"want": "faster", "text": "Speed this up"}
+{"want": "faster", "text": "Speed up the playback"}
+{"want": "faster", "text": "Speed up the video"}
+{"want": "faster", "text": "hey, can you make this go a bit faster, if you don't mind"}
+{"want": "faster", "text": "hey, could you make this play a bit faster, please"}
+{"want": "faster", "text": "so, could you play this a little faster, please"}
+{"want": "faster", "text": "uh, would you mind playing this a little faster"}
+{"want": "faster", "text": "um, could you play this video a bit faster, please"}
+{"want": "fullscreen", "text": "Can you just, um, make the video full screen?"}
+{"want": "fullscreen", "text": "Can you make the video full screen please?"}
+{"want": "fullscreen", "text": "Can you put this on full screen?"}
+{"want": "fullscreen", "text": "Can you, like, make this go full screen?"}
+{"want": "fullscreen", "text": "Enter full screen mode"}
+{"want": "fullscreen", "text": "Expand the video"}
+{"want": "fullscreen", "text": "Expand the video to full screen."}
+{"want": "fullscreen", "text": "Full screen the video"}
+{"want": "fullscreen", "text": "Full screen the video please."}
+{"want": "fullscreen", "text": "Full screen this video."}
+{"want": "fullscreen", "text": "Fullscreen the video"}
+{"want": "fullscreen", "text": "Go full screen"}
+{"want": "fullscreen", "text": "Go full screen."}
+{"want": "fullscreen", "text": "Go fullscreen"}
+{"want": "fullscreen", "text": "Go to full screen"}
+{"want": "fullscreen", "text": "Hey Siri, make the video full screen."}
+{"want": "fullscreen", "text": "Hey, can you just make this video full screen, please?"}
+{"want": "fullscreen", "text": "Hey, can you make this video full screen for me, please?"}
+{"want": "fullscreen", "text": "Hey, could you just make this video full screen?"}
+{"want": "fullscreen", "text": "Hey, make the video full screen."}
+{"want": "fullscreen", "text": "Make it full screen"}
+{"want": "fullscreen", "text": "Make it go full screen."}
+{"want": "fullscreen", "text": "Make the video fill the screen."}
+{"want": "fullscreen", "text": "Make the video full screen for me."}
+{"want": "fullscreen", "text": "Make the video full screen now"}
+{"want": "fullscreen", "text": "Make the video full screen now."}
+{"want": "fullscreen", "text": "Make this full screen"}
+{"want": "fullscreen", "text": "Make video full screen"}
+{"want": "fullscreen", "text": "Maximize the video"}
+{"want": "fullscreen", "text": "Maximize the video."}
+{"want": "fullscreen", "text": "Put it in full screen mode."}
+{"want": "fullscreen", "text": "Put the video in full screen"}
+{"want": "fullscreen", "text": "Put the video in full screen mode."}
+{"want": "fullscreen", "text": "So, could you just put this video in full screen mode?"}
+{"want": "fullscreen", "text": "So, like, can you make the video full screen now?"}
+{"want": "fullscreen", "text": "So, like, can you make this go full screen?"}
+{"want": "fullscreen", "text": "Switch to full screen"}
+{"want": "fullscreen", "text": "Uh, could you just make the video full screen, please?"}
+{"want": "fullscreen", "text": "Uh, would you mind putting this video in full screen?"}
+{"want": "fullscreen", "text": "Um, can you put this video in full screen mode, please?"}
+{"want": "fullscreen", "text": "Um, could you make this go full screen for me?"}
+{"want": "fullscreen", "text": "Would you mind making the video full screen for me?"}
+{"want": "mute", "text": "Can you mute the video please"}
+{"want": "mute", "text": "Can you, uh, mute the video for me?"}
+{"want": "mute", "text": "Could you, uh, mute the video please?"}
+{"want": "mute", "text": "Hey Siri, mute the video"}
+{"want": "mute", "text": "Hey, can you like, mute the video for a sec?"}
+{"want": "mute", "text": "Hey, can you, uh, mute the YouTube video?"}
+{"want": "mute", "text": "Hey, can you, uh, mute the video real quick?"}
+{"want": "mute", "text": "Hey, could you like, mute the video please?"}
+{"want": "mute", "text": "Hey, could you mute the video for me"}
+{"want": "mute", "text": "Hey, could you um, mute the video for me?"}
+{"want": "mute", "text": "Hey, could you, um, mute the video?"}
+{"want": "mute", "text": "Hey, turn the sound off on this video"}
+{"want": "mute", "text": "Let the video fall silent"}
+{"want": "mute", "text": "Mute it"}
+{"want": "mute", "text": "Mute that"}
+{"want": "mute", "text": "Mute the YouTube"}
+{"want": "mute", "text": "Mute the YouTube video"}
+{"want": "mute", "text": "Shut the video up"}
+{"want": "mute", "text": "Silence the stream"}
+{"want": "mute", "text": "Siri, mute the YouTube video"}
+{"want": "mute", "text": "Siri, please mute the video"}
+{"want": "mute", "text": "So, um, can you mute the video for me please?"}
+{"want": "mute", "text": "Stop the sound on the video"}
+{"want": "mute", "text": "Uh, hey, can you just mute the YouTube video please?"}
+{"want": "mute", "text": "Um, can you just mute the video?"}
+{"want": "mute", "text": "Um, could you just mute the video?"}
+{"want": "mute", "text": "Um, would you mind muting the video real quick?"}
+{"want": "mute", "text": "Would you, uh, mind muting the video?"}
+{"want": "mute", "text": "mute playback"}
+{"want": "mute", "text": "mute the video"}
+{"want": "mute", "text": "mute this"}
+{"want": "mute", "text": "mute youtube"}
+{"want": "mute", "text": "silence the video"}
+{"want": "mute", "text": "silence youtube"}
+{"want": "next", "text": "Could you, uh, just go to the next video for me?"}
+{"want": "next", "text": "Could you, uh, move on to the next video, please?"}
+{"want": "next", "text": "Go ahead to the next video."}
+{"want": "next", "text": "Go to the next video"}
+{"want": "next", "text": "Go to the next video."}
+{"want": "next", "text": "Hey, um, can you skip to the next video?"}
+{"want": "next", "text": "Hey, um, skip this video and go to the next one."}
+{"want": "next", "text": "Hey, would you mind moving on to the next video?"}
+{"want": "next", "text": "Move to the next clip."}
+{"want": "next", "text": "Move to the next video"}
+{"want": "next", "text": "Next video"}
+{"want": "next", "text": "Next video please"}
+{"want": "next", "text": "Next video please."}
+{"want": "next", "text": "Next video, if you would."}
+{"want": "next", "text": "Next video."}
+{"want": "next", "text": "Okay, so, play the next video, please."}
+{"want": "next", "text": "Play next video"}
+{"want": "next", "text": "Play the next one"}
+{"want": "next", "text": "Play the next video"}
+{"want": "next", "text": "Play the next video please."}
+{"want": "next", "text": "Play the next video."}
+{"want": "next", "text": "Skip this video"}
+{"want": "next", "text": "Skip to next video"}
+{"want": "next", "text": "Skip to the next video"}
+{"want": "next", "text": "Skip to the next video."}
+{"want": "next", "text": "Uh, could you go on to the next video, please?"}
+{"want": "next", "text": "Uh, could you play the next video, please?"}
+{"want": "next", "text": "Uh, go ahead and play the next video, if you can."}
+{"want": "next", "text": "Um, can you just skip ahead to the next video?"}
+{"want": "next", "text": "Um, hey, can you go to the next video now?"}
+{"want": "pause", "text": "Can you pause the video?"}
+{"want": "pause", "text": "Can you, like, pause the video please?"}
+{"want": "pause", "text": "Can you, uh, just pause the video for a moment?"}
+{"want": "pause", "text": "Could you pause this?"}
+{"want": "pause", "text": "Could you, uh, pause the YouTube video for me?"}
+{"want": "pause", "text": "Could you, uh, please pause the video?"}
+{"want": "pause", "text": "Hey, can you pause the video, please?"}
+{"want": "pause", "text": "Hey, can you, like, pause this for a second?"}
+{"want": "pause", "text": "Hey, pause this."}
+{"want": "pause", "text": "Hey, um, could you pause the video for me?"}
+{"want": "pause", "text": "Hey, would you, like, pause the video for me?"}
+{"want": "pause", "text": "Pause the clip."}
+{"want": "pause", "text": "Pause the video for me."}
+{"want": "pause", "text": "Pause the video."}
+{"want": "pause", "text": "Pause this video, please."}
+{"want": "pause", "text": "Please pause the video."}
+{"want": "pause", "text": "So, can you pause this video please?"}
+{"want": "pause", "text": "So, um, can you pause the video please?"}
+{"want": "pause", "text": "Stop the video."}
+{"want": "pause", "text": "Uh, could you pause the video, please?"}
+{"want": "pause", "text": "Uh, would you mind pausing this video real quick?"}
+{"want": "pause", "text": "Um, would you mind pausing the video, please?"}
+{"want": "pause", "text": "Um, would you pause the video for a sec?"}
+{"want": "pause", "text": "Would you pause the video?"}
+{"want": "pause", "text": "hit pause"}
+{"want": "pause", "text": "pause"}
+{"want": "pause", "text": "pause YouTube"}
+{"want": "pause", "text": "pause music"}
+{"want": "pause", "text": "pause playback"}
+{"want": "pause", "text": "pause the video"}
+{"want": "pause", "text": "pause this"}
+{"want": "pause", "text": "pause video"}
+{"want": "pause", "text": "stop playing"}
+{"want": "pause", "text": "stop the playback"}
+{"want": "pause", "text": "stop the video"}
+{"want": "pause", "text": "stop video"}
+{"want": "restart", "text": "Actually, could you just, like, play the video from the start again?"}
+{"want": "restart", "text": "Could you just, uh, play the video again from the start?"}
+{"want": "restart", "text": "Go back to the beginning"}
+{"want": "restart", "text": "Go back to the very beginning."}
+{"want": "restart", "text": "Go to the beginning"}
+{"want": "restart", "text": "Hey, can you play that video again from the start?"}
+{"want": "restart", "text": "Hey, can you, uh, play it from the beginning again?"}
+{"want": "restart", "text": "Hey, would you mind, um, playing it from the beginning again?"}
+{"want": "restart", "text": "Play from the beginning"}
+{"want": "restart", "text": "Play from the start"}
+{"want": "restart", "text": "Play from the very beginning"}
+{"want": "restart", "text": "Play it again from the beginning."}
+{"want": "restart", "text": "Play it again from the start"}
+{"want": "restart", "text": "Play it from the start again."}
+{"want": "restart", "text": "Play it from the start."}
+{"want": "restart", "text": "Play the video again"}
+{"want": "restart", "text": "Play the video again from the start."}
+{"want": "restart", "text": "Play the video from the start."}
+{"want": "restart", "text": "Replay the video"}
+{"want": "restart", "text": "Restart playback"}
+{"want": "restart", "text": "Restart the video"}
+{"want": "restart", "text": "Restart the video."}
+{"want": "restart", "text": "Restart this video"}
+{"want": "restart", "text": "Rewind to the beginning."}
+{"want": "restart", "text": "Run the video again from the beginning."}
+{"want": "restart", "text": "So, can you like, play the video from the start again?"}
+{"want": "restart", "text": "Start the video from the beginning."}
+{"want": "restart", "text": "Start the video over"}
+{"want": "restart", "text": "Uh, would you mind playing it again from the very beginning?"}
+{"want": "restart", "text": "Um, could you just restart the video, please?"}
+{"want": "restart", "text": "Um, could you play it from the beginning one more time?"}
+{"want": "restart", "text": "Would you mind, um, playing the video again from the very beginning?"}
+{"want": "resume", "text": "Continue the video."}
+{"want": "resume", "text": "Continue video"}
+{"want": "resume", "text": "Hey, could you, um, resume playback?"}
+{"want": "resume", "text": "Hey, um, could you start the video playing again?"}
+{"want": "resume", "text": "Hit play."}
+{"want": "resume", "text": "Keep watching."}
+{"want": "resume", "text": "Resume"}
+{"want": "resume", "text": "Resume playback"}
+{"want": "resume", "text": "Resume playback."}
+{"want": "resume", "text": "Resume playing"}
+{"want": "resume", "text": "Resume the video"}
+{"want": "resume", "text": "Resume video"}
+{"want": "resume", "text": "Resume."}
+{"want": "resume", "text": "Start playing"}
+{"want": "resume", "text": "Start playing."}
+{"want": "resume", "text": "Uh, can you please resume the video?"}
+{"want": "resume", "text": "Um, could you please resume the video for me?"}
+{"want": "resume", "text": "Unpause it."}
+{"want": "resume", "text": "Unpause playback"}
+{"want": "resume", "text": "Unpause the video"}
+{"want": "resume", "text": "Would you mind, like, hitting play on the video?"}
+{"want": "skip_ad", "text": "Actually, can you just skip the ad?"}
+{"want": "skip_ad", "text": "Can you skip this ad"}
+{"want": "skip_ad", "text": "Can you skip this ad, please?"}
+{"want": "skip_ad", "text": "Can you, like, skip this ad, please?"}
+{"want": "skip_ad", "text": "Can you, um, skip this ad please?"}
+{"want": "skip_ad", "text": "Could you just, uh, skip this ad real quick?"}
+{"want": "skip_ad", "text": "Could you, um, skip the ad for me?"}
+{"want": "skip_ad", "text": "Get rid of this ad"}
+{"want": "skip_ad", "text": "Hey, can you like, skip this ad for me?"}
+{"want": "skip_ad", "text": "Hey, could you skip this ad real quick, please?"}
+{"want": "skip_ad", "text": "Hey, skip the ad for me, if you don't mind."}
+{"want": "skip_ad", "text": "Hey, skip this ad, if you can."}
+{"want": "skip_ad", "text": "Hey, uh, could you skip this ad?"}
+{"want": "skip_ad", "text": "I need to skip this ad"}
+{"want": "skip_ad", "text": "Skip the ad"}
+{"want": "skip_ad", "text": "Skip the ad for me"}
+{"want": "skip_ad", "text": "Skip the ad now"}
+{"want": "skip_ad", "text": "Skip the ad please"}
+{"want": "skip_ad", "text": "Skip the ad right now"}
+{"want": "skip_ad", "text": "Skip the advertisement"}
+{"want": "skip_ad", "text": "Skip this ad"}
+{"want": "skip_ad", "text": "Skip this ad please"}
+{"want": "skip_ad", "text": "Skip this video ad"}
+{"want": "skip_ad", "text": "Uh, can you skip the ad, please?"}
+{"want": "skip_ad", "text": "Um, would you mind skipping the ad, please?"}
+{"want": "skip_ad", "text": "Would you mind, like, skipping the ad?"}
+{"want": "slower", "text": "Can you make this run a little slower?"}
+{"want": "slower", "text": "Can you slow this down?"}
+{"want": "slower", "text": "Could you play this a bit slower?"}
+{"want": "slower", "text": "Decrease playback speed"}
+{"want": "slower", "text": "Decrease the playback speed"}
+{"want": "slower", "text": "Go slower"}
+{"want": "slower", "text": "Lower the speed"}
+{"want": "slower", "text": "Make it go a little slower."}
+{"want": "slower", "text": "Make it play slower"}
+{"want": "slower", "text": "Make the video slower"}
+{"want": "slower", "text": "Play it a bit slower"}
+{"want": "slower", "text": "Play slower"}
+{"want": "slower", "text": "Play this slower"}
+{"want": "slower", "text": "Please play this a little slower."}
+{"want": "slower", "text": "Reduce the speed"}
+{"want": "slower", "text": "Slow down"}
+{"want": "slower", "text": "Slow down the playback"}
+{"want": "slower", "text": "Slow down the video"}
+{"want": "slower", "text": "Slow the video down"}
+{"want": "slower", "text": "Slow this down for me."}
+{"want": "slower", "text": "Would you mind slowing this down?"}
+{"want": "slower", "text": "can you, uh, play it a bit slower if you could"}
+{"want": "slower", "text": "could you make it go a little slower, please"}
+{"want": "slower", "text": "hey, could you play this a bit more slowly, please"}
+{"want": "slower", "text": "would you mind, uh, playing it a bit slower, please"}
+{"want": "speed", "text": "Can you make this play at 0.5 speed?"}
+{"want": "speed", "text": "Can you please, uh, change the speed to double?"}
+{"want": "speed", "text": "Can you set the playback speed to 1.5?"}
+{"want": "speed", "text": "Can you, like, set the playback speed to one point seventy-five?"}
+{"want": "speed", "text": "Change the playback speed to 0.5."}
+{"want": "speed", "text": "Change the playback speed to 1.5, please."}
+{"want": "speed", "text": "Could you make this play at 0.5 speed?"}
+{"want": "speed", "text": "Could you, uh, please set it to normal speed?"}
+{"want": "speed", "text": "Could you, um, set the playback to one point five speed?"}
+{"want": "speed", "text": "Hey, can you, um, make the video go at two times speed?"}
+{"want": "speed", "text": "Hey, could you set the playback to, um, point seven-five?"}
+{"want": "speed", "text": "Hey, could you uh, set the video speed to one point five?"}
+{"want": "speed", "text": "Hey, could you, um, make the video play at zero point five?"}
+{"want": "speed", "text": "Hey, set the speed to double."}
+{"want": "speed", "text": "Hey, would you mind, like, setting the speed to point twenty-five?"}
+{"want": "speed", "text": "Make it play at 0.75 speed."}
+{"want": "speed", "text": "Make the playback speed 0.75."}
+{"want": "speed", "text": "Make the video go at half speed."}
+{"want": "speed", "text": "Please set the video speed to 2."}
+{"want": "speed", "text": "Put this video on 1.25 speed."}
+{"want": "speed", "text": "Set the video speed to 1.5x."}
+{"want": "speed", "text": "So, like, could you make the video go at one point twenty-five speed?"}
+{"want": "speed", "text": "So, uh, could you please change it to, like, half speed?"}
+{"want": "speed", "text": "Speed this up to 2x."}
+{"want": "speed", "text": "Um, could you please, uh, make it play at double speed?"}
+{"want": "speed", "text": "Um, hey, can you change the playback speed to point five?"}
+{"want": "speed", "text": "Um, would you mind making the playback speed, like, half speed?"}
+{"want": "speed", "text": "Um, would you mind setting the speed to, uh, normal?"}
+{"want": "speed", "text": "Would you mind, uh, setting the speed to two times?"}
+{"want": "speed", "text": "Would you set the playback speed to half speed?"}
+{"want": "speed", "text": "Yo, make this video go like half speed."}
+{"want": "speed", "text": "change playback speed to 1.25"}
+{"want": "speed", "text": "change playback speed to 1.25x"}
+{"want": "speed", "text": "change speed to 0.5"}
+{"want": "speed", "text": "make it 1.5x speed"}
+{"want": "speed", "text": "make it 2x speed"}
+{"want": "speed", "text": "make it double speed"}
+{"want": "speed", "text": "play at half speed"}
+{"want": "speed", "text": "set playback speed to 0.75x"}
+{"want": "speed", "text": "set playback speed to 1.5"}
+{"want": "speed", "text": "set playback speed to 1.5x"}
+{"want": "speed", "text": "set speed to 0.5"}
+{"want": "speed", "text": "set speed to 0.75"}
+{"want": "speed", "text": "set speed to 1"}
+{"want": "speed", "text": "set speed to 1.5"}
+{"want": "speed", "text": "set speed to 2"}
+{"want": "speed", "text": "set speed to 2x"}
+{"want": "theater", "text": "Activate theater mode"}
+{"want": "theater", "text": "Can you like, put YouTube in theater mode, please?"}
+{"want": "theater", "text": "Can you put YouTube in theater mode?"}
+{"want": "theater", "text": "Could you, uh, set YouTube to theater mode?"}
+{"want": "theater", "text": "Enable YouTube theater mode"}
+{"want": "theater", "text": "Enable theater mode"}
+{"want": "theater", "text": "Enable theater mode on YouTube"}
+{"want": "theater", "text": "Go into theater mode on YouTube"}
+{"want": "theater", "text": "Go to theater mode on YouTube"}
+{"want": "theater", "text": "Hey, can you go into theater mode on YouTube for me?"}
+{"want": "theater", "text": "Hey, can you put YouTube in theater mode for me?"}
+{"want": "theater", "text": "Hey, can you put YouTube in theater mode?"}
+{"want": "theater", "text": "Hey, can you, um, enable theater mode on YouTube?"}
+{"want": "theater", "text": "Hey, could you, uh, turn on theater mode for YouTube?"}
+{"want": "theater", "text": "Hey, turn on theater mode for YouTube"}
+{"want": "theater", "text": "I was wondering if you could, like, turn on theater mode on YouTube."}
+{"want": "theater", "text": "Make YouTube go into theater mode"}
+{"want": "theater", "text": "Please turn on theater mode for YouTube"}
+{"want": "theater", "text": "Put YouTube in theater mode"}
+{"want": "theater", "text": "Put YouTube on theater mode please"}
+{"want": "theater", "text": "Set YouTube to theater mode"}
+{"want": "theater", "text": "So, like, can you switch YouTube to theater mode?"}
+{"want": "theater", "text": "Switch YouTube to theater mode"}
+{"want": "theater", "text": "Switch to theater mode"}
+{"want": "theater", "text": "Switch to theater mode on YouTube"}
+{"want": "theater", "text": "Theater mode on YouTube"}
+{"want": "theater", "text": "Turn on YouTube theater mode"}
+{"want": "theater", "text": "Turn on theater mode on YouTube"}
+{"want": "theater", "text": "Uh, can you just turn on theater mode for YouTube, please?"}
+{"want": "theater", "text": "Uh, can you put this YouTube video in theater mode?"}
+{"want": "theater", "text": "Uh, would you mind putting YouTube into theater mode?"}
+{"want": "theater", "text": "Um, can you switch YouTube to theater mode real quick?"}
+{"want": "theater", "text": "Um, could you turn on theater mode on YouTube?"}
+{"want": "theater", "text": "Use theater mode on YouTube"}
+{"want": "theater", "text": "YouTube needs to be in theater mode"}
+{"want": "theater", "text": "YouTube theater mode on"}
+{"want": "theater", "text": "YouTube theater mode please"}
+{"want": "theater_off", "text": "Can you, uh, switch off theater mode, please?"}
+{"want": "theater_off", "text": "Can you, um, get out of theater mode, please?"}
+{"want": "theater_off", "text": "Cancel theater mode"}
+{"want": "theater_off", "text": "Close theater mode"}
+{"want": "theater_off", "text": "Could you, um, leave theater mode, please?"}
+{"want": "theater_off", "text": "Disable theater mode"}
+{"want": "theater_off", "text": "Disable theater view"}
+{"want": "theater_off", "text": "End theater mode"}
+{"want": "theater_off", "text": "Exit theater mode"}
+{"want": "theater_off", "text": "Exit theater view"}
+{"want": "theater_off", "text": "Get out of theater mode"}
+{"want": "theater_off", "text": "Hey, could you, uh, turn off theater mode?"}
+{"want": "theater_off", "text": "Hey, would you mind exiting theater mode for a sec?"}
+{"want": "theater_off", "text": "Hey, would you mind, like, leaving theater mode?"}
+{"want": "theater_off", "text": "Hey, would you, like, turn off theater mode?"}
+{"want": "theater_off", "text": "Leave theater mode"}
+{"want": "theater_off", "text": "No more theater mode"}
+{"want": "theater_off", "text": "Quit theater mode"}
+{"want": "theater_off", "text": "Quit theater view"}
+{"want": "theater_off", "text": "Remove theater mode"}
+{"want": "theater_off", "text": "Stop the theater view"}
+{"want": "theater_off", "text": "Stop theater mode"}
+{"want": "theater_off", "text": "Stop theater view"}
+{"want": "theater_off", "text": "Switch off theater mode"}
+{"want": "theater_off", "text": "Turn off theater mode"}
+{"want": "theater_off", "text": "Turn off theater view"}
+{"want": "theater_off", "text": "Uh, can you leave theater mode, please?"}
+{"want": "theater_off", "text": "Um, can you exit theater mode for me, please?"}
+{"want": "theater_off", "text": "Um, could you exit theater mode, please?"}
+{"want": "theater_off", "text": "Um, could you just, uh, disable theater mode?"}
+{"want": "theater_off", "text": "Um, would you mind, uh, exiting theater mode?"}
+{"want": "to", "text": "Can you go to two minutes?"}
+{"want": "to", "text": "Can you skip to eight minutes?"}
+{"want": "to", "text": "Can you, uh, fast forward to the twenty minute mark?"}
+{"want": "to", "text": "Could you skip to eleven minutes?"}
+{"want": "to", "text": "Could you, uh, skip to the seven minute point?"}
+{"want": "to", "text": "Fast forward to twelve minutes"}
+{"want": "to", "text": "Fast forward to twelve minutes."}
+{"want": "to", "text": "Go ahead and jump to fifteen minutes."}
+{"want": "to", "text": "Go to eight minutes"}
+{"want": "to", "text": "Go to eleven minutes"}
+{"want": "to", "text": "Go to five minutes in"}
+{"want": "to", "text": "Go to six minutes."}
+{"want": "to", "text": "Go to the fourteen minute mark."}
+{"want": "to", "text": "Go to thirty seconds"}
+{"want": "to", "text": "Go to twenty minutes"}
+{"want": "to", "text": "Hey Siri, go to three minutes."}
+{"want": "to", "text": "Hey, can you jump to the thirteen minute mark, please?"}
+{"want": "to", "text": "Hey, can you jump to the twelve minute mark for me?"}
+{"want": "to", "text": "Hey, could you jump to the eleven minute mark?"}
+{"want": "to", "text": "Hey, could you skip ahead to like three minutes in?"}
+{"want": "to", "text": "Hey, skip to four minutes in."}
+{"want": "to", "text": "Jump to eighteen minutes for me."}
+{"want": "to", "text": "Jump to nine minutes."}
+{"want": "to", "text": "Jump to one minute"}
+{"want": "to", "text": "Jump to six minutes"}
+{"want": "to", "text": "Jump to ten minutes"}
+{"want": "to", "text": "Jump to the ten minute mark."}
+{"want": "to", "text": "Move to seven minutes"}
+{"want": "to", "text": "Play at the two minute mark"}
+{"want": "to", "text": "Please skip to one minute."}
+{"want": "to", "text": "Skip ahead to fifteen minutes"}
+{"want": "to", "text": "Skip ahead to twenty minutes."}
+{"want": "to", "text": "Skip to four minutes"}
+{"want": "to", "text": "Skip to nine minutes"}
+{"want": "to", "text": "Skip to seven minutes, please."}
+{"want": "to", "text": "Skip to three minutes"}
+{"want": "to", "text": "So, can you go to about two minutes and thirty seconds?"}
+{"want": "to", "text": "So, could you go to like five minutes in?"}
+{"want": "to", "text": "So, could you go to the nine minute mark?"}
+{"want": "to", "text": "Uh, can you skip to the six minute mark, please?"}
+{"want": "to", "text": "Um, can you jump to the five minute mark please?"}
+{"want": "to", "text": "Um, skip ahead to like eight minutes, please?"}
+{"want": "to", "text": "Um, skip to about one minute in?"}
+{"want": "to", "text": "Would you mind jumping to four minutes in?"}
+{"want": "unmute", "text": "Can you enable the audio for this video?"}
+{"want": "unmute", "text": "Hey, can you, like, unpause the audio on this?"}
+{"want": "unmute", "text": "Hey, turn the sound on for this video."}
+{"want": "unmute", "text": "Make the video audible."}
+{"want": "unmute", "text": "Please enable the sound for the video."}
+{"want": "unmute", "text": "Please turn the audio on for this video."}
+{"want": "unmute", "text": "Siri, unpause the sound on this video."}
+{"want": "unmute", "text": "So, um, would you turn the sound on for this video, please?"}
+{"want": "unmute", "text": "Turn the sound on for the video I'm watching."}
+{"want": "unmute", "text": "Uh, can you like, unmute this YouTube video, please?"}
+{"want": "unmute", "text": "Uh, hey, could you please unmute the video for me?"}
+{"want": "unmute", "text": "Um, would you mind enabling the sound on this YouTube clip?"}
+{"want": "unmute", "text": "Unmute YouTube"}
+{"want": "unmute", "text": "Unmute the video"}
+{"want": "unmute", "text": "Unmute the video please."}
+{"want": "unmute", "text": "Yo, unmute the video."}

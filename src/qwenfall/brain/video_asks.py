@@ -87,6 +87,31 @@ _LEAD = re.compile(r"^(?:find\s+out|let\s+me\s+know)\s+", re.I)
 _INTO_NOTE = re.compile(r"[\s,.]*\b(?:and|then)\b(?:(?!\b(?:and|then)\b).)*\bnotes?\b.*$", re.I | re.S)
 
 
+# "... and send it to Nora". The steps for a video write to nobody, so they have to say so (23 December: the summary
+# came, and of the sending not a word).
+_TO_WHOM = r"(?P<who>(?!(?:me|myself|us|my\s+notes?|(?:the|a)\s+notes?)\b)(?:(?:my|our|the|his|her|their)\s+(?:\w+\s+)?)?[^\W\d_][\w'-]*(?:\s+(?-i:[A-Z])[\w'-]*)*)"
+_SEND = r"(?:send|text|message|forward|share|post|e-?mail|dm|i?message|whats ?app)"
+_THE_SUM = rf"(?:(?:a|an|the|your)\s+)?(?:(?:short|quick|brief|little)\s+)?(?:it|that|this|them|answer|result|{_SUM})\b"
+_SENDS = (
+    re.compile(rf"(?:[\s,;.]+(?:and|then)\b)+\s*(?:(?:also|please|then)\s+)*{_SEND}\s+{_THE_SUM}.*?\s(?:to|with|on|in)\s+{_TO_WHOM}.*$", re.I | re.S),
+    re.compile(rf"(?:[\s,;.]+(?:and|then)\b)+\s*(?:(?:also|please|then)\s+)*(?:{_SEND}|tell)\s+(?=(?:my\s|(?-i:[A-Z]))){_TO_WHOM}(?:\s+(?:about\s+)?{_THE_SUM})?\W*$", re.I),
+)
+_SENDS_FIRST = (
+    re.compile(rf"^(?:{_SEND}|give)\s+(?=(?:my\s|(?-i:[A-Z]))){_TO_WHOM}\s+(?:a|an|the)\s+(?:\w+\s+)?{_SUM}\b", re.I),
+    re.compile(rf"^{_SEND}\s+(?:(?:a|an|the)\s+)?(?:\w+\s+)?{_SUM}\b.*\s(?:to|with)\s+{_TO_WHOM}\W*$", re.I),
+)
+
+
+def sends_to(task: str) -> tuple[str, str]:
+    """Who is to get the answer about a video, and the request without that. "" for nobody but the user."""
+    said = " ".join(task.replace("\u2019", "'").split())
+    for rx in (*_SENDS, *_SENDS_FIRST):
+        if m := rx.search(said):
+            who = re.sub(r"^(?:my|our)\b", "your", m["who"], flags=re.I)
+            return who, said[: m.start()] if rx in _SENDS else said
+    return "", said
+
+
 @dataclass
 class VideoAsk:
     kind: str  # summary | question | moment
@@ -100,21 +125,31 @@ class VideoAsk:
     shuts: bool = False  # the last of them closed a panel that was open
     opened: bool = False  # the description is unfolded
     tab: bool = False  # the panel's Transcript tab was pressed
+    again: bool = False  # "Show transcript" was pressed a second time
     asked: bool = False  # Gemini got the question
     before: list[str] = field(default_factory=list)  # the page's text before it
     buttons: list[str] = field(default_factory=list)  # ... and its buttons
     ask_y: int = 0  # how far down Ask was, in thousandths of the screen
     down: int = 0  # scrolled down to the panel
     downs: int = 0  # ... in so many scrolls
+    sends: str = ""  # who was to get it as well: that is not done, and said
+
+    def unsent(self) -> str:
+        return f" I did not send it to {self.sends}." if self.sends else ""
 
 
 def video_ask(task: str) -> VideoAsk | None:
     """What `task` wants to know about a video. Whether one is open is for the
     page to say: "summarize this" can be about anything."""
-    if found := _video_ask(task):
-        return found
-    plain = wordings.video_words(task)  # in words that these rules do not know
-    return _video_ask(plain) if plain else None
+    who, rest = sends_to(task)
+    found = _video_ask(rest)
+    if not found and (plain := wordings.video_words(rest)):  # in words that these rules do not know
+        found = _video_ask(plain)
+    if found and found.kind == "moment" and who:
+        return _video_ask(task) or _video_ask(wordings.video_words(task) or "")  # "skip to the part where he packs it and sends it to Nora"
+    if found:
+        found.sends = who
+    return found
 
 
 def _video_ask(task: str) -> VideoAsk | None:
@@ -135,6 +170,8 @@ def _video_ask(task: str) -> VideoAsk | None:
         return None
     if (m := _PART.match(asks)) and not (m["bare"] and _OTHER.search(m["bare"])):  # not "go to where the comments are"
         what = (m["what"] or m["bare"]).strip()
+        if re.match(r"(?:of|on|in)\s+(?:the|this|that|my)\s+(?:\w+\s+)?(?:page|article|website|site|e-?mail|pdf|document|doc|file|chat|conversation|book|paper)\b", what, re.I):
+            return None  # "go to the part of the page about shipping"
         if re.fullmatch(r"(?:where\s+)?(?:the\s+)?comments?(?:\s+section)?(?:\s+(?:are|is|start|begin)s?)?", what, re.I):
             return None  # that is a place on the page
         return VideoAsk("moment", f"At what time in the video is the part {what}? Reply with only the timestamp.")

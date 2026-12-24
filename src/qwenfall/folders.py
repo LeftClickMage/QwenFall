@@ -348,7 +348,7 @@ def plain(said: str) -> str:
         flags=re.I,
     )
     said = re.sub(
-        rf"^({f._MAKES}) (?:the )?(?:path )?(?=[\w .'-]+(?:/[\w .'-]+)+$)(?![^/]*\b{_FOLDERS})",
+        rf"^({f._MAKES}) (?:the )?(?:path )?(?=[\w .'-]+(?:/[\w .'-]+)+$)(?![^/]*\b{_FOLDERS}|[^/]*\b(?:cop(?:y|ies)|duplicate) of\b)",
         r"\1 folder ",
         said,
         flags=re.I,
@@ -611,6 +611,8 @@ class Maker:
         ):
             raise Bad  # "a new folder for my photos app"
         if not names:
+            if isinstance(place, f.Place) and not (self.open or kids or place.there or _MANY.fullmatch(m["k"]) or re.fullmatch(_BLANK, m["k"], re.I)):
+                return None  # "make a new folder on the desktop": an untitled one
             if self.open or kids or _MANY.fullmatch(m["k"]) or re.fullmatch(_BLANK, m["k"], re.I) or place:
                 raise Bad
             self.open = False
@@ -709,6 +711,8 @@ class Maker:
             path = [f._name(p) for p in re.split(r"\s*[/>]\s*", tail) if p.strip()]
             place = self._place(path[0]) if f._place(path[0], True) or self.open else None
             path = path[1:] if place is not None else path
+            if place is None and path and (c := re.fullmatch(rf"(.+?) (?:{_IN}|on) (.+)", path[-1], re.I)) and (place := f._place(c[2], True)):
+                path[-1] = c[1]  # "School/Biology/Notes in Documents"
             if not path or any(_BAD_NAME.search(p) for p in path):
                 raise Bad
             return place, ["/".join(path)]
@@ -740,6 +744,8 @@ class Maker:
                 ):
                     place, name = known if known is not None else sure, name[: c.start()]
                     break
+        if place is None and re.search(r"\b(?:in|inside|into)(?: of)? (?:it|there|that|them)$", name, re.I):
+            raise Bad  # 23 December: a folder "Day 1 in it"
         if "/" in name:
             name = name.replace("/", "-")
         return place, self._titled(_names(name, many, count), m["k"]) if name else []

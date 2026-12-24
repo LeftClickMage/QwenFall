@@ -17,8 +17,9 @@ import json
 import re
 import subprocess
 import sys
+import time
 
-from .placing import PlacingError, _get, _wait
+from .placing import OPENS_S, PlacingError, _app, _done, _get, _put, _to_front, _wait, _window
 from .wordings import _verb
 
 TIMEOUT_S = 20
@@ -72,6 +73,17 @@ _COURTESY = re.compile(
 )
 # What is open already: no verb, but which page is meant.
 _IS_OPEN = re.compile(r"\b(?:(?:that |which )?(?:is|i have|i've got|i got|i have got)(?: currently| already| right now)? (?:open|opened|up)|that's (?:currently |already )?(?:open|up)|(?<=this )open(?= (?!in |on |with |up )[a-z])|(?<=my )open(?= [a-z])|currently open(?:ed)?)\b")
+
+
+# With another browser in front, "turn it up in Zen" opened the page there (23 December): these say what the page or its
+# video is to do. And "the page on the right" is not the one in use.
+_NOT_OPENED = re.compile(
+    r"\b(?:turn|turning|switch|switching|crank) (?:\w+ ){0,3}?(?:up|down|off|on)\b(?! to\b)|\b(?:start|starting|play|playing|begin) (?:\w+ ){0,2}?(?:over|again)\b|\bout of (?:it|this|that)\b"
+    r"|\b(?:leave|leaving|keep|keeping|let) (?:it|this|that|the|my)\b|\b(?:set|change) (?:it|this|that) in\b|\b(?:page|link|tab|window|one|site|website) on the (?:left|right)\b"
+)
+_STOPS = re.compile(r"\b(?:stop|stopping|pause|quit|end|cancel|mute)\b")
+_THERE = re.compile(r"\b(?:open|move|send|put|switch|load|show|use|bring|take|transfer|continue)\b")
+_NO_VERB = re.compile(r"(?:ok |okay |and |just )*(?:this|that) (?:(?:web ?)?(?:page|site|website|link|tab|article|video) )?(?:in|with|using) (?:the )?<[^>]+>(?: (?:please|now|instead|browser))*")  # "this page in Safari please"
 
 
 def _browsers(words: list[str], is_browser) -> list[str]:
@@ -158,6 +170,8 @@ def asked(text: str, is_browser=lambda name: False, front: str = "") -> str | No
     words = _browsers([w.removesuffix("'s") if w not in ("it's", "that's", "what's", "let's") else w for w in s.split()], is_browser)
     at = [i for i, w in enumerate(words) if w.startswith("<")]
     names = list(dict.fromkeys(words[i].strip("<>") for i in at))
+    if _NOT_OPENED.search(s) or len(names) == 1 and (stop := _STOPS.search(s)) and not _THERE.search(s, stop.end()):
+        return None
     if not 1 <= len(names) <= 2 or any(not _belongs(w) for w in words):
         return None
     if any(w in ("not", "don't", "wouldn't") and not words[min(i + 1, len(words) - 1)].startswith("<") for i, w in enumerate(words)):
@@ -166,7 +180,7 @@ def asked(text: str, is_browser=lambda name: False, front: str = "") -> str | No
     # Something has to be asked for: "I have this page open in Helium" tells.
     plain = _browsers(_IS_OPEN.sub(" ", s).split(), is_browser)
     wish = any(w in _WISH for w in plain)
-    if not (wish or any(w in _OPENS or w.endswith("ing") and _verb(w[:-3]) in _OPENS for w in plain) or re.match(r"(?:(?:yo|hey|quick|swiftly|just) )*<[^>]+> (?:this|that|it)\b", " ".join(words))):
+    if not (wish or any(w in _OPENS or w.endswith("ing") and _verb(w[:-3]) in _OPENS for w in plain) or re.match(r"(?:(?:yo|hey|quick|swiftly|just) )*<[^>]+> (?:this|that|it)\b", " ".join(words)) or _NO_VERB.fullmatch(" ".join(words)) and "?" not in text):
         return None
     if words[0] in ("i", "i'm", "i've", "we", "my") and not wish and not {"please", "can", "could", "but", "so"} & set(words):
         return None
@@ -205,12 +219,12 @@ def asked(text: str, is_browser=lambda name: False, front: str = "") -> str | No
     return f"{second} from {first}"
 
 
-def change(want: str, front: str = "") -> str:
-    """Do it, with the page of the browser that `want` names or else of `front`; what to tell the user."""
+def change(want: str, front: str = "", place: str = "") -> str:
+    """Do it, with the page of the browser that `want` names or else of `front`, and put its window at `place`; what to tell the user."""
     to, _, source = want.partition(" from ")
-    args = [sys.executable, "-m", "qwenfall.passing", to, source, front]
+    args = [sys.executable, "-m", "qwenfall.passing", to, source, front, *([place] if place else [])]
     try:
-        done = subprocess.run(args, capture_output=True, text=True, timeout=TIMEOUT_S)
+        done = subprocess.run(args, capture_output=True, text=True, timeout=TIMEOUT_S + (OPENS_S if place else 0))
         said = json.loads(done.stdout)
     except (OSError, ValueError, subprocess.TimeoutExpired):
         raise PlacingError("The page could not be opened there. Try again.") from None
@@ -218,6 +232,26 @@ def change(want: str, front: str = "") -> str:
         raise PlacingError(said["say"])
     return said["say"]
 
+
+def with_place(text: str, place_of, is_browser, front: str = "") -> str | None:
+    """ "Open this page in Zen and put it on the left half": "left zen", or "left zen from safari". "" for a page that goes
+    nowhere, None when no page and place are asked for. `place_of` reads "put this window on the left half"."""
+    words = re.sub(r"[^a-z0-9' ]+", " ", text.lower().replace("’", "'")).split()
+    for i in range(2, len(words) - 1):
+        before = words[i - 1] if words[i - 1] not in ("the", "my", *_MAKERS) else words[i - 2]
+        if before not in _IN | _INTO or before in ("for", "at") or words[i] == "browser" or not is_browser(words[i]):
+            continue
+        tail = re.sub(rf"^(?:browser )?{_PUTS}", "", " ".join(words[i + 1 :]))
+        if tail.startswith("window") or not (put := place_of("put this window " + tail)) or not put.startswith("window "):
+            continue
+        head = " ".join(words[: i + 1])
+        if to := asked(head, is_browser, front):
+            return f"{put.split(' ')[1]} {to}"
+        return "" if {"this", "it", "that"} & set(words[:i]) else None
+    return None
+
+
+_PUTS = r"(?:(?:and|then) )*(?:(?:put|move|snap|place|stick|send|make|tile|have|get|set|shove|slide|dock) (?:it|that|this|that one|this one|(?:the|that|this|its) (?:window|page)) )?"
 
 # ---------------------------------------------------------------- in the process of its own
 
@@ -252,25 +286,30 @@ def _web_area(el, depth: int = 14):
     return None
 
 
+def _shows(window) -> str | None:
+    """The address in this window. Chromium and Firefox say it at the window; Safari only at the page."""
+    if url := page_url(_get(window, "AXDocument")):
+        return url
+    area = _web_area(window)
+    return page_url(_get(area, "AXURL")) if area is not None else None
+
+
 def _address(app) -> str | None:
     """The address of the page in the front window of a browser."""
     import ApplicationServices as AS
 
     el = AS.AXUIElementCreateApplication(app.processIdentifier())
     AS.AXUIElementSetMessagingTimeout(el, 3)
-    windows = [_get(el, "AXFocusedWindow"), _get(el, "AXMainWindow"), *(_get(el, "AXWindows") or [])]
-    window = next((w for w in windows if w is not None and _get(w, "AXSubrole") == "AXStandardWindow" and not _get(w, "AXMinimized")), None)
+    window = _window(el)  # not Zen's small window of a video, which may be the one in use
     if window is None:
         return None
 
-    def read():
-        # Chromium and Firefox say it at the window; Safari only at the page.
-        if url := page_url(_get(window, "AXDocument")):
-            return url
-        area = _web_area(window)
-        return page_url(_get(area, "AXURL")) if area is not None else None
+    return _wait(lambda: _shows(window), 1.5)  # WebKit lists nothing the first time that it is asked
 
-    return _wait(read, 1.5)  # WebKit lists nothing the first time that it is asked
+
+def _path(app) -> str:
+    url = app.bundleURL()
+    return str(url.path()) if url is not None else ""
 
 
 def open_browsers(front: str = "") -> tuple[list[tuple[str, str]], list]:
@@ -283,14 +322,55 @@ def open_browsers(front: str = "") -> tuple[list[tuple[str, str]], list]:
     paths = [str(u.path()) for u in space.URLsForApplicationsToOpenURL_(AppKit.NSURL.URLWithString_("https://example.com"))]
     installed = [(p.rsplit("/", 1)[-1].removesuffix(".app"), p) for p in paths]
     names = {called for called, _ in installed}
-    running = {a.processIdentifier(): a for a in space.runningApplications() if a.activationPolicy() == 0 and a.localizedName() in names}
+    running = {a.processIdentifier(): a for a in space.runningApplications() if a.activationPolicy() == 0 and (a.localizedName() in names or _path(a) in paths)}  # "Zen Browser.app" calls itself "Zen"
     seen = Quartz.CGWindowListCopyWindowInfo(Quartz.kCGWindowListOptionOnScreenOnly | Quartz.kCGWindowListExcludeDesktopElements, 0) or []
     order = [w.get("kCGWindowOwnerPID") for w in seen if w.get("kCGWindowLayer") == 0]
     browsers = sorted(running.values(), key=lambda a: order.index(a.processIdentifier()) if a.processIdentifier() in order else len(order))
     return installed, sorted(browsers, key=lambda a: a.localizedName() != front)
 
 
-def main(to: str, source: str = "", front: str = "") -> str:
+def on_top() -> str:
+    """The browser whose window is furthest in front on the screen; "" when none shows one."""
+    import Quartz
+
+    seen = Quartz.CGWindowListCopyWindowInfo(Quartz.kCGWindowListOptionOnScreenOnly | Quartz.kCGWindowListExcludeDesktopElements, 0) or []
+    shown = {w.get("kCGWindowOwnerPID") for w in seen if w.get("kCGWindowLayer") == 0 and w["kCGWindowBounds"]["Height"] >= 200}
+    return next((a.localizedName() for a in open_browsers()[1] if a.processIdentifier() in shown), "")
+
+
+def _place_it(name: str, url: str, place: str) -> str:
+    """The window of `name` that has got the page, put at `place`; what was done, for the end of a sentence."""
+    import ApplicationServices as AS
+    import Foundation
+
+    def got():
+        # A process hears of a new app only when its run loop turns.
+        Foundation.NSRunLoop.currentRunLoop().runUntilDate_(Foundation.NSDate.dateWithTimeIntervalSinceNow_(0.1))
+        try:
+            app = _app(name, "")
+        except PlacingError:
+            return None
+        el = AS.AXUIElementCreateApplication(app.processIdentifier())
+        AS.AXUIElementSetMessagingTimeout(el, 2)
+        window = _window(el)
+        same = window is not None and (_shows(window) or "").split("#")[0].rstrip("/") == url.split("#")[0].rstrip("/")
+        return (app, el, window) if same else None
+
+    # Only the window that shows this page: another one of that browser may be where the user wants it.
+    if (found := _wait(got, OPENS_S - 8)) is None:
+        return ", but its window did not show the page in time to be moved"
+    app, el, window = found
+    time.sleep(0.4)  # a new window may still go back to where the last one was
+    try:
+        sized = _put(window, place)
+    except PlacingError:
+        return ", but its window did not let itself be moved"
+    _to_front(app, el)
+    AS.AXUIElementPerformAction(window, "AXRaise")
+    return f" and {_done(place)}" if sized or place != "fill" else ". Its window does not get any bigger than this"
+
+
+def main(to: str, source: str = "", front: str = "", place: str = "") -> str:
     import ApplicationServices as AS
 
     if not AS.AXIsProcessTrusted():
@@ -306,7 +386,7 @@ def main(to: str, source: str = "", front: str = "") -> str:
         browsers = [a for a in browsers if a.localizedName() == wanted[0]]
     else:
         # Helium may be in front already: then the page of the browser behind it is meant.
-        browsers = [a for a in browsers if a.localizedName() != target[0]]
+        browsers = [a for a in browsers if a.localizedName() != target[0] and _path(a) != target[1]]
     if not browsers:
         raise PlacingError(f"No other browser is open to take the page from. {target[0]} is where it would go.")
     here = browsers[0].localizedName()
@@ -315,12 +395,12 @@ def main(to: str, source: str = "", front: str = "") -> str:
         raise PlacingError(f"{here} shows no web page that could be opened in {target[0]}.")
     if subprocess.run(["/usr/bin/open", "-a", target[1], url], capture_output=True, timeout=12).returncode:
         raise PlacingError(f"{target[0]} did not open the page.")
-    return f"Opened the page from {here} in {target[0]}"
+    return f"Opened the page from {here} in {target[0]}" + (_place_it(target[0], url, place) if place else "")
 
 
 if __name__ == "__main__":
     try:
-        out = {"ok": True, "say": main(*sys.argv[1:4])}
+        out = {"ok": True, "say": main(*sys.argv[1:5])}
     except PlacingError as exc:
         out = {"ok": False, "say": str(exc)}
     print(json.dumps(out))

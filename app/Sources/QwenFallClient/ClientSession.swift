@@ -745,29 +745,46 @@ public final class ClientSession {
         let mapping = latest
         let t0 = Date()
         axWork.async { [weak self] in
-            let app = AXSearch.app(target: target, bound: bound)
-            if q.page == true {
-                let url = AXSearch.page(of: app)
+            // The brain waits 0.4 to 0.6 s for a page, 2 s for the elements and 9 s for all the text.
+            let wait: Float = q.page == true ? 0.5 : q.text == true ? 3 : 1.5
+            let found = AXSearch.app(target: target, bound: bound)
+            let app = AXSearch.awake(found, within: Double(wait))
+            if app == nil, let found {  // it hangs: the windows are known without it, and no frame says that nothing was read
+                let wins = AXSearch.windowRects(of: found, mapping: mapping)
                 DispatchQueue.main.async {
-                    self?.send(EventType.axResult, AXResult(queryID: q.query_id, app: app?.localizedName, elements: [], url: url))
+                    self?.events.log("ax: \(found.localizedName ?? "the app") does not answer")
+                    self?.send(EventType.axResult, AXResult(queryID: q.query_id, app: found.localizedName, elements: [], windows: wins,
+                                                            frame: q.page == true ? mapping.map { [$0.shotW, $0.shotH] } : nil))
                 }
                 return
             }
-            if q.text == true {
-                let read = AXSearch.text(of: app)
-                DispatchQueue.main.async {
-                    self?.send(EventType.axResult, AXResult(queryID: q.query_id, app: app?.localizedName, elements: [],
-                                                            text: read.texts, buttons: read.buttons))
+            AXNode.waiting(wait) {
+                if q.page == true {
+                    let url = AXSearch.page(of: app)
+                    let wins = AXSearch.windowRects(of: app, mapping: mapping, split: target == nil)
+                    DispatchQueue.main.async {
+                        self?.send(EventType.axResult, AXResult(queryID: q.query_id, app: app?.localizedName, elements: [], windows: wins,
+                                                                frame: mapping.map { [$0.shotW, $0.shotH] }, url: url))
+                    }
+                    return
                 }
-                return
-            }
-            let (name, els) = AXSearch.elements(of: app, mapping: mapping)
-            let wins = AXSearch.windowRects(of: app, mapping: mapping)
-            DispatchQueue.main.async {
-                guard let self else { return }
-                self.send(EventType.axResult, AXResult(queryID: q.query_id, app: name, elements: els, windows: wins,
-                                                          frame: mapping.map { [$0.shotW, $0.shotH] }))
-                self.events.axQuery(q, els.count, Date().timeIntervalSince(t0) * 1000)
+                if q.text == true {
+                    let read = AXSearch.text(of: app)
+                    DispatchQueue.main.async {
+                        self?.send(EventType.axResult, AXResult(queryID: q.query_id, app: app?.localizedName, elements: [],
+                                                                text: read.texts, buttons: read.buttons))
+                    }
+                    return
+                }
+                let (name, els) = AXSearch.elements(of: app, mapping: mapping)
+                let wins = AXSearch.windowRects(of: app, mapping: mapping, split: target == nil)
+                let title = AXSearch.frontTitle(of: app)
+                DispatchQueue.main.async {
+                    guard let self else { return }
+                    self.send(EventType.axResult, AXResult(queryID: q.query_id, app: name, elements: els, windows: wins,
+                                                              frame: mapping.map { [$0.shotW, $0.shotH] }, title: title))
+                    self.events.axQuery(q, els.count, Date().timeIntervalSince(t0) * 1000)
+                }
             }
         }
     }
@@ -846,7 +863,8 @@ public final class ClientSession {
         axWork.async { [weak self] in
             let t0 = Date()
             let app = AXSearch.app(target: target, bound: bound)
-            let (entries, truncated) = ElementReader.table(of: app, mapping: mapping)
+            let (entries, truncated) = AXNode.waiting(2) { ElementReader.table(of: AXSearch.awake(app, within: 2), mapping: mapping) }
+            entries.forEach { $0.ref.waitAsUsual() }
             let ms = Date().timeIntervalSince(t0) * 1000
             DispatchQueue.main.async {
                 guard let self else { return }

@@ -190,7 +190,7 @@ def solved(monkeypatch):
 
     page = None
     monkeypatch.setattr(sh, "solve", solve)
-    monkeypatch.setattr(sh, "same_picture", lambda a, b: a.jpeg == b.jpeg)
+    monkeypatch.setattr("qwenfall.brain.steps.same_picture", lambda a, b, *_: a.jpeg == b.jpeg)
     monkeypatch.setattr(ex, "moved", lambda a, b, area=None: a.jpeg != b.jpeg)
 
     def use(p):

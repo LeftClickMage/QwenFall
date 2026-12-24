@@ -350,6 +350,7 @@ SAFE_COMBOS = [
     {"cmd", "shift", "tab"},
     {"control", "tab"},
     {"control", "shift", "tab"},
+    *({"cmd", str(n)} for n in range(1, 9)),  # the first to the eighth tab; cmd+9 is the last one
 ]
 # Windows and Linux use these (the session's platform; ctrl is "control",
 # alt "option", the Windows or Super key "cmd" after normalize_key).

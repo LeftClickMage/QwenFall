@@ -31,6 +31,8 @@ import Testing
         #expect(try env.encoded().contains("\"placeholder\":\"Search\""))
         #expect(back.windows == [[900, 500, 420, 340]])
         #expect(try !env.encoded().contains("\"title\""))  // nil fields are omitted
+        let titled = try JSONValue.from(AXResult(queryID: "ax_2", app: "Messages", elements: [], title: "Anna"))
+        #expect(try Envelope(type: EventType.axResult, ts: 2, data: titled).encoded().contains("\"title\":\"Anna\""))
     }
 
     @Test func appNeverStartsTheQwenStubOrTheFake() {

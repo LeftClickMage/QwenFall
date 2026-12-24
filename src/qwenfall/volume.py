@@ -42,7 +42,7 @@ _LEVEL_FIRST = re.compile(rf"(?:{_PUT} )?(?P<rest>.+?) volume")  # "full volume"
 _TO = re.compile(r"(?:(?:all the way )?(?:up |down |back )?to|at|on|is|be|level|about|around) (?:about |around |level |the )?")
 
 _UP, _DOWN = "up|higher|louder", "down|lower|quieter|softer"
-_FAR = r"(?P<small>a (?:little|bit|little bit|tad|touch)|slightly|some)|(?P<big>a lot|way|much|a bunch)"
+_FAR = r"(?P<small>a (?:little|bit|little bit|tiny bit|tad|touch|hair|notch|smidge)|slightly|some)|(?P<big>a lot|way|much|a bunch)"
 _BY = r"(?:by )?(?P<by>.+)"
 _MOVE = re.compile(rf"(?:(?:{_FAR}) )?(?:(?P<up>{_UP})|{_DOWN})(?: more)?(?: (?:{_FAR.replace('?P<small>', '?P<small2>').replace('?P<big>', '?P<big2>')}|{_BY}))?")
 _VERB_FIRST = [
@@ -50,7 +50,7 @@ _VERB_FIRST = [
     (re.compile(rf"(?:turn|crank|bring|put) (?P<way>up|down) (?:{_WHAT}|it)(?P<rest> .+)?"), None),
     (re.compile(r"(?:turn|crank|bring|put|make) (?:it|this|that) (?P<way>up|down|louder|quieter|softer)(?P<rest> .+)?"), None),
     (re.compile(rf"(?:raise|increase|boost) {_WHAT}(?P<rest> .+)?"), "up"),
-    (re.compile(rf"(?:lower|decrease|reduce) {_WHAT}(?P<rest> .+)?"), "down"),
+    (re.compile(rf"(?:lower|decrease|reduce|drop) {_WHAT}(?P<rest> .+)?"), "down"),
 ]  # fmt: skip
 _MUTES = re.compile(rf"(?P<un>un)?mute (?:{_WHAT}|(?:the |my |this )?(?:computer|mac|macbook|speakers?))")
 _TURNS_OFF = re.compile(rf"(?:turn|switch) (?:(?P<a>on|off) {_WHAT}|{_WHAT} (?P<b>on|off))")
@@ -104,6 +104,9 @@ def asked(text: str) -> str | None:
     None when it is about something else."""
     s = re.sub(r"[\s,:]+", " ", text.lower().replace("’", "'")).strip(" .!-")
     s = re.sub(r"\bvolume ?- ?", "volume ", s)
+    s = re.sub(r"\bjust (?=a |slightly)", "", s)
+    s = re.sub(r"^((?:turn|crank|bring) it) (?:way|a lot) (up|down)$", r"\1 \2 a lot", s)
+    s = re.sub(r"^((?:turn|crank|bring|put) it) all the way (up|down)$", r"\1 \2 all the way", s)
     if s in ("louder", "quieter"):
         return _moved(s)
     if m := _MUTES.fullmatch(s):
@@ -141,7 +144,7 @@ def asked(text: str) -> str | None:
             n = level(rest[after.end() :])
         return None if n is None else f"={n}"
     # "set it to volume 10", "turn it up to max volume"
-    if (m := re.fullmatch(rf"{_PUT} (?:it|this|that)(?: up| down)?(?: all the way)? to (?:volume (?P<a>.+)|(?P<b>.+) volume)", s)) and (n := level(m["a"] or m["b"])) is not None:
+    if (m := re.fullmatch(rf"{_PUT} (?:it|this|that)(?: up| down)?(?: all the way)? (?:to|at) (?:volume (?P<a>.+)|(?P<b>.+) volume)", s)) and (n := level(m["a"] or m["b"])) is not None:
         return f"={n}"
     if (m := _LEVEL_FIRST.fullmatch(s)) and (n := level(m["rest"])) is not None:
         return f"={n}"

@@ -132,7 +132,7 @@ def test_a_choice_selected_before_passes_on_the_second_click(monkeypatch):
 def solving_page(monkeypatch, controls):
     solved = []
 
-    async def solve(_model, shots, _seconds, _tokens):
+    async def solve(_model, shots, _seconds, _tokens, text=""):
         solved.append(len(shots))
         return ("E", "(-1, 2), (3, 5)", "two peaks")
 

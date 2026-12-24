@@ -26,7 +26,6 @@ from ..types import Frame, Message
 from . import exam as ex
 from .aim import _usable
 from .cards import name_of
-from .videos import same_picture
 
 PICKS = {"AXRadioButton": "one", "AXCheckBox": "many"}
 BOXES = ("AXTextField", "AXTextArea", "AXComboBox", "AXIncrementor")
@@ -37,7 +36,11 @@ SCREENS = 25  # scrolled at most
 _NO_TILE = re.compile(
     # Whole words: "Flagella", "Checks and balances", "Helper T cells" and "log 5" are answers.
     r"\W*(?:submit\b.*|check\b.*|next\b.*|prev(?:ious)?\b.*|back\b.*|skip\b.*|help\b.*|hints?\b.*|view .*|show .*|get .*|menu|more|settings|calculator|clear\b.*|save\b.*|close|cancel|ok|got it|(?:sign|log) ?(?:in|out|up|off|on)\b.*"
-    r"|finish\b.*|end (?:quiz|test|exam|attempt|review|session|assignment|practice)\b.*|exit\b.*|quit\b.*|retry|try .*|reset|undo|redo|learn .*|watch .*|video|search|share|print|report .*|flag\b.*|bookmark\b.*|scratchpad|formula.*|notes?|grades?|content|quizzes|home|[a-j]|[^\w\d<>=]*)\W*",
+    r"|finish\b.*|end (?:quiz|test|exam|attempt|review|session|assignment|practice)\b.*|exit\b.*|quit\b.*|retry|try .*|reset|undo|redo|learn .*|watch .*|video|search|share|print|report .*|flag\b.*|bookmark\b.*|scratchpad|formula.*|notes?|grades?|content|quizzes|home|[a-j]|[^\w\d<>=]*"
+    # A chat's buttons, and those of Boilerexams
+    r"|copy (?:prompt|response|link|text|code|question\b.*)|edit|(?:good|bad) response|new chat|expand navigation|strikethrough option.*|search pages"
+    # 23 December: "Continue" came where Submit was, passed for one more choice, and the same question was answered again.
+    r"|continue|confirm(?: (?:my |your )?answer)?|grade(?: it| this)?|done|start(?: over| again)?|pause|resume|highlight(?:er)?|mark (?:for|to) review|mark as .*|read aloud|text to speech|listen|zoom (?:in|out)|full ?screen|go to (?:the )?next.*|feedback|dark mode)\W*",
     re.I,
 )
 _ASKS = re.compile(
@@ -46,6 +49,7 @@ _ASKS = re.compile(
 )
 _HEAD = re.compile(r"^(?:question|problem|exercise|item|q)\s*#?\s*\d{1,3}\b(?:\s*of\s*\d+)?|^#?\d{1,3}\s*[.)]$|^#?\d{1,3}[.)]\s+\S", re.I)
 _HEAD_ONLY = re.compile(r"^(?:(?:question|problem|exercise|item|q)\s*#?\s*\d{1,3}\b(?:\s*of\s*\d+)?|#?\d{1,3}\s*[.)])[\s.:]*(?:\(?\d+ points?\)?)?\s*", re.I)
+_HINT = re.compile(r"\W*(?:round|simplify|type|enter|use|write|give|express|do not|don't|include|your answer|(?:in)?correct)\b|\(", re.I)  # what stands under a blank
 _NUMBER = re.compile(r"(?:question|problem|exercise|item|q)?\s*#?\s*(\d{1,3})\b", re.I)
 _MATHS = re.compile(r"[=+\u2212\u00d7\u00f7\u221a\u222b^<>\u2264\u2265\u03c0\u221e|]|\d\s*[-/*]\s*\d|\b[a-z]\s?\(\s?[-\u2212]?\w\s?\)|_\{?\w")
 _NO_LIST = re.compile(r"\b(?:language|account|profile|menu|more|options|settings|sort|filter|jump to|course|grade level|zoom|view)\b", re.I)
@@ -83,6 +87,13 @@ class Item:
         return [i for i, (_, el) in enumerate(self.choices) if is_on(el)]
 
 
+def _a_part(key: str, known: str) -> bool:
+    """The same question, one time with some of its choices off the screen."""
+    (a, *some), (b, *every) = key.split("|"), known.split("|")
+    few, more = sorted((some, every), key=len)
+    return min(len(a), len(b)) >= 12 and (a.endswith(b) or b.endswith(a)) and len(few) < len(more) and any(more[i : i + len(few)] == few for i in range(len(more)))
+
+
 def is_on(el: dict) -> bool:
     return str(el.get("value", "")).strip().lower() in ("1", "true", "on", "selected") or el.get("selected") is True
 
@@ -109,6 +120,13 @@ def list_lines(controls: list[dict], box: dict, height: int, was: set[tuple] = f
 
 def _mid(el: dict) -> tuple[int, int]:
     return el["x"] + el["w"] // 2, el["y"] + el["h"] // 2
+
+
+def inside(area, el: dict) -> bool:
+    if not all(isinstance(el.get(k), int) for k in ("x", "y", "w", "h")):
+        return False
+    x, y = _mid(el)
+    return area[0] <= x < area[0] + area[2] and area[1] <= y < area[1] + area[3]
 
 
 def _same_row(a: dict, b: dict) -> bool:
@@ -167,8 +185,69 @@ def _in_a_sentence(core: str) -> bool:
     return bool(blank) and words >= 5 and lead not in (1, 2, 3) and bool(re.search(r"[^\W_][,;]?\s*$", before) or not before.strip()) and bool(re.match(r"\s*(?:[a-z,;]|\.\s*$)", after) or re.search(r"\b(?:is|are|was|were|equals?|called)\s*$", before))
 
 
+def lettered(items: list[Item]) -> bool:
+    """One question whose choices are called A, B, C: a page for exam.py. 22 December, Boilerexams: its choices are radio
+    buttons too, but their names lose the formulas ("A 1 3 ( cos t") and the graphs (only "A"), and those below the screen are missing."""
+    return len(items) == 1 and items[0].kind == "one" and all(re.match(rf"\(?{chr(65 + i)}(?:$|[\s).:])", name) for i, (name, _) in enumerate(items[0].choices))
+
+
+def browser_tabs(controls: list[dict], area=None) -> int:
+    """How far to the right a browser's sidebar with tabs goes; 0 without one. 22 December, 20:02: the tabs in Safari's
+    sidebar are radio buttons, the open one is "selected": a question that the user had answered, and the exam was over.
+    23 December: pinned tabs in the bar at the top are no sidebar; the left of the page below them was passed over."""
+    left, bar = (area[0], area[1]) if area is not None else (0, 0)
+    bar += 100  # the address field, and a row of tabs under it
+    tabs = [
+        el for el in controls
+        if el.get("role") == "AXRadioButton" and all(isinstance(el.get(k), int) for k in ("x", "y", "w", "h"))
+        and (area is None or area[0] <= el["x"] < area[0] + area[2]) and 0 <= el["x"] - left <= 60 and el["y"] + el["h"] // 2 >= bar
+        and (str(el.get("id") or "").startswith("TabBarTab") or el["x"] - left <= 14 and el["w"] >= 28 and el["h"] >= 20)
+    ]  # fmt: skip
+    return max((el["x"] + el["w"] for el in tabs if el["w"] < 500), default=0)
+
+
+def tabs_over_page(controls: list[dict], area=None) -> int:
+    """The right edge of a sidebar that lies over the page; 0 when it stands beside it or there is none. 23 December:
+    in Zen's compact mode the tabs slide out over the page while the pointer is at the left edge. All that began under
+    them was passed over, choices too, and a quiz was then done from its picture, wrongly."""
+    edge = browser_tabs(controls, area)
+    if not edge:
+        return 0
+    left, bar = (area[0], area[1] + 100) if area is not None else (0, 100)
+    for el in controls:
+        if not all(isinstance(el.get(k), int) for k in ("x", "y", "w", "h")) or not left <= el["x"] < edge or el["y"] < bar:
+            continue
+        crosses = el.get("role") in ("AXStaticText", "AXTextField", "AXTextArea", "AXHeading") and el["x"] + el["w"] > edge + 60
+        if crosses or el.get("role") == "AXCheckBox" or el.get("role") == "AXRadioButton" and el["w"] <= 24:
+            return edge
+    return 0
+
+
+def update_box(controls: list[dict], area=None) -> dict | None:
+    """The button that closes the browser's own box about an update: "Update available", with Dismiss beside Download.
+    23 December, live in Zen: it came up between two exams, over the page, and in compact mode it held the tabs there
+    too. No question was found, and the small model did the exam its own way. Never the other button."""
+    put = [el for el in controls if all(isinstance(el.get(k), int) for k in ("x", "y", "w", "h"))]
+    name = lambda el: " ".join(str(el.get("title") or el.get("label") or el.get("value") or "").split())  # noqa: E731
+    top = area[1] if area is not None else 0
+    for el in put:
+        if el.get("role") != "AXButton" or not re.fullmatch(r"dismiss|not now|close", name(el), re.I) or el["y"] - top > 330:
+            continue
+        beside = any(
+            b.get("role") == "AXButton" and abs(b["y"] - el["y"]) <= 6 and abs(b["x"] - el["x"]) <= 260 and re.match(r"download|restart|update|learn more", name(b), re.I) for b in put
+        )
+        if beside and any(
+            t.get("role") in ("AXStaticText", "AXHeading") and 0 < el["y"] - t["y"] <= 170 and abs(t["x"] - el["x"]) <= 420
+            and re.match(r"update available|restart to update|(?:can.t|cannot|unable to) update|update (?:zen|firefox)", name(t), re.I)
+            for t in put
+        ):  # fmt: skip
+            return el
+    return None
+
+
 def read_items(controls: list[dict], width: int, height: int, area=None) -> list[Item]:
     """The questions on the screen, in the order of the page."""
+    sidebar = browser_tabs(controls, area)
     top = max(0.1 * height, area[1] + 0.08 * height if area is not None else 0)
     items: list[Item] = []
     buf: list[dict] = []
@@ -179,8 +258,20 @@ def read_items(controls: list[dict], width: int, height: int, area=None) -> list
     tile_buf: list[dict] = []
     beside: dict[int, list[dict]] = {}  # the texts beside a button to pick, or among the boxes of a question
 
+    def under_a_blank() -> None:
+        """23 December: without numbers, the next question passed for a line under the blank above it, and had no words itself."""
+        nonlocal buf, cur
+        if buf or cur is None or cur.kind != "fill":
+            return
+        parts, end = beside.get(id(cur), []), max(b["y"] + b["h"] for b in cur.boxes)
+        at = next((i for i, p in enumerate(parts) if p["y"] >= end and _ASKS.search(_words(p)) and not _HINT.match(_words(p))), None)
+        if at is not None:
+            buf, beside[id(cur)], cur = parts[at:], parts[:at], None
+
     def start(kind: str, el: dict) -> Item:
         nonlocal buf
+        if kind != "fill":
+            under_a_blank()
         texts = _cut_to_question(buf)
         said = _joined(texts)
         it = Item(said, kind, top=min([el["y"], *(t["y"] for t in texts)]), bottom=el["y"] + el["h"])
@@ -219,7 +310,7 @@ def read_items(controls: list[dict], width: int, height: int, area=None) -> list
         x, y = _mid(el)
         if not (0 <= x < width and top <= y < height) or area is not None and not (area[0] <= x < area[0] + area[2] and area[1] <= y < area[1] + area[3]):
             continue
-        if el.get("layer") in ("menu", "popover"):
+        if el.get("layer") in ("menu", "popover") or el["x"] < sidebar - 4 or str(el.get("id") or "").startswith("TabBarTab"):
             continue
         here.append(el)
     buttons = [el for el in here if el.get("role") in ("AXButton", "AXLink", "AXPopUpButton", "AXMenuButton", "AXTab")]
@@ -270,7 +361,11 @@ def read_items(controls: list[dict], width: int, height: int, area=None) -> list
             beside.setdefault(id(cur), []).append({**el, "value": f"[blank {len(cur.boxes)}]"})
             cur.bottom = max(cur.bottom, el["y"] + el["h"])
             last = el
-        elif role in ("AXButton", "AXLink") and cur is None:
+        elif role in ("AXButton", "AXLink"):
+            if role == "AXButton" and not _NO_TILE.fullmatch(name_of(el)):
+                under_a_blank()
+            if cur is not None:
+                continue
             if role == "AXButton" and not _NO_TILE.fullmatch(name_of(el)) and len(name_of(el)) <= 120:
                 if not tiles:
                     tile_buf, buf = buf, []
@@ -435,6 +530,7 @@ def _which(want: str, names: list[str]) -> int | None:
 class Sheet:
     exam: ex.Exam
     stage: str = "read"
+    app: str = ""  # that was in front when it began
     stuck: bool = False  # the way on is a Submit that the user ruled out
     items: list[Item] = field(default_factory=list)  # being answered now
     answers: dict[str, tuple[list[str], str]] = field(default_factory=dict)
@@ -452,6 +548,8 @@ class Sheet:
     ended: bool = False  # the page goes no further down
     wrong: list[str] = field(default_factory=list)  # answers that the page did not take
     waits: int = 0
+    presses: int = 0  # of Next, without another question after it
+    looks_down: int = 0  # scrolls to find the way to the next question
     sent_by: str = ""  # what the button said: the page may ask "are you sure?" with the same word
     opened: dict[tuple[str, int], int] = field(default_factory=dict)
     lists: dict[tuple[str, int], list[str]] = field(default_factory=dict)  # read once: (question, blank)
@@ -472,6 +570,7 @@ class SheetSteps:
     _sheet: Sheet | None = None
     _reading_texts: list[dict] = []  # the page's texts, as last read
     _list_was: set[tuple] = frozenset()  # what was there before a list opened
+    _page_area: tuple | None = None  # the window with the questions, when there are more windows
     _named_chat = ""  # "Gemini", when that is to answer
 
     async def _items_now(self, frame: Frame, fresh: bool = False) -> tuple[list[Item], list[dict]]:
@@ -486,6 +585,14 @@ class SheetSteps:
         else:
             wins = self._windows()
             area = tuple(wins[0]) if len(wins) > 1 else None
+            if area is not None:
+                chat = next((_mid(el) for el in controls if el.get("role") in ("AXTextField", "AXTextArea") and any(_CHAT_BOX.fullmatch(str(el.get(k) or "").strip()) for k in ("label", "title", "placeholder")) and inside(area, el)), None)
+                # Gemini's window in front of the exam's: the questions are in the other one.
+                area = (self._question_area(frame, chat) if chat else self._side_area(frame)) or area
+        self._page_area = area
+        wins = self._windows()
+        if area is None and len(wins) == 1 and wins[0][1] > 0.1 * frame.height:
+            area = tuple(wins[0])  # further down on the screen: its bar is there too
         items = read_items(controls, frame.width, frame.height, area)
         if self._sheet is not None and items:
             # 22 December: with "Question 3" and its first line scrolled away, it was solved once more.
@@ -493,6 +600,8 @@ class SheetSteps:
             seen = [k for k in {*self._sheet.answers, *self._sheet.finished} if k != first.key and min(len(k), len(first.key)) >= 30]
             if first.key not in self._sheet.finished and not first.number and (same := [k for k in seen if k.endswith(first.key) or first.key.endswith(k)]):
                 first.known = max(same, key=len)
+            elif first.key not in self._sheet.finished and first.choices and (same := [k for k in self._sheet.finished if _a_part(first.key, k)]):
+                first.known = same[0]  # 23 December: a few of its choices had gone off the screen, and it was answered again
         return items, controls
 
     async def _work_sheet(self, frame: Frame, turn: int) -> str:
@@ -505,12 +614,17 @@ class SheetSteps:
                 return ""
             self._named_chat = ex.relay_to(self.task)
             items, _ = await self._items_now(frame)
-            if not items:
+            if not items or lettered(items):
                 return ""  # lettered choices, or no question at all: exam.py
             w = self._sheet = Sheet(ex.Exam(*asked, via=self._named_chat), many=len(items) > 1, wanted=ex.numbered(self.task) if any(it.number for it in items) else [])
             self._log("sheet", questions=len(items), kinds=",".join(sorted({it.kind for it in items})))
         if w.stage == "over":
             return ""
+        app = self.frontmost_app()
+        if turn == 1:
+            w.app = app or ""
+        elif w.app and app and app != w.app and not self._named_chat:
+            return self._sheet_over(w, f"I stopped, as {app} came in front of the page.")
         for _ in range(14):
             if self._stopping() or w.stage == "over":
                 return ""
@@ -547,7 +661,7 @@ class SheetSteps:
         e = w.exam
         if len(e.done) >= e.count:
             return self._sheet_over(w)
-        items, _ = await self._items_now(frame, fresh=True)
+        items, controls = await self._items_now(frame, fresh=True)
         w.many = w.many or len(items) > 1
         w.heads |= {it.number for it in items if it.number}
         w.heads |= self._heads_now(frame, w.heads)
@@ -559,18 +673,38 @@ class SheetSteps:
                 w.finished.add(it.key)  # the user had answered it
                 w.theirs.add(it.number)
             left = [it for it in left if it.key not in w.finished]
-        if len(left) > 1 and left[-1].bottom > 0.9 * frame.height:
+        roof, floor = self._seen(frame, self._page_area)
+        tall = floor - roof
+        if len(left) > 1 and left[-1].bottom > floor - 0.1 * frame.height:
             left = left[:-1]  # it may go on below the screen
-        elif left and left[0].bottom > 0.88 * frame.height and left[0].top > 0.3 * frame.height and not w.ended:
-            return self._sheet_scroll(w, frame, left[0].top - round(0.18 * frame.height))
+        elif left and left[0].bottom > floor - 0.12 * frame.height and left[0].top > roof + 0.3 * tall and not w.ended:
+            return await self._sheet_scroll(w, frame, left[0].top - roof - round(0.18 * tall))
         if not left:
             if w.many and not w.ended and w.scrolls < SCREENS:
-                return self._sheet_scroll(w, frame, round(0.55 * frame.height))
+                return await self._sheet_scroll(w, frame, round(0.55 * tall))
             w.stage = "submit" if w.many and e.submits and e.done and e.count == math.inf else "next"
             return None
+        if left[0].kind != "fill" and not w.ended and self._cut_below(left[0], controls, frame):
+            # 23 December: with the right choice below the screen, the best one of those on it was picked.
+            if left[0].top > roof + 0.2 * tall and w.scrolls < SCREENS:
+                return await self._sheet_scroll(w, frame, left[0].top - roof - round(0.13 * tall))
+            if left[0].kind == "many" or w.many:
+                w.finished.add(left[0].key)
+                e.done.append((left[0].number, "?", "", "", "It is longer than the screen, so I could not see all of it."))
+                return await self._sheet_scroll(w, frame, round(0.55 * tall)) if w.many else None
+            e.next_question(left[0].number)  # exam.py scrolls through a long question
+            w.stage, self._exam, e.long = "over", e, True
+            return ""
         w.items = left[: int(min(AT_ONCE, e.count - len(e.done)))]
         w.stage = "lists"
         return None
+
+    def _cut_below(self, it: Item, controls: list[dict], frame: Frame) -> bool:
+        """Whether it may have more choices below the screen: there is no room for one more, and nothing under the last."""
+        ys = sorted({_mid(el)[1] for _, el in it.choices})
+        if len(ys) < 2 or it.bottom + max(b - a for a, b in zip(ys, ys[1:], strict=False)) <= self._seen(frame, self._page_area)[1]:
+            return False
+        return not any(el.get("role") in ("AXButton", "AXLink") and _usable(el) and it.bottom <= _mid(el)[1] < frame.height and (ex.SUBMITS.fullmatch(name_of(el)) or _ON.fullmatch(name_of(el))) for el in controls)
 
     async def _sheet_lists(self, w: Sheet, frame: Frame) -> str | None:
         """What each list has to choose from: opened, read and closed, before anything is worked out."""
@@ -589,7 +723,7 @@ class SheetSteps:
         return None
 
     async def _sheet_listed(self, w: Sheet, frame: Frame) -> str | None:
-        frame = await self._new_frame(w.before, 1.2, same_picture)
+        frame = await self._new_frame(w.before, 1.2, self._same_picture)
         self._reading = None
         key, j, _, box = w.open
         names = [name_of(el) for el in list_lines(await self._controls_now(frame) or [], box, frame.height, self._list_was)]
@@ -602,7 +736,7 @@ class SheetSteps:
 
     async def _sheet_pick(self, w: Sheet, frame: Frame) -> str | None:
         """The list is open: the line of the answer, by its place, else by typing it."""
-        frame = await self._new_frame(w.before, 1.2, same_picture)
+        frame = await self._new_frame(w.before, 1.2, self._same_picture)
         self._reading = None
         _, _, value, box = w.open
         shown = list_lines(await self._controls_now(frame) or [], box, frame.height, self._list_was)
@@ -652,12 +786,16 @@ class SheetSteps:
         self._sheet_take(w, {i: (a, why or f"{e.via} says so.") for i, (a, why) in found.items()})
         return None
 
-    def _sheet_scroll(self, w: Sheet, frame: Frame, dy: int) -> str:
+    async def _sheet_scroll(self, w: Sheet, frame: Frame, dy: int) -> str:
         w.before, w.stage, w.scrolls = frame, "scrolled", w.scrolls + 1
-        return self._scroll(round(dy * 1000 / frame.height))
+        return await self._window_scroll(w, frame, round(dy * 1000 / frame.height))
+
+    async def _window_scroll(self, w: Sheet, frame: Frame, dy: int) -> str:
+        """In the questions' own window: with a chat beside it, the middle of the screen is the chat's."""
+        return await self._exam_scroll(w.exam, frame, dy) if len(self._windows()) > 1 else self._scroll(dy)
 
     async def _sheet_scrolled(self, w: Sheet, frame: Frame) -> str | None:
-        frame = await self._new_frame(w.before, 1.2, same_picture)
+        frame = await self._new_frame(w.before, 1.2, self._same_picture)
         w.ended = not ex.moved(w.before, frame, None)
         w.stage = "read"
         return None
@@ -759,7 +897,7 @@ class SheetSteps:
 
     async def _sheet_check(self, w: Sheet, frame: Frame) -> str | None:
         if w.before is not None:
-            frame = await self._new_frame(w.before, 1.0, same_picture)
+            frame = await self._new_frame(w.before, 1.0, self._same_picture)
         now, _ = await self._items_now(frame, fresh=True)
         there = {it.key: it for it in now}
         again = []
@@ -820,14 +958,14 @@ class SheetSteps:
             if not w.ended and w.scrolls < SCREENS:
                 w.before, w.scrolls = frame, w.scrolls + 1
                 w.stage = "submit_scrolled"
-                return self._scroll(700)
+                return await self._window_scroll(w, frame, self._stride(700))
             return self._sheet_over(w, "I filled in the answers, but found no button to submit them.")
         w.before, w.stage, w.waits = frame, "sent", 0
         w.exam.submit_at, w.sent_by = hit[:2], hit[2]
         return self._click(*hit[:2], frame, hit[2])
 
     async def _sheet_submit_scrolled(self, w: Sheet, frame: Frame) -> str | None:
-        frame = await self._new_frame(w.before, 1.2, same_picture)
+        frame = await self._new_frame(w.before, 1.2, self._same_picture)
         w.ended = not ex.moved(w.before, frame, None)
         w.stage = "submit"
         return None
@@ -836,7 +974,7 @@ class SheetSteps:
         """What the page says about the answer; then on to the next question, or once more."""
         e = w.exam
         if w.before is not None:
-            frame = await self._new_frame(w.before, 3.0, same_picture)
+            frame = await self._new_frame(w.before, 3.0, self._same_picture)
         items, controls = await self._items_now(frame, fresh=True)
         said = " ".join(str(el.get("value") or "") for el in controls if el.get("role") == "AXStaticText" and (el.get("layer") == "dialog" or not any(x.get("layer") == "dialog" for x in controls)))
         dialog = any(el.get("layer") == "dialog" for el in controls)
@@ -853,6 +991,14 @@ class SheetSteps:
                 return self._click(*hit[:2], frame, hit[2])
         if w.many:
             return self._sheet_over(w, "The page asks something about it, so it may not be submitted yet." if dialog else "I submitted it." if not items else "")
+        if dialog and not (bad or good):
+            # 23 December: "Are you sure?" lay over the page, and the Next under it was clicked on and on.
+            hit = self._sheet_button(controls, re.compile(rf"\W*(?:submit.*|yes.*|ok|confirm.*|{re.escape(w.sent_by) or 'submit'})\W*", re.I), frame, dialog=True)
+            if hit is not None and w.waits < 2 and re.search(r"\b(?:sure|submit|check|final)\b", said, re.I) and not _UNANSWERED.search(said) and ex.submits_too(self.task):
+                w.waits, w.before = w.waits + 1, frame
+                return self._click(*hit[:2], frame, hit[2])
+            if self._sheet_button(controls, _ON, frame, dialog=True) is None:
+                return self._sheet_over(w, "The page asks something about it, so it may not be submitted yet.")
         if not (bad or good or dialog) and same and w.waits < 2:
             w.waits += 1
             w.before = frame
@@ -887,14 +1033,19 @@ class SheetSteps:
         if len(e.done) >= e.count or w.many:
             return self._sheet_over(w)
         items, controls = await self._items_now(frame, fresh=True)
-        if any(it.key not in w.finished for it in items) and not any(el.get("layer") == "dialog" for el in controls):
-            w.stage, w.ended, w.scrolls = "read", False, 0  # the page went on by itself
+        if not w.looks_down and any(it.key not in w.finished for it in items) and not any(el.get("layer") == "dialog" for el in controls):
+            w.stage, w.ended, w.scrolls, w.presses = "read", False, 0, 0  # the page went on by itself
             return None
         hit = self._sheet_button(controls, _ON, frame, ex.ENDS_ALL)
+        if hit is None and e.done and e.done[-1][0]:  # no Next, but a list of the questions beside the page
+            hit = await self._question_link(frame, e.done[-1][0] + 1)
         if hit is None and w.waits < 4:
             w.waits += 1
             await self.ring.wait_for(lambda g, seq=frame.seq: g.seq > seq, 1.0)
             return None
+        if hit is None and not w.ended and w.looks_down < 4:
+            w.looks_down, w.before, w.stage = w.looks_down + 1, frame, "next_scrolled"  # it is further down
+            return await self._window_scroll(w, frame, self._stride(700))
         if hit is None and not e.submits and not ex.says_no_submit(self.task) and self._sheet_button(controls, ex.SUBMITS, frame, ex.ENDS_ALL):
             # MyLab Math: the next question comes after "Check answer". They asked for more than this one, and did not say no.
             e.submits, w.stage = True, "submit"
@@ -905,12 +1056,27 @@ class SheetSteps:
                 w.stuck = True  # it had just stopped after question 1 of 5
                 return self._sheet_over(w, f"The page goes on only after {quote(stuck[2])}, and you said not to submit. Press it yourself and say: go on. Or say: submit each one.")
             return self._sheet_over(w, "" if e.count == math.inf else "I found no way to the next question.")
+        w.presses += 1
+        if w.presses > 3:
+            return self._sheet_over(w, "That was the last question, or the page did not go on.")
         w.stage, w.before, w.waits = "went_on", frame, 0
-        w.ended, w.scrolls = False, 0
+        w.ended, w.scrolls, w.looks_down = False, 0, 0
         return self._click(*hit[:2], frame, hit[2])
 
+    async def _sheet_next_scrolled(self, w: Sheet, frame: Frame) -> str | None:
+        frame = await self._new_frame(w.before, 1.2, self._same_picture)
+        w.ended = not ex.moved(w.before, frame, None)
+        w.stage = "next"
+        return None
+
     async def _sheet_went_on(self, w: Sheet, frame: Frame) -> str | None:
-        await self._new_frame(w.before, 3.0, same_picture)
+        frame = await self._new_frame(w.before, 3.0, self._same_picture)
+        for _ in range(3):  # a slow page: Next pressed again would leave a question out
+            items, _ = await self._items_now(frame, fresh=True)
+            if not items or any(it.key not in w.finished for it in items) or self._stopping():
+                break
+            await self.ring.wait_for(lambda g, seq=frame.seq: g.seq > seq, 1.5)
+            frame = self.ring.newest() or frame
         w.stage = "next"
         w.waits += 1
         return None

@@ -124,11 +124,29 @@ _KNOWS = re.compile(
 
 # "message Sarah", "text Mom that...", "send a message to Sarah": a chat with
 # one person. Not mail, which has a To field to type into.
+_TITLE = r"(?:(?:uncle|aunt|auntie|aunty|grandma|grandpa|cousin|coach|professor|prof|doctor|dr|mr|mrs|ms|miss)\b\.?\s+(?=[^\W\d_]))"
+_NAME = rf"((?:{_TITLE})?[^\W\d_]+(?:[-'][^\W\d_]+)*)(?![^\W\d_])"
 _CHAT_TO = re.compile(
-    r"\b(?:i?message|text|dm|whats ?app|send (?:a |an )?(?:i?message|text|dm) to|reply to|write to|chat with|tell)"
-    r"\s+(?:to\s+)?([A-Z][a-z]+|mom|dad|mum|grandma|grandpa)(?![a-z])",
+    r"\b(?P<how>i?message|text(?: back)?|dm|whats ?app|send (?:a |an )?(?:i?message|text|dm) to|reply to|write to|chat with|tell)"
+    rf"\s+(?:to\s+)?(?:my\s+(?=(?:mom|dad|mum|grandma|grandpa)\b))?{_NAME}",
     re.I,
 )
+# "Send Nora a message", "say hi to Nora in Messages", "ask Nora if she is coming".
+_CHAT_TOO = (
+    re.compile(rf"\b(?P<how>send|shoot|drop|write|give)\s+(?:my\s+(?=(?:mom|dad|mum|grandma|grandpa)\b))?{_NAME}(?:\s+(?-i:[A-Z])[^\W\d_]+)?\s+(?:an?|another)\s+(?:\w+\s+)?(?:i?message|text|dm)\b", re.I),
+    re.compile(rf"\b(?P<how>say|send|write)\b[^.;?!]{{1,120}}?\bto\s+{_NAME}\s+(?:in|on|via|over|through)\s+(?:my\s+|the\s+)?(?:i?messages?|text|whats ?app)\b", re.I),
+    re.compile(rf"\b(?P<how>ask)\s+{_NAME}\s+(?:if|whether|to|for|about|what|when|where|how|why|who|which)\b", re.I),
+)
+# Typed without a capital: only where nothing else can stand.
+_CHAT_TO_SMALL = re.compile(
+    r"\W*(?:(?:hey|ok|okay|please|can you|could you|would you|will you|um|uh)[\s,]+)*(?:i?message|text|dm|send (?:a )?(?:message|text|dm) to)\s+([a-z]{3,})\s+(?:that|saying)\b.*",
+    re.S,
+)
+# Who is told something, but by typing into their own app or page.
+_ASSISTANTS = set("siri alexa google chatgpt gpt gemini claude copilot grok perplexity deepseek meta mistral poe codex cursor kimi qwen reddit youtube spotify".split())
+_AND_MORE = re.compile(r"(?:(?:\s*,\s*(?:and\s+)?|\s+and\s+|\s*&\s*)[A-Z][^\W\d_]+(?![^\W\d_]|'))+(?!\s+(?:is|are|was|were|will|have|has|had|can|said|says|want|wants|just|both|also)\b)")
+_BY_MAIL = re.compile(r"\b(?:by|via|in|through|on|using|over|with|from|an?)\s+(?:my\s+|the\s+)?e?-?mails?\b(?!\s+(?:address|saying|you|me|her|him|them)\b)", re.I)
+_MAIL = re.compile(r"\be?-?mails?\b", re.I)
 # "Jordan just sent me a message", "what Jordan wants", "Jordan in my messages app":
 # the reply goes to that person. 18 December: "Sure, I'll help you with that."
 # was typed into whichever chat was open.
@@ -197,30 +215,83 @@ _NOT_A_NAME = {
 def same_name(heard: str, seen: str) -> bool:
     """ "Taran" heard for "Tarun" on screen: one letter off still counts."""
     a, b = heard.lower(), seen.lower()
-    if a in b or _plain(heard) and f" {_plain(heard)} " in f" {_plain(seen)} ":
+    # A whole word: 23 December, "Dan" was found in "Jordan", and "Al" in "Alice".
+    if re.search(rf"(?<![^\W\d_]){re.escape(a)}(?![^\W\d_])", b) or _plain(heard) and f" {_plain(heard)} " in f" {_plain(seen)} ":
         return True
     if " " in a:  # a group: most of its words, in order
         words = [w for w in _plain(heard).split() if w not in {"the", "a", "and", "of"}]
         return len(words) > 1 and " ".join(words[-2:]) in _plain(seen)
-    words = re.findall(r"[a-z]+", b)
-    return any(len(w) == len(a) and len(a) >= 4 and sum(x != y for x, y in zip(w, a)) <= 1 for w in words)
+    return len(a) >= 4 and any(_sounds_alike(a, w) for w in re.findall(r"[^\W\d_]+", b))
+
+
+def _sounds_alike(a: str, b: str) -> bool:
+    """ "Taran" and "Tarun", "Marc" and "Mark"; not "Mark" and "Mary", nor "Nora" and "Dora"."""
+    other = [{x, y} for x, y in zip(a, b) if x != y]
+    return len(a) == len(b) and (not other or len(other) == 1 and any(other[0] <= set(like) for like in ("aeiouy", "ckq", "sz", "vw", "jg")))
+
+
+_GROUP = re.compile(r",|&|\band\b|\+\s*\d|\b(?:others?|people|group)\b", re.I)
+
+
+def is_group(name: str) -> bool:
+    """ "Mom, Dad & Nora": the name of a conversation with more than one person."""
+    return _GROUP.search(name) is not None
+
+
+def is_their_chat(who: str, seen: str) -> bool:
+    """Whether the conversation called `seen` is the one with `who`. 22 December: "Mom, Dad, and Nora" is not Nora's."""
+    if not is_group(who):
+        words = who.split()  # "Jordan Reed" is "Jordan Miles Reed" too, but not "Jordan Jones"
+        return not is_group(seen) and (same_name(who, seen) or len(words) > 1 and all(same_name(w, seen) for w in words))
+    a, b = ({w for w in _plain(n).split() if w not in {"the", "and", "a"}} for n in (who, seen))
+    # Nobody more than was named: "Jordan, Casey & Sam" is not the one with Jordan and Casey.
+    many = [len([n for n in re.split(r",|&|\band\b", name, flags=re.I) if n.strip()]) for name in (who, seen)]
+    return a == b or a <= b and many[0] == many[1]
 
 
 _LET_KNOW = re.compile(r"\blet\s+([A-Z][a-z]+|mom|dad|mum|grandma|grandpa)\s+know\b", re.I)
 
 
+def _names(m: re.Match, task: str) -> str:
+    """The person of a match of `_CHAT_TO` and the like; "" when that is nobody's name."""
+    at = m.re.groupindex.get("how", 0) + 1
+    name, how = m[at], m["how"].lower() if at > 1 else ""
+    if name.lower().endswith("'s"):
+        # "Reply to Nora's message", but not "tell Mom's friend".
+        if not re.match(r"\s+(?:\w+\s+)?(?:i?message|text|question|dm)\b", task[m.end(at) :], re.I):
+            return ""
+        name = name[:-2]
+    last = name.split()[-1]
+    if name.lower() in {"mom", "dad", "mum", "grandma", "grandpa"}:
+        return name
+    if last.lower() in _NOT_A_NAME | _STARTS | _NOBODY or not last[0].isupper():
+        return ""
+    if last.lower() in _ASSISTANTS and not re.match(r"i?message|text|dm|send", how):
+        return ""
+    more = _AND_MORE.match(task, m.end(at))
+    if more and re.search(r"\band\b|&", more[0]) and not {w.lower() for w in re.findall(r"[^\W\d_]+", more[0])} - {"and"} & (_NOT_A_NAME | _STARTS | _NOBODY):
+        return name + more[0]  # 23 December: "text Nora and Jordan" went to Nora alone
+    return name
+
+
 def chat_with(task: str) -> str:
     """Who a message is for, when the task names one person: "Sarah"."""
-    if re.search(r"\b(?:e-?mail|mail)\b", task, re.I):
-        return ""
+    task = task.replace("\u2019", "'")
+    if mail := _MAIL.search(task):
+        # "Text Nora my email address" is no mail: it speaks of one after the name.
+        said = _CHAT_TO.search(task)
+        if (
+            said is None or mail.start() < said.end() or said["how"].lower().startswith("reply") or not _names(said, task)
+            or _BY_MAIL.search(task)
+        ):  # fmt: skip
+            return ""
     if (m := _NAMED_GROUP.search(task)) and not _NOT_A_GROUP.search(m[1]):
         return m[1]  # "the Jordan and Casey group chat", not Jordan
-    for m in (*_CHAT_TO.finditer(task), *_LET_KNOW.finditer(task)):
-        name = m[1]
-        if name.lower() not in _NOT_A_NAME and (
-            name[0].isupper() or name.islower() and name in {"mom", "dad", "mum", "grandma", "grandpa"}
-        ):
+    for m in (*_CHAT_TO.finditer(task), *_LET_KNOW.finditer(task), *(m for rx in _CHAT_TOO for m in rx.finditer(task))):
+        if name := _names(m, task):
             return name
+    if (m := _CHAT_TO_SMALL.fullmatch(task)) and m[1] not in _NOT_A_NAME | _STARTS | _NOBODY:
+        return m[1]
     if (
         (m := _GROUP_TO.search(task))
         and not _NOT_A_GROUP.search(m[1])
@@ -240,6 +311,11 @@ _STARTS = {
     "he", "she", "they", "we", "i", "so", "can", "could", "please", "someone", "somebody", "everybody", "nobody", "and", "but",
     "google", "apple", "messages", "notes", "safari", "orion", "zen", "chrome", "mail", "also", "then", "check", "look",
 }  # fmt: skip
+
+_NOBODY = set(
+    "everybody people anyone anybody all app box back your our his their its for with do today tonight tomorrow support customer them text message group chat finder music discord slack"
+    " whatsapp instagram telegram messenger".split()
+)
 
 # The user wants it looked up, or an exact fact that a small model makes up
 # (18 December: "Engineering 101", "ECE 200" for Stanford's hardest classes).

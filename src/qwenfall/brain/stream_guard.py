@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import re
 
+from ..commands import Command, parse_line
 from ..providers.base import Delta
 
 MAX_PENDING = 256  # chunks waiting for a gap; beyond this the stream is broken
@@ -135,6 +136,109 @@ class StreamGuard:
 _LOOP = re.compile(r"(.{8,160}?)\1{3,}$", re.S)
 LOOP_TAIL = 900
 LOOP_CHARS = 200
+
+
+SAME_LINES = 30  # arrows, Tab, scrolling: a long way is possible
+SAME_DECISIVE = 3  # Return, Space, Command keys: each one sends, starts or deletes something
+SAME_ROUNDS = 10  # several lines, over and over
+LONGEST_ROUND = 8  # lines
+_DECISIVE_KEYS = {"return", "space", "escape", "delete", "forwarddelete"}
+_CHORDS = {"cmd", "control", "option", "rightcmd", "rightcontrol", "rightoption"}
+
+_ONES = "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
+_TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split()
+_VALUES = {w: n for n, w in enumerate(_ONES, 1)} | {w: 10 * n for n, w in enumerate(_TENS, 2)}
+_SPOKEN = (
+    rf"(?:(?:an?|{'|'.join(_ONES[:9])})\s+)?(?:hundred|dozen)|(?:{'|'.join(_TENS)})(?:[\s-](?:{'|'.join(_ONES[:9])}))?"
+    rf"|{'|'.join(sorted(_ONES, key=len, reverse=True))}"
+)
+_NUMBER = rf"(?<![\w.,:/$\u20ac\u00a3#-])(\d{{1,3}}(?!\d|[.,:/]\d)|(?:{_SPOKEN})\b)"
+_ITEMS = (
+    r"(?:times|copies|(?:line|row|column|cell|tab|window|note|document|doc|file|folder|e-?mail|mail|message|item|photo|picture|image|video|song|track"
+    r"|slide|page|step|change|edit|space|return|enter|character|letter|checkbox|level|click|paragraph|bullet|event|reminder|card|flashcard|app)s"
+    r"|(?:box|notch|press)es)"
+)
+# How many of something, not just any number: "question 200", "$500" and "all 50 questions" allow no more.
+_HOW_MANY = re.compile(
+    rf"{_NUMBER}(?:\s*x\b|(?:\s+(?!(?:in|on|of|at|the|from|to|with|for|and|or|by|into|my|your|then)\b)[a-z]+){{0,2}}?\s+{_ITEMS}\b)"
+    rf"|\b(?:last|next|first|these|those|all)\s+{_NUMBER}(?=\s*[.!?]*$)"
+    rf"|\b(?:delete|remove|erase|backspace|select|cut)\b[^.;]*?{_NUMBER}\s+words\b",
+    re.I,
+)
+
+
+def _value(said: str) -> int:
+    if said.isdigit():
+        return int(said)
+    words = re.split(r"[\s-]+", said.lower())
+    if words[-1] in ("hundred", "dozen"):
+        return _VALUES.get(words[0], 1) * (100 if words[-1] == "hundred" else 12)
+    return sum(_VALUES[w] for w in words)
+
+
+def times_asked(task: str) -> int:
+    """The largest number of things or times in the request; 0 without one."""
+    return max((_value(g) for m in _HOW_MANY.finditer(task) for g in m.groups() if g), default=0)
+
+
+def _decisive(cmd: Command, in_text: bool) -> bool:
+    if cmd.verb in ("press", "hold"):
+        keys = set(cmd.args["keys"] if cmd.verb == "press" else [cmd.args["key"]])
+        if in_text and keys <= {"delete", "forwarddelete"}:
+            return False  # letter by letter
+        return bool(keys & (_DECISIVE_KEYS | _CHORDS))
+    return cmd.verb in ("open", "el_press") or cmd.verb in ("type", "el_type") and "\n" in cmd.args["text"]
+
+
+def _allowed(cmd: Command, asked: int, in_text: bool) -> int:
+    return max(SAME_DECISIVE if _decisive(cmd, in_text) else SAME_LINES, asked)
+
+
+def same_lines_allowed(line: str, task: str, in_text: bool = False) -> int:
+    """How often one line may stand in a row in a reply. 23 December: on "do this for every single question" the 4B
+    wrote "press return" 463 times, and all of them were pressed. Only a number of things or times in the request
+    allows more. `in_text`: the cursor is in a text field."""
+    cmd = parse_line(line)
+    return _allowed(cmd, times_asked(task), in_text) if isinstance(cmd, Command) else SAME_LINES
+
+
+class SameLines:
+    """The acting lines of one reply, to notice when they only go round: one line, several in turn, or clicks that
+    differ only by their place. Pauses and notes in between are left out by the caller."""
+
+    def __init__(self, task: str, same_clicks: bool = True):
+        """`same_clicks`: False where the loop skips a click that is written again by itself (`Brain._clicks_again`)."""
+        self.asked, self.same_clicks = times_asked(task), same_clicks
+        self._lines: list[tuple[str, str]] = []  # as written, and without the place of a click
+        self._limits: list[int] = []
+        self._runs = ([0] * (LONGEST_ROUND + 1), [0] * (LONGEST_ROUND + 1))
+
+    def too_often(self, cmd: Command, in_text: bool = False) -> int:
+        """Which time this is that it comes round, when that is one too many; else 0."""
+        shape = line = cmd.raw
+        if cmd.verb in ("click", "double"):
+            shape = " ".join([cmd.verb, *(f"{k}={v}" for k, v in cmd.args.items() if k not in ("x", "y"))])
+        self._lines = [*self._lines[-LONGEST_ROUND:], (line, shape)]
+        self._limits = [*self._limits[-LONGEST_ROUND:], _allowed(cmd, self.asked, in_text)]
+        rounds, over = max(SAME_ROUNDS, self.asked), 0
+        for placeless, runs in enumerate(self._runs):
+            seen = [pair[placeless] for pair in self._lines]
+            for k in range(1, LONGEST_ROUND + 1):
+                runs[k] = runs[k] + 1 if len(seen) > k and seen[-1] == seen[-1 - k] else 0
+                part = set(seen[-k:])
+                if not runs[k] or k > 1 and len(part) == 1:
+                    continue
+                if k == 1:
+                    if shape != line and self._runs[0][1] and not self.same_clicks:
+                        continue
+                    most = self._limits[-1]
+                elif placeless or part == {"press tab", "press space"}:  # box after box
+                    most = rounds
+                else:
+                    most = min(rounds, *self._limits[-k:])
+                if runs[k] + k > most * k:
+                    over = max(over, runs[k] // k + 1)
+        return over
 
 
 def looping(text: str) -> int:

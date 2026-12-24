@@ -279,6 +279,15 @@ def plays_one(request: str) -> bool:
     return bool(_ONE_VIDEO.search(said)) and not _MANY_VIDEOS.search(said) and not _NOT_PLAYED.search(said)
 
 
+# "J. Cole", "vol. 2" and the like: not the end of a sentence.
+_NEW_SENTENCE = re.compile(r"(?<!\bvol)(?<!\bfeat)(?<!\bpt)(?<!\bep)(?<!\bno)(?<!\betc)(?<!\binc)(?<!\bsgt)(?<!\bcapt)(?<!\bgen)(?<=[a-z0-9]{2})\.\s+[A-Z]")
+
+
+def next_sentence(words: str) -> bool:
+    """ "cat videos. Turn on the captions": more than the words to look for (23 December)."""
+    return any(_SENTENCE_END.match(words, m.start()) for m in _NEW_SENTENCE.finditer(words))
+
+
 def site_search(request: str) -> tuple[str, str] | None:
     """(address of the results, the words) when all of `request` is one search
     on a website that has a results address. None when unsure: the model reads it."""
@@ -298,7 +307,7 @@ def site_search(request: str) -> tuple[str, str] | None:
     words = re.sub(r"^an? ", "", words, flags=re.I)
     if re.search(r"\bshow me how\b", text, re.I) or re.match(r"the (?:bug|error|mistake|problem|code)\b", words, re.I):
         return None  # to be told or shown, not a search
-    if not words or len(words) > 60 or len(words.split()) > 9 or _asks_for_more(words, text):
+    if not words or next_sentence(words) or len(words) > 60 or len(words.split()) > 9 or _asks_for_more(words, text):
         return None
     if (
         words.lower().replace(" ", "") == site

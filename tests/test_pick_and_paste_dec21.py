@@ -67,7 +67,7 @@ def shot(level=0, thumb=False, cursor=False, ring=False):
 def solving(monkeypatch, task, controls, found=("B", "B. 14", "2 * 7")):
     looked = []
 
-    async def solve(_model, shots, _seconds, _tokens):
+    async def solve(_model, shots, _seconds, _tokens, text=""):
         looked.append([(f.width, f.height) for f in shots])
         return found
 

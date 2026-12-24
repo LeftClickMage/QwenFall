@@ -14,25 +14,25 @@ Say it the way you would say it to a person. These are examples, not fixed phras
 
 | | Say or type |
 |---|---|
-| **Apps and websites** | "open Spotify", "quit Messages", "open YouTube and look up cat videos", "search Google for the weather in Chicago" |
-| **The browser** | "new tab", "reopen the tab I just closed", "go back", "scroll to the bottom", "zoom in" |
-| **A page in another browser** | "open this link in Helium", "move this page from Safari to Chrome" |
-| **Windows** | "move this window to the left side of my screen", "put Notes in the top right corner", "maximize Safari", "open Notes and move it to the right side of the screen" |
+| **Apps and websites** | "open Spotify", "quit Messages", "open YouTube and look up cat videos", "open Gemini in this window", "search Google for the weather in Chicago" |
+| **The browser** | "new tab", "go to tab 3", "reopen the tab I just closed", "go back", "scroll to the bottom", "zoom in", "press the down arrow 5 times" |
+| **A page in another browser** | "open this link in Helium", "move this page from Safari to Chrome", "open this page in Zen on the left" |
+| **Windows** | "move this window to the left side of my screen", "move this page to the bottom left", "put Notes in the top right corner", "maximize Safari", "open Notes and move it to the right side of the screen", "close this window", "quit this window" (quits the app) |
 | **The Mac's volume** | "volume 7", "volume half", "turn it down a little", "mute the volume" |
-| **YouTube** | "turn on the captions", "play it at double speed", "skip ahead 30 seconds", "summarize this video", "skip to where he talks about the price", "find a video on this channel that was posted at least one year ago" |
+| **YouTube** | "turn on the captions", "play it at 1.5 speed", "skip ahead 30 seconds", "skip the ad", "summarize this video", "skip to where he talks about the price", "find a video on this channel that was posted at least one year ago" |
 | **Picture in picture** | "play my video in picture in picture mode", "put this video in PiP", "close picture in picture" |
-| **Files and folders** | "move the essay from Downloads to my Homework folder", "make a folder called School in Documents with folders Math and Science, and in each of them make a folder called Homework", "put it back" |
+| **Files and folders** | "move the essay from Downloads to my Homework folder", "put a copy of the resume on my desktop", "duplicate the resume", "rename these three PDFs to have December 22 at the end", "make a folder called School in Documents with folders Math and Science, and in each of them make a folder called Homework", "put it back" |
 | **Camera cards** | "copy all the clips from today from my XQD card into a new folder called Day 1 in a new folder called Kettle Test in Movies" |
 | **Questions on a page** | "tell me the answer to the question on my screen, don't click anything", "do questions 3 to 5, but do not submit" |
 | **Anything else on the screen** | say what you want: the model looks at the screen and clicks and types, step by step |
 
 Common requests run at once, without a model. The rest takes longer, and how well it goes depends on the model you picked.
 
-**Files.** QwenFall never replaces a file and never deletes one for good: a delete goes to the Trash. It stays in your home folder and on your cards and drives, and moves can be undone. If a name fits several files, it moves none of them.
+**Files.** QwenFall never replaces a file and never deletes one for good: a delete goes to the Trash. It stays in your home folder and on your cards and drives, and moves and copies can be undone. If a name fits several files, it moves none of them.
 
 **Pages and windows.** A page that goes to another browser stays open in the first one, and your clipboard is not touched. For a window, say "window" or the app's name. An app that is not open stays closed unless you say "open". Pinned Safari tabs cannot be moved.
 
-**Picture in picture.** The video plays on in the small window that stays on top. It works in Safari and in browsers built on Chromium, such as Chrome and Helium. The tab with the video has to be the one in front in its window.
+**Picture in picture.** The video plays on in the small window that stays on top. It works in Safari, in Zen, and in browsers built on Chromium, such as Chrome and Helium. The tab with the video has to be the one in front in its window.
 
 **Questions.** It works with lettered choices, radio buttons, tick boxes, drop-down lists and boxes to type in, one question or a whole page. It submits only when you ask for that, and not while an answer is missing.
 
