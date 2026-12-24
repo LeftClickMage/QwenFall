@@ -25,7 +25,7 @@ from ..audio.live_words import LiveWords
 from ..audio.local_speech import LocalSpeechError, is_local
 from ..audio.stt import AudioTooLong, MissingSTTKey, make_stt, voice_stays_local
 from ..audio.utterance import clean_transcript, heard_speech, is_stop, only_forbids
-from ..wordings import without_ums
+from ..wordings import wants_play, without_ums
 from ..brain import BrainConfig, solver
 from ..brain.ahead import ScreenAhead
 from ..brain.answers import (
@@ -1426,6 +1426,10 @@ class Session:
         if solver.in_a_hurry(text):
             log("in a hurry: the planner's model answers")
             return False
+        if not b.revising and video_ask(text) is not None and instant.is_browser(b.frontmost_app() or "") and await self.player_here(below=True):
+            # 23 December: "what is the secret code in this video?" was a problem to work out, from one picture of it.
+            log("about the open video: no problem to solve")
+            return False
         if not ((before or solver.wants_stronger(text)) if b.revising else await solver.is_problem(b.provider, text)):
             return False
         model = await solver.make(self.cfg, eyes=b.provider)
@@ -1526,6 +1530,10 @@ class Session:
             )
             if intent is None and plain and (mode or self.mode) == "drive" and resolve_platform(self.platform) == "macos" and not self.target_app:
                 intent = instant.video_beside(text, self.platform, app)
+            if intent is None and plain and wants_play(text) and instant.is_browser(app) and await self.player_here():
+                # 23 December: "play video" went to the 4B, which said that it was playing already. Without a player on
+                # the page it can still be one that is to be opened first.
+                intent = instant.Intent("video", text="resume")
             if plain and pressed is not None and _SAME_AGAIN.fullmatch(text.strip()):
                 if self.clock.now() - pressed[0] <= instant.REPEAT_WINDOW_S:
                     intent = pressed[1]  # "zoom in", "next tab": the same key
@@ -2250,6 +2258,22 @@ class Session:
                 return frame, replace(intent, browser="")
             await asyncio.sleep(0.3)
         raise instant.InstantError(f"I see no video on the page that is open in {name}.")
+
+    async def player_here(self, below=False):
+        """A video is open on the page in front. `below`: also when the page is scrolled away from it."""
+        frame = self.ring.newest()
+        if frame is None or "ax.query" not in self.capabilities or self.local:
+            return False
+        with suppress(Exception):
+            async with asyncio.timeout(0.8):
+                if instant.has_player(await self.controls(frame)):
+                    return True
+        if below:
+            with suppress(Exception):
+                async with asyncio.timeout(2.0):
+                    read = await self.page_text()
+                    return bool(read) and instant.has_player([{"role": "AXButton", "title": b} for b in read[1]])
+        return False
 
     async def video_keys(self, want, frame):
         """The keys for "pause the video"; the page's own button says whether it plays."""

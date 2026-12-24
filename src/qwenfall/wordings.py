@@ -407,6 +407,102 @@ _MOMENT = re.compile(
 _NOT_A_PART = re.compile(r"^(?:next|last|first|second|third|previous|other|comments?|search|top|bottom|main|question|answer|login|sign.*|settings|\d+.*)$", re.I)
 
 
+# "Play the video", and that it does not play: said in pieces, and every piece has to be one of these (the 1,000 wordings of
+# 23 December: "bro, the video's stuck, it should be playing", "could you check why this video isn't starting?").
+_P_WHEN = r"(?:\s+(?:right\s+now|now|already|yet|still|again|any\s?more|at\s+all|for\s+me|please|just|currently|correctly|properly|normally|by\s+now|at\s+the\s+moment|immediately|yeah|okay|ok|as\s+it\s+should|up|back\s+up|back))*"
+_P_NOUN = r"(?:video|vid|clip|movie|film|playback|stream|episode|podcast|content|footage|media|player|recording)"
+_P_SHOWN = r"(?:\s+(?:(?:that|which)(?:'s|\s+is)\s+)?(?:currently\s+)?(?:paused|stopped|open|on\s+(?:the\s+|my\s+)?screen)|\s+(?:that\s+)?(?:i(?:'m|\s+am|\s+was)|we(?:'re|\s+are|\s+were))\s+(?:(?:trying|supposed)\s+to\s+(?:watch|play|be\s+watching)|watching)|\s+instead)"
+_P_THE_VID = rf"(?:(?:(?:the|this|that|my|your|a)\s+)?(?:(?:paused|stopped|frozen|open|current|damn|stupid|freaking|whole)\s+)?(?:you\s?tube\s+)?(?:video\s+)?{_P_NOUN}{_P_SHOWN}?|(?:the|that)\s+one{_P_SHOWN})"
+_P_THAT_ONE = rf"(?:{_P_THE_VID}|(?:the\s+)?you\s?tube|it|this|that)"
+_P_GOES = r"(?:play|start|run|go|resume|move|work|load|begin|continue|respond|mov|resum)(?:n?ing|ed|s)?(?:\s+playing)?"
+_P_BE = r"(?:'s|\s+is|\s+was|\s+has(?:\s+been)?|\s+(?:seems|appears|looks)(?:\s+to\s+(?:be|have))?|\s+keeps|\s+got|\s+does|\s+did|\s+just)"
+_P_NOT = r"(?:not|isn't|ain't|aren't|won't|doesn't|didn't|don't|can't|cannot|wouldn't|hasn't|never|no|will\s+not|would\s+not|(?:fail(?:s|ed|ing)?|refus(?:es|ed|ing))\s+to)"
+_P_HANGS = r"(?:stop(?:ped)?|halted|paused|on\s+pause|stuck|frozen|froze|stalled|idle|inactive|unresponsive|non-?\s?(?:playing|responsive)|stationary|acting\s+up|buffering|lagging|laggy|glitch(?:y|ing)|hung|hanging|broken|bugging\s+out|doing\s+nothing|(?:just\s+)?an?\s+(?:black|blank)\s+screen|sitting\s+(?:there|idle|still))(?:\s+(?:buffering|forever|so\s+hard|playing|loading|working|on\s+(?:loading|pause|(?:a|the)\s+(?:blank|black|loading)\s+screen)))?"
+_P_ADVERBS = r"(?:\s+(?:just|still|currently|now|even|suddenly|again|literally|actually|really|so|straight\s+up|being|simply|always|completely|totally|like))*"
+_P_BAD = [
+    rf"(?:why\s+|how\s+come\s+)?(?P<it>{_P_THAT_ONE}|nothing){_P_BE}?{_P_ADVERBS}\s+(?:{_P_NOT}{_P_ADVERBS}\s+(?:be\s+)?{_P_GOES}(?:\s+{_P_THE_VID})?|{_P_HANGS}){_P_WHEN}",
+    rf"why\s+is\s+nothing\s+(?:playing|happening){_P_WHEN}",
+    rf"(?:i\s+)?(?:can't|cannot)\s+get\s+(?P<it>{_P_THAT_ONE})\s+to\s+(?:be\s+)?{_P_GOES}{_P_WHEN}",
+    rf"(?P<it>{_P_THAT_ONE})\s+(?:doesn't|does\s+not)\s+seem\s+to\s+(?:be\s+)?{_P_GOES}{_P_WHEN}",
+    rf"nothing(?:'s|\s+is)\s+playing{_P_WHEN}",
+    rf"why\s+(?:is|was|has|does|did|will|would)\s+(?P<it>{_P_THAT_ONE}){_P_ADVERBS}\s+(?:{_P_NOT}\s+{_P_GOES}|{_P_HANGS}){_P_WHEN}",
+    rf"why\s+(?:isn't|won't|doesn't|didn't|can't|wouldn't|hasn't)\s+(?P<it>{_P_THAT_ONE}){_P_ADVERBS}\s+(?:be\s+)?{_P_GOES}{_P_WHEN}",
+    rf"{_P_NOT}{_P_ADVERBS}\s+(?:play|start){_P_WHEN}",
+    rf"(?:still\s+)?not\s+playing(?:\s+{_P_THAT_ONE})?{_P_WHEN}",
+    rf"you(?:'re|\s+are)?\s+(?:not|{_P_NOT})\s+(?:play|start)(?:ed|ing)?\s+{_P_THAT_ONE}{_P_WHEN}",
+    rf"(?:(?P<it>{_P_THAT_ONE})(?:'s|\s+is)?\s+)?(?:should(?:'ve|\s+have)?|needs?(?:\s+to)?|(?:supposed|meant)\s+to|must|has\s+to|ought\s+to)(?:\s+(?:be|have))?\s+{_P_GOES}{_P_WHEN}",
+]
+_P_DO_PLAY = [
+    rf"(?:play|resume|unpause|begin|activate)\s+(?P<it>{_P_THAT_ONE}){_P_WHEN}",
+    rf"(?:start|continue)\s+(?:playing\s+)?(?P<it>{_P_THAT_ONE}){_P_WHEN}",
+    rf"run\s+{_P_THE_VID}{_P_WHEN}",
+    rf"(?:play|resume|start\s+playing|(?:hit|press|push)\s+play){_P_WHEN}",
+    rf"(?:make|let|have|force|get)\s+{_P_THAT_ONE}\s+(?:to\s+)?(?:back\s+to\s+)?(?:be\s+)?(?:play(?:ing)?|start(?:ed)?(?:\s+playing)?|run(?:ning)?|work(?:ing)?|going|moving|go|resume){_P_WHEN}",
+    rf"keep\s+{_P_THE_VID}\s+(?:playing|going|running){_P_WHEN}",
+    rf"(?:initiate|start|resume|begin)\s+(?:the\s+)?(?:video\s+)?playback{_P_WHEN}",
+]
+_P_ASIDE = r"(?:help(?:\s+me)?|(?:assist|assisting)(?:\s+me)?|(?:fix|fixing)(?:\s+(?:it|this|that))?|hurry(?:\s+up)?|okay|ok|yeah|yes|please|now|come\s+on|thanks|thank\s+you|nothing(?:'s|\s+is)\s+happening(?:\s+on\s+(?:the|my)\s+screen)?|i\s+need\s+it\s+to(?:\s+be)?|it(?:'s|\s+is)?\s+(?:should\s+be|supposed\s+to(?:\s+be)?)|it\s+should(?:\s+be)?)"
+_P_OPENS = re.compile(
+    r"^(?:(?:hey|hi|yo|bro|bruh|dude|man|ugh|wait|oh|well|so|um|uh|like|okay|ok|and|but|please|just|kindly|go\s+ahead\s+and|come\s+on|excuse\s+me|pardon\s+me|sorry|help(?!\s+me)|i(?:'m|\s+am)\s+sorry(?:\s+to\s+bother\s+you)?|i\s+apologi[sz]e(?:\s+for\s+(?:the|any)\s+\w+)?"
+    r"|(?:can|could|would|will)\s+you(?:\s+(?:mind|be\s+able\s+to|be\s+so\s+kind\s+as\s+to))?|i\s+(?:need|want)\s+you\s+to|i\s+(?:want|need)\s+to|let's"
+    r"|(?:help(?:ing)?|assist(?:ing)?)\s+me(?:\s+(?:with|because|to))?|(?:check|checking|look(?:ing)?\s+into|see|seeing|find(?:ing)?\s+out|figur(?:e|ing)\s+out|investigat(?:e|ing)|tell\s+me|explain)(?=\s+(?:why|if|please)\b))\b[\s,.!?]*)+",
+    re.I,
+)
+_P_PIECES = re.compile(r"\s*[,.;:!?\u2026]+\s*|\s+(?:and|because|since|but|even\s+though|though)\s+(?:then\s+)?|\s+(?:when|although)\s+(?=it\s+should)|\s+as\s+(?=it(?:'s|\s+is)\b)", re.I)
+_P_ITSELF = re.compile(r"\b(?:play|playing|played|pause|paused|start|started|starting)\b", re.I)
+
+
+# A piece that asks for something else, or says when: then it is no wish to play the open one.
+_P_ELSE = re.compile(
+    r"\b(?:open|close|quit|search|look(?:\s+(?:up|for))?|find|pause|stop|skip|next|previous|first|another|other|different|new|write|type|say|says|send|text|tell|reply|message|e-?mail|post|note|remind|save|download|copy|share|scroll|click|press|go|turn|set|mute|volume|louder|bigger"
+    r"|full\s?screen|captions?|summari[sz]e|reload|refresh|restart|switch|move|show|put|make|watch\s+(?:a|the|some)|play|if|when|until|after|before|once|unless|don't|not|never|song|music|game|team|about|how|who|where|which)\b",
+    re.I,
+)
+_P_HARMLESS = re.compile(r"i\s+(?:don't|do\s+not)\s+have\s+(?:all\s+day|time)|(?:stop\s+)?(?:sitting|stalling|waiting|wasting)(?:\s+(?:here|there|around|time))?|make\s+(?:it\s+)?play|(?:i(?:'m|\s+am)|i've(?:\s+got)?|i\s+have)\s+(?:trying\s+to\s+(?:play|watch)|watching|having\s+trouble|a\s+(?:you\s?tube\s+)?video\s+open)\b.*|(?:what|what's)\s+(?:is\s+)?(?:up|wrong|going\s+on|should\s+i\s+do|the\s+(?:problem|matter))|do\s+something|stop\s+(?:buffering|the\s+pause)|look\s+into\s+it|why\s+won't\s+it", re.I)
+
+
+def _pieces(text: str) -> tuple[bool, bool]:
+    """(asks to play, says that it does not play): both False when a piece of it asks for something else."""
+    said = " ".join(text.replace("\u2019", "'").split()).strip(" .,!?")
+    if not said or len(said) > MAX_CHARS:
+        return False, False
+    said = re.sub(r"^.{0,20}?\bwould\s+you\s+mind\s+(play|unpaus|resum|start|hitt?)ing\b", lambda m: {"unpaus": "resume", "resum": "resume", "hitt": "hit"}.get(m[1].lower(), m[1]), said, flags=re.I)
+    asks = bad = other = named = False
+    for piece in _P_PIECES.split(said):
+        bare = piece.strip()
+        cut = _P_OPENS.sub("", bare).strip()
+        for so in dict.fromkeys(x for x in (bare, cut, trimmed(bare)) if x):
+            if any(re.fullmatch(rx, so, re.I) for rx in _P_DO_PLAY) and not re.fullmatch(r"(?:play|start|run)\b.*(?<!playing)\sagain", so, re.I):  # that is from the start
+                asks = True
+                named = named or bool(re.search(rf"\b{_P_NOUN}\b", so, re.I))
+                break
+            if m := next((m for rx in _P_BAD if (m := re.fullmatch(rx, so, re.I))), None):
+                # "It's not working", "YouTube is stuck": about anything, unless another piece names the video.
+                named = named or bool(re.search(rf"\b{_P_NOUN}\b", so, re.I))
+                bad = bad or bool(_P_ITSELF.search(so) or re.search(rf"\b{_P_NOUN}\b", m.groupdict().get("it") or "", re.I))
+                break
+            if re.fullmatch(_P_ASIDE, so, re.I) or _P_HARMLESS.fullmatch(so):
+                break
+        else:
+            if cut and (_P_ELSE.search(cut) or len(cut.split()) > 12):
+                return False, False
+            other = other or bool(cut)
+    # "Locate the second experiment and play it": "it" is what the other piece names.
+    return (asks, bad) if named or not other else (False, False)
+
+
+def not_playing(text: str) -> bool:
+    """ "The video is not playing": what is wrong, no name of a video. 23 December: YouTube was searched for "not playing"."""
+    return _pieces(text)[1]
+
+
+def wants_play(text: str) -> bool:
+    """ "Play the video", also with what is wrong said first: goes on with the open one, when there is one."""
+    first, _, last = text.strip(" .,!?").partition(",")
+    # "The video is not a plan, play the video": what comes before was misheard.
+    return any(_pieces(text)) or re.match(rf"(?:{_P_THAT_ONE})(?:'s|\s+is|\s+isn't)\s+not\b", first, re.I) is not None and _pieces(last)[0]
+
+
 def video_words(text: str) -> str:
     """The question about a video that `text` is, as video_asks.py knows it; "" when it is none."""
     said = trimmed(text) if len(text) <= MAX_CHARS else ""

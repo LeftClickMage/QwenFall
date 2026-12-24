@@ -1,0 +1,1203 @@
+{"said": "Play the video", "want": "play"}
+{"said": "Resume playback", "want": "play"}
+{"said": "Continue the video", "want": "play"}
+{"said": "Play this video", "want": "play"}
+{"said": "Start the video", "want": "play"}
+{"said": "Unpause the video", "want": "play"}
+{"said": "Resume this video", "want": "play"}
+{"said": "Play now", "want": "play"}
+{"said": "Keep watching", "want": "play"}
+{"said": "Play the current video", "want": "play"}
+{"said": "Resume the stream", "want": "play"}
+{"said": "Continue playing", "want": "play"}
+{"said": "Run the video", "want": "play"}
+{"said": "Start playback", "want": "play"}
+{"said": "Play the paused video", "want": "play"}
+{"said": "Resume the video", "want": "play"}
+{"said": "Continue the playback", "want": "play"}
+{"said": "Start playing now", "want": "play"}
+{"said": "Resume playing", "want": "play"}
+{"said": "Play the video now", "want": "play"}
+{"said": "Skip to the explosion", "want": "moment"}
+{"said": "Jump to the explosion", "want": "moment"}
+{"said": "Fast-forward to the explosion", "want": "moment"}
+{"said": "Skip ahead to explosion", "want": "moment"}
+{"said": "Jump ahead to explosion", "want": "moment"}
+{"said": "Fast-forward to when it explodes", "want": "moment"}
+{"said": "Skip to the blast", "want": "moment"}
+{"said": "Skip to the big blast", "want": "moment"}
+{"said": "Jump to the blast", "want": "moment"}
+{"said": "Fast-forward to the blast", "want": "moment"}
+{"said": "Skip to the explosion part", "want": "moment"}
+{"said": "Skip to the explosion scene", "want": "moment"}
+{"said": "Jump to the explosion point", "want": "moment"}
+{"said": "Yo, the video’s stuck, it should be playing.", "want": "play"}
+{"said": "Bro, the video isn't working, hit play.", "want": "play"}
+{"said": "Wait, why isn't this video playing?", "want": "play"}
+{"said": "Yo, it's not playing, it's supposed to be moving.", "want": "play"}
+{"said": "Bruh, the video's frozen, it should be playing.", "want": "play"}
+{"said": "Hey, the video's not starting, fix it.", "want": "play"}
+{"said": "Yo, this video's just sitting there, it should be playing.", "want": "play"}
+{"said": "Bro, the video's acting up, it's not playing.", "want": "play"}
+{"said": "Wait, the video's not playing, it should be.", "want": "play"}
+{"said": "Yo, it's not playing, it's supposed to go.", "want": "play"}
+{"said": "Bruh, the video's stuck, it should be playing right now.", "want": "play"}
+{"said": "Man, the video's not loading, it should play.", "want": "play"}
+{"said": "Yo, it's not playing, it's meant to be playing.", "want": "play"}
+{"said": "Bro, the video's not working, it should be playing.", "want": "play"}
+{"said": "Wait, the video's just sitting there, it's supposed to play.", "want": "play"}
+{"said": "Yo, the video's not playing, it should've started.", "want": "play"}
+{"said": "Bruh, why isn't this video playing?", "want": "play"}
+{"said": "Man, the video's not playing, it should be.", "want": "play"}
+{"said": "Yo, the video's stuck, it should be playing.", "want": "play"}
+{"said": "Bro, it's not playing, it's supposed to be playing.", "want": "play"}
+{"said": "Yo, skip to the explosion in this vid.", "want": "moment"}
+{"said": "Hey, jump to the explosion part.", "want": "moment"}
+{"said": "Go straight to the explosion in this video.", "want": "moment"}
+{"said": "Fast forward to the explosion.", "want": "moment"}
+{"said": "Yo, hit the explosion in this vid.", "want": "moment"}
+{"said": "Skip ahead to the explosion.", "want": "moment"}
+{"said": "Find the explosion in this clip real quick.", "want": "moment"}
+{"said": "Go to the explosion part of this video.", "want": "moment"}
+{"said": "Jump to where it explodes.", "want": "moment"}
+{"said": "Skip to the blast in this video.", "want": "moment"}
+{"said": "Take me to the explosion in this vid.", "want": "moment"}
+{"said": "Go to the part where it explodes.", "want": "moment"}
+{"said": "Find the explosion in this video for me.", "want": "moment"}
+{"said": "Jump straight to the explosion.", "want": "moment"}
+{"said": "Skip to the explosion scene.", "want": "moment"}
+{"said": "Yo, go to the explosion in this one.", "want": "moment"}
+{"said": "Hit the explosion in this video.", "want": "moment"}
+{"said": "Find the explosion in this video.", "want": "moment"}
+{"said": "Go to the explosion bit.", "want": "moment"}
+{"said": "Excuse me, could you please check why this YouTube video isn't playing?", "want": "play"}
+{"said": "I'm sorry to bother you, but would you mind looking into why the video won't start?", "want": "play"}
+{"said": "Pardon me, could you help me figure out why this video isn't loading?", "want": "play"}
+{"said": "Would you mind assisting me? This video seems to be stuck.", "want": "play"}
+{"said": "I'm sorry, but could you see why the YouTube video isn't playing for me?", "want": "play"}
+{"said": "Could you please investigate why the video is failing to play?", "want": "play"}
+{"said": "I apologize for the interruption, but could you check why the video isn't working?", "want": "play"}
+{"said": "Would you be so kind as to check why this video won't play?", "want": "play"}
+{"said": "I'm sorry, but could you find out why the video playback has stopped?", "want": "play"}
+{"said": "Could you please look into why this YouTube video isn't starting?", "want": "play"}
+{"said": "I apologize, but could you check why the video is not playing correctly?", "want": "play"}
+{"said": "Would you mind checking why the video seems to be stuck on loading?", "want": "play"}
+{"said": "Pardon me, could you please assist me because the video won't play?", "want": "play"}
+{"said": "I'm sorry, could you please see why the video isn't running?", "want": "play"}
+{"said": "Excuse me, would you mind helping me get this video to play?", "want": "play"}
+{"said": "Could you please assist? This video isn't playing as it should.", "want": "play"}
+{"said": "I apologize, but could you help me figure out why this video won't load?", "want": "play"}
+{"said": "Could you please skip ahead to the recipe?", "want": "moment"}
+{"said": "Would you mind fast-forwarding to the ingredients?", "want": "moment"}
+{"said": "Can you jump straight to the recipe part?", "want": "moment"}
+{"said": "Could you skip the intro and find the recipe?", "want": "moment"}
+{"said": "Would it be possible to jump to the instructions?", "want": "moment"}
+{"said": "Can you fast-forward the video to show the recipe?", "want": "moment"}
+{"said": "Could you please skip to the part where they make the recipe?", "want": "moment"}
+{"said": "Would you mind jumping forward to the recipe steps?", "want": "moment"}
+{"said": "Can you skip the unnecessary parts and go to the recipe?", "want": "moment"}
+{"said": "Could you please find the recipe in this video?", "want": "moment"}
+{"said": "Would you be able to fast-forward until the recipe appears?", "want": "moment"}
+{"said": "Can you jump ahead to the recipe section?", "want": "moment"}
+{"said": "Could you skip ahead to the cooking instructions?", "want": "moment"}
+{"said": "Would you mind skipping to the recipe for me?", "want": "moment"}
+{"said": "Can you please fast-forward the video to the recipe?", "want": "moment"}
+{"said": "Could you jump right to the recipe, please?", "want": "moment"}
+{"said": "Would it be okay to skip to the recipe?", "want": "moment"}
+{"said": "Can you skip the intro and go straight to the recipe?", "want": "moment"}
+{"said": "Could you please move the video ahead to the recipe?", "want": "moment"}
+{"said": "Would you mind jumping to the recipe part of the video?", "want": "moment"}
+{"said": "uh, like, can you just resume this?", "want": "play"}
+{"said": "um, like, hit play on the video", "want": "play"}
+{"said": "uh, like, start the video back up", "want": "play"}
+{"said": "um, like, unpause the video", "want": "play"}
+{"said": "uh, like, continue the video, please", "want": "play"}
+{"said": "um, like, play it, like, from where it stopped", "want": "play"}
+{"said": "um, like, resume the video for me", "want": "play"}
+{"said": "um, like, just play the video", "want": "play"}
+{"said": "uh, like, start it back up, like, please", "want": "play"}
+{"said": "um, like, continue watching the video", "want": "play"}
+{"said": "uh, like, play the one that's paused", "want": "play"}
+{"said": "um, like, resume it, like, please", "want": "play"}
+{"said": "um, like, unpause it, like, now", "want": "play"}
+{"said": "uh, like, start the video, like, okay?", "want": "play"}
+{"said": "um, like, hit play, like, please", "want": "play"}
+{"said": "uh, like, resume the video, like, yeah", "want": "play"}
+{"said": "Um, so, like, go to the second experiment in this video.", "want": "moment"}
+{"said": "Uh, can you, uh, go to the second experiment in this video?", "want": "moment"}
+{"said": "Like, uh, go to the second experiment in this video, okay?", "want": "moment"}
+{"said": "Um, like, hey, go to the second experiment in this video.", "want": "moment"}
+{"said": "Uh, go to, um, the second experiment in this video.", "want": "moment"}
+{"said": "So, uh, like, go to the second experiment in this video.", "want": "moment"}
+{"said": "Um, can you, uh, like, go to the second experiment in this video?", "want": "moment"}
+{"said": "Uh, go to the, um, like, second experiment in this video.", "want": "moment"}
+{"said": "Like, um, can you go to the second experiment in this video?", "want": "moment"}
+{"said": "Uh, go to the second experiment, um, in this video.", "want": "moment"}
+{"said": "Um, like, go to the, uh, second experiment in this video.", "want": "moment"}
+{"said": "Uh, hey, like, go to the second experiment in this video.", "want": "moment"}
+{"said": "So, um, go to the, uh, second experiment in this video.", "want": "moment"}
+{"said": "Uh, like, go to the second experiment in this video, please.", "want": "moment"}
+{"said": "Um, go to the, uh, like, second experiment in this video.", "want": "moment"}
+{"said": "Uh, can you, um, like, go to the second experiment in this video?", "want": "moment"}
+{"said": "Like, uh, go to the, um, second experiment in this video.", "want": "moment"}
+{"said": "Um, uh, go to the second experiment in this video.", "want": "moment"}
+{"said": "Uh, so, like, go to the second experiment in this video.", "want": "moment"}
+{"said": "Um, like, uh, go to the second experiment in this video.", "want": "moment"}
+{"said": "Why isn't this video playing? It should be working!", "want": "play"}
+{"said": "The video won't start, just play it already!", "want": "play"}
+{"said": "It's stuck, it's supposed to be playing right now!", "want": "play"}
+{"said": "Ugh, why isn't the video loading? Play it!", "want": "play"}
+{"said": "This isn't playing, it's meant to be playing!", "want": "play"}
+{"said": "Come on, the video should be playing by now!", "want": "play"}
+{"said": "It's not playing, just start the video!", "want": "play"}
+{"said": "Fix this, the video should be playing!", "want": "play"}
+{"said": "Why is it just sitting there? Play the video!", "want": "play"}
+{"said": "It won't play, it's supposed to be playing!", "want": "play"}
+{"said": "The video is stalled, it should be playing!", "want": "play"}
+{"said": "It's not playing, just play the damn video!", "want": "play"}
+{"said": "Why isn't it playing? It should be playing!", "want": "play"}
+{"said": "Nothing's happening, the video should be playing!", "want": "play"}
+{"said": "It's not playing, start the playback!", "want": "play"}
+{"said": "The video won't play, it's supposed to!", "want": "play"}
+{"said": "Make it play, it's not playing!", "want": "play"}
+{"said": "It's stuck on a blank screen, it should be playing!", "want": "play"}
+{"said": "Why won't this video play? It should be playing!", "want": "play"}
+{"said": "Play the video already, it's not playing!", "want": "play"}
+{"said": "Skip to the interview with his brother!", "want": "moment"}
+{"said": "Fast-forward to the part with his brother, now!", "want": "moment"}
+{"said": "Jump ahead to the brother interview!", "want": "moment"}
+{"said": "Skip ahead to the brother, move it!", "want": "moment"}
+{"said": "Jump straight to the brother, I don't have time!", "want": "moment"}
+{"said": "Fast-forward to his brother's interview, come on!", "want": "moment"}
+{"said": "Go straight to the interview with his brother!", "want": "moment"}
+{"said": "Jump to the brother part, quickly!", "want": "moment"}
+{"said": "Skip the video and find the brother interview!", "want": "moment"}
+{"said": "Fast-forward to his brother, hurry up!", "want": "moment"}
+{"said": "Jump ahead to the interview with his brother, fast!", "want": "moment"}
+{"said": "Skip to the brother, I'm in a rush!", "want": "moment"}
+{"said": "Go to the part where his brother is interviewed!", "want": "moment"}
+{"said": "Skip ahead to the brother, now!", "want": "moment"}
+{"said": "Fast-forward to his brother, let's go!", "want": "moment"}
+{"said": "The video is not play.", "want": "play"}
+{"said": "Video is not start.", "want": "play"}
+{"said": "Why the video no play?", "want": "play"}
+{"said": "YouTube is not playing video.", "want": "play"}
+{"said": "Computer, play the YouTube.", "want": "play"}
+{"said": "The video is not moving.", "want": "play"}
+{"said": "It is not playing the video.", "want": "play"}
+{"said": "The video is not go.", "want": "play"}
+{"said": "The video is stop.", "want": "play"}
+{"said": "Why video not play?", "want": "play"}
+{"said": "The YouTube is not playing.", "want": "play"}
+{"said": "The video is not playing now.", "want": "play"}
+{"said": "My video is not start playing.", "want": "play"}
+{"said": "YouTube no play video.", "want": "play"}
+{"said": "Please play the video.", "want": "play"}
+{"said": "The video is not play for me.", "want": "play"}
+{"said": "look at explosion in video", "want": "moment"}
+{"said": "watch explosion in this video", "want": "moment"}
+{"said": "show me explosion in video", "want": "moment"}
+{"said": "go to the explosion part", "want": "moment"}
+{"said": "find explosion in this video", "want": "moment"}
+{"said": "look explosion in video", "want": "moment"}
+{"said": "go to boom in video", "want": "moment"}
+{"said": "show explosion in this video", "want": "moment"}
+{"said": "check explosion in video", "want": "moment"}
+{"said": "see the explosion in video", "want": "moment"}
+{"said": "look at the explosion in video", "want": "moment"}
+{"said": "watch the explosion in video", "want": "moment"}
+{"said": "find the explosion in video", "want": "moment"}
+{"said": "point to explosion in video", "want": "moment"}
+{"said": "see explosion in this video", "want": "moment"}
+{"said": "look the explosion in video", "want": "moment"}
+{"said": "Resume the video.", "want": "play"}
+{"said": "Play the video.", "want": "play"}
+{"said": "Continue watching.", "want": "play"}
+{"said": "Start playback.", "want": "play"}
+{"said": "Press play on the video.", "want": "play"}
+{"said": "Unpause the video.", "want": "play"}
+{"said": "Get the video playing again.", "want": "play"}
+{"said": "Continue the video.", "want": "play"}
+{"said": "Resume playback.", "want": "play"}
+{"said": "Start the video that is paused.", "want": "play"}
+{"said": "Play the current video.", "want": "play"}
+{"said": "Resume the video that is open.", "want": "play"}
+{"said": "Continue the stream.", "want": "play"}
+{"said": "Run the video.", "want": "play"}
+{"said": "Play the video that is on screen.", "want": "play"}
+{"said": "Resume the paused video.", "want": "play"}
+{"said": "Start the video.", "want": "play"}
+{"said": "Continue the playback.", "want": "play"}
+{"said": "Skip the YouTube video to the secret code.", "want": "moment"}
+{"said": "Jump ahead to the secret code in the video.", "want": "moment"}
+{"said": "Fast-forward the YouTube video until you reach the secret code.", "want": "moment"}
+{"said": "Skip forward to the secret code in the video.", "want": "moment"}
+{"said": "Advance the video to the secret code.", "want": "moment"}
+{"said": "Skip the playback to the secret code.", "want": "moment"}
+{"said": "Jump the video forward to find the secret code.", "want": "moment"}
+{"said": "Fast-forward through the video to the secret code.", "want": "moment"}
+{"said": "Skip ahead to the point where the secret code is shown.", "want": "moment"}
+{"said": "Jump to the part of the video with the secret code.", "want": "moment"}
+{"said": "Navigate the video to the secret code.", "want": "moment"}
+{"said": "Seek the video forward to the secret code.", "want": "moment"}
+{"said": "Fast-forward the clip to reach the secret code.", "want": "moment"}
+{"said": "Skip the YouTube video directly to the secret code.", "want": "moment"}
+{"said": "Jump past the content to the secret code.", "want": "moment"}
+{"said": "Move the video timeline to the secret code.", "want": "moment"}
+{"said": "Advance the YouTube video to the secret code.", "want": "moment"}
+{"said": "Skip ahead until the secret code appears.", "want": "moment"}
+{"said": "Fast-forward the playback to reveal the secret code.", "want": "moment"}
+{"said": "The video is stuck; please start it.", "want": "play"}
+{"said": "It won't play, so hit play for me.", "want": "play"}
+{"said": "Could you resume the video playback?", "want": "play"}
+{"said": "The stream is frozen and needs to be playing.", "want": "play"}
+{"said": "Nothing is happening on the screen; get the video moving.", "want": "play"}
+{"said": "Why is this video stationary? Please activate it.", "want": "play"}
+{"said": "The playback has halted; make it run.", "want": "play"}
+{"said": "It's not playing, and I need it to be.", "want": "play"}
+{"said": "The footage is sitting idle; start the motion.", "want": "play"}
+{"said": "The content is currently non-playing; please play it.", "want": "play"}
+{"said": "Stop the pause and start the video.", "want": "play"}
+{"said": "The player is inactive; please initiate playback.", "want": "play"}
+{"said": "Make the video play now because it’s currently stuck.", "want": "play"}
+{"said": "The video is sitting there; please get it playing.", "want": "play"}
+{"said": "Play the video, it isn't running right now.", "want": "play"}
+{"said": "Start the media; it's currently not playing.", "want": "play"}
+{"said": "Force the video to play as it is currently stuck.", "want": "play"}
+{"said": "Skip ahead to the second trial shown here.", "want": "moment"}
+{"said": "Can you jump to the second experiment in this clip?", "want": "moment"}
+{"said": "Please find the second experiment in this video for me.", "want": "moment"}
+{"said": "Fast-forward until we reach the second experiment.", "want": "moment"}
+{"said": "Direct me to the second experiment in this recording.", "want": "moment"}
+{"said": "Show me the second experiment from this video.", "want": "moment"}
+{"said": "Would you mind skipping to the second experiment?", "want": "moment"}
+{"said": "Seek the second experiment in this footage.", "want": "moment"}
+{"said": "Go find the second experiment in this video.", "want": "moment"}
+{"said": "I want to skip straight to the second experiment.", "want": "moment"}
+{"said": "Show me a video about cooking.", "want": null}
+{"said": "Could you play a video on football?", "want": null}
+{"said": "Find a video about cooking for me.", "want": null}
+{"said": "Play something about football.", "want": null}
+{"said": "I'd like to watch a video about cooking.", "want": null}
+{"said": "Would you mind playing a video regarding football?", "want": null}
+{"said": "Please play a video concerning cooking.", "want": null}
+{"said": "Kindly find a video about football.", "want": null}
+{"said": "Can you pull up a video about cooking?", "want": null}
+{"said": "Search for a video about football.", "want": null}
+{"said": "Show me some videos about cooking.", "want": null}
+{"said": "Run a video on football.", "want": null}
+{"said": "I want to see a video about cooking.", "want": null}
+{"said": "Could you please play a video about football?", "want": null}
+{"said": "Play a video by [YouTuber].", "want": null}
+{"said": "Can you play a video from [YouTuber]?", "want": null}
+{"said": "Could you please play a video by [YouTuber]?", "want": null}
+{"said": "I would like to watch a video from [YouTuber].", "want": null}
+{"said": "Show me a video by [YouTuber].", "want": null}
+{"said": "Find a video by [YouTuber] and play it.", "want": null}
+{"said": "Launch a video from [YouTuber]'s channel.", "want": null}
+{"said": "Please play something by [YouTuber].", "want": null}
+{"said": "Put on a video from [YouTuber].", "want": null}
+{"said": "Search for and play a video by [YouTuber].", "want": null}
+{"said": "Would you mind playing a video by [YouTuber]?", "want": null}
+{"said": "Get a video from [YouTuber] ready for me.", "want": null}
+{"said": "Play [YouTuber]'s latest video.", "want": null}
+{"said": "Find a video by [YouTuber] for me to watch.", "want": null}
+{"said": "Play the first video.", "want": null}
+{"said": "Play the second video.", "want": null}
+{"said": "Play the next video.", "want": null}
+{"said": "Start the first video.", "want": null}
+{"said": "Play the second one.", "want": null}
+{"said": "Go ahead and play the next video.", "want": null}
+{"said": "Please play the first video.", "want": null}
+{"said": "Kindly play the second video in the list.", "want": null}
+{"said": "I would like you to play the next video.", "want": null}
+{"said": "Please initiate playback of the first video.", "want": null}
+{"said": "Play the second video in the sequence.", "want": null}
+{"said": "Play the next video in the playlist.", "want": null}
+{"said": "Start playing the second video.", "want": null}
+{"said": "Could you play the next video?", "want": null}
+{"said": "Can you pause the video?", "want": null}
+{"said": "Hold on, stop the video for a second.", "want": null}
+{"said": "Could you please pause the playback?", "want": null}
+{"said": "Please stop the video.", "want": null}
+{"said": "Pause it, please.", "want": null}
+{"said": "I need you to pause the video.", "want": null}
+{"said": "Would you mind pausing the video?", "want": null}
+{"said": "Stop the video when you can.", "want": null}
+{"said": "Pause the video for me.", "want": null}
+{"said": "Can you hit pause?", "want": null}
+{"said": "Please halt the video.", "want": null}
+{"said": "Kindly pause the video.", "want": null}
+{"said": "Could you stop the video, please?", "want": null}
+{"said": "Stop the video.", "want": null}
+{"said": "Play some music.", "want": null}
+{"said": "Can you play some music?", "want": null}
+{"said": "Put on some tunes.", "want": null}
+{"said": "Play something to listen to.", "want": null}
+{"said": "Would you mind playing some music?", "want": null}
+{"said": "Could you please play some music?", "want": null}
+{"said": "Play some music for me.", "want": null}
+{"said": "I would like you to play some music.", "want": null}
+{"said": "Play [Song Name].", "want": null}
+{"said": "Play [Song Name] for me.", "want": null}
+{"said": "Please play [Song Name].", "want": null}
+{"said": "Could you play [Song Name]?", "want": null}
+{"said": "Set the music to [Song Name].", "want": null}
+{"said": "Kindly play [Song Name].", "want": null}
+{"said": "Is the video playing?", "want": null}
+{"said": "Is the video running?", "want": null}
+{"said": "Is the video active?", "want": null}
+{"said": "Could you please confirm if the video is currently playing?", "want": null}
+{"said": "Would you mind checking if the video playback has started?", "want": null}
+{"said": "Can you tell if the video is on?", "want": null}
+{"said": "Is the video playing okay?", "want": null}
+{"said": "Are you seeing the video play?", "want": null}
+{"said": "Is the video in progress?", "want": null}
+{"said": "Is the video currently being broadcast?", "want": null}
+{"said": "Has the video playback commenced?", "want": null}
+{"said": "Is the video stream active?", "want": null}
+{"said": "Is the video moving?", "want": null}
+{"said": "Is the playback ongoing?", "want": null}
+{"said": "Skip the ad.", "want": null}
+{"said": "Skip this ad.", "want": null}
+{"said": "Skip this advertisement.", "want": null}
+{"said": "Skip the current advertisement.", "want": null}
+{"said": "Please skip the advertisement.", "want": null}
+{"said": "Skip to the next video.", "want": null}
+{"said": "Go to the next video.", "want": null}
+{"said": "Jump to the next video.", "want": null}
+{"said": "Proceed to the next video.", "want": null}
+{"said": "Move to the next video.", "want": null}
+{"said": "Advance to the next video.", "want": null}
+{"said": "Skip this video and play the next one.", "want": null}
+{"said": "Please skip the advertisement and continue.", "want": null}
+{"said": "Kindly skip the ad and proceed to the next video.", "want": null}
+{"said": "Fast-forward a minute.", "want": null}
+{"said": "Skip ahead 30 seconds.", "want": null}
+{"said": "Jump forward one minute.", "want": null}
+{"said": "Can you skip ahead a minute?", "want": null}
+{"said": "Please advance the video by 30 seconds.", "want": null}
+{"said": "Advance one minute from here.", "want": null}
+{"said": "Skip to a minute ahead.", "want": null}
+{"said": "Could you jump ahead 30 seconds?", "want": null}
+{"said": "Move forward one minute.", "want": null}
+{"said": "Fast-forward thirty seconds, please.", "want": null}
+{"said": "Please skip forward a minute.", "want": null}
+{"said": "Advance the playback by 30 seconds.", "want": null}
+{"said": "Skip a minute ahead.", "want": null}
+{"said": "Jump ahead thirty seconds.", "want": null}
+{"said": "Jump to the end of the video.", "want": null}
+{"said": "Fast-forward to the end.", "want": null}
+{"said": "Take me to the very end.", "want": null}
+{"said": "Jump to the middle.", "want": null}
+{"said": "Skip to the halfway point.", "want": null}
+{"said": "Go to the center of the video.", "want": null}
+{"said": "Please navigate to the midpoint.", "want": null}
+{"said": "Skip to the start.", "want": null}
+{"said": "Go back to the beginning.", "want": null}
+{"said": "Rewind to the start of the video.", "want": null}
+{"said": "Jump to the opening.", "want": null}
+{"said": "Open the settings menu.", "want": null}
+{"said": "Head over to your settings.", "want": null}
+{"said": "Go into your app settings.", "want": null}
+{"said": "Could you navigate to the settings?", "want": null}
+{"said": "Please access your account settings.", "want": null}
+{"said": "Can you open up the settings page?", "want": null}
+{"said": "Go to settings.", "want": null}
+{"said": "Navigate to the settings section.", "want": null}
+{"said": "Open your settings.", "want": null}
+{"said": "Please find the settings menu.", "want": null}
+{"said": "Pop into the settings.", "want": null}
+{"said": "Check your settings.", "want": null}
+{"said": "Direct me to the settings.", "want": null}
+{"said": "Access the configuration settings.", "want": null}
+{"said": "Check the comments or video description.", "want": null}
+{"said": "Take a look at the comments or the description below.", "want": null}
+{"said": "Scroll down to the comments or the description for more info.", "want": null}
+{"said": "Head over to the comments or the description.", "want": null}
+{"said": "See the comments or the description below the video.", "want": null}
+{"said": "Go check out the comments or the description.", "want": null}
+{"said": "You can find more in the comments or the description.", "want": null}
+{"said": "Please refer to the comments or the description.", "want": null}
+{"said": "Please consult the comments or the video description.", "want": null}
+{"said": "Kindly review the comments or the description provided.", "want": null}
+{"said": "Direct your attention to the comments or the description.", "want": null}
+{"said": "Further details are available in the comments or the description.", "want": null}
+{"said": "The information is located in the comments or the description.", "want": null}
+{"said": "Please navigate to the comments or the description below.", "want": null}
+{"said": "Jump to page 5.", "want": null}
+{"said": "Could you please navigate to chapter three?", "want": null}
+{"said": "Go to page 12.", "want": null}
+{"said": "Please take me to the third chapter.", "want": null}
+{"said": "Head to page 45.", "want": null}
+{"said": "Would you mind opening chapter two?", "want": null}
+{"said": "Skip to page 10.", "want": null}
+{"said": "Can you find chapter five for me?", "want": null}
+{"said": "Move to page 22.", "want": null}
+{"said": "I'd like to go to chapter one, please.", "want": null}
+{"said": "Take me to page 8.", "want": null}
+{"said": "Please direct me to chapter four.", "want": null}
+{"said": "Go straight to page 15.", "want": null}
+{"said": "Navigate to chapter six.", "want": null}
+{"said": "Rewind the video to the beginning.", "want": null}
+{"said": "Could you please restart the video from the start?", "want": null}
+{"said": "Play the video from the beginning.", "want": null}
+{"said": "Restart the clip from the top.", "want": null}
+{"said": "Can you replay that from the very start?", "want": null}
+{"said": "Please reset the video to the beginning.", "want": null}
+{"said": "Go back to the start of the video.", "want": null}
+{"said": "Play it again from the beginning, please.", "want": null}
+{"said": "Start the video over.", "want": null}
+{"said": "Run the video from the top again.", "want": null}
+{"said": "Reset the playback to the start.", "want": null}
+{"said": "Can you loop it back to the beginning?", "want": null}
+{"said": "Replay the video from the commencement.", "want": null}
+{"said": "Kindly restart the video from the initial frame.", "want": null}
+{"said": "Play the video in full screen.", "want": null}
+{"said": "Can you put this in full screen mode?", "want": null}
+{"said": "Switch this to full screen, please.", "want": null}
+{"said": "Go full screen for me.", "want": null}
+{"said": "Put the video in full screen.", "want": null}
+{"said": "Maximize the video display.", "want": null}
+{"said": "Please enable full screen mode.", "want": null}
+{"said": "Would you please switch to full screen?", "want": null}
+{"said": "Expand the video to full screen.", "want": null}
+{"said": "Switch to picture-in-picture mode.", "want": null}
+{"said": "Can you put this in picture-in-picture?", "want": null}
+{"said": "Enable picture-in-picture mode.", "want": null}
+{"said": "Put the video in a picture-in-picture window.", "want": null}
+{"said": "Set the video to picture-in-picture.", "want": null}
+{"said": "Video isn't playing, start it.", "want": "play"}
+{"said": "The video won't play.", "want": "play"}
+{"said": "Play the video now.", "want": "play"}
+{"said": "Video is stuck, play it.", "want": "play"}
+{"said": "Start playing the video.", "want": "play"}
+{"said": "The video won't start.", "want": "play"}
+{"said": "Play the video, please.", "want": "play"}
+{"said": "Video isn't working, play it.", "want": "play"}
+{"said": "It's not playing, start it.", "want": "play"}
+{"said": "Play the video instead.", "want": "play"}
+{"said": "Video won't play, press play.", "want": "play"}
+{"said": "Start the video playback.", "want": "play"}
+{"said": "Play this video now.", "want": "play"}
+{"said": "The video is frozen.", "want": "play"}
+{"said": "It won't play, start it.", "want": "play"}
+{"said": "The video needs playing.", "want": "play"}
+{"said": "Start the video, please.", "want": "play"}
+{"said": "Play the video, it's stuck.", "want": "play"}
+{"said": "Video won't play, start now.", "want": "play"}
+{"said": "Yo, why isn't this video loading?", "want": "play"}
+{"said": "Bruh, the video is stuck.", "want": "play"}
+{"said": "Dude, this YouTube clip is literally not playing.", "want": "play"}
+{"said": "Wait, why is this video just buffering forever?", "want": "play"}
+{"said": "Ugh, this video is acting up.", "want": "play"}
+{"said": "Yo, can you fix this? The video won't start.", "want": "play"}
+{"said": "This video is being so glitchy right now.", "want": "play"}
+{"said": "Man, why is this video just sitting there?", "want": "play"}
+{"said": "This video is straight up broken.", "want": "play"}
+{"said": "Bruh, the video's not even moving.", "want": "play"}
+{"said": "Yo, help me out, this video is frozen.", "want": "play"}
+{"said": "This video is literally doing nothing.", "want": "play"}
+{"said": "Dude, the video's not playing, what's up?", "want": "play"}
+{"said": "Yo, why is this video just a black screen?", "want": "play"}
+{"said": "Man, this video is just stuck on the loading screen.", "want": "play"}
+{"said": "Yo, this video is bugging out.", "want": "play"}
+{"said": "Dude, the video won't load, help.", "want": "play"}
+{"said": "Bruh, why is this video just sitting there buffering?", "want": "play"}
+{"said": "Yo, skip the video to the sponsor.", "want": "moment"}
+{"said": "Fast-forward till the sponsor pops up.", "want": "moment"}
+{"said": "Skip ahead to the sponsor part.", "want": "moment"}
+{"said": "Jump to the sponsor part real quick.", "want": "moment"}
+{"said": "Skip to the sponsor bit.", "want": "moment"}
+{"said": "Fast-forward to the sponsor.", "want": "moment"}
+{"said": "Jump straight to the sponsor.", "want": "moment"}
+{"said": "Go ahead to the sponsor part.", "want": "moment"}
+{"said": "Skip the video to the sponsor.", "want": "moment"}
+{"said": "Fast-forward till the sponsor hits.", "want": "moment"}
+{"said": "Jump to the sponsor section.", "want": "moment"}
+{"said": "Skip it to the sponsor.", "want": "moment"}
+{"said": "Fast-forward straight to the sponsor.", "want": "moment"}
+{"said": "Skip ahead to the sponsor bit.", "want": "moment"}
+{"said": "Jump to the sponsor part.", "want": "moment"}
+{"said": "Skip to the sponsor part.", "want": "moment"}
+{"said": "Fast-forward through to the sponsor.", "want": "moment"}
+{"said": "Jump right into the sponsor part.", "want": "moment"}
+{"said": "Could you please resume the video?", "want": "play"}
+{"said": "Can you start the video that is currently paused?", "want": "play"}
+{"said": "Could you please continue playing the video?", "want": "play"}
+{"said": "Would you be able to play the video now?", "want": "play"}
+{"said": "Can you resume the playback, please?", "want": "play"}
+{"said": "Could you please press play on the video?", "want": "play"}
+{"said": "Can you start the video that we were watching?", "want": "play"}
+{"said": "Could you please continue the video?", "want": "play"}
+{"said": "Would you mind resuming the video playback?", "want": "play"}
+{"said": "Can you play the paused video, please?", "want": "play"}
+{"said": "Can you resume the current video, please?", "want": "play"}
+{"said": "Could you please continue watching the video?", "want": "play"}
+{"said": "Can you please play the video that is paused?", "want": "play"}
+{"said": "Could you resume the video for me?", "want": "play"}
+{"said": "Could you please find the recipe mentioned in this video?", "want": "moment"}
+{"said": "Could you show me the recipe for the dish in this video?", "want": "moment"}
+{"said": "Can you please locate the recipe in this video?", "want": "moment"}
+{"said": "Could you find the ingredients for the dish in this video?", "want": "moment"}
+{"said": "Could you please find the recipe details from this video?", "want": "moment"}
+{"said": "Would you mind looking up the recipe in this video?", "want": "moment"}
+{"said": "Can you find the recipe featured in this video?", "want": "moment"}
+{"said": "Would you be able to find the recipe being discussed in this video?", "want": "moment"}
+{"said": "Could you please navigate to the recipe in this video?", "want": "moment"}
+{"said": "Could you find the recipe instructions in this video?", "want": "moment"}
+{"said": "uh, like, the video is, um, not playing, it should be, like, playing.", "want": "play"}
+{"said": "um, the video is, uh, stuck or something, it should be, like, working.", "want": "play"}
+{"said": "so, like, the video isn't, uh, moving, it's supposed to, um, play.", "want": "play"}
+{"said": "uh, the video is just, like, sitting there, it should, um, be playing.", "want": "play"}
+{"said": "um, it's not, like, playing the video, it should be, uh, playing.", "want": "play"}
+{"said": "like, the video is, uh, not playing, it should, um, be active.", "want": "play"}
+{"said": "uh, it's not, like, playing, the video should, um, start.", "want": "play"}
+{"said": "um, the video isn't, uh, playing, it needs to, like, play.", "want": "play"}
+{"said": "like, it's not, uh, playing, the video should, um, be playing.", "want": "play"}
+{"said": "so, uh, the video is, like, not playing, it should, um, play.", "want": "play"}
+{"said": "um, the video, uh, is not playing, it should, like, be on.", "want": "play"}
+{"said": "uh, the video is, like, stopped, it should, um, be playing.", "want": "play"}
+{"said": "like, it's, uh, not playing, the video should, um, play now.", "want": "play"}
+{"said": "um, the video isn't, like, playing, it should, uh, start playing.", "want": "play"}
+{"said": "like, the video is, uh, not playing, it should, um, be working.", "want": "play"}
+{"said": "um, the video is, like, not playing, it should, uh, be playing.", "want": "play"}
+{"said": "uh, the video's, like, not playing, it should, um, play.", "want": "play"}
+{"said": "so, like, it's not, uh, playing, the video should, um, play.", "want": "play"}
+{"said": "um, the video is, like, not playing, it should, uh, start.", "want": "play"}
+{"said": "Uh, like, skip ahead to the recipe part of this video.", "want": "moment"}
+{"said": "Um, can you just, uh, fast-forward to the recipe?", "want": "moment"}
+{"said": "Hey, like, jump straight to the part where they show the recipe.", "want": "moment"}
+{"said": "Uh, skip this part and, um, go to the recipe.", "want": "moment"}
+{"said": "Like, just jump to the recipe, okay?", "want": "moment"}
+{"said": "Um, can you, uh, skip to when they start the recipe?", "want": "moment"}
+{"said": "Hey, uh, fast-forward this to the actual recipe.", "want": "moment"}
+{"said": "Like, skip the intro and, um, go to the recipe.", "want": "moment"}
+{"said": "Uh, just jump ahead to the recipe bit.", "want": "moment"}
+{"said": "Um, can you, like, skip to the recipe instruction?", "want": "moment"}
+{"said": "Hey, skip the fluff and, uh, go to the recipe.", "want": "moment"}
+{"said": "Like, um, jump to the part with the recipe.", "want": "moment"}
+{"said": "Uh, can you just, like, skip to the recipe?", "want": "moment"}
+{"said": "Um, fast-forward this, uh, to the recipe please.", "want": "moment"}
+{"said": "Like, skip to the recipe, um, as soon as possible.", "want": "moment"}
+{"said": "Uh, just, like, jump to the recipe part.", "want": "moment"}
+{"said": "Hey, um, skip ahead to the recipe instructions.", "want": "moment"}
+{"said": "Like, uh, jump to the recipe now.", "want": "moment"}
+{"said": "Um, skip this intro and, like, go to the recipe.", "want": "moment"}
+{"said": "Uh, can you, like, fast-forward to the recipe?", "want": "moment"}
+{"said": "Why isn't this video playing?", "want": "play"}
+{"said": "Hey, the video is stuck!", "want": "play"}
+{"said": "Come on, play the damn video!", "want": "play"}
+{"said": "Fix this, the video isn't moving!", "want": "play"}
+{"said": "Ugh, why isn't it playing?", "want": "play"}
+{"said": "The video is frozen, do something!", "want": "play"}
+{"said": "I'm waiting, play the video already!", "want": "play"}
+{"said": "Start the video, it's not playing!", "want": "play"}
+{"said": "Play the video! It’s stuck!", "want": "play"}
+{"said": "Get this video working!", "want": "play"}
+{"said": "Why is this video just sitting there?", "want": "play"}
+{"said": "Hey, play the video, it's not working!", "want": "play"}
+{"said": "Unbelievable, the video isn't even playing!", "want": "play"}
+{"said": "Stop buffering and just play it!", "want": "play"}
+{"said": "Work! Play the video!", "want": "play"}
+{"said": "Skip to the final score!", "want": "moment"}
+{"said": "Just jump to the final score!", "want": "moment"}
+{"said": "Skip ahead to the score!", "want": "moment"}
+{"said": "Fast forward to the score!", "want": "moment"}
+{"said": "Cut to the score!", "want": "moment"}
+{"said": "Skip to the score, fast!", "want": "moment"}
+{"said": "Skip to the score already!", "want": "moment"}
+{"said": "Continue video.", "want": "play"}
+{"said": "Resume the youtube.", "want": "play"}
+{"said": "Start video now.", "want": "play"}
+{"said": "Play video please.", "want": "play"}
+{"said": "Unpause the movie.", "want": "play"}
+{"said": "Start playing.", "want": "play"}
+{"said": "Play the youtube video.", "want": "play"}
+{"said": "Press play for me.", "want": "play"}
+{"said": "Make video play.", "want": "play"}
+{"said": "Resume video now.", "want": "play"}
+{"said": "Play the movie.", "want": "play"}
+{"said": "Unpause video.", "want": "play"}
+{"said": "Keep playing.", "want": "play"}
+{"said": "skip to the part where things explode", "want": "moment"}
+{"said": "go fast to the explosion in video", "want": "moment"}
+{"said": "jump to explosion part please", "want": "moment"}
+{"said": "fast forward video to the big boom", "want": "moment"}
+{"said": "can you skip to explosion?", "want": "moment"}
+{"said": "make video jump to explosion", "want": "moment"}
+{"said": "skip ahead to the explosion", "want": "moment"}
+{"said": "fast forward till the explosion happens", "want": "moment"}
+{"said": "please skip to the explosion scene", "want": "moment"}
+{"said": "jump the video to the explosion", "want": "moment"}
+{"said": "skip to when the explosion happens", "want": "moment"}
+{"said": "go straight to explosion in youtube", "want": "moment"}
+{"said": "move video to the explosion part", "want": "moment"}
+{"said": "fast forward for the explosion", "want": "moment"}
+{"said": "skip now to the explosion", "want": "moment"}
+{"said": "jump to explosion part for me", "want": "moment"}
+{"said": "go to the explosion part quickly", "want": "moment"}
+{"said": "The video isn't playing, it should be playing.", "want": "play"}
+{"said": "The YouTube video is stuck and needs to play.", "want": "play"}
+{"said": "The video is not starting even though it should.", "want": "play"}
+{"said": "The video won't play, please make it start.", "want": "play"}
+{"said": "The video is frozen and it should be playing.", "want": "play"}
+{"said": "The video is not playing and it ought to be.", "want": "play"}
+{"said": "The video won't play, it should be playing now.", "want": "play"}
+{"said": "The video has stopped and it needs to play.", "want": "play"}
+{"said": "The video is not playing when it should be.", "want": "play"}
+{"said": "The video isn't working and it should be playing.", "want": "play"}
+{"said": "The video is stuck and should be playing.", "want": "play"}
+{"said": "The video is not playing, it is supposed to be playing.", "want": "play"}
+{"said": "The video won't start, it should be playing.", "want": "play"}
+{"said": "The video isn't playing and it needs to.", "want": "play"}
+{"said": "The video is not playing even though it should.", "want": "play"}
+{"said": "The video is stopped and should be playing.", "want": "play"}
+{"said": "The video is not playing, it should be playing.", "want": "play"}
+{"said": "The video is stuck and it should be playing.", "want": "play"}
+{"said": "The video is not playing and it ought to play.", "want": "play"}
+{"said": "The video isn't playing and should be playing.", "want": "play"}
+{"said": "Check the price in this video.", "want": "moment"}
+{"said": "Find the price in this video.", "want": "moment"}
+{"said": "Look up the price in this video.", "want": "moment"}
+{"said": "Show me the price in this video.", "want": "moment"}
+{"said": "Locate the price in this video.", "want": "moment"}
+{"said": "Search for the price in this video.", "want": "moment"}
+{"said": "Can you see the price in this video?", "want": "moment"}
+{"said": "Hey, the YouTube video is stuck and won't play.", "want": "play"}
+{"said": "The video I'm trying to watch isn't loading at all.", "want": "play"}
+{"said": "Can you help? This video just won't start playing.", "want": "play"}
+{"said": "Why is this YouTube video frozen?", "want": "play"}
+{"said": "This video won't play, what's going on?", "want": "play"}
+{"said": "The video seems to be hung; it's not playing.", "want": "play"}
+{"said": "Can you fix this? The video isn't playing.", "want": "play"}
+{"said": "I'm watching YouTube and the video is stuck.", "want": "play"}
+{"said": "The video I'm supposed to be watching isn't playing.", "want": "play"}
+{"said": "Why won't the video start?", "want": "play"}
+{"said": "Is there a problem with YouTube? My video won't play.", "want": "play"}
+{"said": "The video is buffering and won't actually play.", "want": "play"}
+{"said": "The YouTube video is refusing to play.", "want": "play"}
+{"said": "Help me, the video isn't playing!", "want": "play"}
+{"said": "The video's not playing, can you look into it?", "want": "play"}
+{"said": "I've got a video open on YouTube, but it's not playing.", "want": "play"}
+{"said": "The video won't play, what should I do?", "want": "play"}
+{"said": "Fast-forward the YouTube video until the final score appears.", "want": "moment"}
+{"said": "Jump to the part where they reveal the final score.", "want": "moment"}
+{"said": "Advance the playback to the conclusion of the match.", "want": "moment"}
+{"said": "Skip the gameplay and just show me the score.", "want": "moment"}
+{"said": "Leapfrog to the score at the end of the video.", "want": "moment"}
+{"said": "Cut to the final score immediately.", "want": "moment"}
+{"said": "Fast-track the video to the final result.", "want": "moment"}
+{"said": "Skip all the way to the score.", "want": "moment"}
+{"said": "Can you play a video about cooking?", "want": null}
+{"said": "Play a video about football.", "want": null}
+{"said": "Could you please play a video regarding cooking?", "want": null}
+{"said": "Would you mind playing a video about football?", "want": null}
+{"said": "Find me a video on cooking.", "want": null}
+{"said": "Show me a video about football.", "want": null}
+{"said": "Please play a video on the topic of football.", "want": null}
+{"said": "Search for a video about cooking and play it.", "want": null}
+{"said": "I want to see a video about football.", "want": null}
+{"said": "I would appreciate it if you could play a video about football.", "want": null}
+{"said": "Run a video about cooking.", "want": null}
+{"said": "Let's watch a video about football.", "want": null}
+{"said": "Play a video by [YouTuber Name].", "want": null}
+{"said": "Can you play a video from [YouTuber Name]?", "want": null}
+{"said": "Show me something by [YouTuber Name].", "want": null}
+{"said": "Find a video from [YouTuber Name] and play it.", "want": null}
+{"said": "Would you mind playing a video by [YouTuber Name]?", "want": null}
+{"said": "Please play a video by [YouTuber Name].", "want": null}
+{"said": "Could you play the latest video from [YouTuber Name]?", "want": null}
+{"said": "I'd like to watch a video by [YouTuber Name], please.", "want": null}
+{"said": "Search for [YouTuber Name] and play a video.", "want": null}
+{"said": "Put on a video by [YouTuber Name].", "want": null}
+{"said": "Start a video from the channel [YouTuber Name].", "want": null}
+{"said": "Kindly play a video from [YouTuber Name].", "want": null}
+{"said": "Find and play a video by [YouTuber Name].", "want": null}
+{"said": "Play [YouTuber Name] on YouTube.", "want": null}
+{"said": "Could you play the first video, please?", "want": null}
+{"said": "Please play the second video in the list.", "want": null}
+{"said": "Kindly play the next video.", "want": null}
+{"said": "Go ahead and play the second one.", "want": null}
+{"said": "Play the next one in line.", "want": null}
+{"said": "Would you mind playing the first video?", "want": null}
+{"said": "I'd like you to play the second video.", "want": null}
+{"said": "Please initiate the next video.", "want": null}
+{"said": "Play the first video from the list.", "want": null}
+{"said": "Play the following video.", "want": null}
+{"said": "Pause the video.", "want": null}
+{"said": "Can you stop the video?", "want": null}
+{"said": "Hold on a second, please pause.", "want": null}
+{"said": "Stop the playback.", "want": null}
+{"said": "Could you please pause the video?", "want": null}
+{"said": "I would like you to stop the video.", "want": null}
+{"said": "Kindly pause the video for a moment.", "want": null}
+{"said": "Please halt the playback.", "want": null}
+{"said": "Pause it for me.", "want": null}
+{"said": "Freeze the frame.", "want": null}
+{"said": "Stop the clip.", "want": null}
+{"said": "Could you hit pause?", "want": null}
+{"said": "Please suspend the video.", "want": null}
+{"said": "Would you mind stopping the video?", "want": null}
+{"said": "Could you play some music for me?", "want": null}
+{"said": "I would like to request that you play some music.", "want": null}
+{"said": "Blast some tunes.", "want": null}
+{"said": "Please play some music.", "want": null}
+{"said": "Could you please play [song name]?", "want": null}
+{"said": "Spin [song name].", "want": null}
+{"said": "I'd like to hear [song name], please.", "want": null}
+{"said": "Please initiate playback of [song name].", "want": null}
+{"said": "Can you see the video playing?", "want": null}
+{"said": "Would you please confirm if the video is currently playing?", "want": null}
+{"said": "Could you tell me if the video has started?", "want": null}
+{"said": "Please let me know if the video is playing.", "want": null}
+{"said": "Could you verify that the video is in playback?", "want": null}
+{"said": "I would appreciate it if you could confirm the video is playing.", "want": null}
+{"said": "Is the video currently in motion?", "want": null}
+{"said": "Can you confirm the playback status of the video?", "want": null}
+{"said": "Does the video appear to be playing?", "want": null}
+{"said": "Jump over the advertisement.", "want": null}
+{"said": "Move to the next clip.", "want": null}
+{"said": "Fast-forward to the next video.", "want": null}
+{"said": "Skip the commercial.", "want": null}
+{"said": "Please skip this advertisement.", "want": null}
+{"said": "Bypass the ad.", "want": null}
+{"said": "Skip the current ad.", "want": null}
+{"said": "Skip ahead to the next video.", "want": null}
+{"said": "Skip ahead a minute.", "want": null}
+{"said": "Fast forward thirty seconds.", "want": null}
+{"said": "Please advance the video by thirty seconds.", "want": null}
+{"said": "Could you fast-forward one minute?", "want": null}
+{"said": "Skip to the next minute, please.", "want": null}
+{"said": "Move ahead thirty seconds.", "want": null}
+{"said": "Advance the playback by one minute.", "want": null}
+{"said": "Please skip ahead thirty seconds.", "want": null}
+{"said": "Can you jump sixty seconds ahead?", "want": null}
+{"said": "Fast-forward thirty seconds for me.", "want": null}
+{"said": "Jump forward one minute, please.", "want": null}
+{"said": "Advance thirty seconds.", "want": null}
+{"said": "Skip to the end of the video.", "want": null}
+{"said": "Jump to the very end.", "want": null}
+{"said": "Go to the finish.", "want": null}
+{"said": "Skip to the middle.", "want": null}
+{"said": "Jump to the center.", "want": null}
+{"said": "Go to the halfway point.", "want": null}
+{"said": "Skip to the midpoint.", "want": null}
+{"said": "Go to the beginning.", "want": null}
+{"said": "Jump to the start.", "want": null}
+{"said": "Go back to the start.", "want": null}
+{"said": "Rewind to the beginning.", "want": null}
+{"said": "Head over to the settings in your app.", "want": null}
+{"said": "Please navigate to the application settings.", "want": null}
+{"said": "Can you open up the settings menu?", "want": null}
+{"said": "Would you mind accessing your account settings?", "want": null}
+{"said": "Go into your settings.", "want": null}
+{"said": "Kindly proceed to the settings section.", "want": null}
+{"said": "Check your app settings.", "want": null}
+{"said": "Please direct yourself to the settings page.", "want": null}
+{"said": "I suggest you visit your settings menu.", "want": null}
+{"said": "Hit the settings icon.", "want": null}
+{"said": "Please access the settings tab.", "want": null}
+{"said": "Jump into the settings.", "want": null}
+{"said": "Please enter the settings menu.", "want": null}
+{"said": "Check the comments or the description below.", "want": null}
+{"said": "Could you please scroll down to the comments or video description?", "want": null}
+{"said": "Take a look at the comments or the description.", "want": null}
+{"said": "Please refer to the comments or the video description.", "want": null}
+{"said": "Head down to the comments or the description.", "want": null}
+{"said": "Kindly navigate to the comments or the description section.", "want": null}
+{"said": "Peek at the comments or the description.", "want": null}
+{"said": "I suggest viewing the comments or the description.", "want": null}
+{"said": "Give the comments or the description a look.", "want": null}
+{"said": "Please direct your attention to the comments or the description.", "want": null}
+{"said": "Have a look at the comments or the description.", "want": null}
+{"said": "You may consult the comments or the description.", "want": null}
+{"said": "Scroll down to find the comments or description.", "want": null}
+{"said": "Please see the comments or the description below.", "want": null}
+{"said": "Take me to page five.", "want": null}
+{"said": "Jump to chapter three.", "want": null}
+{"said": "Navigate to page ten.", "want": null}
+{"said": "Go to chapter one.", "want": null}
+{"said": "Please direct me to page twenty.", "want": null}
+{"said": "Could you find chapter four for me?", "want": null}
+{"said": "Head over to page fifty.", "want": null}
+{"said": "Can you skip to chapter two?", "want": null}
+{"said": "I'd like to go to page twelve.", "want": null}
+{"said": "Please move to the third chapter.", "want": null}
+{"said": "Show me page eight.", "want": null}
+{"said": "Find the start of chapter five.", "want": null}
+{"said": "Go straight to page fifteen.", "want": null}
+{"said": "Would you mind opening chapter six?", "want": null}
+{"said": "Could you please replay the video from the beginning?", "want": null}
+{"said": "Restart the video from the start.", "want": null}
+{"said": "Play the video again from the very beginning.", "want": null}
+{"said": "Would you mind rewinding to the start of the video?", "want": null}
+{"said": "Replay the clip from the onset.", "want": null}
+{"said": "Please restart the playback from the commencement.", "want": null}
+{"said": "Can you play that from the start?", "want": null}
+{"said": "Reset the video to the beginning.", "want": null}
+{"said": "Rewind to the start, please.", "want": null}
+{"said": "Start the video over from the beginning.", "want": null}
+{"said": "Play it again from the start.", "want": null}
+{"said": "Hit replay from the very beginning.", "want": null}
+{"said": "Can you put this video in full screen?", "want": null}
+{"said": "Could you please switch the video to full screen mode?", "want": null}
+{"said": "Play this in full screen, please.", "want": null}
+{"said": "Would you mind expanding the video to full screen?", "want": null}
+{"said": "Put this video in picture-in-picture mode.", "want": null}
+{"said": "Please activate picture-in-picture for this video.", "want": null}
+{"said": "Can you trigger picture-in-picture?", "want": null}
+{"said": "I'd like to view this in picture-in-picture, please.", "want": null}
+{"said": "Make this video full screen.", "want": null}
+{"said": "Switch to full screen for me.", "want": null}
+{"said": "Go full screen on this video.", "want": null}
+{"said": "Pop this into picture-in-picture.", "want": null}
+{"said": "Run the video in full screen.", "want": null}
+{"said": "Video won't play.", "want": "play"}
+{"said": "The video is stuck.", "want": "play"}
+{"said": "Why won't it play?", "want": "play"}
+{"said": "It’s not playing.", "want": "play"}
+{"said": "The video stopped.", "want": "play"}
+{"said": "Nothing is playing.", "want": "play"}
+{"said": "Make it play.", "want": "play"}
+{"said": "Video is not loading.", "want": "play"}
+{"said": "Start playback now.", "want": "play"}
+{"said": "It won't start.", "want": "play"}
+{"said": "Play my video.", "want": "play"}
+{"said": "The stream won't play.", "want": "play"}
+{"said": "Video is broken.", "want": "play"}
+{"said": "Skip to the secret code", "want": "moment"}
+{"said": "Fast-forward to the secret code", "want": "moment"}
+{"said": "Jump to the secret code", "want": "moment"}
+{"said": "Seek to the secret code", "want": "moment"}
+{"said": "Advance to the secret code", "want": "moment"}
+{"said": "Skip to the code", "want": "moment"}
+{"said": "Jump to the code", "want": "moment"}
+{"said": "Fast-forward to the code", "want": "moment"}
+{"said": "Skip ahead to the code", "want": "moment"}
+{"said": "Jump ahead to the code", "want": "moment"}
+{"said": "Skip to the hidden code", "want": "moment"}
+{"said": "Fast-forward to the hidden code", "want": "moment"}
+{"said": "yo, resume the video", "want": "play"}
+{"said": "hit play on this", "want": "play"}
+{"said": "keep the video going", "want": "play"}
+{"said": "get this video moving again", "want": "play"}
+{"said": "unpause the vid", "want": "play"}
+{"said": "play this back", "want": "play"}
+{"said": "start the video up", "want": "play"}
+{"said": "get this video running", "want": "play"}
+{"said": "continue the vid", "want": "play"}
+{"said": "let the video play", "want": "play"}
+{"said": "resume this", "want": "play"}
+{"said": "play this vid for me", "want": "play"}
+{"said": "get this moving", "want": "play"}
+{"said": "unpause it", "want": "play"}
+{"said": "start it back up", "want": "play"}
+{"said": "keep playing this", "want": "play"}
+{"said": "hit play", "want": "play"}
+{"said": "resume the vid", "want": "play"}
+{"said": "let's get this video going", "want": "play"}
+{"said": "check out the secret code in this video", "want": "moment"}
+{"said": "yo, find the secret code in this vid", "want": "moment"}
+{"said": "go find the secret code in this video", "want": "moment"}
+{"said": "look for the secret code in this one", "want": "moment"}
+{"said": "hit up the secret code in this video", "want": "moment"}
+{"said": "find the secret code in this video real quick", "want": "moment"}
+{"said": "check the secret code in this vid", "want": "moment"}
+{"said": "yo, find the secret code in this video", "want": "moment"}
+{"said": "go to the secret code in this video", "want": "moment"}
+{"said": "yo, check the secret code in this vid", "want": "moment"}
+{"said": "find that secret code in this video", "want": "moment"}
+{"said": "hit the secret code in this video", "want": "moment"}
+{"said": "look for the secret code in this video", "want": "moment"}
+{"said": "search for the secret code in this video", "want": "moment"}
+{"said": "Excuse me, the video doesn't seem to be playing; could you check it?", "want": "play"}
+{"said": "Pardon me, but the video isn't starting; would you mind helping?", "want": "play"}
+{"said": "I'm sorry, the video isn't playing as it should; could you look into it?", "want": "play"}
+{"said": "Excuse me, the video seems stuck; would you be able to start it?", "want": "play"}
+{"said": "Could you please check why the video isn't playing?", "want": "play"}
+{"said": "I am sorry to bother you, but the video is not playing; could you assist?", "want": "play"}
+{"said": "Pardon me, the video isn't running; would you mind making it play?", "want": "play"}
+{"said": "Would you mind checking why the video isn't playing correctly?", "want": "play"}
+{"said": "I'm sorry, but the video won't play; could you please fix that?", "want": "play"}
+{"said": "Excuse me, the video isn't playing; could you please get it running?", "want": "play"}
+{"said": "Pardon me, the video should be playing; would you mind checking it?", "want": "play"}
+{"said": "Could you please see why the video isn't playing?", "want": "play"}
+{"said": "I am sorry, the video isn't starting; would you be able to help?", "want": "play"}
+{"said": "Excuse me, the video isn't moving; could you please make it play?", "want": "play"}
+{"said": "Pardon me, the video seems to be stuck; could you assist me?", "want": "play"}
+{"said": "Would you mind looking into why the video isn't playing?", "want": "play"}
+{"said": "Excuse me, the video isn't playing; could you please start it for me?", "want": "play"}
+{"said": "I'm sorry, the video isn't working; would you mind helping me?", "want": "play"}
+{"said": "Could you please check why the video isn't playing properly?", "want": "play"}
+{"said": "Could you please skip ahead to the price?", "want": "moment"}
+{"said": "Would you mind fast-forwarding to the part where they mention the price?", "want": "moment"}
+{"said": "Can you jump straight to the price for me?", "want": "moment"}
+{"said": "Could you skip the video ahead to the price?", "want": "moment"}
+{"said": "Would it be possible to jump to the section about the price?", "want": "moment"}
+{"said": "Please fast-forward the video until the price is shown.", "want": "moment"}
+{"said": "Could you find the part where the price is mentioned?", "want": "moment"}
+{"said": "Would you mind skipping forward to the price?", "want": "moment"}
+{"said": "Can you jump ahead to when they say the price?", "want": "moment"}
+{"said": "Could you please advance the video to the price?", "want": "moment"}
+{"said": "Would you be able to skip to the price?", "want": "moment"}
+{"said": "Could you jump to the price in this video?", "want": "moment"}
+{"said": "Can you fast-forward until the price comes up?", "want": "moment"}
+{"said": "Could you please skip ahead to the price reveal?", "want": "moment"}
+{"said": "Would you mind jumping to the price section?", "want": "moment"}
+{"said": "Can you skip the video to the price?", "want": "moment"}
+{"said": "Could you please fast-forward to the price point?", "want": "moment"}
+{"said": "Would you mind skipping the video ahead to the price?", "want": "moment"}
+{"said": "Can you jump forward to when the price is shown?", "want": "moment"}
+{"said": "Um, hey, the video is just, uh, stuck or something.", "want": "play"}
+{"said": "Like, the YouTube video is not, um, loading or whatever.", "want": "play"}
+{"said": "Like, why isn't this, um, video actually starting?", "want": "play"}
+{"said": "Um, it's like, uh, not playing the video right now.", "want": "play"}
+{"said": "Like, the video's just, um, not playing, help me out.", "want": "play"}
+{"said": "Uh, okay, so the video is, like, not playing, what's up?", "want": "play"}
+{"said": "Um, the video is just, uh, totally frozen or something.", "want": "play"}
+{"said": "Um, it's like, uh, not playing the video I'm watching.", "want": "play"}
+{"said": "Like, the video is just, um, not loading, man.", "want": "play"}
+{"said": "Uh, why is this, like, video not, um, playing yet?", "want": "play"}
+{"said": "Um, the video is just, uh, not starting up or whatever.", "want": "play"}
+{"said": "Like, the video is just, um, not working, like, at all.", "want": "play"}
+{"said": "Um, the video's just, like, not, uh, playing right now.", "want": "play"}
+{"said": "Play it, play it!", "want": "play"}
+{"said": "Just start the video already!", "want": "play"}
+{"said": "Unpause it, now!", "want": "play"}
+{"said": "Get this video moving!", "want": "play"}
+{"said": "Stop stalling and play the video!", "want": "play"}
+{"said": "Just play the damn video!", "want": "play"}
+{"said": "Unpause the video, hurry up!", "want": "play"}
+{"said": "Get the video playing!", "want": "play"}
+{"said": "Can you just play the video?", "want": "play"}
+{"said": "Resume the video, quickly!", "want": "play"}
+{"said": "Play the video, I don't have all day!", "want": "play"}
+{"said": "Stop sitting here and play the video!", "want": "play"}
+{"said": "Just hit play already!", "want": "play"}
+{"said": "Resume it, now!", "want": "play"}
+{"said": "Start the video, come on!", "want": "play"}
+{"said": "Get the video running!", "want": "play"}
+{"said": "Play the video, I'm waiting!", "want": "play"}
+{"said": "Skip the intro and get to the recipe!", "want": "moment"}
+{"said": "Fast-forward to the ingredients already!", "want": "moment"}
+{"said": "Jump to the cooking part, hurry!", "want": "moment"}
+{"said": "Fast-forward to the actual recipe!", "want": "moment"}
+{"said": "Jump ahead to the steps, quickly!", "want": "moment"}
+{"said": "Skip the nonsense and find the recipe!", "want": "moment"}
+{"said": "Cut to the recipe already!", "want": "moment"}
+{"said": "Fast-forward to the part that matters!", "want": "moment"}
+{"said": "Skip the intro and show me the steps!", "want": "moment"}
+{"said": "Jump to the instructions right now!", "want": "moment"}
+{"said": "Quick, fast-forward to the recipe!", "want": "moment"}
+{"said": "Skip the fluff and get to the cooking!", "want": "moment"}
+{"said": "Move the video to the recipe, fast!", "want": "moment"}
+{"said": "The YouTube video not work, play it please.", "want": "play"}
+{"said": "The video is stuck, it must play now.", "want": "play"}
+{"said": "Why the video not playing? Make it play.", "want": "play"}
+{"said": "The YouTube is not moving, it should be playing.", "want": "play"}
+{"said": "Video not playing, please start it.", "want": "play"}
+{"said": "The video is not playing, it must go.", "want": "play"}
+{"said": "It not play the video, make it play.", "want": "play"}
+{"said": "YouTube not working, play the video.", "want": "play"}
+{"said": "The video stop, it should play.", "want": "play"}
+{"said": "Video not play, please fix it.", "want": "play"}
+{"said": "The video is not play, it should be playing.", "want": "play"}
+{"said": "It is not play the video, play it.", "want": "play"}
+{"said": "The YouTube not play, make it play now.", "want": "play"}
+{"said": "Video not playing, please play.", "want": "play"}
+{"said": "The video is not work, it must play.", "want": "play"}
+{"said": "YouTube is not play, it should play.", "want": "play"}
+{"said": "The video not playing, please make play.", "want": "play"}
+{"said": "It not play, the video should play.", "want": "play"}
+{"said": "The video is not working, it should be playing.", "want": "play"}
+{"said": "Why the video no play? Play it.", "want": "play"}
+{"said": "The YouTube video is stuck.", "want": "play"}
+{"said": "The video isn't loading.", "want": "play"}
+{"said": "The video isn't playing properly.", "want": "play"}
+{"said": "I can't get this video to start.", "want": "play"}
+{"said": "The video is just sitting there.", "want": "play"}
+{"said": "Why won't this video play?", "want": "play"}
+{"said": "This video isn't starting up.", "want": "play"}
+{"said": "The playback isn't working.", "want": "play"}
+{"said": "The video is stuck on loading.", "want": "play"}
+{"said": "I'm trying to watch this, but it won't play.", "want": "play"}
+{"said": "The video is refusing to play.", "want": "play"}
+{"said": "The video is failing to play.", "want": "play"}
+{"said": "I can't get the video to run.", "want": "play"}
+{"said": "The video playback is broken.", "want": "play"}
+{"said": "This video won't play at all.", "want": "play"}
+{"said": "Skip the video to the recipe.", "want": "moment"}
+{"said": "Fast-forward the YouTube video to the recipe.", "want": "moment"}
+{"said": "Jump ahead to the recipe in the video.", "want": "moment"}
+{"said": "Skip forward to the recipe part.", "want": "moment"}
+{"said": "Jump to the recipe in this video.", "want": "moment"}
+{"said": "Fast-forward through the video until the recipe starts.", "want": "moment"}
+{"said": "Skip the video ahead to the recipe.", "want": "moment"}
+{"said": "Jump ahead to the recipe instructions.", "want": "moment"}
+{"said": "Fast-forward the playback to the recipe.", "want": "moment"}
+{"said": "Skip ahead to where the recipe is shown.", "want": "moment"}
+{"said": "Jump to the recipe portion of the video.", "want": "moment"}
+{"said": "Skip the intro and go to the recipe.", "want": "moment"}
+{"said": "Fast-forward the video until you find the recipe.", "want": "moment"}
+{"said": "Skip directly to the recipe.", "want": "moment"}
+{"said": "Jump to the part of the video with the recipe.", "want": "moment"}
+{"said": "Fast-forward to the recipe section.", "want": "moment"}
+{"said": "Skip the video to get to the recipe.", "want": "moment"}
+{"said": "Jump ahead to the recipe steps.", "want": "moment"}
+{"said": "Fast-forward the YouTube video to find the recipe.", "want": "moment"}
+{"said": "Skip the video and go straight to the recipe.", "want": "moment"}
+{"said": "Keep the playback going.", "want": "play"}
+{"said": "Press play on the current video.", "want": "play"}
+{"said": "Unpause the footage.", "want": "play"}
+{"said": "Get the video moving.", "want": "play"}
+{"said": "Hit play on the YouTube clip.", "want": "play"}
+{"said": "Let the video run.", "want": "play"}
+{"said": "Keep the video playing.", "want": "play"}
+{"said": "Resume the stream.", "want": "play"}
+{"said": "Make the video start playing again.", "want": "play"}
+{"said": "Jump to the second experiment in this video.", "want": "moment"}
+{"said": "Can you skip to the second experiment?", "want": "moment"}
+{"said": "Advance the video to the second experiment.", "want": "moment"}
+{"said": "Navigate to the second experiment in this clip.", "want": "moment"}
+{"said": "Skip ahead to where the second experiment begins.", "want": "moment"}
+{"said": "Move the playback to the second experiment.", "want": "moment"}
+{"said": "Locate the second experiment in this footage.", "want": "moment"}
+{"said": "Can you play something about football?", "want": null}
+{"said": "I'd like to watch a video on cooking.", "want": null}
+{"said": "Please play a video regarding football.", "want": null}
+{"said": "Could you find a video about cooking for me?", "want": null}
+{"said": "Would you mind playing a clip about football?", "want": null}
+{"said": "Find me a video on the topic of cooking.", "want": null}
+{"said": "Play a video on cooking, please.", "want": null}
+{"said": "I'm in the mood for a cooking video.", "want": null}
+{"said": "Run a video about football.", "want": null}
+{"said": "Kindly play a video related to cooking.", "want": null}
+{"said": "Would you please play a video by [YouTuber]?", "want": null}
+{"said": "Please play a video from the [YouTuber] channel.", "want": null}
+{"said": "Could you find and play a video by [YouTuber]?", "want": null}
+{"said": "I would like you to play a video by [YouTuber].", "want": null}
+{"said": "Kindly play a video by [YouTuber].", "want": null}
+{"said": "Please initiate playback of a video by [YouTuber].", "want": null}
+{"said": "Run a video from [YouTuber].", "want": null}
+{"said": "Put on a video by [YouTuber].", "want": null}
+{"said": "Get a video by [YouTuber] playing.", "want": null}
+{"said": "Start the first video in the list.", "want": null}
+{"said": "Play the first video, please.", "want": null}
+{"said": "Can you play the next video?", "want": null}
+{"said": "Start the second video on the list.", "want": null}
+{"said": "Please play the second video.", "want": null}
+{"said": "Play the second video, please.", "want": null}
+{"said": "Play the next one.", "want": null}
+{"said": "Play the next video in the sequence.", "want": null}
+{"said": "Could you please stop the video?", "want": null}
+{"said": "Hold on a second.", "want": null}
+{"said": "Hang on, pause that.", "want": null}
+{"said": "Please pause the playback.", "want": null}
+{"said": "Stop the recording.", "want": null}
+{"said": "Could you pause it for a moment?", "want": null}
+{"said": "Pause it.", "want": null}
+{"said": "Wait, stop the video.", "want": null}
+{"said": "Could you play some music?", "want": null}
+{"said": "I'd like to hear some music, please.", "want": null}
+{"said": "Can you play [Song Name] for me?", "want": null}
+{"said": "Put some music on.", "want": null}
+{"said": "Turn on some music.", "want": null}
+{"said": "Give me some music.", "want": null}
+{"said": "I'm in the mood for [Song Name].", "want": null}
+{"said": "Set the mood with some music.", "want": null}
+{"said": "I request that you play [Song Name].", "want": null}
+{"said": "Is the video currently active?", "want": null}
+{"said": "Can you confirm if the video is playing?", "want": null}
+{"said": "Is the video playback in progress?", "want": null}
+{"said": "Would you mind checking if the video is playing?", "want": null}
+{"said": "Could you please verify if the video is currently playing?", "want": null}
+{"said": "Is the video currently in playback?", "want": null}
+{"said": "Is the stream active?", "want": null}
+{"said": "Is the video playing for you?", "want": null}
+{"said": "Is the video playing right now?", "want": null}
+{"said": "Can you tell me if the video is playing?", "want": null}
+{"said": "Move past this ad.", "want": null}
+{"said": "Fast-forward through the ad.", "want": null}
+{"said": "Skip to the following video.", "want": null}
+{"said": "Bypass this advertisement.", "want": null}
+{"said": "Skip this commercial.", "want": null}
+{"said": "Transition to the next video.", "want": null}
+{"said": "Jump ahead one minute.", "want": null}
+{"said": "Move forward thirty seconds.", "want": null}
+{"said": "Advance the playback by a minute.", "want": null}
+{"said": "Skip to one minute from now.", "want": null}
+{"said": "Please fast forward thirty seconds.", "want": null}
+{"said": "Jump ahead thirty seconds, please.", "want": null}
+{"said": "Skip forward one minute.", "want": null}
+{"said": "Advance by thirty seconds.", "want": null}
+{"said": "Go ahead thirty seconds.", "want": null}
+{"said": "Could you skip ahead a minute?", "want": null}
+{"said": "I'd like to jump forward thirty seconds.", "want": null}
+{"said": "Please advance the video by one minute.", "want": null}
+{"said": "Fast forward to the end.", "want": null}
+{"said": "Rewind to the start.", "want": null}
+{"said": "Take me to the midpoint.", "want": null}
+{"said": "Skip ahead to the end.", "want": null}
+{"said": "Head straight to the beginning.", "want": null}
+{"said": "Can you skip to the middle?", "want": null}
+{"said": "Please jump to the very end.", "want": null}
+{"said": "Move to the middle of the video.", "want": null}
+{"said": "Go to the opening of the clip.", "want": null}
+{"said": "Navigate to the settings page.", "want": null}
+{"said": "Could you access the settings for me?", "want": null}
+{"said": "Please enter the settings section.", "want": null}
+{"said": "Can you find the settings?", "want": null}
+{"said": "Swing by the settings.", "want": null}
+{"said": "Jump into your settings.", "want": null}
+{"said": "Access the app settings.", "want": null}
+{"said": "Take me to the settings.", "want": null}
+{"said": "Please direct me to the settings.", "want": null}
+{"said": "Pull up the settings.", "want": null}
+{"said": "Would you mind opening the settings?", "want": null}
+{"said": "Check the comments or the video description.", "want": null}
+{"said": "Scroll down to the comments or description.", "want": null}
+{"said": "You can find more info in the comments or the description.", "want": null}
+{"said": "Mind checking the comments or the description for me?", "want": null}
+{"said": "Head down to the comments or the description section.", "want": null}
+{"said": "Have a look at the description or the comments.", "want": null}
+{"said": "Kindly navigate to the comments or the video description.", "want": null}
+{"said": "I suggest reviewing the comments or the description.", "want": null}
+{"said": "Please consult the comments or the description provided.", "want": null}
+{"said": "Look into the comments or the description below.", "want": null}
+{"said": "See the comments or the description for more details.", "want": null}
+{"said": "Go to page 5.", "want": null}
+{"said": "Please navigate to chapter three.", "want": null}
+{"said": "Jump to page 10.", "want": null}
+{"said": "Take me to the third chapter.", "want": null}
+{"said": "Head over to page 22.", "want": null}
+{"said": "Could you move to chapter five?", "want": null}
+{"said": "Find page 45.", "want": null}
+{"said": "Please proceed to chapter one.", "want": null}
+{"said": "Skip to page 12.", "want": null}
+{"said": "Direct me to the second chapter.", "want": null}
+{"said": "Get me to page 8.", "want": null}
+{"said": "Would you mind opening chapter four?", "want": null}
+{"said": "Go straight to page 50.", "want": null}
+{"said": "Kindly access chapter seven.", "want": null}
+{"said": "Restart the video.", "want": null}
+{"said": "Would you mind restarting the video?", "want": null}
+{"said": "Rewind to the beginning, please.", "want": null}
+{"said": "Please replay the clip from the onset.", "want": null}
+{"said": "Can you go back to the start?", "want": null}
+{"said": "Reset the video playback.", "want": null}
+{"said": "Kindly restart the footage from the commencement.", "want": null}
+{"said": "Run the video from the top.", "want": null}
+{"said": "Please re-run the video from the start.", "want": null}
+{"said": "Restart playback from the very beginning.", "want": null}
+{"said": "Play the video again from the start.", "want": null}
+{"said": "Can you make this video full screen?", "want": null}
+{"said": "Put the video in full screen, please.", "want": null}
+{"said": "I would like to view this video in full screen.", "want": null}
+{"said": "Switch to full screen mode for this video.", "want": null}
+{"said": "Please enable full screen for the playback.", "want": null}
+{"said": "Go full screen with the video.", "want": null}
+{"said": "Would you mind putting the video in picture-in-picture mode?", "want": null}
+{"said": "Can you switch this to picture-in-picture?", "want": null}
+{"said": "Please activate picture-in-picture mode.", "want": null}
+{"said": "Could you change the view to picture-in-picture?", "want": null}

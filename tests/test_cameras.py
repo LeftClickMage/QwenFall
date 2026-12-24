@@ -14,9 +14,22 @@ from qwenfall.files import Files, FilesError, about_a_card, about_files, file_re
 
 pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="Finder is on the Mac only")
 
-NOON = (datetime.now() - cards.NIGHT).replace(hour=12, minute=0, second=0, microsecond=0)
+NOW = datetime.now()
+NOON = (NOW - cards.NIGHT).replace(hour=12, minute=0, second=0, microsecond=0)
 CANON = "A001C001_261219XX_CANON"
 ETERNA = "A_0001C0005_240208_113020_3W200125"
+
+
+@pytest.fixture(autouse=True)
+def one_day(monkeypatch):
+    """The shoot's day is worked out once, above: a run that goes on past 4 in the morning is still on it."""
+
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return NOW
+
+    monkeypatch.setattr(cards, "datetime", Clock)
 
 # The card; whose it is; the clips and photos with what belongs to them. The rest is previews, small copies and bookkeeping.
 CARDS = {

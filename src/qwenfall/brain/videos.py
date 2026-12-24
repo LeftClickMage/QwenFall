@@ -18,7 +18,7 @@ from urllib.parse import quote_plus
 from PIL import Image, ImageChops, ImageStat
 
 from ..types import Frame
-from ..wordings import named_video, their_video, trimmed
+from ..wordings import named_video, not_playing, their_video, trimmed, wants_play
 from .look import _ask
 from .views import Views, views_for
 
@@ -430,6 +430,7 @@ def wants_some_video(task: str) -> bool:
     )
     return (
         len(said) <= 220
+        and not (not_playing(task) or wants_play(task))
         and bool(_PLAYS.search(said) and _VIDEO_WORDS.search(said))
         and not (
             _NOT_YOUTUBE.search(said)

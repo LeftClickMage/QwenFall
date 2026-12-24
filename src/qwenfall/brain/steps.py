@@ -1380,6 +1380,8 @@ class Steps(SheetSteps, FormSteps):
 
     async def _transcript_there(self) -> list[tuple[int, str]]:
         read = await self.page_text() if self.page_text is not None else None
+        if read and self._asks is not None:
+            self._asks.about = max(self._asks.about, va.description(read[0]), key=len)  # longer once it is unfolded
         return va.transcript(*read) if read else []
 
     async def _about_video(self, frame: Frame, turn: int) -> str:

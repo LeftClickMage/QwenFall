@@ -13,6 +13,7 @@ from __future__ import annotations
 import re
 from collections import Counter
 from dataclasses import dataclass, field
+from difflib import SequenceMatcher
 from statistics import median
 
 from .. import wordings
@@ -67,6 +68,22 @@ _PART_WHAT = re.compile(
     r"^(?:skip|jump|seek|scrub|fast[\s-]?forward|rewind)\s+(?:(?:ahead|forwards?|back|me)\s+)?to\s+(?P<what>(?:what|why|how|who)\b(?!(?:'s|\s+is|\s+comes)\s+(?:next|new|after)\b).+)$",
     re.I,
 )
+# "Skip to the secret code at the end of the video" (23 December: the 4B scrolled, then searched YouTube for "secret code").
+# Not what the player has a button for, a time, or a place on the page.
+_PART_THING = re.compile(
+    r"^(?P<verb>skip|jump|seek|scrub|fast[\s-]?forward|rewind|go|(?:take|bring|get)\s+(?:me|it|us))\s+(?:(?:ahead|forwards?|back|me|right|straight|all\s+the\s+way)\s+)*to\s+"
+    r"(?P<what>(?:the|his|her|their|that|this|a|an|any|some|when|[\w.-]+(?:\s[\w.-]+)?'s?)\s+\S.*)$",
+    re.I,
+)
+_IN_IT = re.compile(r"\s*,?\s*\b(?:in|of|on|from)\s+(?:the|this|that|his|her|their)\s+(?:\w+\s+)?(?:video|clip|vid|podcast|episode|interview|stream)\b", re.I)
+_AT_THE_END = re.compile(r"\b(?:at|near|towards?|by|right\s+at)\s+(?:the\s+)?(?:very\s+)?end\b", re.I)
+_NO_THING = re.compile(
+    r"^(?:(?:the|a|an|that|this|his|her|their|my)\s+)?(?:very\s+)?(?:(?:next|previous|prior|following|other|last|first|second|third|top|newest|latest)\s+(?:\w+\s+)?(?:one|video|vid|clip|song|track|short|episode|result|tab|page|slide|ad|email|message|window|app|line|chapter)s?\b"
+    r"|(?:next|previous|beginning|start|end|ending|middle|top|bottom|half\s*way(?:\s+point)?|ads?|adverts?|commercials?|video|song|track|page|tab|window|app|website|site|settings|description|channel|playlist|queue|cent(?:er|re)|opening|final\s+(?:part|section|minutes?|seconds?)|middle\s+(?:part|section)|mid\s?-?point|(?:first|last|opening|closing)\s+(?:part|section)|chapter\s+\w+|home\s*page|library|store|desktop|folder|file|\d[\d:.]*)\b(?!\s+(?:where|when|about|scene|part|read|speech)))",
+    re.I,
+)
+_TIMES = re.compile(r"\b(?:seconds|minutes?|mins?|secs?|(?:a|one|half)\s+(?:second|hour)|percent)\b", re.I)
+_AND_THEN = re.compile(r"\b(?:and|then)\s+(?:then\s+|please\s+)*(?:open|write|copy|send|tell|pause|play|turn|mute|unmute|set|make|put|type|save|search|close|summari[sz]e|give|show|click|press|scroll|go|text|email)\b", re.I)
 _BARE_SUM = re.compile(
     rf"^(?:(?:give|tell|write|make|get)\s+(?:me\s+)?)?(?:(?:a|an|the)\s+)?(?:\w+\s+)?{_SUM}(?:\s+(?:of\s+)?(?:it|this|that|everything|all\s+of\s+(?:it|this)|for\s+me))*$",
     re.I,
@@ -135,6 +152,9 @@ class VideoAsk:
     moved: bool = False  # the page was scrolled on the way to the transcript
     said: list = field(default_factory=list)  # the transcript, once it is read
     ups: int = 0  # scrolls back to the player
+    thing: str = ""  # "the secret code": looked for word for word first
+    late: bool = False  # "at the end of the video": looked for from there
+    about: str = ""  # what its maker wrote under it
     sends: str = ""  # who was to get it as well: that is not done, and said
 
     def unsent(self) -> str:
@@ -146,12 +166,15 @@ def video_ask(task: str) -> VideoAsk | None:
     page to say: "summarize this" can be about anything."""
     who, rest = sends_to(task)
     found = _video_ask(rest)
+    if not found and (plain := to_skip(rest)):
+        found = _video_ask(plain)
     if not found and (plain := wordings.video_words(rest)):  # in words that these rules do not know
         found = _video_ask(plain)
     if found and found.kind == "moment" and who:
         return _video_ask(task) or _video_ask(wordings.video_words(task) or "")  # "skip to the part where he packs it and sends it to Nora"
     if found:
         found.sends = who
+        found.late = found.kind == "moment" and bool(_AT_THE_END.search(rest))
     return found
 
 
@@ -182,6 +205,11 @@ def _video_ask(task: str) -> VideoAsk | None:
         return VideoAsk(
             "moment", f"At what time in the video is the part about {m['what'].strip()}? Reply with only the timestamp."
         )
+    if (m := _PART_THING.match(asks)) and not (note or _AND_THEN.search(asks)):
+        what = _IN_IT.sub("", re.split(r"[.,;!?]+\s", m["what"])[0]).strip(" .,!?")  # "…, corner key. Cold red door key": other talk
+        here = this or bool(_THIS_VIDEO.search(asks))  # "go to the giveaway": a page has such places too
+        if what and not (_NO_THING.match(what) or _OTHER.search(what) or _TIMES.search(what)) and (here or re.match(r"(?:skip|jump|seek|scrub|fast|rewind)", m["verb"], re.I)):
+            return VideoAsk("moment", f"At what time in the video is the part with {what}? Reply with only the timestamp.", loose=True, thing=what)
     if _OTHER.search(asks):
         return None
     this = this or bool(_THIS_VIDEO.search(asks))
@@ -197,6 +225,56 @@ def _video_ask(task: str) -> VideoAsk | None:
     if _QUESTION.match(asks) and _PERSON.search(asks) and not re.search(r"\b(?:last\s+night|yesterday|today|tonight|this\s+(?:morning|week|weekend|season|year)|tomorrow)\b", asks, re.I):
         return VideoAsk("question", _asked(asks), note, loose=True)
     return None
+
+
+_VIDEO = r"(?:(?:the|this|that|my)\s+)?(?:you\s?tube\s+)?(?:video|clip|vid|playback|footage|recording|podcast|episode|stream|timeline|you\s?tube)(?:\s+(?:timeline|player))?"
+_WAY = r"(?:\s+(?:ahead|forwards?|back|over|right|straight|directly|quickly|all\s+the\s+way|on|now|fast|immediately|past\s+the\s+\w+))*"
+_SKIPS = r"(?:skip|jump|leapfrog|cut|seek|scrub|fast[\s-]?forward|rewind)"
+_REACH = r"(?:(?:we|you|it|i)\s+)?(?:reach(?:es)?|gets?\s+to|see|find|hits?|show|reveal)"
+_BEFORE_SKIP = re.compile(
+    r"^(?:(?:hey|yo|bro|bruh|dude|man|ugh|wait|okay|ok|please|just|quickly|quick|now|go\s+ahead\s+and|(?:can|could|would|will)\s+you(?:\s+be\s+able\s+to)?|would\s+it\s+be\s+(?:okay|ok|possible|alright)(?:\s+for\s+you)?\s+to|is\s+it\s+possible\s+to"
+    r"|i\s+(?:need|want)\s+(?:you\s+)?to|i(?:'d|\s+would)\s+like\s+(?:you\s+)?to|let's|let\s+us)\b[\s,.!]*)+",
+    re.I,
+)
+_MINDS = re.compile(r"^.{0,20}?\bwould\s+you\s+mind\s+(skipp|jump|scrubb|seek|fast[\s-]?forward|rewind|mov|advanc|navigat|find|go)ing\s+", re.I)
+_AFTER_SKIP = re.compile(r"(?:[\s,]+(?:now|already|please|quick|real\s+quick|quickly|for\s+me|hurry(?:\s+up)?|right\s+now|thanks|thank\s+you))+$", re.I)
+_TO_SKIP = [re.compile(rx, re.I) for rx in (
+    # "fast-forward the video to the recipe", "move the timeline ahead until we reach the code", "skip ahead until the code appears"
+    rf"^(?:make\s+)?(?:{_SKIPS}|advance|move|navigate|push|bring|take|get|fast[\s-]track)?\s*(?:through\s+)?{_VIDEO}(?:\s+(?:go|jump|skip))?{_WAY}\s+(?:to|until|till)\s+(?:{_REACH}\s+)?(?P<what>.+?)(?:\s+(?:appears?|starts?|begins?|comes?\s+(?:up|on)|shows?\s+up))?$",
+    rf"^(?:{_SKIPS}|advance)(?:\s+(?:me|it|this|through))?{_WAY}\s+(?:to|until|till|into|for)\s+(?:{_REACH}\s+)?(?P<what>.+?)(?:\s+(?:appears?|starts?|begins?|comes?\s+(?:up|on)|shows?\s+up))?$",
+    # "skip the intro and go straight to the recipe"
+    rf"^skip\s+(?:\w+\s+){{1,4}}?(?:and\s+)?(?:(?:go|get|jump|move|take\s+me){_WAY}\s+to|find|show\s+me)\s+(?P<what>.+)$",
+    # "find the explosion in this video": only when it says so
+    rf"^(?:(?:go\s+)?find|locate|search\s+for|show(?:\s+me)?|see|watch|look(?:\s+(?:at|for))?|check(?:\s+out)?|hit|point\s+to|seek|(?:(?:go|head|get|navigate|switch|move|jump|(?:take|bring|direct)\s+me){_WAY}\s+to))\s+(?P<what>.+?)\s+(?:in|from|of)\s+(?:(?:the|this)\s+one|{_VIDEO})$",
+)]  # fmt: skip
+# What the page or the player has, a time, or a question: no moment of the video.
+_PLACE = re.compile(
+    r"\b(?:seconds|(?:a|one|each|half)\s+second|minutes?|mins?|secs?|hours?|percent|links?|titles?|names?|likes?|dislikes?|views?|subscribers?|thumbnails?|captions?|subtitles?|transcripts?|quality|resolution|length|duration|speed|volume|sound|settings|options|menu|buttons?|channel|playlist|description|comments?|ads?|adverts?|commercials?|sources?|date|part|parts|moment|place|time|timestamps?|version|size)\b"
+    r"|^(?:me|it|him|her|them|us|this|that|one|you|there|here|what|where|when|why|how|who|if|whether|out|all|everything|something|anything|more|some|any|another|other|next|previous|last|full|\d|(?:one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty)\b)",
+    re.I,
+)
+
+
+def to_skip(text: str) -> str:
+    """The same request as "skip to the ...", "" when it is none (the 1,000 wordings of 23 December)."""
+    said = " ".join(text.replace("\u2019", "'").split()).strip(" .,!?")
+    said = _MINDS.sub(lambda m: {"skipp": "skip", "scrubb": "scrub", "mov": "move", "advanc": "advance", "navigat": "navigate"}.get(m[1].lower(), m[1]) + " ", said)
+    said = _AFTER_SKIP.sub("", _BEFORE_SKIP.sub("", wordings.trimmed(_BEFORE_SKIP.sub("", said)))).strip(" .,!?")
+    if not said or len(said) > 160:
+        return ""
+    m = next((m for rx in _TO_SKIP if (m := rx.match(said))), None)
+    if m is None:
+        return ""
+    what = _IN_IT.sub("", m["what"]).strip(" .,!?")
+    if _NO_THING.match(what):
+        return ""
+    if re.match(r"(?:the\s+)?(?:part|moment|bit|scene|section)\s+(?:where|when|about|with)\s", what, re.I):
+        return f"skip to {what}"
+    what = re.sub(r"(?<=\w\w)\s+(?:part|bit|moment|segment|section|scene|place)$", "", what, flags=re.I)  # "the sponsor part"
+    bare = re.sub(r"^(?:the|a|an|that|this|his|her|their|some)\s+", "", what, flags=re.I)
+    if not bare or bare.lower() in ("the", "a", "an") or len(bare.split()) > 9 or _PLACE.search(bare) or _NO_THING.match(what) or _OTHER.search(what):
+        return ""
+    return f"skip to {what}" if bare != what or re.match(r"[\w.-]+(?:\s[\w.-]+)?'s?\s", what) else f"skip to the {what}"
 
 
 def _asked(asks: str) -> str:
@@ -273,6 +351,25 @@ _FOOT = re.compile(
     re.I,
 )
 _BUSY = re.compile(r"^\W*(?:thinking|generating|loading|analy[sz]ing|searching|working)\b.{0,40}$", re.I)
+
+
+_VIEWS = re.compile(r"[\d.,]+\s?[KMB]?\s+views?\b.{0,40}", re.I)
+_UNDER = re.compile(r"\W*(?:\W*(?:show )?(?:more|less)|\u2026|\.{3}|(?:in this video )?transcript|chapters|(?:[\d.,]+[KMB]?\s+)?comments?|sort by|view all|follow along.*|\d)\W*", re.I)
+
+
+def description(texts: list[str]) -> str:
+    """What stands under the video's title, from its views to the comments; "" when it is not there."""
+    said = [" ".join(t.split()) for t in texts]
+    at = next((i for i, t in enumerate(said) if _VIEWS.fullmatch(t)), None)
+    if at is None:
+        return ""
+    out: list[str] = []
+    for t in said[at + 1 : at + 200]:
+        if _UNDER.fullmatch(t):
+            break
+        if t and not (out and out[-1] == t) and not re.fullmatch(r"\d+\s?\w+\s+ago", t):
+            out.append(t)
+    return " ".join(out)[:2500] if len(" ".join(out)) >= 30 else ""
 
 
 def _plain(text: str) -> str:
@@ -377,6 +474,66 @@ MOMENT_PROMPT = """These are lines of the transcript of a YouTube video, each wi
 _SUM_UP = 'Summarize the video in a concise way: first one sentence that says what it is about, then at most five short lines that begin with "- ", with the main points in order.'
 
 
+_SMALL = frozenset(
+    "a an the this that these those is are was were be been do does did has have had can could will would should may might must i you he she it we they me him her us them my your his its our their"
+    " what which who whom whose when where why how many much of in on at to for from by with about as and or but if so than then there here not no yes video clip vid part time name named called"
+    " say says said tell tells talk talks mention mentions get gets got go goes use used show shows make makes answer concise way please just any some".split()
+)
+_WORD = re.compile(r"[^\W_]+(?:'[a-z]+)?", re.I)
+
+
+def phrases(text: str) -> list[list[str]]:
+    """Two or more words that say something, side by side: "secret code" and "corner key" in "what is the secret code for the corner key?"."""
+    runs: list[list[str]] = [[]]
+    for w in _WORD.findall(text.lower()):
+        word = w.removesuffix("'s")
+        if word in _SMALL or word.isdigit():
+            runs.append([])
+        else:
+            runs[-1].append(word)
+    return [r for r in runs if len(r) >= 2]
+
+
+def spoken(said: list[tuple[int, str]], phrase: list[str]) -> list[int]:
+    """The lines (by number) in which these words begin, side by side; they may run on into the next line."""
+    want = [w.rstrip("s") for w in phrase]
+    words = [(n, w.lower().removesuffix("'s").rstrip("s")) for n, (_, line) in enumerate(said) for w in _WORD.findall(re.sub(r"\[[^\]]*\]", " ", line))]
+    hits = [words[i][0] for i in range(len(words) - len(want) + 1) if all(words[i + k][1] == want[k] for k in range(len(want)))]
+    return sorted(set(hits))
+
+
+def _near(said: list[tuple[int, str]], asked: str) -> str:
+    """What is said around the question's own words, "" when they are not said."""
+    hits = sorted({n for run in phrases(asked) for pair in zip(run, run[1:], strict=False) for n in spoken(said, list(pair))})
+    if not hits or len(hits) > 12:
+        return ""
+    keep = sorted({k for n in hits for k in range(max(0, n - 2), min(len(said), n + 4))})
+    out = ""
+    for k in keep:
+        out += ("" if not out or k - 1 in keep else "\n(\u2026)\n") + said[k][1] + " "
+    return out[:PART_CHARS]
+
+
+def respelled(text: str, about: str) -> str:
+    """A code as its maker wrote it under the video: "ck-ame show" is how the captions heard "CK-GAMESHOW"."""
+    for code in dict.fromkeys(re.findall(r"(?<![\w/.@-])(?=[A-Z0-9-]*[A-Z])[A-Z0-9][A-Z0-9-]{4,}(?![\w/.@-])", about)):
+        bare = re.sub(r"\W", "", code).lower()
+        words = list(re.finditer(r"[\w-]+", text))
+        i, out, end = 0, "", 0
+        while i < len(words):
+            heard = [(re.sub(r"\W", "", "".join(w[0] for w in words[i : i + n])).lower(), n) for n in range(1, 5) if i + n <= len(words)]
+            # "the game show" is no "CK-GAMESHOW": it has to begin as the code does.
+            best, n = max(((SequenceMatcher(None, h, bare).ratio() if h[:2] == bare[:2] else 0.0, n) for h, n in heard), key=lambda r: (r[0], -r[1]))
+            if best >= 0.86:
+                out += text[end : words[i].start()] + code
+                end = words[i + n - 1].end()
+                i += n
+            else:
+                i += 1
+        text = out + text[end:]
+    return text
+
+
 def parts_of(lines: list[str]) -> list[str]:
     out = [""]
     for line in lines:
@@ -389,7 +546,14 @@ def parts_of(lines: list[str]) -> list[str]:
 async def from_transcript(provider, said: list[tuple[int, str]], ask: VideoAsk, stopping=lambda: False) -> str:
     """The answer of the model on this Mac, "" when the transcript has none."""
     if ask.kind == "moment":
-        for part in parts_of([f"{t // 60}:{t % 60:02} {w}\n" for t, w in said]):
+        if run := next(iter(phrases(ask.thing)), None):
+            # The words themselves, said at one place: no model needed (23 December: it said 0:00 for a code at 31:49).
+            at = [said[n][0] for n in spoken(said, run)]
+            if at and (ask.late or at[-1] - at[0] <= 90):
+                t = next(x for x in at if at[-1] - x <= 90)
+                return f"{t // 60}:{t % 60:02}"
+        timed = parts_of([f"{t // 60}:{t % 60:02} {w}\n" for t, w in said])
+        for part in reversed(timed) if ask.late else timed:
             if stopping():
                 return ""
             reply = _or_nothing(
@@ -399,10 +563,21 @@ async def from_transcript(provider, said: list[tuple[int, str]], ask: VideoAsk, 
             if at is not None and f"{at // 60}:{at % 60:02} " in part:  # a line it was shown
                 return f"{at // 60}:{at % 60:02}"
         return ""
+    under = f"\n(Written under the video by its maker, codes and names are spelled right here:) {ask.about}" if ask.about else ""
+    if ask.kind == "question" and (near := respelled(_near(said, ask.question), ask.about)):
+        want = f"The user asks about the video: {ask.question}"
+        prompt = QUESTION_PROMPT.format(text=near + under, want=want)
+        if reply := _or_nothing(await _ask(provider, prompt, None, 320, PART_TIMEOUT_S, lines=True), 1600):
+            return reply
+        if stopping():
+            return ""
     parts = parts_of([w + " " for _, w in said])
     some = len(parts) > PARTS
     if some:
         parts = [parts[round(i * (len(parts) - 1) / (PARTS - 1))] for i in range(PARTS)]
+    if ask.about and ask.kind == "question":
+        # 23 December: a code that he only calls "the code" is written there. Codes, links and names are spelled right there.
+        parts = [*parts, under] if len(parts) > 1 else [parts[0] + under]
     want = _SUM_UP if ask.kind == "summary" else f"The user asks about the video: {ask.question}"
     if len(parts) == 1:
         prompt = SUMMARY_PROMPT if ask.kind == "summary" else QUESTION_PROMPT

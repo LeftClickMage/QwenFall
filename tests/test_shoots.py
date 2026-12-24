@@ -24,6 +24,18 @@ MEDIA, FILM = "Downloads/Media", "Downloads/Media/To Run Free/Media"
 NEW = f"Downloads/SD Card {NOON:%Y-%m-%d}"
 
 
+@pytest.fixture(autouse=True)
+def one_day(monkeypatch):
+    """The shoot's day is worked out once, above: a run that goes on past 4 in the morning is still on it."""
+
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return NOW
+
+    monkeypatch.setattr(cards, "datetime", Clock)
+
+
 def put(path, when=None, text=None):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text or str(path))
