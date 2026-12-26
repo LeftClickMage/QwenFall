@@ -202,6 +202,10 @@ def video_ask(task: str) -> VideoAsk | None:
     page to say: "summarize this" can be about anything."""
     who, rest = sends_to(task)
     found = _video_ask(rest)
+    if not found or found.kind == "question" and not found.note:  # a list is asked for as it was said
+        listed, note = _list_ask(_PLEASE_SUFFIX.sub("", _POLITE.sub("", " ".join(rest.replace("\u2019", "'").split())).rstrip(" .,!?")))
+        if listed and not (found and not note):
+            found = VideoAsk("question", listed, note, loose=True)
     if not found and (plain := to_skip(rest)):
         found = _video_ask(plain)
     if not found and (plain := wordings.video_words(rest)):  # in words that these rules do not know
@@ -212,6 +216,55 @@ def video_ask(task: str) -> VideoAsk | None:
         found.sends = who
         found.late = found.kind == "moment" and bool(_AT_THE_END.search(rest))
     return found
+
+
+# "Generate a list of the 10 apps this YouTuber talks about and what they do" (26 December: no question to these rules, so
+# the 4B scrolled up and down the page). The Ask panel answers that.
+_LISTS = re.compile(
+    r"^(?:(?:i\s+(?:want|need|would\s+like)|i'd\s+like|let\s+me\s+(?:see|have|get)|(?:can|could|may)\s+i\s+(?:get|have|see)|(?:(?:generate|make|create|write|type|give|get|compile|build|put|draw|show|prepare|produce|come|pull|bring|tell|provide|do|assemble|collect|gather)(?:\s+(?:up|down|out|together|with|me|us|for\s+me))*))\s+)?"
+    r"(?:(?:a|an|the|one|some|my)\s+)?(?:[\w-]+\s+){0,3}?(?:list|listing|rundown|run-down|breakdown|break-down|overview|bullet\s+points?|bullets|table|outline|recap)\s+(?:of|with|for|on|about|that|showing|containing|covering|from)\s+(?P<what>.+)$"
+    r"|^(?:list|name|enumerate|itemi[sz]e|(?:write|note|jot|break)\s+down|tell\s+me|give\s+me|show\s+me|get\s+me|go\s+through|run\s+through)(?:\s+(?:out|down|off|me|for\s+me))*\s+(?P<bare>(?:all|each|every|everything|everyone|whatever)\b.+)$"
+    r"|^(?:list|name|enumerate|itemi[sz]e)(?:\s+(?:out|down|off|me|for\s+me))*\s+(?P<those>the\b.+)$"
+    r"|^(?P<alone>(?:all|each|every)\b.+\band\s+what\s+(?:it|they|each|every)\b.+)$",
+    re.I,
+)
+_TELLS = r"(?:talk|mention|list|cover|show|recommend|review|discuss|name|explain|suggest|feature|use|go|say|bring|present|rank|describe|introduce|demo|test|tr(?:y|ie)|pick|point|give|teach|tell|speak|spoke|said|went|gave|told|showed|brought|taught|made|make|visit|cook|buy|bought|play|rate|compare|change|open|drive|eat|ate|build|built|count)\w*"
+_FROM_IT = re.compile(
+    rf"\b(?:he|she|they|this\s+(?:guy|man|woman|person|youtuber|creator|channel)|the\s+(?:guy|man|woman|person|speaker|host|narrator|creator|youtuber|presenter))\b(?:'s|'ve|\s+(?:has|have|is|are|was|were|just|also|actually))*\s+{_TELLS}"
+    rf"|\b(?:mr|mrs|ms|dr)\.?\s+(?:\S+\s+){{1,4}}?{_TELLS}"
+    r"|\b(?:in|from|on|throughout|during|of)\s+(?:(?:this|the|that|his|her|their)\s+)?(?:\w+\s+)?(?:video|clip|vid|podcast|episode|lecture|talk|interview|stream|tutorial)\b|\bthe\s+video\s+\w+s\b",
+    re.I,
+)
+_MENTIONED = re.compile(r"\b(?:mentioned|talked\s+about|covered|featured|discussed|recommended|named|reviewed|brought\s+up|gone\s+over)\b", re.I)
+_AND_WHAT = re.compile(r"\b(?:each|every|all)\b.*\b(?:and|with|plus)\b.*\b(?:what\s+(?:it|they|each|every|he|she|one)\b|descriptions?|explanations?)|\band\s+what\s+each\b", re.I)
+# A list of something the user has, or that is to be found elsewhere.
+_OTHER_LIST = re.compile(
+    r"\b(?:playlists?|subscriptions?|tabs?|windows?|reminders?|to-?\s?dos?|tasks?|grocer\w+|shopping|calendar|events?\s+(?:today|tomorrow)|classes|homework|assignments?|downloads?|desktop|contacts?|inbox|bookmarks?|history|watch\s+later|videos\s+(?:by|from|on|about)"
+    r"|(?:my|our)\s+(?!youtube|video)\w+|apps?\s+(?:on|installed|i|that\s+i|running|open)\b|research|google|websites?|online|the\s+(?:web|internet)|sources?|wikipedia|exam|quiz|question\s+\d+|notes?\s+app|system\s+settings|photos?|songs?\s+in\s+my|spreadsheet|slides?|presentation|report)\b",
+    re.I,
+)
+
+
+_SAYS_FIRST = re.compile(r"^(?:(?:hey|hi|um+|uh+|uhm|er|like|so|okay|ok|and|now|please)\b[\s,]*|(?:i\s+want|i\s+need|i'd\s+like|i\s+would\s+like)\s+you\s+to\s+)+", re.I)
+_KEPT = re.compile(r"[\s,.]*\b(?:and|then)\b(?:(?!\b(?:and|then)\b).)*\b(?:put|write|save|add|drop|store|type|paste|copy|keep)\b(?:(?!\b(?:and|then)\b).)*\bnotes?\s*$|\s+(?:in|into|to|on)\s+(?:a\s+(?:new\s+|fresh\s+)?note|(?:my\s+)?notes)\s*$", re.I)
+_JUST_IT = re.compile(r"(?:the|this|that)\s+(?:\w+\s+)?(?:video|clip|vid)(?:'s)?(?:\s+(?:description|transcript|comments?|title))?", re.I)
+
+
+def _list_ask(text: str) -> tuple[str, bool]:
+    """The question for a list of what is in the open video, and whether it goes into a note; "" for everything else."""
+    asks = re.sub(r"(?<=\bof),\s*(?:like|um+|uh+),\s*|,\s*(?:like|um+|uh+)\s*,", " ", _SAYS_FIRST.sub("", text)).strip(" .,!?")
+    note = _KEPT.search(asks) is not None
+    asks = " ".join(_KEPT.sub("", asks).split()).strip(" .,!?")
+    before = _IN_VIDEO.match(asks)
+    m = _LISTS.match(asks[before.end() :].strip() if before else asks)
+    if m is None or _OTHER.search(asks) or _OTHER_LIST.search(asks) or re.search(r"\b(?:find|search|look\s+(?:up|for)|open|play|watch)\b.{0,30}\b(?:a|an|some|the)\s+\w*\s*(?:video|vid|clip)\b", asks, re.I):
+        return "", False
+    if _JUST_IT.fullmatch(m["what"] or ""):
+        return "", False  # "a rundown of this video" is a summary
+    if not (before or _FROM_IT.search(asks) or _MENTIONED.search(asks) or _AND_WHAT.search(asks)):
+        return "", False
+    asks = f"Make {asks}" if re.match(r"(?:a|an|the)\s", asks, re.I) else f"List {asks}" if m["alone"] else asks
+    return f"{asks[0].upper()}{asks[1:]}. Answer in a concise way.", note
 
 
 def _video_ask(task: str) -> VideoAsk | None:
@@ -441,6 +494,31 @@ def stands_there(texts: list[str], question: str) -> bool:
     return _question_at(texts, question) >= 0
 
 
+def wants_list(question: str) -> bool:
+    """Its answer comes in many parts, with pauses, and is long."""
+    return bool(re.search(r"\b(?:list|each|every)\b", question, re.I))
+
+
+def _listed(out: list[str]) -> list[str]:
+    """Each entry of a list on a line of its own: after its bullet, or, where the browser leaves that out, a name before
+    "(" or ":", when there are three or more of them."""
+
+    def named(i: int) -> bool:
+        return 0 < i < len(out) - 1 and len(out[i]) <= 60 and bool(re.search(r"[.:!?]$", out[i - 1]) and re.match(r"[(:]", out[i + 1]))
+
+    names = {i for i in range(len(out)) if named(i)}
+    names = names if len(names) >= 3 else set()
+    lines, starts = [], False
+    for i, text in enumerate(out):
+        bare = text.lstrip("\u2022- ")
+        if text.startswith("\u2022") and not bare:
+            starts = True
+            continue
+        lines.append("\n- " + bare if starts or text.startswith("\u2022") or i in names else text)
+        starts = False
+    return lines
+
+
 def gemini_answer(texts: list[str], question: str, before: list[str]) -> str:
     """What the page says under the question and did not say before it was asked."""
     at = _question_at(texts, question)
@@ -467,7 +545,7 @@ def gemini_answer(texts: list[str], question: str, before: list[str]) -> str:
         out.append(text)
         if sum(map(len, out)) > 3000:
             break
-    said = re.sub(r"\s+([,.;:!?)])", r"\1", " ".join("\n- " + t.lstrip("•- ") if t.startswith("•") else t for t in out))
+    said = re.sub(r"\s+([,.;:!?)])", r"\1", " ".join(_listed(out)))
     # Gemini's times are buttons, not text: "(0:12 - 1:40)" reads "( -)".
     said = re.sub(r"\s*\((?:[\s,;\-\u2013\u2014]|and|to)*\)", "", said)
     return re.sub(r" ?\n ?", "\n", said).strip()

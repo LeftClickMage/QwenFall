@@ -2289,7 +2289,7 @@ class Steps(SheetSteps, FormSteps, ApplySteps, PaperSteps, Stages):
                 v.looked = True
                 self._log("gemini_failed")
                 return ""
-            elif said and time.monotonic() - since >= (1.5 if v.kind != "moment" or va.first_time(said) is not None or says_absent(said) else 6.0):
+            elif said and time.monotonic() - since >= (3.0 if va.wants_list(v.question) else 1.5 if v.kind != "moment" or va.first_time(said) is not None or says_absent(said) else 6.0):
                 return said  # 26 December: one word stood there while Ask was at it, and passed for an answer without a time
             await asyncio.sleep(0.5)
         if last or self._stopping():
@@ -2401,8 +2401,8 @@ class Steps(SheetSteps, FormSteps, ApplySteps, PaperSteps, Stages):
         title = await open_title(self.provider, frame) if v.note else ""
         v.stage = "over"
         if not v.note:
-            return "\n".join([*self._back_to_video(v), f"answer {quote(va.short(said, 1500) + v.unsent())}", 'done "answered"'])
-        text = f"{title}\n{va.short(said, 1500)}" if title else va.short(said, 1500)
+            return "\n".join([*self._back_to_video(v), f"answer {quote(va.short(said, 3500 if va.wants_list(v.question) else 1500) + v.unsent())}", 'done "answered"'])
+        text = f"{title}\n{va.short(said, 3500 if va.wants_list(v.question) else 1500)}" if title else va.short(said, 3500 if va.wants_list(v.question) else 1500)
         if getattr(self.gate, "confirmations", True):
             text = text.replace("\n- ", "; ").replace("\n", "; ")  # a line break counts as Return, which asks first
         self._fresh_step()

@@ -18,8 +18,10 @@ struct ChatBoxContent: Equatable {
     var status: String?
     /// Thinking or acting: three moving dots.
     var busy = false
-    /// What it is doing, in place of the dots: only while the pointer is on them.
+    /// What it is doing, in place of the dots: while the pointer is on them, and a moment when it changes.
     var activity: String?
+    /// It has just changed: the box bounces into the words, instead of the dots growing into them.
+    var tells = false
     /// The action waiting for a yes or no.
     var confirm: String?
     /// That is Autopilot, which starts by itself unless it is stopped.
@@ -248,7 +250,7 @@ struct ChatBox: View, Equatable {
             if let ask = content.ask {
                 FormAsk(ask: ask, pick: pick, back: back, later: later, draft: draft).id(ask.number).transition(.inTurn)
             }
-            if content.busy { DotsToWords(activity: content.activity) }
+            if content.busy { DotsToWords(activity: content.activity, tells: content.tells) }
         }
         .geometryGroup()
         .padding(.horizontal, 13)

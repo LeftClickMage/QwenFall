@@ -119,7 +119,7 @@ _VIDEO = {
 }  # fmt: skip
 _INSTANT = {
     "volume": "Changing the volume", "place": "Moving the window", "close": "Closing the window", "pass": "Opening the page in another browser",
-    "float": "Putting the video in a small window", "front": "Bringing the window forward", "tab": "Opening the tab", "type": "Typing",
+    "float": "Putting the video in a small window", "front": "Bringing the window forward", "tab": "Opening the tab", "playing": "Opening the tab that plays", "type": "Typing",
     "scroll": "Scrolling", "repeat": "Scrolling", "click": "Clicking",
 }  # fmt: skip
 

@@ -62,7 +62,7 @@ import re
 import subprocess
 from dataclasses import dataclass, replace
 
-from . import closing, engines, floating, here, likes, passing, placing, site_tab, wordings
+from . import closing, engines, floating, here, likes, passing, placing, playing, site_tab, wordings
 from .act.keys import parse_combo
 from .commands import MAX_OPEN_CHARS as MAX_LINK_CHARS
 from .commands import MAX_PRESSES, MAX_TYPE_CHARS, REPEATED_KEYS, app_name, quote
@@ -777,7 +777,7 @@ class InstantError(ValueError):
 
 @dataclass(frozen=True)
 class Intent:
-    kind: str  # open | quit | new | scroll | press | click | type | repeat | video | volume | place | close | pass | float | front
+    kind: str  # open | quit | new | scroll | press | click | type | repeat | video | volume | place | close | pass | float | front | playing
     text: str = ""  # open, quit and new: the app's name; type: the text; video, volume, place, close, pass and float: what it is to do
     keys: tuple[str, ...] = ()
     dx: int = 0
@@ -879,6 +879,8 @@ def match(
     # "open notes now" looked for an app "notes now"; written "Apocalypse Now", it is a name
     if (m := re.match(r"^(\W*(?:\w+[\s,]+){0,3}?(?:open|launch|start|quit|switch to|go to|pull up|bring up)\s+(?:up\s+)?\w[\w .'-]{1,40}?)(?:\s+right)?\s+now[.!]*$", said)) and not types_this(text):
         text = m[1]
+    if not types_this(text) and resolve_platform(platform) == "macos" and (plays := playing.asked(text)) is not None:
+        return Intent("playing", text=plays.browser)  # "the tab that has a playing video" was searched for on YouTube (26 December)
     if not types_this(text) and (tab := site_tab.asked(text)) is not None:  # first: "in a new Safari tab" went to Zen, in front
         return Intent("open", text=tab.site, browser=tab.browser or (app if is_browser(app) else ""))
     if (site := _site_here(text, last_scroll, now, platform, app)) is not None:

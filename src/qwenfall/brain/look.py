@@ -110,9 +110,88 @@ def _or_nothing(said: str, limit: int) -> str:
     return "" if said.lower().rstrip(".") in ("", "none") else said[:limit]
 
 
-async def what_they_want(provider, frame: Frame, who: str) -> str:
-    """What the person's last message asks to have looked up, as search words; "" for nothing."""
-    return _or_nothing(await _ask(provider, WANT_PROMPT.format(who=who), frame, 40), 150)
+_ASKS = re.compile(r"\?|^\W*(?:(?:hey|hi|hello|yo|ok(?:ay)?|so|please)\W+)*(?:can|could|would|will|what|where|which|who|how|when|give|send|tell|find|recommend|suggest|any)\b|\b(?:i need|looking for|let me know)\b", re.I)
+
+
+def last_message(controls: list[dict] | None) -> str:
+    """What they wrote last, word for word, from the list of Messages itself: all of it since the user's own last message,
+    else the last one that asks something. 26 December: read from the picture, an older message further up was answered, about a whole state
+    instead of a town. Theirs stand on the left, the user's own on the right. "" when it cannot be told."""
+    said = [c for c in controls or [] if c.get("id") == "CKBalloonTextView" and str(c.get("value") or "").strip()]
+    field = next((c for c in controls or [] if c.get("id") == "messageBodyField"), None)
+    if not said or field is None:
+        return ""
+    left, right = field["x"], field["x"] + field["w"]
+    rows = [(c["x"] - left < right - c["x"] - c["w"], " ".join(str(c["value"]).split())) for c in sorted(said, key=lambda c: c["y"])]
+    own = [i for i, (them, _) in enumerate(rows) if not them]
+    sent = {rows[i][1] for i in own}  # in a conversation with oneself every message comes back on the left
+    theirs = [i for i, (them, text) in enumerate(rows) if them and text not in sent]
+    new = [i for i in theirs if not own or i > own[-1]]
+    asking = [i for i in theirs if _ASKS.search(rows[i][1])]
+    if asking and asking[-1] not in new:
+        new = asking[-1:]
+    return "\n".join(rows[i][1] for i in (new or theirs[-1:])[-3:])
+
+
+CUT = 120  # so much of a value the app sends
+_WANT_TEXT = """{who} wrote this message to the user:
+"{message}"
+What does it ask for? Reply with only the words to search for on Google to answer it, with every detail in it, word for word (how many, what, which town). If nothing has to be looked up for it, reply none."""
+_LEADS_IN = re.compile(r"^(?:(?:hey|hi|hello|yo|ok(?:ay)?|so|please|btw)\b[\s,!]*|(?:can|could|would|will)\s+you\s+(?:please\s+)?(?:(?:give|tell|send|find|show|get)\s+me\s+)?|(?:do\s+you\s+know|what\s+are|what's|give\s+me|tell\s+me|find\s+me|send\s+me)\s+)+", re.I)
+_DETAIL = re.compile(r"\b(?:\d[\d:.,]*|[A-Z][\w'\u2019.&-]+)")
+_TOWN = re.compile(r"\b(?:in|near|around)\s+(?!(?:the|a|an|my|your|our|this|that|it|here|there|town|total|general|case|order)\b)(?P<town>[^\W\d_][\w'\u2019-]*(?:\s+(?-i:[A-Z])[\w'\u2019-]+){0,3})(?P<after>\s*,?\s*[A-Za-z.]*)", re.I)
+
+
+def _all_of_it(want: str, message: str) -> str:
+    """`want`, when it has every number and name of the message; else the message itself, without its "can you give me"."""
+    first = re.match(r"\W*(\w+)", message)
+    needs = {d.group().strip(".,:").lower() for d in _DETAIL.finditer(message) if first is None or d.start() != first.start(1)} - {"i", "i'm", "i\u2019m"}
+    if want and all(n in want.lower() for n in needs):
+        return want
+    asks = [s for s in re.split(r"(?<=[?!.])\s+|\n", message) if s.strip()]
+    asked = next((s for s in reversed(asks) if "?" in s), " ".join(asks))
+    return re.sub(r"^the\s+", "", _LEADS_IN.sub("", asked), flags=re.I).strip(" ?.!")[:150] if want else ""
+
+
+async def with_state(provider, want: str, state: str) -> str:
+    """ "places to eat in Lakewood" is "... in Lakewood, OH" for a user who lives in Ohio, if there is such a town. A
+    state or country that was named stays, and so does a place that everybody knows elsewhere (Paris)."""
+    from ..details import STATES
+
+    short = next((k for k, v in STATES.items() if state and state.strip().lower().replace("_", " ") in (k, v.replace("_", " "))), "")
+    m = _TOWN.search(want)
+    if not short or m is None:
+        return want
+    town, full = m["town"].strip(), STATES[short].replace("_", " ").title()
+    low = want.lower()
+    if town.lower() in {v.replace("_", " ") for v in STATES.values()} or any(re.search(rf"\b{v.replace('_', ' ')}\b", low) for v in STATES.values()):
+        return want
+    if re.fullmatch(r"\s*,?\s*[A-Z]{2}\.?", m["after"]) or re.match(r"\s*,", m["after"]):
+        return want
+    said = await _ask(provider, f"Is there a town or city called {town} in {full}? Reply only yes or no.", None, 4)
+    named = town if town != town.lower() else town.title()
+    return f"{want[: m.start('town')]}{named}, {short.upper()}{want[m.end('town') :]}" if said.lower().startswith("yes") else want
+
+
+async def what_they_want(provider, frame: Frame, who: str, message: str = "", state: str = "") -> str:
+    """What the person's last message asks to have looked up, as search words; "" for nothing. `message`: its words, when
+    the app lists them; `state`: where the user lives."""
+    if not message:
+        return _or_nothing(await _ask(provider, WANT_PROMPT.format(who=who), frame, 40), 150)
+    cut = any(len(line) >= CUT for line in message.split("\n"))  # the rest of it is in the picture
+    want = _or_nothing(await _ask(provider, _WANT_TEXT.format(who=who, message=message), frame if cut else None, 40), 150)
+    return await with_state(provider, _all_of_it(want, message), state) if want else ""
+
+
+def names_the_town(said: str, want: str) -> str:
+    """The reply speaks of the place that was asked about: "in Ohio" becomes "in Lakewood, OH"."""
+    from ..details import STATES
+
+    m = re.search(r"\bin (?P<town>[^,]+), (?P<state>[A-Z]{2})\b", want)
+    full = STATES.get(m["state"].lower(), "").replace("_", " ") if m else ""
+    if not full or re.search(rf"\bin {re.escape(m['town'])}\b(?!\s+[A-Z][a-z])", said, re.I):
+        return said
+    return re.sub(rf"\bin {full}\b", f"in {m['town']}, {m['state']}", said, count=1, flags=re.I)
 
 
 async def reply_from_page(provider, frame: Frame, who: str, want: str, task: str) -> str:
@@ -120,7 +199,7 @@ async def reply_from_page(provider, frame: Frame, who: str, want: str, task: str
     the screen. Afterwards a 4B makes them up (18 December: three restaurants
     that do not exist)."""
     asks = f'{who} asked the user: "{want}"' if want else f'The user said: "{" ".join(task.split())[:400]}"'
-    return _or_nothing(await _ask(provider, REPLY_PROMPT.format(asks=asks), frame, 160), 600)
+    return names_the_town(_or_nothing(await _ask(provider, REPLY_PROMPT.format(asks=asks), frame, 160), 600), want)
 
 
 ANSWER_PROMPT = """The user asked: "{task}"{before}

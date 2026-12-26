@@ -140,8 +140,9 @@ public final class BuddyModel: ObservableObject {
     /// middle of a task gives way to it again; the brain does not repeat it.
     var running: BuddyState?
     /// What the running task is doing, in a few words ("Writing the abstract").
-    /// The box shows it only under the pointer (`onDots`), and gives a little
-    /// each time it changes (`taps`), so the user notices without reading.
+    /// Each time it changes the box bounces into these words (`taps`, `tell`),
+    /// which go back into the dots after `tells` seconds. Under the pointer
+    /// (`onDots`) they stay.
     @Published private(set) var activity: String?
     @Published private(set) var taps = 0
     @Published private(set) var onDots = false
@@ -150,6 +151,10 @@ public final class BuddyModel: ObservableObject {
     private var newest: String?, activityAt = -Double.infinity
     /// One bounce is over before the next: steps can follow each other faster than that.
     static let betweenTaps = 0.7
+    /// The newest activity, since when, and since when its words are up: they wait for what the user said or was asked,
+    /// but never longer than they would be up.
+    private var tell: (since: Double, shown: Double?)?
+    static let tells = 2.0
     /// What a finished task did. Once all its words are out the box waits,
     /// turns from navy to clear if QwenFall had the mouse, and stays a little.
     @Published private(set) var finished: (text: String, start: Double, navy: Bool)?
@@ -256,12 +261,25 @@ public final class BuddyModel: ObservableObject {
         guard newest != nil, activity != nil else {  // it begins or is over: the dots come or go
             activity = newest
             activityAt = t
+            tell = newest == nil || visible ? nil : (t, nil)
+            if tell != nil { taps += 1 }
             return
         }
         guard t - activityAt >= Self.betweenTaps else { return }
         activity = newest
         activityAt = t
         taps += 1
+        tell = visible ? nil : (t, nil)
+    }
+
+    /// The dots are there, and nothing else to read: the words can take their place.
+    private func canTell(_ c: ChatBoxContent?) -> Bool {
+        !visible && activity != nil && c?.busy == true && c?.reply == nil && c?.status == nil
+    }
+
+    private func stepTell(at t: Double) {
+        guard let now = tell else { return }
+        if t - (now.shown ?? now.since) >= Self.tells { tell = nil } else if now.shown == nil, canTell(box(at: t)) { tell?.shown = t }
     }
 
     /// The user's pointer is on the box. QwenFall's own passes there by chance.
@@ -537,7 +555,8 @@ public final class BuddyModel: ObservableObject {
     /// companion hidden, and only while there is something to say.
     func chatBox(at t: Double) -> ChatBoxContent? {
         var c = box(at: t)
-        if onDots, c?.busy == true { c?.activity = activity }
+        if let tell, t - (tell.shown ?? tell.since) < Self.tells, canTell(c) { c?.tells = true }
+        if onDots || c?.tells == true, c?.busy == true { c?.activity = activity }
         return c
     }
 
@@ -838,6 +857,7 @@ public final class BuddyModel: ObservableObject {
         // message or answer that was already up came in a second time (26 December).
         if let now = sent, !now.inside, box(at: t)?.sent != true { sent = nil }
         if let was = sent, was.stepped(to: t) != was { sent = was.stepped(to: t) }
+        stepTell(at: t)
         if finished != nil, summary(at: t) == nil { finished = nil }
         if !heard.isEmpty, bubble?.style != .say, rested(at: t) { clearConversation() }
         if let c = confirm, c.remaining(at: t) <= 0 { answerConfirm(c.answerWhenUp(at: t)) }

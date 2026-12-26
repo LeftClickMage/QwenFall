@@ -4,8 +4,8 @@ import SwiftUI
 import Testing
 @testable import QwenFallClient
 
-/// 26 December, the owner: the dots say what QwenFall is working on, but only under the pointer, and the bubble
-/// bounces a little each time that changes.
+/// 26 December, the owner: the dots say what QwenFall is working on under the pointer, and each time that changes
+/// the bubble bounces into the words, which go back into the dots after two seconds.
 @MainActor
 @Suite struct ActivityTests {
     private func working(_ first: String? = "Opening YouTube") -> BuddyModel {
@@ -18,8 +18,89 @@ import Testing
     }
     private let on = CGPoint(x: 1720, y: 50), away = CGPoint(x: 300, y: 300)
 
-    @Test func theWordsShowOnlyUnderThePointer() {
+    private static let dots = ChatBoxContent(busy: true, autopilot: true)
+    private static func says(_ words: String) -> ChatBoxContent { ChatBoxContent(busy: true, activity: words, tells: true, autopilot: true) }
+
+    @Test func eachChangeShowsItsWordsForTwoSeconds() {
+        let m = working(nil), t = BuddyModel.now + 1
+        #expect(m.chatBox(at: t) == Self.dots)
+        m.setLabel("Working", detail: "Opening YouTube")  // the first one, too
+        m.advance(pointer: away, now: t)
+        #expect(m.taps == 1 && m.chatBox(at: t) == Self.says("Opening YouTube"))
+        #expect(m.chatBox(at: t)?.takesClicks == false)  // clicks still reach the window under it
+        m.advance(pointer: away, now: t + 1.9)
+        #expect(m.chatBox(at: t + 1.9) == Self.says("Opening YouTube"))
+        m.advance(pointer: away, now: t + 2.05)
+        #expect(m.chatBox(at: t + 2.05) == Self.dots)
+        m.setLabel("Working", detail: "Reading the page")
+        m.advance(pointer: away, now: t + 3)
+        #expect(m.taps == 2 && m.chatBox(at: t + 3) == Self.says("Reading the page"))
+        m.setLabel("Working", detail: "Writing the abstract")  // within the two seconds: they start anew
+        m.advance(pointer: away, now: t + 4.5)
+        #expect(m.taps == 3 && m.chatBox(at: t + 4.5) == Self.says("Writing the abstract"))
+        m.advance(pointer: away, now: t + 6.4)
+        #expect(m.chatBox(at: t + 6.4) == Self.says("Writing the abstract"))
+        m.advance(pointer: away, now: t + 6.55)
+        #expect(m.chatBox(at: t + 6.55) == Self.dots)
+    }
+
+    @Test func underThePointerTheWordsStay() {
         let m = working(), t = BuddyModel.now
+        m.advance(pointer: on, now: t)
+        m.advance(pointer: on, now: t + 5)
+        #expect(m.chatBox(at: t + 5) == ChatBoxContent(busy: true, activity: "Opening YouTube", autopilot: true))
+        m.setLabel("Working", detail: "Reading the page")
+        m.advance(pointer: on, now: t + 6)
+        #expect(m.taps == 2 && m.chatBox(at: t + 6) == Self.says("Reading the page"))
+        m.advance(pointer: away, now: t + 7)  // it left, but the words have not had their time
+        #expect(m.chatBox(at: t + 7)?.activity == "Reading the page")
+        m.advance(pointer: away, now: t + 8.1)
+        #expect(m.chatBox(at: t + 8.1) == Self.dots)
+    }
+
+    @Test func aQuestionAndSpokenWordsAreNotTalkedOver() {
+        let asked = working(), t = BuddyModel.now
+        asked.requestConfirm(id: "1", summary: "Press Send", countdown: 30)
+        #expect(asked.chatBox(at: t)?.confirm != nil && asked.chatBox(at: t)?.activity == nil)
+        let answered = working()
+        answered.say("It is open.")
+        #expect(answered.chatBox(at: t + 0.1)?.reply != nil && answered.chatBox(at: t + 0.1)?.activity == nil)
+        let m = working(nil)
+        m.microphoneOpen = true
+        m.transcript("open YouTube", final: false)
+        m.setLabel("Working", detail: "Opening YouTube")
+        var now = t
+        while now < t + 1 { now += 1 / 60; m.advance(pointer: away, now: now) }
+        #expect(m.chatBox(at: now)?.words == ["open", "YouTube"] && m.chatBox(at: now)?.activity == nil)
+    }
+
+    /// What was asked goes into the dots first. A change that is still new then has its two seconds, an old one none.
+    @Test func afterTheSentWordsOnlyWhatIsStillNew() throws {
+        for (late, says) in [(0.5, true), (3.0, false)] {
+            let m = BuddyModel()
+            m.visible = false
+            m.microphoneOpen = true
+            m.transcript("open YouTube", final: false)
+            var now = BuddyModel.now
+            func run(_ seconds: Double) { for _ in 0..<Int(seconds * 60) { now += 1 / 60; m.advance(pointer: away, now: now) } }
+            run(0.5)
+            m.microphoneOpen = false
+            m.set(state: .thinking)
+            m.setLabel("Working", detail: "Opening YouTube")
+            m.stepActivity(at: now)
+            if !says { run(late) }  // the final text comes late
+            m.transcript("Open YouTube.")
+            while m.chatBox(at: now)?.sent == true { run(0.05); #expect(now < BuddyModel.now + 20) }
+            #expect(m.chatBox(at: now) == (says ? ChatBoxContent(busy: true, activity: "Opening YouTube", tells: true) : ChatBoxContent(busy: true)))
+            run(1.8)
+            #expect(m.chatBox(at: now)?.activity == (says ? "Opening YouTube" : nil))
+            run(0.3)
+            #expect(m.chatBox(at: now) == ChatBoxContent(busy: true))
+        }
+    }
+
+    @Test func thePointerShowsThemAnyTime() {
+        let m = working(), t = BuddyModel.now + 3
         m.advance(pointer: away, now: t)
         #expect(m.chatBox(at: t) == ChatBoxContent(busy: true, autopilot: true))
         m.advance(pointer: on, now: t + 0.1)
@@ -37,9 +118,12 @@ import Testing
         #expect(m.onDots)
     }
 
-    @Test func alsoBesideTheCompanion() {
-        let m = working()
-        m.visible = true
+    @Test func besideTheCompanionOnlyUnderThePointer() {
+        let m = BuddyModel()
+        m.autopilot = true
+        m.boxRect = CGRect(x: 1700, y: 40, width: 56, height: 32)
+        m.setLabel("Working", detail: "Opening YouTube")
+        #expect(m.taps == 0 && m.chatBox(at: BuddyModel.now) == Self.dots)
         m.stepHover(on, ours: false)
         #expect(m.chatBox(at: BuddyModel.now)?.activity == "Opening YouTube")
         #expect(m.labelText == "Working")  // its pill does not tell
@@ -47,21 +131,21 @@ import Testing
 
     @Test func eachChangeIsOneTap() {
         let m = working(), t = BuddyModel.now
-        #expect(m.taps == 0)  // the dots have just come in
+        #expect(m.taps == 1)  // it begins
         m.setLabel("Working", detail: "Opening YouTube")
         m.setLabel("Thinking", detail: "Opening YouTube")
         m.stepActivity(at: t + 1)
-        #expect(m.taps == 0)
+        #expect(m.taps == 1)
         m.setLabel("Working", detail: "Reading the page")
         m.stepActivity(at: t + 2)
-        #expect(m.taps == 1 && m.activity == "Reading the page")
+        #expect(m.taps == 2 && m.activity == "Reading the page")
         m.setLabel("Working", detail: "Clicking “Play”")  // faster than a bounce: only the newest, in its turn
         m.setLabel("Working", detail: "Writing the abstract")
-        #expect(m.taps == 1 && m.activity == "Reading the page")
+        #expect(m.taps == 2 && m.activity == "Reading the page")
         m.stepActivity(at: t + 2.1)
-        #expect(m.taps == 1)
-        m.stepActivity(at: t + 2 + BuddyModel.betweenTaps)
-        #expect(m.taps == 2 && m.activity == "Writing the abstract")
+        #expect(m.taps == 2)
+        m.stepActivity(at: t + 2.01 + BuddyModel.betweenTaps)
+        #expect(m.taps == 3 && m.activity == "Writing the abstract")
     }
 
     @Test func aLabelOfItsOwnSaysItToo() {
@@ -122,6 +206,22 @@ import Testing
             let way = stride(from: 0.0, through: 1, by: 0.05).map { Melt.place(home, of: i, count: 3, at: $0) }
             #expect(abs(way.last! - home) < 0.001 && way.first! == Melt.dot(i))
             #expect(zip(way, way.dropFirst()).allSatisfy { home < Melt.dot(i) ? $1 <= $0 : $1 >= $0 })
+        }
+    }
+
+    /// The words the box bounces into are whole at every width on the way, never cut off, and hang on the right edge.
+    @Test func theWordsAreWholeFromTheFirstFrame() throws {
+        let words = "Opening YouTube", full = Melt.width(of: words)
+        for width in [Melt.dots.width, full / 2, full, full + 6] {
+            let view = Melt(p: 0.2, words: words, width: width, whole: true).foregroundStyle(.white).environment(\.colorScheme, .dark)
+                .frame(width: full + 20, height: Melt.line, alignment: .trailing).background(.black)
+            let r = ImageRenderer(content: view)
+            r.scale = 2
+            let image = NSBitmapImageRep(cgImage: try #require(r.cgImage))
+            let lit = (0..<image.pixelsWide).filter { x in (0..<image.pixelsHigh).contains { (image.colorAt(x: x, y: $0)?.usingColorSpace(.deviceRGB)?.redComponent ?? 0) > 0.25 } }
+            let first = CGFloat(try #require(lit.first)) / 2, last = CGFloat(try #require(lit.last)) / 2
+            #expect(first >= full + 20 - width - 0.5 && last > full + 20 - 4, "\(width): \(first) to \(last)")
+            #expect(last - first > min(width, full) * 0.85, "\(width): \(first) to \(last)")
         }
     }
 

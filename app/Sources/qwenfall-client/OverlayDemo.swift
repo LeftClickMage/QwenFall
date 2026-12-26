@@ -3,7 +3,7 @@ import QwenFallClient
 import QwenFallCore
 import SwiftUI
 
-/// `qwenfall-client overlay-demo [--state listening|sent|thinking|working|waiting|autopilot|activity|answer|ask|paused|error|done|all] [--seconds N] [--sheet] [--no-buddy] [--hover]
+/// `qwenfall-client overlay-demo [--state listening|sent|thinking|working|waiting|autopilot|activity|asked|answer|ask|paused|error|done|all] [--seconds N] [--sheet] [--no-buddy] [--hover]
 ///                   [--theme light|dark] [--page] [--frame-file PATH]`
 ///
 /// Shows the real overlay over its own stage window (so screenshots contain
@@ -102,12 +102,18 @@ enum OverlayDemo {
             at(4.0) { m.fly(to: button) }
             at(5.0) { m.fly(to: field) }
             at(7.0) { m.set(state: .done); m.finish("Bluetooth turned off"); m.autopilot = false }
+        case "asked":  // the words go into the dots, and those say at once what it does
+            at(0.3) { m.setLabel("Listening"); m.transcript("open youtube", final: false) }
+            at(1.0) { m.microphoneOpen = false; m.set(state: .thinking) }
+            at(1.2) { m.transcript("Open YouTube."); m.setLabel("Working", detail: "Opening YouTube") }
         case "activity" where args.flags.contains("hover"):
             for i in 0..<4 { at(1.4 + 2 * Double(i)) { m.showsActivity = i % 2 == 0 || i == 3 } }
             fallthrough
-        case "activity":  // what it is working on: a bounce with each, and the words while the pointer is on the dots
+        case "activity":  // what it is working on: a bounce into the words with each, and back into the dots
+            let hover = args.flags.contains("hover")
+            at(0.2) { m.autopilot = true; m.setLabel("Thinking") }
             for (i, words) in ["Working out what to do", "Opening YouTube", "Reading 3 of 8", "Writing the abstract"].enumerated() {
-                at(0.4 + 2 * Double(i)) { m.autopilot = true; m.setLabel("Working", detail: words) }
+                at(hover ? 0.4 + 2 * Double(i) : [0.9, 4.2, 5.2, 8.4][i]) { m.autopilot = true; m.setLabel("Working", detail: words) }
             }
         case "answer":  // a written answer in the corner box
             at(0.4) { m.setLabel("Thinking") }

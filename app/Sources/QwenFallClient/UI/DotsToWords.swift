@@ -2,9 +2,13 @@ import AppKit
 import SwiftUI
 
 /// The three dots, which turn into what QwenFall is working on while the
-/// pointer is on them: the letters grow out of them. And back.
+/// pointer is on them: the letters grow out of them. And back. When it has
+/// just changed the words are there at once, and the box bounces (`Boing`).
 struct DotsToWords: View {
     let activity: String?
+    var tells = false
+    /// In step with the bounce: out a little too far when that is.
+    static var bounce: Animation { Theme.Motion.spring(0.26, 0.68) }
     /// The words on their way back into the dots.
     @ViewState private var last = ""
 
@@ -12,7 +16,9 @@ struct DotsToWords: View {
         let words = activity ?? last
         // Its size goes along with `p`, frame by frame, and the box with it. The box grows to the left, and everything hangs
         // on its right edge, which stands still.
-        Melt(p: activity == nil ? 0 : 1, words: words, width: activity == nil ? Melt.dots.width : Melt.width(of: words))
+        Melt(p: activity == nil ? 0 : 1, words: words, width: activity == nil ? Melt.dots.width : Melt.width(of: words),
+             whole: tells && activity != nil && !Theme.Motion.reduce)
+            .animation(tells ? Self.bounce : Theme.Motion.soft, value: activity)
             .onChange(of: activity, initial: true) { _, now in if let now { last = now } }
             .transition(.inTurn)
             .accessibilityElement()
@@ -28,6 +34,8 @@ struct Melt: View, @preconcurrency Animatable {
     let words: String
     /// Now, on its way from the dots to the words, or from some words to others.
     var width: CGFloat
+    /// The words already, whatever `p` is: as big as there is room, so no letter is ever cut off.
+    var whole = false
     var animatableData: AnimatablePair<Double, CGFloat> { get { .init(p, width) } set { (p, width) = (newValue.first, newValue.second) } }
 
     static let dots = CGSize(width: 30, height: 14), line: CGFloat = 17, widest: CGFloat = 340
@@ -56,13 +64,20 @@ struct Melt: View, @preconcurrency Animatable {
     }
 
     var body: some View {
-        let q = min(1, max(0, p))
+        let q = whole ? 1 : min(1, max(0, p))
         // One takes the place of the other at once, where they look the same. Faded over, the words were there twice.
         ZStack(alignment: .trailing) {
             if q <= 0 {
                 ThinkingDots().transition(.identity)
             } else if q >= 1 {
-                ZStack(alignment: .trailing) { text.id(words).transition(.inTurn) }.transition(.identity)
+                // The next words are there at once, too, and in their place: hence another view, not one that changes.
+                // They take the room themselves: a view that had just come in was put on the left of the ZStack.
+                ZStack(alignment: .trailing) {
+                    text.scaleEffect(whole ? min(1, max(0.1, width / Self.width(of: words))) : 1, anchor: .trailing)
+                        .frame(width: max(0, width), alignment: .trailing)
+                        .id(words)
+                        .transition(Theme.Motion.reduce ? .inTurn : .identity)
+                }.transition(.identity)
             } else if Theme.Motion.reduce {
                 ZStack(alignment: .trailing) { ThinkingDots().opacity(1 - q); text.opacity(q) }.transition(.identity)
             } else {

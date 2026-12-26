@@ -21,7 +21,7 @@ from PIL import Image
 
 from .. import activity as words_for
 from .. import research_asks
-from .. import closing, details, draw, engines, filejobs, files, floating, fronting, instant, jobs, leading, likes, passing, placing, site_tab, tabbing, volume
+from .. import closing, details, draw, engines, filejobs, files, floating, fronting, instant, jobs, leading, likes, passing, placing, playing, site_tab, tabbing, volume
 from ..app_notes import AppNotes
 from ..audio.early import EarlyTranscriber, early_enabled
 from ..audio.live_words import LiveWords
@@ -47,7 +47,7 @@ from ..brain.apply import LONGEST_S as APPLY_S
 from ..brain.apply import about_applying, file_key, for_a_job, with_simplify, yes_to
 from ..brain.forms import form_request, just_go_on, may_be_form, to_ask
 from ..brain.loop import PACES
-from ..brain.prompt import BACKGROUND_HINT
+from ..brain.prompt import BACKGROUND_HINT, asks_us
 from ..brain.sources import wants_several
 from ..brain.unsure import may_be_unsure, to_look_up, unsure
 from ..brain.pages import asks_for_their_channel, channel_of, on_a_video
@@ -113,6 +113,7 @@ BY_MAC = {
     "float": ("Picture in picture only works on a Mac.", "Dry run, the video stays where it is"),
     "front": ("Windows can only be brought forward on a Mac.", "Dry run, the window stays where it is"),
     "tab": ("Tabs can only be brought up on a Mac.", "Dry run, the tab stays where it is"),
+    "playing": ("The tab that plays can only be found on a Mac.", "Dry run, the tab stays where it is"),
 }
 _GO_ON = re.compile(
     r"(?:(?:ok|okay|now|yes|please|and|you can|done)[\s,.]+)*(?:go on|go ahead|continue|keep going|carry on|resume|next|done|i(?:'ve| have)? (?:just )?(?:picked|did|chose|done|filled|typed|entered|attached|uploaded|ticked|checked|added|put|signed)(?: (?:it|one|them|that|my resume|the box(?:es)?|the resume))?(?: (?:in|out|myself|now))*)[\s.!]*(?:with (?:it|the exam))?[\s.!]*",
@@ -1710,8 +1711,9 @@ class Session:
         # Instant commands ("scroll down", "next tab", ...) run without a model.
         # A task re-activated from the list or sent to a named provider is
         # always planned by the model.
-        tab = site_tab.asked(text) if plain and not for_form else None  # "the tab with YouTube on it" is no folder of Finder
-        steps = self.file_steps(text) if plain and skip is None and not for_form and tab is None and (mode or self.mode) != "guide" else None
+        plays = playing.asked(text) is not None  # "the tab that has a playing video"
+        tab = site_tab.asked(text) if plain and not for_form and not plays else None  # "the tab with YouTube on it" is no folder of Finder
+        steps = self.file_steps(text) if plain and skip is None and not for_form and tab is None and not plays and (mode or self.mode) != "guide" else None
         self.files_latest = False  # "undo that" means what comes now
         pressed, self.last_press = self.last_press, None
         if plain and skip is None and not for_form and (mode or self.mode) != "guide" and wants_note(text, self.something_kept()):
@@ -2445,6 +2447,8 @@ class Session:
                     task = to_look_up(task)
                 if routine is None and research_asks.asks(task) is not None and not b.cfg.guide:
                     task = self.on_topic(task)
+                if asks_us(task):  # "in Lakewood" of a friend's message: which one
+                    b.home_state = details.load(getattr(self.cfg, "data_dir", ""), self.memory).get("state", "")
                 if routine is None and (about := video_ask(task)) is not None and getattr(b.provider, "brief", False):
                     if not about.loose:
                         self.last_video = self.clock.now(), task
@@ -2685,7 +2689,7 @@ class Session:
             if self.mode == "dry-run":
                 summary = dry
             else:
-                does = {"volume": volume.change, "place": self._place, "close": self._close, "pass": self._pass, "float": self._float, "front": self._front, "tab": str}[intent.kind]
+                does = {"volume": volume.change, "place": self._place, "close": self._close, "pass": self._pass, "float": self._float, "front": self._front, "tab": str, "playing": playing.change}[intent.kind]
                 summary = await asyncio.to_thread(does, intent.text)
             self.tasks.note(f"instant: {summary}", t.id)
         except (volume.VolumeError, placing.PlacingError) as exc:

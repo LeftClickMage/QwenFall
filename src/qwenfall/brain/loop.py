@@ -83,6 +83,7 @@ from .look import (
     open_chat,
     reply_from_page,
     text_to_copy,
+    last_message,
     what_they_want,
     youtube_video,
 )
@@ -824,6 +825,7 @@ class Brain(Steps):
         self._started = 0.0
         self._chat_looked = False  # whose conversation is open was read without a click (asks_us)
         self._want = ""  # what that person's last message asks to have looked up
+        self.home_state = ""  # where the user lives, by their own details: a town in a message is one there (set by the session)
         self._reply = ""  # the message with the facts, written while their page was on the screen
         self._copied = ""  # the text to put in a note, as the screen showed it
         self._remade: list[str] = []
@@ -4656,7 +4658,8 @@ class Brain(Steps):
         self._in_chat = True
         if not line:
             if getattr(self.provider, "brief", False) and asks_us(self.task) and not self._want:
-                self._want = await what_they_want(self.provider, frame, who)
+                self._reading = None  # what was read before may be of the conversation that was open then
+                self._want = await what_they_want(self.provider, frame, who, last_message(await self._controls_now(frame)), self.home_state)
                 self._log("they_want", who=who, want=self._want)
                 self._say_want(who)
             return
