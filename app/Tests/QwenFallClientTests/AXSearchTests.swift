@@ -142,6 +142,53 @@ import Testing
         #expect(AXSearch.frontTitle(of: nil) == nil)
     }
 
+    /// 26 December, three browser windows: the third lay behind the video and reached out of the screen on the right and
+    /// at the bottom. Nobody could see any of it, and still its links were listed among the buttons of the video.
+    @Test func whatReachesOutOfTheScreenIsNotInSight() {
+        let screen = CGRect(x: 0, y: 0, width: 1800, height: 1169)
+        let front = CGRect(x: 2, y: 42, width: 1795, height: 1125), video = CGRect(x: 5, y: 44, width: 1795, height: 1125)
+        let third = CGRect(x: 602, y: 419, width: 1795, height: 1125)
+        #expect(AXSearch.readingOrder([front, video, third], onScreen: [front, video, third], screens: [screen]) == ([0, 1, 2], 1))
+        // On a second display beside it, that part is seen.
+        let beside = CGRect(x: 1800, y: 0, width: 1920, height: 1080)
+        #expect(AXSearch.readingOrder([front, third], onScreen: [front, third], screens: [screen, beside]).seen == 2)
+        #expect(AXSearch.hidden(CGRect(x: 700, y: 900, width: 80, height: 20), under: [front]))
+        #expect(!AXSearch.hidden(CGRect(x: 1900, y: 900, width: 80, height: 20), under: [front]))
+        #expect(!AXSearch.hidden(CGRect(x: 700, y: 900, width: 80, height: 20), under: []))
+    }
+
+    /// 25 December: an application was laid over the page of the job in a page of its own, which the browser does not call a
+    /// dialog. A form that stands in a page, with no text of it underneath, is a part of that page like any other.
+    @Test func aPageThatIsLaidOverAnotherOneIsTold() {
+        func over(_ frame: CGRect, advert: Bool = false) -> [Int] {
+            var pages = AXSearch.InnerPages()
+            pages.list(0, page: 0, at: CGRect(x: 194, y: 180, width: 922, height: 106), text: true)
+            pages.list(1, page: 0, at: CGRect(x: 194, y: 500, width: 1026, height: 48), text: true)
+            pages.list(2, page: 0, at: CGRect(x: 1068, y: 340, width: 180, height: 50), text: false)
+            let form = pages.add(frame, in: 0)
+            pages.list(3, page: form, at: CGRect(x: frame.minX + 20, y: frame.minY + 40, width: 100, height: 20), text: true)
+            let human = pages.add(CGRect(x: frame.minX + 20, y: frame.minY + 300, width: 300, height: 74), in: form)
+            pages.list(4, page: human, at: CGRect(x: frame.minX + 30, y: frame.minY + 310, width: 20, height: 20), text: false)
+            return pages.over()
+        }
+        #expect(over(CGRect(x: 600, y: 60, width: 600, height: 1648)) == [3, 4])
+        #expect(over(CGRect(x: 194, y: 700, width: 1026, height: 1648)) == [])  // under the texts
+        #expect(over(CGRect(x: 600, y: 60, width: 150, height: 90)) == [])
+        #expect(AXSearch.InnerPages().over() == [])
+    }
+
+    /// 24 December, 22:36: "Save" on the page of a job board, in a window behind the one in front, was read as a box of the
+    /// company's page, and "Apply" there was then taken for the last button of a form. An application is read from the
+    /// window on top; the other tasks read what is behind it as well (the owner).
+    @Test func anApplicationIsReadFromTheWindowOnTop() {
+        let front = CGRect(x: 0, y: 39, width: 1800, height: 1130), board = CGRect(x: 393, y: 567, width: 1800, height: 1130)
+        let read = AXSearch.readingOrder([board, front], onScreen: [front, board])
+        #expect(read == ([1, 0], 2))  // all that is there, the one on top first
+        #expect(AXSearch.onTop(read.order) { _ in true } == [1])
+        #expect(AXSearch.onTop([3, 1, 0, 2]) { $0 != 3 && $0 != 2 } == [3, 1, 2])  // with the window that asks for a file
+        #expect(AXSearch.onTop([4, 5]) { _ in false } == [4, 5] && AXSearch.onTop([]) { _ in true }.isEmpty)
+    }
+
     /// 23 December: each call to an app that hangs waited 6 s, and the next question waited behind all of them.
     @Test func anAppThatHangsIsNotReadAndOneThatCannotAnswerIs() {
         func ask(_ error: AXError, after: Double) -> Bool { AXNode.answers(within: 0.1) { Thread.sleep(forTimeInterval: after); return error } }
@@ -174,6 +221,33 @@ import Testing
         #expect(AXSearch.within(CGRect(x: 1100, y: 300, width: 50, height: 20), pane: pane) == nil)  // beside it
         let menu = CGRect(x: 700, y: 922, width: 200, height: 30)
         #expect(AXSearch.within(menu, pane: nil) == menu && AXSearch.within(menu, pane: .zero) == menu)
+    }
+
+    @Test func aLineOfADropDownThatIsScrolledAwayIsNoPlaceToClick() {
+        // 24 December: Zen gives the lines under the end of a list of states places on the page; a click there closed it.
+        let box = CGRect(x: 134, y: 531, width: 298, height: 300)
+        func away(_ y: Double) -> Bool { AXSearch.scrolledAway(CGRect(x: 134, y: y, width: 298, height: 32), in: box) }
+        #expect(!away(531) && !away(799) && away(831) && away(1343) && away(415))
+        #expect(!AXSearch.scrolledAway(CGRect(x: 0, y: 900, width: 9, height: 9), in: .zero))  // a list that says nothing of its size
+        #expect(AXSearch.isListBox(role: "AXList", subrole: "AXUnknown") && AXSearch.isListBox(role: "AXList", subrole: nil))
+        #expect(!AXSearch.isListBox(role: "AXList", subrole: "AXContentList") && !AXSearch.isListBox(role: "AXGroup", subrole: nil))  // a menu may hang out of it
+    }
+
+    @Test func theFilesOfAWindowThatAsksForOneAreLeftOut() {
+        // 24 December: the address of the page was looked for among 2,785 files, and each look at the window waited for that.
+        #expect(AXSearch.listsFiles(role: "AXOutline", identifier: "ListView") && AXSearch.listsFiles(role: "AXBrowser", identifier: ""))
+        #expect(AXSearch.listsFiles(role: "AXScrollArea", identifier: "IconView"))
+        #expect(!AXSearch.listsFiles(role: "AXButton", identifier: "OKButton") && !AXSearch.listsFiles(role: "AXTextField", identifier: "PathTextField"))
+        #expect(!AXSearch.listsFiles(role: "AXWebArea", identifier: "") && !AXSearch.listsFiles(role: "AXGroup", identifier: ""))
+    }
+
+    @Test func aFormGoesOnAboveAndBelowItsWindow() {
+        let m = Mapping(shotW: 1280, shotH: 831, display: DisplayGeometry(id: 1, x: 0, y: 0, widthPt: 1512, heightPt: 982, scale: 2))
+        let below = CGRect(x: 100, y: 1964, width: 300, height: 40), above = CGRect(x: 100, y: -982, width: 300, height: 40)
+        #expect(AXSearch.corners(below, m, beyond: false) == nil && AXSearch.corners(above, m, beyond: false) == nil)
+        #expect(AXSearch.corners(below, m, beyond: true)?.0.y == 1662 && AXSearch.corners(above, m, beyond: true)?.0.y == -831)
+        let seen = CGRect(x: 100, y: 200, width: 300, height: 40)
+        #expect(AXSearch.corners(seen, m, beyond: true)?.0.y == AXSearch.corners(seen, m, beyond: false)?.0.y)
     }
 
     @Test func plainTextsLeaveRoomForControls() {

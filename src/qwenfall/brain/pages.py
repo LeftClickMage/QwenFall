@@ -107,6 +107,80 @@ def asks_for_their_channel(task: str) -> bool:
     return bool({"channel", "channels"} & set(words) or whose & set(words) and {"page", "homepage", "profile", "youtube"} & set(words))
 
 
+_TO = re.compile(
+    r"(?:(?:hey|ok|okay|now|please|just|(?:can|could|would|will) you)\W+)*"
+    r"(?:go(?: back| over)? (?:in|on)?to|open(?: up)?|visit|show(?: me)?|(?:take|bring|get) me (?:over )?to|bring(?: me)? up|pull(?: me)? up|navigate to|head (?:over )?to|switch to"
+    r"|click(?: on)?|check out|look at|look up|look for|search(?: up| for)?|find(?: me)?|get (?:over )?to|(?:i (?:want|need) to )?(?:see|view|check)|i want|let me see|let's (?:see|go to))\s+(?P<rest>.+)",
+    re.I | re.S,
+)
+_ITS_PAGE = r"(?:\s+(?:home\s?page|page|home|profile))?"
+_YT = r"(?:you\s?tube)"
+_CHANNELS = (
+    re.compile(rf"(?P<name>.+?)(?P<own>'s|(?<=s)')\s+(?:(?:main|official|own)\s+)?(?:{_YT}\s+)?(?:(?:main|official)\s+)?channel{_ITS_PAGE}", re.I),
+    re.compile(rf"(?P<name>.+?)(?P<own>'s|(?<=s)')\s+{_YT}{_ITS_PAGE}", re.I),
+    re.compile(rf"(?:the\s+)?(?:(?:main|official)\s+)?(?P<own>{_YT}\s+)?channel{_ITS_PAGE}\s+(?:of|for|called|named|by|from)\s+(?:the\s+(?:youtuber|creator|streamer)\s+)?(?P<name>.+)", re.I),
+    re.compile(rf"(?:the\s+)?(?P<name>.+?)\s+(?P<own>{_YT})\s+channel{_ITS_PAGE}", re.I),
+    re.compile(rf"(?:the\s+)?(?P<name>.+?)(?P<own>)\s+channel{_ITS_PAGE}", re.I),
+)
+# Channels of a television, of a chat, or none in particular
+_NO_CREATOR = re.compile(
+    r"^(?:my|our|your|this|that|these|those|his|her|their|its|a|an|any|some|another|other|every|all|the|next|previous|last|first|new|general|random|announcements?|voice|text|tv|television"
+    r"|news|weather|disney|history|discovery|travel|food|hallmark|golf|learning|sports?|music|main|official|you\s?tube)$|^(?:my|our|your|this|that|his|her|their|the (?:guy|person|man|woman|creator|youtuber|other|next|same|first|last|same))\b"
+    r"|^#|\bchannels?\b|\bvideos?\b", re.I)  # fmt: skip
+_CHAT_APPS = re.compile(r"\b(?:discord|slack|teams|telegram|whats\s?app|twitch|server|workspace|tv|television|kick|rumble)\b", re.I)
+
+
+# "... but don't play anything", "... without starting a video"
+_PLAYS_NOTHING = re.compile(
+    r"[\s,.;]+(?:(?:but|and|just)[\s,]+)*(?:(?:please\s+)?(?:do\s+not|don'?t|without|with\s+no|no|not)\s+(?:actually\s+|automatically\s+|auto-?)?(?:(?:play|start|click|open|run|launch|watch|hit|press|select|begin|autoplay)(?:ing)?(?:\s+(?:on|up))?\s*)?(?:any\s+of\s+(?:the|his|her|their)\s+|any\s+|a\s+|the\s+|his\s+|her\s+|their\s+)?(?:videos?|vids?|clips?|anything|content|it|playback|autoplay)?(?:\s+(?:yet|please|though|for\s+now|automatically|at\s+all|itself|playing|there|on\s+it))*)[\s.!?]*$", re.I)  # fmt: skip
+
+
+# "... because I want to check his community tab", "... instead of a video"
+_PURPOSE = re.compile(r"(?:(?<=channel)|(?<=page)|(?<=youtube))[\s,.;]+(?:because|since|cause|cuz|so\s+(?:that\s+)?i|instead\s+of|rather\s+than|to\s+(?:see|check|look|browse|view|read|find\s+out|explore)|and\s+(?:not|stay))\b.*$", re.I | re.S)
+
+
+def named_channel(task: str) -> str:
+    """ "Go to Nora Films' channel" -> "Nora Films"; "" for anything else, and when more is to be done there. 25 December:
+    "go to Mr Beast's YouTube channel" was known by no rule, and his newest video was played."""
+    task = re.sub(r"[\s,]+(?:please|ok(?:ay)?|yeah|for\s+me)[\s.!?]*$", "", task, flags=re.I)
+    task = _PURPOSE.sub("", _PLAYS_NOTHING.sub("", task.replace("\u2019", "'")))
+    task = re.sub(r"^(\W*(?:\w+\W+){0,4}?)(?:display|direct\s+me\s+to|land\s+on|load(?:\s+up)?|launch|access|reach|locate|put(?=.*\bon\s+(?:my|the)\s+screen))\s+(?=\S.*\bchannel\b)", r"\1open ", task, count=1, flags=re.I)
+    task = re.sub(r"\s+on\s+(?:my|the)\s+screen\b|\s+and\s+(?:just\s+)?(?:open|show|bring\s+up|pull\s+up)\s+(?:it|that)(?:\s+up)?(?=\W*$)|(?<=\bchannel)\s+(?:landing\s+page|home\s?screen|main\s+page|overview)", "", task, flags=re.I)
+    task = re.sub(r"\bpage(?=\s+on\s+you\s?tube\b)|(?<=\byoutube\s)page\b", "channel", task, flags=re.I)  # "the Veritasium page on YouTube"
+    said = re.sub(r"[\s,]+(?:on|in|from)\s+you\s?tube$", " ", trimmed(task).replace("\u2019", "'"), flags=re.I).strip(" .,!?")
+    said = re.sub(r"^(?:go (?:on|to|onto|into)|open(?: up)?|pull up|launch) you\s?tube(?:\.com)?[\s,.]+(?:and |then )+(?=\w)", "", said, flags=re.I)
+    on_yt = re.search(r"\byou\s?tube\b", task, re.I) is not None
+    if len(said) > 120 or _CHAT_APPS.search(said) or not (m := _TO.fullmatch(said)):
+        return ""
+    rest = re.sub(r"^you\s?tube\s+for\s+", "", m["rest"].strip(), flags=re.I)  # "search YouTube for ..."
+    for rx in _CHANNELS:
+        if (hit := rx.fullmatch(rest)) is None:
+            continue
+        name = hit["name"].strip(" \"'@,.")
+        if (
+            not name or len(name.split()) > 6 or _NO_CREATOR.search(name) or re.search(r"\b(?:and|then|or|if|that|which|where|who)\b(?!.*'s\b)|[,;:]", name) and not re.search(r"\b[A-Z][\w.]*\s+and\s+[A-Z]", name)
+            or not (hit["own"] or on_yt or re.search(r"[A-Z]", name))
+        ):  # fmt: skip
+            return ""
+        return name
+    return ""
+
+
+def channel_in_results(controls: list[dict], name: str) -> dict | None:
+    """The link to the channel called `name` on YouTube's page of channels: the one whose address or name is like it, else the
+    first result (its link says how many subscribers it has; those in the menu at the side do not)."""
+    from .videos import like_the_name
+
+    links = [el for el in controls if el.get("role") == "AXLink" and channel_of(str(el.get("url") or "")) and _usable(el)]
+    links.sort(key=lambda el: el["y"])
+    results = [el for el in links if re.search(r"\bsubscribers?\b", name_of(el), re.I)]
+    for el in (*results, *links):
+        title = re.split(r"\s*(?:@|\u2022|\b[\d.,]+\s*[KMB]?\s+subscribers?\b)", name_of(el))[0]
+        if like_the_name(channel_of(el["url"]).rpartition("/")[2].lstrip("@"), name) or like_the_name(title, name):
+            return el
+    return results[0] if results else None
+
+
 _BESIDE = (  # the buttons in the row of the channel's name, the surest first
     re.compile(r"\W*(?:un)?subscribed?\b.*|.*\bnotification setting\b.*", re.I | re.S),
     re.compile(r"\W*(?:join this channel|(?:dis)?like this video)\b.*", re.I | re.S),
@@ -143,8 +217,9 @@ def _middle(el: dict) -> tuple[int, int]:
 class ToChannel:
     """The way to the channel of the open video (steps.py, `_their_channel`)."""
 
-    stage: str = "look"  # look, clicked, opened, over
+    stage: str = "look"  # results, look, clicked, opened, over
     scrolls: int = 0
+    search: str = ""  # the name that the user said: looked for among YouTube's channels
     name: str = ""
     url: str = ""
 

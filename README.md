@@ -17,18 +17,21 @@ Say it the way you would say it to a person. These are examples, not fixed phras
 | **Apps and websites** | "open Spotify", "quit Messages", "open YouTube and look up cat videos", "open Gemini in this window", "search Google for the weather in Chicago" |
 | **The browser** | "new tab", "go to tab 3", "reopen the tab I just closed", "go back", "scroll to the bottom", "zoom in", "press the down arrow 5 times" |
 | **A page in another browser** | "open this link in Helium", "move this page from Safari to Chrome", "open this page in Zen on the left" |
-| **Windows** | "move this window to the left side of my screen", "move this page to the bottom left", "put Notes in the top right corner", "maximize Safari", "open Notes and move it to the right side of the screen", "close this window", "quit this window" (quits the app) |
+| **Windows** | "move this window to the left side of my screen", "move this page to the bottom left", "put Notes in the top right corner", "maximize Safari", "open Notes and move it to the right side of the screen", "close this window", "quit this window" (quits the app), "bring the Budget window to the front", "switch to the other window", "in the Notes window, add milk" |
 | **The Mac's volume** | "volume 7", "volume half", "turn it down a little", "mute the volume" |
 | **YouTube** | "turn on the captions", "play it at 1.5 speed", "skip ahead 30 seconds", "skip the ad", "summarize this video", "skip to where he talks about the price", "find a video on this channel that was posted at least one year ago" |
 | **Picture in picture** | "play my video in picture in picture mode", "put this video in PiP", "close picture in picture" |
 | **Files and folders** | "move the essay from Downloads to my Homework folder", "put a copy of the resume on my desktop", "duplicate the resume", "rename these three PDFs to have December 22 at the end", "make a folder called School in Documents with folders Math and Science, and in each of them make a folder called Homework", "put it back" |
 | **Camera cards** | "copy all the clips from today from my XQD card into a new folder called Day 1 in a new folder called Kettle Test in Movies" |
 | **Questions on a page** | "tell me the answer to the question on my screen, don't click anything", "do questions 3 to 5, but do not submit" |
+| **Applications** | "apply to this internship with help from Simplify" (with the browser extension Simplify, on a job page that is open) |
 | **Anything else on the screen** | say what you want: the model looks at the screen and clicks and types, step by step |
 
 Common requests run at once, without a model. The rest takes longer, and how well it goes depends on the model you picked.
 
 **Files.** QwenFall never replaces a file and never deletes one for good: a delete goes to the Trash. It stays in your home folder and on your cards and drives, and moves and copies can be undone. If a name fits several files, it moves none of them.
+
+**Windows behind others.** A window that is covered comes to the front first, and then the task goes on in it. Name it by its app or by words of its title, or say "the window behind this one". A task that takes something to another place finds its way back by itself: "go to github.com, find my GitHub URL, and paste it into the internship application". Return is not pressed in an application then, as it could send it. Windows in the Dock and on other desktops are not found this way. An application with Simplify is read from the window on top only.
 
 **Pages and windows.** A page that goes to another browser stays open in the first one, and your clipboard is not touched. For a window, say "window" or the app's name. An app that is not open stays closed unless you say "open". Pinned Safari tabs cannot be moved.
 
@@ -122,6 +125,8 @@ flowchart LR
     M -->|fresh frames| S
     U[You: Esc twice,<br/>mouse or keyboard] -.->|stop or pause| E
 ```
+
+**Applications.** Simplify fills in the form first. QwenFall waits for it, corrects what differs from your answers in Settings > Apply with Simplify, and asks you what neither of them knows: one question at a time at the top right, with the form's choices as buttons. You can also say it: "1. Eastern 2. No", "yes, and Boston" and "skip it" all work. What you tell it is added to those answers for the next time. They are kept on your Mac in a text file, `~/.qwenfall/my-details.txt`, which you can also edit by hand. It attaches the résumé that fits the job, goes through all the steps, and opens the mail that confirms a new account. It stops before the last button unless "Send the application by itself" is on there. "Are you a person" checks and passwords are yours. It was tried on copies of Greenhouse, Rippling, Workday and Lever forms, so read the first real ones over. Some job sites hide their forms from the Mac's accessibility features; QwenFall reads those from the picture, with macOS's own text recognition on your Mac. When a site checks your mail address with a code, it presses "Send Code", takes the code from the new mail in your mailbox, and goes on.
 
 ## What leaves your computer
 

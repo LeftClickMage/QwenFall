@@ -9,7 +9,11 @@ a line. Only code reads it; no model and no log gets it.
 from __future__ import annotations
 
 import re
+import time
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+
+from .in_order import as_listed, by_name, by_number, in_order, nothing, one_answer, one_choice, one_each, takes_yes
 
 FILE = "my-details.txt"
 TEMPLATE = """# Your details, for "fill out this form" and "apply to this job".
@@ -45,9 +49,10 @@ Previously worked here: No
 
 # What a form calls it, and what a person does. The first pattern that fits a label wins.
 # "Eligible to work in the US", but not "allowed to work weekends", "able to work rotating shifts" (22 December: Yes).
+_SITE = r"(?:(?:your|a|an|the|personal|online|professional|own) )*(?:web ?site|web ?page|portfolio|(?<=personal )site|blog|git ?hub)(?: (?:profile|page|site|website))?"
 _AT_A_JOB = r"\W+(?:legally|lawfully|here|for (?:any|us|our|the|this)|(?:in|within|at|on) (?!(?:an?|the (?:evenings?|nights?|mornings?|weekends?|office|field|summer|fall|autumn|spring|winter|heat|cold|rain|afternoons?|holidays?)|shifts?|teams?|groups?|person|early|weekends?|holidays?|call|site|confined|high|hot|cold)\b)).*"
 KINDS: list[tuple[str, str]] = [
-    ("preferred first name", r"prefer(?:red)? (?:first )?name|nick ?name|goes by"),
+    ("preferred first name", r"prefer(?:red)? (?:first )?name|chosen (?:first )?name|nick ?name|goes by|(?:what )?name (?:do )?you (?:go|prefer to go|would like to go) by|what (?:should|may|can|do) we call you|what (?:name )?would you like (?:us )?to (?:call you|be called)|what do you like to be called"),
     ("middle name", r"middle (?:name|initial)"),
     ("first name", r"(?:legal )?(?:first|given) name(?:s|\(s\))?|forename"),
     ("last name", r"(?:legal )?(?:last|family) name(?:s|\(s\))?|surname"),
@@ -59,10 +64,12 @@ KINDS: list[tuple[str, str]] = [
     ("phone", r"(?:mobile|cell|home|contact|your|primary)? ?(?:phone|telephone|cell|mobile)(?: ?number| ?no)?"),
     ("address 2", r"(?:street )?address(?: line)? ?(?:2|two)|apartment.*|apt.*|suite.*|unit"),
     ("address", r"(?:street |home |mailing |current )?address(?: line)?(?: ?(?:1|one))?|street"),
-    ("city", r"(?:city|town)(?: ?/ ?town)?|(?:current )?location(?: ?\(city\))?|(?:what )?city (?:do )?you (?:live|are based) in"),
+    ("city", r"(?:city|town)(?: ?/ ?town)?|(?:current )?location(?: ?\(city\))?|(?:what )?city (?:do )?you (?:live|are based) in"
+        r"|(?:(?:what|which) (?:is|are) )?(?:your )?(?:current|present|home|residential)(?:ly)?(?: located| residing)? (?:city|(?<!home )town)(?: of residence)?|(?:city|town) of (?:current )?residence|(?:the )?city (?:where|in which) you (?:currently )?(?:live|reside|are located|are based)(?: in)?"
+        r"|(?:in )?(?:what|which) (?:city|town) (?:are you|do you)(?: currently| presently| now)? (?:located|based|living|residing|live|reside)(?: in| from)?"),
     ("county", r"county"),
     ("state", r"state(?: ?/ ?(?:province|region|territory)| or province)?|province|region"),
-    ("zip code", r"(?:zip|postal|post)(?: ?/ ?postal)? ?code|zip"),
+    ("zip code", r"(?:home |current )?(?:zip|postal|post)(?: ?/ ?postal)? ?code|zip|postal"),
     ("country", r"country(?: ?/ ?(?:region|territory))?(?: of residence)?"),
     ("school", r"(?:name of )?(?:your |current )?(?:school|university|college)(?:(?: or | ?/ ?)(?:school|university|college))?(?: ?name)?|school ?/ ?university|institution|(?:what|which) (?:school|university|college)(?: or (?:university|college))? (?:do|are) you (?:currently )?(?:attend|go to|enrolled (?:in|at)|attending|study at).*"),
     ("degree", r"degree(?: type| level)?|level of (?:education|degree)|(?:highest )?(?:level of )?education(?: level)?"),
@@ -70,43 +77,58 @@ KINDS: list[tuple[str, str]] = [
     ("gpa", r"(?:cumulative |overall |current )?(?:gpa|grade point average)(?: ?\(.*\)| (?:out of|on a) .*)?|overall result(?: ?\(gpa\))?"),
     ("graduation date", r"(?:expected |anticipated )?(?:graduation|completion)(?: ?(?:date|year|month))?(?: ?\(.*\))?|(?:to|end date) ?\((?:actual or )?expected\)|when (?:do|will|are|did) you (?:(?:expect(?:ed|ing)?|plan(?:ning)?|hope|hoping|going|anticipate) (?:to |on )?)?(?:graduat\w*|(?:finish|complet|earn|receiv)\w* (?:your |the )?(?:degree|studies|school|college|program)).*|expected graduation"),
     ("linkedin", r"linked ?in(?: (?:profile|url|profile url|page))?"),
-    ("github", r"git ?hub(?: (?:profile|url|page))?"),
-    ("website", r"(?:personal |your )?(?:web ?site|portfolio)(?: ?url| link)?|url"),
+    ("github", r"git ?hub(?: (?:profile|url|page|link))*"),
+    ("website", r"(?:personal |your )?(?:web ?site|portfolio)(?: ?url| link)?|url"
+        rf"|(?!.*\bpassword\b)(?:(?:please )?(?:share|provide|add|include|enter) )?(?:(?:a |the |your )?(?:links?|urls?) (?:to|of|for) )?{_SITE}(?: ?(?:/|,|\bor\b|\band\b|&) ?(?:or )?{_SITE})*(?: \(?(?:urls?|links?)\)?)?"),
     ("how heard", r"how did you (?:hear|find out|learn) (?:about|of).*|(?:job |referral )?source"),
-    ("authorized", rf"(?:are you )?(?:legally |currently )*(?:authori[sz]ed|eligible|allowed|permitted) to (?:legally |lawfully )?(?:work|be employed)(?:{_AT_A_JOB})?|(?:are you )?(?:currently )*(?:legally |lawfully )able to work(?:{_AT_A_JOB})?|(?:are you )?able to (?:legally |lawfully )?work (?:in|within) (?:the )?(?:u\.? ?s\b|united|usa|america|country|this country).*|(?:do you )?have the (?:legal )?right to work.*|(?:legal )?right to work.*|work authori[sz]ation(?: status)?"),
-    ("sponsorship", r"(?:do|will|would)?.*\b(?:need|require)s?\b.*\bsponsor(?:ship)?\b.*|need sponsorship|visa sponsorship|sponsorship"),
-    ("previously worked", r"(?:have you )?(?:previously|ever|formerly) (?:been employed|worked|work).*|(?:are|were) you (?:a |an )?(?:(?:former|previous|current|past|ever)(?:,? ?(?:or|/|and) ?|,? ))*(?:an )?employee.*|(?:former|previous) employee.*"),
+    ("authorized", rf"(?:are you )?(?:legally |currently )*(?:authori[sz]ed|eligible|allowed|permitted) to (?:legally |lawfully )?(?:work|be employed)(?:{_AT_A_JOB})?|(?:are you )?(?:currently )*(?:legally |lawfully )able to work(?:{_AT_A_JOB})?|(?:are you )?able to (?:legally |lawfully )?work (?:in|within) (?:the )?(?:u\.? ?s\b|united|usa|america|country|this country).*|(?:do you )?have the (?:legal )?right to work.*|(?:legal )?right to work.*|work authori[sz]ation(?: status)?"
+        r"|can you (?:legally|lawfully) work (?:in|within) (?:the )?(?:u\.? ?s\b|united|usa|america|country|this country).*|(?:do you )?have (?:the )?(?:u\.? ?s\.? |united states |american )?work(?:ing)? rights(?: in the (?:u\.? ?s\b|united|usa).*)?"),
+    ("sponsorship", r"(?:do|will|would)?.*\b(?:need|require)s?\b.*\bsponsor(?:ship)?\b.*|need sponsorship|(?:(?:are you )?(?:requesting|seeking) )?(?:an? )?(?:(?:work|immigration|visa) )*sponsorship(?: (?:needed|required|necessary))?|is (?:(?:work|immigration|visa) )*sponsorship ?\W*(?:(?:needed|required|necessary)\b.*)?"
+        r"|(?:do|will|would) you (?:now |currently )?(?:need|require) (?:a |an )?(?:(?:work|employment|u\.? ?s\.?) )*visa(?: to (?:work|be employed)(?: (?:in|within) (?:the )?(?:u\.? ?s\b|united|usa|america|country|this country).*)?)?|(?:work )?visa (?:needed|required)"),
+    ("previously worked", r"(?:have|were) you (?:ever |previously |formerly )*(?:been )?(?:employed|worked) (?:by|at|with|for) (?:us|our|this|the company)\b.*|(?:have you )?(?:previously|ever|formerly) (?:been employed|worked|work).*|(?:are|were) you (?:a |an )?(?:(?:former|previous|current|past|ever)(?:,? ?(?:or|/|and) ?|,? ))*(?:an )?employee.*|(?:former|previous) employee.*"),
     ("over 18", r"(?:are you )?(?:at least |over )?(?:18|eighteen)(?: years)?.*"),
-    ("start date", r"(?:earliest |available |desired |possible |preferred )*start date.*|when (?:can|could|would) you (?:be able to |like to )?(?:start|begin).*|when (?:are|will) you (?:be )?(?:available|able|free|ready)(?: to (?:start|begin|join|work).*)?|date available|availability date"),
+    ("start date", r"(?:earliest |available |desired |possible |preferred )*start date(?!.*\b(?:current|previous|last|former|recent|past|school|degree|education|program)\b).*|when (?:can|could|would) you (?:be able to |like to )?(?:start|begin).*|when (?:are|will) you (?:be )?(?:available|able|free|ready)(?: to (?:start|begin|join|work).*)?|date available|availability date"),
     ("salary", r"(?:what (?:are|is) your )?(?:desired |expected |target )*(?:hourly |annual |base )*(?:salary|pay|compensation|wage)(?: (?:rate|expectations?|requirements?|range))*(?: ?\(.*\))?|(?:desired |expected )?hourly (?:pay|rate|wage).*"),
-    ("current employer", r"(?:name of )?(?:your )?(?:(?:current|most recent|present|latest|last)(?: (?:or|/|and) (?:most recent|previous|last|former|current))? )?(?:company|employer)(?: name)?"),
+    ("current employer", r"(?:who is )?your (?:current or previous|current|most recent) employer|(?:current|most recent) or previous employer|(?:name of )?(?:your )?(?:(?:current|most recent|present|latest|last)(?: (?:or|/|and) (?:most recent|previous|last|former|current))? )?(?:company|employer)(?: name)?"),
     ("gender", r"gender(?: identity)?|sex"),
-    ("pronouns", r"(?:your )?pronouns"),
-    ("ethnicity", r"race.*|ethnicity.*|hispanic or latino.*|are you hispanic.*"),
+    ("pronouns", r"(?:your )?(?:preferred |personal |gender )*pronouns?(?: ?\(.*\))?"),
+    ("ethnicity", r"race.*|(?:please )?(?:identify|select|indicate|choose) (?:your |the )?(?:race|ethnicity).*|ethnicity.*|hispanic or latino.*|are you hispanic.*"),
     ("veteran", r"(?:protected )?veteran(?: status)?.*|are you a (?:protected )?veteran.*"),
     ("disability", r"disability(?: status)?.*|do you have a disability.*"),
     ("date of birth", r"(?:date of birth|birth ?(?:day|date)|dob)"),
 ]  # fmt: skip
-_KINDS = [(kind, re.compile(rf"\W*(?:what(?:'s| is) )?(?:your |the |my )?(?:{rx})\W*", re.I)) for kind, rx in KINDS]
+_KINDS = [(kind, re.compile(rf"\W*(?:what(?:'s| is| are) )?(?:your |the |my )?(?:{rx})\W*", re.I)) for kind, rx in KINDS]
 # A model never puts these into a page on its own word: they come from the user.
 PERSONAL = {k for k, _ in KINDS} - {"website", "country", "state", "city", "how heard", "degree", "source", "full name"}
 
 
+STATES = dict(
+    x.split(":") for x in (
+        "al:alabama ak:alaska az:arizona ar:arkansas ca:california co:colorado ct:connecticut de:delaware fl:florida ga:georgia hi:hawaii id:idaho il:illinois in:indiana ia:iowa ks:kansas ky:kentucky la:louisiana me:maine md:maryland"
+        " ma:massachusetts mi:michigan mn:minnesota ms:mississippi mo:missouri mt:montana ne:nebraska nv:nevada nh:new_hampshire nj:new_jersey nm:new_mexico ny:new_york nc:north_carolina nd:north_dakota oh:ohio ok:oklahoma or:oregon"
+        " pa:pennsylvania ri:rhode_island sc:south_carolina sd:south_dakota tn:tennessee tx:texas ut:utah vt:vermont va:virginia wa:washington wv:west_virginia wi:wisconsin wy:wyoming dc:district_of_columbia"
+    ).split()
+)  # fmt: skip
+
+
 def clean_label(label: str) -> str:
-    label = re.sub(r"\s*(?:\*|\(required\)|\brequired\b|\(optional\)|\boptional\b|\bselect one\b|\bplease select\b|\bchoose(?: one)?\b)\s*", " ", label, flags=re.I)
+    label = re.sub(r"\s*(?:[*\u2731\uff0a]|\(required\)|\brequired\b|\(optional\)|\boptional\b|\bselect one\b|\bplease select\b|\bchoose(?: one)?\b)\s*", " ", label, flags=re.I)
     return " ".join(label.split()).strip(" :.-")
 
 
 def kind_of(label: str) -> str:
     """ "Legal First Name*" -> first name; "" for a question of its own."""
     label = clean_label(label)
-    return next((kind for kind, rx in _KINDS if rx.fullmatch(label)), "")
+    kind = next((kind for kind, rx in _KINDS if rx.fullmatch(label)), "")
+    return "" if kind and re.search(r"\b(?:high|secondary|middle) school\b", label, re.I) else kind  # "When did you graduate from High School?" is not the graduation
 
 
 def _words(text: str) -> list[str]:
     return [w for w in re.findall(r"[a-z0-9]+", text.lower()) if w not in _SMALL]
 
 
+_OTHERS = set("rising leadership avoid similar current previous former different younger competitor competitors".split())
+_TELLING = set("older younger over under graduate undergraduate competitor competitors former current previous previously past different applied worked served employed educational scheduling physical newsletter newsletters updates marketing".split())
 _SMALL = set("a an the of to in for or and is are you your do does will would be this that at on with we our us please now future have has any".split())
 
 _SAID = re.compile(
@@ -154,8 +176,129 @@ def read(text: str) -> dict[str, str]:
         cut = line.find("?:") + 1 or line.find(":")
         key, value = line[:cut].strip(), line[cut + 1 :].strip()
         if cut > 0 and value:
-            out.setdefault(kind_of(key) or clean_label(key).lower(), value)
+            plain = clean_label(key).lower()
+            if kind_of(key) and _bare(plain):
+                out.setdefault(plain, value)  # a whole question is also itself: "Should you require sponsorship, which type?: No"
+            out.setdefault(plain if plain in OWN_LINES or plain.startswith(RESUME) else HISPANIC if _HISPANIC.search(plain) else kind_of(key) or plain, value)
     return out
+
+
+RESUME = "resume"
+HISPANIC, _HISPANIC = "are you hispanic or latino", re.compile(r"^(?:(?!.*\b(?:race|ethnicity)\b)|\W*(?:are|do) you\b(?!.*\brace\b)|\W*(?:is your |select your )?ethnicity\b(?=\W*(?:is )?hispanic or latin[oax]\W*$)|\W*is your ethnicity\b).*\b(?:hispanic|latin[oax])\b", re.I)  # a question beside the one for the race
+OWN_LINES = ("location",)  # "Lakewood, NJ, USA | Lakewood, New Jersey, United States", for a box that searches places
+
+
+def ways(value: str) -> list[str]:
+    """ "LinkedIn | Other": one answer said in several ways, the best first."""
+    return [w for v in value.split(" | ") if (w := v.strip())]
+
+
+_SOFTWARE = re.compile(r"\b(?:software|data|ai|ml|artificial intelligence|machine learning|cloud|cyber\w*|security|back-?end|front-?end|full-?stack|it|web|computer|programm\w+|devops|automation)\b", re.I)
+
+
+def resume_for(job: str, details: dict[str, str], asked: str = "") -> str:
+    """The resume for this job, by the lines of the file: "Resume: ...", and "Resume for film, video: ...". `asked`: the
+    user's request, where they may name one ("with my film resume"). A job that is as much about software gets the plain
+    one, except for games, which are software."""
+    topics = {k: [w.strip() for w in k.removeprefix(RESUME).strip().removeprefix("for ").split(",") if w.strip()] for k in details if k.startswith(RESUME + " for ")}
+
+    def hits(words: list[str], text: str) -> int:
+        return sum(re.search(rf"\b{re.escape(w)}(?:s|r|rs|ing|graphy|grapher|graphic)?\b", text, re.I) is not None for w in words)
+
+    for key, words in topics.items():
+        if (m := re.search(r"\b(?:my |the )?([\w ]{3,30}?) (?:resume|r\u00e9sum\u00e9|cv)\b", asked, re.I)) and hits(words, m[1]):
+            return details[key]
+    software = len(_SOFTWARE.findall(job))
+    best = max(((hits(words, job), key) for key, words in topics.items()), default=(0, ""))
+    if best[0] and (best[0] > software or best[0] == software and any(w.startswith("game") for w in topics[best[1]])):
+        return details[best[1]]
+    return details.get(RESUME, "")
+
+
+SENDS = "send the application when everything is filled in"
+OFFICES = "tick every office in"  # states: "New York, New Jersey, Indiana" (brain/choices.offices_in)
+
+
+def may_send(details: dict[str, str]) -> bool:
+    return details.get(SENDS, "").strip().lower().startswith("y")
+
+
+_KEPT = "# Answers that you gave while QwenFall filled in applications:"
+
+
+def keep(data_dir: str, answers: dict[str, str], offered: dict[str, list[str]] | None = None) -> list[str]:
+    """Writes answers into the file, for the next application: {the words of the form: answer}. A line that is there gets
+    the new answer; the rest of the file stays as it is. No password and no secret number goes in. Returns what it wrote.
+    24 December: "When did you graduate from High School?: 2025" took the place of "Graduation date: May 2029". A whole
+    question gets a line of its own, and one of the choices `offered` is another way to say what the file said before."""
+    file = make_file(data_dir)
+    if file is None or not answers:
+        return []
+    try:
+        lines = file.read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeDecodeError):
+        return []
+    done = []
+    for label, value in answers.items():
+        name, value = " ".join(clean_label(label).split()), " ".join(value.split())
+        if not name or not value or is_secret(name):
+            continue
+        key, at = kind_of(name) or name.lower(), None
+        for i, line in enumerate(lines):
+            if not line.strip().startswith("#") and (cut := line.find("?:") + 1 or line.find(":")) > 0:
+                has = clean_label(line[:cut]).lower()
+                if name.lower() == has or key == kind_of(has) and has not in OWN_LINES and not _bare(name):
+                    at = i
+                    break
+        if at is None:
+            if _KEPT not in lines:
+                lines += ["", _KEPT]
+            # A colon in the question would end it: "Shift: day or night?"
+            lines.append(f"{name}: {value}" if ":" not in name else f"{name.replace(':', ' -')}: {value}")
+        else:
+            cut = lines[at].find("?:") + 1 or lines[at].find(":")
+            old, among = ways(lines[at][cut + 1 :]), [o.lower() for o in (offered or {}).get(label, [])]
+            others = [w for w in old if w.lower() != value.lower()] if " | " in lines[at] else []
+            all_ = [value, *others]  # the new answer first, the other ways stay
+            if old and value.lower() in among and not any(w.lower() in among for w in old) and [w.lower() for w in among] != ["yes", "no"]:
+                all_ = [*old, value]  # "Spring 2029", picked from a list: May 2029 stays the date
+            lines[at] = f"{lines[at][:cut]}: {' | '.join(all_)}"
+        done.append(name)
+    try:
+        new = file.with_suffix(".new")
+        new.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        new.chmod(0o600)
+        new.replace(file.resolve())
+    except OSError:
+        return []
+    return done
+
+
+APPLIED = "applications.txt"
+
+
+def note_application(data_dir: str, job: str, company: str, url: str) -> None:
+    """One line for each application that was sent: the user's list, and the truth for "have you applied here before?"."""
+    file, line = Path(data_dir) / APPLIED, " | ".join([time.strftime("%Y-%m-%d %H:%M"), *(" ".join(x.replace("|", "/").split()) or "-" for x in (job, company, url.split("?")[0]))])
+    try:
+        new = not file.exists()
+        with file.open("a", encoding="utf-8") as f:
+            f.write(("# Applications that QwenFall has sent: when | job | company | page\n" if new else "") + line + "\n")
+        file.chmod(0o600)
+    except OSError:
+        return
+
+
+def plain_name(company: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", re.sub(r"\b(?:inc|llc|ltd|corp|co|company)\b", "", company.lower()))
+
+
+def applied_to(data_dir: str) -> set[str]:
+    try:
+        rows = (Path(data_dir) / APPLIED).read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeDecodeError):
+        return set()
+    return {n for r in rows if not r.startswith("#") and len(cells := r.split(" | ")) >= 3 and (n := plain_name(cells[2]))}
 
 
 def path(data_dir: str) -> Path:
@@ -193,6 +336,7 @@ _US = r"(?:the )?(?:u\.?s\.?a?\b\.?|united states(?: of america)?)"
 _ELSEWHERE = re.compile(
     r"\b(?:in|for|within) (?:the )?(?:canada|mexico|united kingdom|u\.?k\b|great britain|england|scotland|ireland|germany|france|spain|italy|portugal|netherlands|belgium|switzerland|austria|sweden|norway|denmark|finland|poland|czech\w*|hungary|romania|greece|turkey"
     r"|europe\w*|e\.?u\b|eea|schengen|australia|new zealand|japan|south korea|korea|china|hong kong|taiwan|singapore|malaysia|thailand|vietnam|philippines|indonesia|india|pakistan|israel|u\.?a\.?e\b|united arab emirates|dubai|saudi arabia|qatar|egypt|nigeria|kenya|south africa|brazil|argentina|chile|colombia|peru)\b", re.I)  # fmt: skip
+_ABROAD = re.compile(_ELSEWHERE.pattern.replace(r"\b(?:in|for|within) (?:the )?", "(?:the )?", 1), re.I)
 _WITHOUT = re.compile(r"\b(?:without|not (?:need|require|be in need of)|no need for|won'?t (?:need|require)|don'?t (?:need|require)|do not (?:need|require))\b.{0,60}\b(?:sponsor\w*|visa)\b", re.I)
 _MAY_WORK = re.compile(r"\b(?:authori[sz]\w*|eligib\w*|able|allowed|permitted|legal(?:ly)?|right|can you|entitled)\b.*\bwork\b|\bwork authori[sz]ation\b|\bunrestricted\b", re.I)
 _LAW = re.compile(r"\b(?:sponsor\w*|visa|authori[sz]\w*|eligib\w*|right to work|work permit|able to work|permitted to work|allowed to work)\b", re.I)
@@ -203,9 +347,12 @@ def of_the_law(label: str, details: dict[str, str]) -> str | None:
     do they need a sponsor. "" when these two do not settle it, None when it asks for neither or is asked the usual way.
     22 December: "authorized to work in Canada?" got the Yes for the user's own country, and "I will not require
     sponsorship" got No."""
-    text = " ".join(label.replace("\u2019", "'").split())
+    text = re.sub(r"\b(?:in|for|to|from) which\b", "where", " ".join(label.replace("\u2019", "'").split()), flags=re.I)
     if not _LAW.search(text):
         return None
+    text = re.sub(r"\bany (?:type|kind|form|sort) of\b", "any", text, flags=re.I)  # "any type of visa sponsorship" does not ask which (iCapital)
+    if details.get("sponsorship", "").lower().startswith("n"):
+        text = re.sub(r"\? *if (?:yes|so)\b.*$", "?", text, flags=re.I)  # "... sponsorship? If yes, please explain."
     may, needs = (details.get(k, "").strip().lower()[:3] for k in ("authorized", "sponsorship"))
     home = details.get("country", "").strip().lower()
     if m := _ELSEWHERE.search(text):
@@ -214,6 +361,8 @@ def of_the_law(label: str, details: dict[str, str]) -> str | None:
             return ""
     if re.search(r"\bor\b[^?]*\b(?:need|require|sponsor)", text, re.I) and re.search(r"\b(?:authori[sz]|eligib|allowed|permitted|able)", text.lower().split(" or ")[0]):
         return ""  # "authorized, or will you need sponsorship?": yes to which?
+    if needs == "no" and re.search(r"\b(?:if|should) you (?:will |do |would |ever )?(?:need|require)\b[^?]*\bsponsor", text, re.I) and re.search(r"\b(?:which|what|type|kind|specify|list|note)\b", text, re.I):
+        return "N/A"  # "If you will need sponsorship, which type?"
     if re.search(r"\b(?:citizen|permanent resident|green card|itar|u\.?s\.? person|clearance|which|what|type of|status|explain|describe|if (?:yes|no|so)|expir\w*)\b", text, re.I) and re.search(r"\b(?:citizen|permanent resident|green card|itar|person|clearance|which|what|type of|explain|describe|if (?:yes|no|so)|expir\w*)\b", text, re.I):
         return ""
     if re.search(r"\bun(?:able|authori[sz]ed)\b|\bnot (?:able|authori[sz]ed|eligible|allowed|permitted)\b", text, re.I):
@@ -224,12 +373,238 @@ def of_the_law(label: str, details: dict[str, str]) -> str | None:
         if needs == "no" and (may == "yes" or not _MAY_WORK.search(text)):
             return "Yes"
         return "No" if needs == "yes" or may == "no" else ""
-    if re.search(r"\bunrestricted\b", text, re.I):
+    if re.search(r"\bunrestricted\b|\b(?:for|with) any (?:u\.? ?s\.? )?employer\b", text, re.I):
         return "Yes" if may == "yes" and needs == "no" else ""
     return None
 
 
-_ASKS_MORE = re.compile(r"\b(?:appl(?:y|ied)|interview\w*|related|relative|family|contract\w*|consult\w*|vendor|temp|referred|friends?)\b", re.I)
+_ASKS_MORE = re.compile(r"\b(?:similar|different|another|other|industry|agency|compet\w+|clients?|appl(?:y|ied)|interview\w*|related|relative|family|contract\w*|consult\w*|vendor|temp|referred|friends?)\b", re.I)
+
+
+def _bare(question: str) -> str:
+    """A whole question without the hints in brackets; "" for a short label, where they matter: "Address (line 2)"."""
+    said = " ".join(re.findall(r"[a-z0-9']+", re.sub(r"\([^)]*\)", " ", question.lower())))
+    return said if said.count(" ") >= 5 else ""
+
+
+# Questions of applications that every company words its own way: (what it asks for, how it is said, what makes it
+# another question). 24 December: "Do you hold U.S. citizenship?" was not known to be "Are you a U.S. citizen?".
+_HERE = r"(?:\b(?:this|the|our) (?:company|firm|organi[sz]ation|employer)\b|\bhere\b|\b(?:for|to|with|by|at) us\b|\bour (?:team|staff)\b)"
+_TOPICS = [
+    (name, re.compile(rx, re.I), re.compile(no, re.I))
+    for name, rx, no in (
+        ("citizen", r"\bu\.? ?s\.? citizenship\b|\bcitizen of the (?:u\.? ?s|united states)|^citizenship status: u\.?s\.? citizen$|\b(?:u\.? ?s\.?a?\.?|united states|american)\b.{0,20}\bcitizen(?:ship)?\b|\bcitizen(?:ship)? (?:of|in) the (?:u\.? ?s|united states)", r"\b(?:visa|or|and|which|what|type|status|if|permanent|national|dual|country|naturali[sz]\w*|birth|born|when)\b"),
+        ("onsite", r"\b(?:can|able|ability|capacity|willing\w*|comfortable|will)\b.*\b(?:in-office|report to the office|from (?:the|our) office)\b|\b(?:can|able|ability|willing\w*|comfortable|meet|commit|agree|available|availability)\b.*\b(?:on-?site|in[- ]person|in (?:the|our) office|physical presence|location requirements?)\b", r"\b(?:\d+ (?:consecutive )?weeks|number|duration|months)\b|\b(?:how many|which|what|when|relocat\w*|travel|if|remote\w*|weekends?|or)\b|(?-i:\b(?:in|at|near) (?:the )?(?!Person)[A-Z][a-z]+)"),
+        ("relatives", rf"\bknow (?:anyone|anybody|someone)\b.*\b(?:work\w*|employed)\b.*{_HERE}|\b(?:relatives?|family(?: members?)?|associates|acquaintances)\b.*\bour (?:payroll|workforce)\b|(?=.*{_HERE}).*\b(?:relatives?|family|friends?|related|spouse)\b.*\b(?:work\w*|employ\w*)\b|(?=.*{_HERE}).*\brelated to (?:anyone|any|someone)\b|\b(?:relatives?|family|friends?|related|familial|ties|relationships?|connections?)\b.*\b(?:current employees?|(?:our|existing|current) (?:staff|employees|personnel))\b", r"\b(?:has been|have been)\b|^\W*who\b|\b(?:which|what|names?|if|government|official|refer\w*|competitors?|clients?|vendors?|former|formerly|past|previously)\b"),
+        ("applied here", rf"\bapplied to work (?:at|for|with) (?:this|our) company\b|\bcandidate for a (?:position|role|job) (?:at|with|in) (?:this|our) company\b|\bever applied for employment\b.*{_HERE}|\b(?:previous|prior|past) applications? with us\b|\b(?:previous|prior|past) applications?\b.*{_HERE}|\bbeen an applicant\b.*\b(?:our|this) (?:company|firm|organi[sz]ation)\b|^(?:prior|previous|past|former) (?:job )?appl(?:ication|icant)s?(?: (?:history|status|(?:to|with) (?:this|the|our) \w+))?\W*$|\b(?:appl(?:y|ied)|submitted (?:an? |your )?application)\b.*{_HERE}", r"\b(?:when|which|what|if|interview\w*|(?<!to )work\w*|employ\w*|why|how)\b"),
+        ("armed forces", r"\bposition within the (?:u\.?s\.?|united states) armed forces\b|\bmilitary service background\b|\b(?:prior|previous|past|any) military service\b|^military service(?:\W+yes ?/ ?no)?$|\b(?:served?|serving|member|been)\b.*\b(?:armed forces|military)\b", r"\b(?:spouse|if|which|what|(?<!any )branch|employed|contractor|currently|discharg\w*|status|protected|reserves?|guard|or)\b"),
+        ("discharged", r"\bdischarge\b.*\bnot an? honorable\b|\bdischarge\b.*\b(?:was|were) not honorabl\w+|\bother than (?:an )?honorable discharge\b|\bother than honorabl\w+\b|\bdishonorabl\w+ discharged?\b", r"\b(?:if yes|explain|which|when)\b"),
+        ("texts", r"\b(?:text (?:messages?|notifications|alerts)|sms(?: alerts| updates)?)\b.*\b(?:during|throughout|concerning|related to|about|regarding) (?:the|your|my) (?:hiring process|recruitment process|application|candidacy)\b|\b(?:consent|agree) to receive (?:automated )?(?:sms|text)\b.*\b(?:candidacy|recruitment progress|application)\b|\b(?:consent|opt[- ]in)\b.*\b(?:text (?:messages?|communications?)|sms)\b.*\b(?:my|your|this|job) application\b|^(?:yes, )?(?:please )?(?:send me|i (?:would like|want|agree) to (?:get|receive)|consent to receiv\w+|would you like to receive|authori[sz]e) (?:text (?:messages?|alerts|updates)|sms)\b.*\b(?:my|your|this) (?:candidacy|application|role)\b|\b(?:(?:may|can|could) we|is it (?:ok(?:ay)?|all ?right|fine) (?:if we|for us)|(?:ok(?:ay)?|comfortable) with us)\b.*\b(?:text(?:s|ing)?|text messages?|sms)\b|^i (?:agree|consent) to (?:receiv\w+|get) (?:text messages?|texts|sms)\b.*\bappl|^(?:text message|sms) (?:updates|notifications|messages) (?:for|about|on) (?:my|your|this) application\b", r"\b(?:future|openings|jobs|opportunities|newsletters?|job updates|alerts|offers|news|market\w*|promot\w*|third)\b"),
+        ("years", r"\b(?:years?|yrs)\b.*\b(?:experience|(?:position|role|field))\b|\bexperience\b.*\b(?:years|yrs)\b", r"\b(?:leadership|management|senior|with|using|current|different|managing|manag\w*|leading|supervis\w*|age|old|school|college|grad\w*|when|which year|other|if|least|minimum|more than|over|have at|programming|coding|design\w*|sales|customer|teaching|driving)\b|\b(?:in|of) (?!(?:an? |the |this |your |any )?(?:(?:similar|related|relevant|comparable|specific|prior|previous|professional|total|same|work\w*|job|role|position|field|industry|applied) ?)+)\w+(?! years?\b)(?<!experience)(?<!years)\W*$|(?-i:\w [A-Z][\w+#]+)"),
+        ("proof", r"\b(?:valid )?(?:proof|documents?|documentation|papers)\b.*\bto work in the (?:u\.? ?s|united states)|\b(?:proof|documents?|documentation|evidence)\b.*\b(?:authori[sz]ation|eligib\w+|right|authori[sz]ed)\b.*\bwork\b|\b(?:proof|documents?|documentation|evidence)\b.*\bwork (?:authori[sz]ation|eligibility)\b", r"\b(?:minors?|under|which|what|if|type)\b"),
+        ("working papers", r"\bunder (?:the )?(?:age )?(?:of )?(?:18|eighteen)\b.*\b(?:papers|permits?|authori[sz]ation)\b|\b(?:papers|permits?)\b.*\bunder (?:the )?(?:age )?(?:of )?(?:18|eighteen)\b|\b(?:under (?:18|the age of 18|eighteen)|minor)\b.*\bwork(?:ing)? (?:papers|permits?)\b|\bwork(?:ing)? (?:papers|permits?)\b.*\b(?:under (?:18|the age of 18|eighteen)|minor)\b", r"$^"),
+        ("rising", r"\b(?:rising|entering)\b.*\bjunior\b.*\bsenior\b|\b(?:rising|entering)\b.*\bsenior\b.*\bjunior\b", r"\b(?:sophomore|freshman|which|high school|graduate|when|what)\b"),
+        ("previously worked", rf"\b(?:are you|do you)\b.*\b(?:current(?:ly)?)\b.*\b(?:employed|employee|work|contractor)\b.*{_HERE}|\b(?:have you|were you|are you|do you|did you)\b.*\b(?:work(?:ed)?|been employed|employed|provided services|engaged)\b.*{_HERE}.*\b(?:capacity|employee|intern|contractor|consultant|before|past|time)\b|\b(?:employed|engaged)\b.*{_HERE}.*\b(?:past|before|previously)\b|\b(?:held a position|been a staff member) (?:within|with|at|in) (?:this|our) \w+|^are you a returning employee$|\bheld any (?:prior|previous) (?:positions?|jobs?|roles?) (?:within|with|at|in) (?:this|our) \w+|^are you a (?:former|previous) employee$|\bprior tenure\b.*{_HERE}|\b(?:previously|ever|formerly|before)\b.*\b(?:held an? (?:position|job|role) (?:within|with|at|in) (?:this|our) \w+|(?:been )?on our payroll)\b|\b(?:prior|previous(?:ly)?|former(?:ly)?|past)\b.*\b(?:employ\w*|work\w*)\b.*{_HERE}|\b(?:have you|did you)\b.*\b(?:participated|taken part|took part|interned|completed)\b.*\bintern\w*\b.*{_HERE}", r"\b(?:compet\w*|clients?|appl(?:y|ied|ication\w*)|relatives?|family|friends?|names?|which|what|when|how many years|if|tencent|affiliated? with|government|why|vendors?|refer\w*|similar|dates?|remote\w*|supervisor\w*)\b"),
+        ("discharge type", r"\bdischarge\w*\b.*\b(?:status|type)\b|\btype of (?:military )?discharge\b", r"\b(?:date|water|hospital|patient\w*)\b"),
+        ("shift", r"\b(?:schedule|hours)\b.*\bday ?/ ?night\b|^availability \(?day ?(?:/|,|or|and) ?night\)?|\btime ?slots?\b.*\bday\b.*\bnight\b|\b(?:shifts?)\b.*\b(?:availab\w*|prefer\w*|work)\b|\b(?:availab\w*|prefer\w*|which|what)\b.*\bshifts?\b", r"\b(?:avoid|not|never|unable|cannot|can't|assigned|current\w*|previous\w*|if|differential|weekend|how many)\b"),
+        ("start date", r"^available (?:to start (?:on|from)|start(?:ing)? date)$|^availability to start$|\b(?:commencement|availability|earliest (?:possible )?start(?:ing)?) date\b|^available (?:to start )?from$|^earliest availability$|\b(?:earliest|soonest|when|what date|which date|date|how soon)\b.*\b(?:(?:start|begin|commence|join)(?: (?:work(?:ing)?|this|the|your|a|our|us|on|in|if|date)\b.*)?$|(?:start|begin|join|available|availability)\b(?!.*\b(?:until|through|end)\b))", r"\b(?:full-time|full time|permanent|offered|sponsor\w*|visa|immigration|authori[sz]\w*)\b|\b(?:class(?:es)?|semester|school|graduat\w*|college|degree|previous|last|former|current|employed|end|interview\w*|hear|learn|application|expir\w*|birth|experience|hours|days|did)\b"),
+        ("authorized", r"\b(?:authori[sz]ed|authori[sz]ation|eligib\w+|right|permitted|allowed)\b.*\bwork\b|\bwork (?:authori[sz]ation|eligibility)\b", r"\b(?:minors?|papers|permits?|proof|documents?|documentation|evidence|sponsor\w*|(?<!in )(?<!for )(?<!to )which|what|type|status|visa|if|expir\w*|permanent\w*|or|other|any employer|weekends?|nights?|remote\w*|from home|overtime|shifts?|hours|state|clearance|citizen\w*|verif\w*|e-verify)\b|(?-i:\b(?:in|at|for|within) (?:the )?(?!U\.? ?S|United States|America)[A-Z])"),
+        ("over 18", r"\blegal (?:working )?age\b|\b(?:18|eighteen)\b.*\b(?:years?|age|older|over|above)\b|\b(?:age|over|above|least|older than)\b.*\b(?:18|eighteen)\b", r"\b(?:assist|siblings|under|younger|below|less|if|or not|papers|permits?|months?|hours|days|weeks|(?:19|2\d|1[0-7])|parent\w*|guardian|experience|school|drive\w*|license)\b"),
+        ("how heard", r"\bsource through which you (?:learned|heard)\b|\bwhere did you first (?:encounter|come across)\b|^source of (?:referral|application)(?: or advertisement)?$|\bhow you were (?:first )?(?:made aware|referred|informed)\b|^source of discovery$|\bhow (?:did|have) you (?:first |initially |originally )?(?:hear|heard|learn\w*|find|found|become|became|discover\w*|come across|came across)\b|\bhow you (?:first )?(?:heard|learned|found|became aware|discovered)\b|\bwhere did you (?:first )?(?:hear|find|learn|see)\b|^(?:source of (?:this |your |the |job )*(?:application|referral|lead)|(?:application|recruitment|job) source)$", r"\b(?:if|who|name|else|result\w*|interview|problem|solution|way|programming|cod\w+|skills?|passion|interest\w*)\b"),
+        ("salary", r"\b(?:desired?|expect\w*|anticipated?|target|preferred|requested|seeking|looking for|requirements?)\b.*\b(?:pay|salary|compensation|wages?|hourly rate|rate of pay)\b|\b(?:pay|salary|compensation|wages?|hourly rate)\b.*\b(?:expect\w*|requirements?|desired?|seeking|looking for)\b", r"\b(?:current|currently|previous|last|accept\w*|comfortable|ok|okay|is|agree|meet|if|benefits?|sign\w*|bonus\w*|why|negotiable|flexible|within|aligned?|history|frequency|equity|stock|overtime|aware|understand)\b(?!.{0,3}your)"),
+        ("gender", r"\b(?:gender|sex)\b", r"\b(?:transgender|pronouns?|birth|orientation|same|non-?conforming|discriminat\w*|equal\w*|policy|if|interview\w*|different|reassign\w*|describe|stud\w*|race|regardless|without)\b"),
+        ("ethnicity", r"\b(?:races?|racial)\b|\bethnicit(?:y|ies)\b.*\b(?:identify|describes?)\b|\b(?:identify|describes?)\b.*\bethnicit(?:y|ies)\b", r"\b(?:hispanic|latin[oax]|discriminat\w*|equal\w*|if|policy|horse|car|run|two or more|gender|regardless|without|other|second)\b"),
+        ("veteran", r"\bveteran\b", r"\b(?:disabilit\w+|spouse|if|disabled|type|categor\w*|which|discharge\w*|when|preference|family|dependent|benefits?|campaign|describe|recently)\b"),
+        ("disability", r"\bdisabilit(?:y|ies)\b|\bdisability status\b|\bphysical or mental impairments?\b", r"\b(?:or a|accommodat\w*|if|type|which|describe|explain|how|child|veterans?|benefits?|insurance|file|paid|leave|experience|work with|learning|nature|discriminat\w*|regardless|without|affect\w*|prevent\w*|limit\w*)\b"),
+        ("graduation date", r"\b(?:expected|anticipated) graduation (?:timeline|time)\b|\b(?:year|when)\b.*\bfinish\w* your (?:university |college )?studies\b|\bdate of (?:completion|graduation)\b.*\b(?:program|degree|studies)\b|\b(?:expected|anticipated) graduation (?:term|semester|date)\b|\b(?:graduation|completion|conferral|conferred)\b.*\b(?:dates?|year|month)\b|\b(?:date|year|month|when)\b.*\b(?:graduat\w+|conferr\w+|(?:complet\w+|earn|finish|receive)\b.*\b(?:degree|studies))\b|\bdegree completion\b", r"\b(?:master'?s?|ph\.?d|mba|doctora\w+)\b|\b(?:start\w*|began|begin|if|projects?|high school|courses?|internships?|training|background|previous|last|after|before|since)\b"),
+        ("major", r"^(?:academic|degree) (?:discipline|field|subject)$|^subject of study$|\b(?:primary )?area of (?:academic )?speciali[sz]ation\b|^degree subject$|\byour major (?:during|for|in|at)\b|^(?:what (?:is|was) your |select your |your |please |list your |intended |declared |academic |college |primary |current |degree |university |undergraduate )*major(?: (?:field of study|area of study|field|subject|name|of study))?\W*$|\b(?:field|area|course) of (?:study|concentration)\W*$", r"\b(?:describe|ms|phd|sentences)\b|\b(?:minor|second\w*|other|double|chang\w*|high school|if|previous|why)\b"),
+        ("gpa", r"\bgpa\b|\bgrade point average\b", r"\b(?:percentage|percent|high-school)\b|\b(?:major|high school|minimum|least|above|below|gpa scale|(?:what|which) scale|meet|have|if|less|semester|last|require\w*|higher|greater|term|transfer|average gpa|why)\b|(?<!to a )(?<!on a )\b\d"),
+        ("school", r"^(?:academic|educational) institution$|^(?:school|university|college|institution) attended$|\b(?:institution|school|place) of (?:enrollment|study)\b|^(?:current |your |the )*(?:school|university|college|institution)(?: name)?(?: (?:currently )?(?:attending|enrolled in))?$|\binstitution\b.*\b(?:currently )?(?:attending|enrolled in|attend)\b|^name of (?:your )?(?:current )?(?:school|college|university|institution)\W*$|\beducational institution\b.*\benrolled\b|\b(?:names?|current|currently|which|what|present|attend\w*)\b(?!.*\b(?:made|proud|built|project)\b).{0,40}\b(?:school|university|college|(?:educational |academic )institution)\b", r"\b(?:sign|agreement|spanish|french)\b|\b(?:pre-college|canada|pursuing)\b|^(?:are you|do you|will you)\b|\b(?:high school|secondary|if|years?|city|location|located|major|degree|address|other|previous\w*|last|gpa|when|starts?|end|graduat\w*|type|prefer\w*|country|state|phone|recommend\w*|teacher|advis\w*|professor|courses?|class|level|grade|activities|clubs?|did you)\b"),
+        ("preferred work location", r"\bpreferred (?:work ?site|office)\b|^(?:office|site|work ?site) preferences?$|\boffice locations? (?:you are|are you) applying (?:for|to)\b|^(?:office |work |job )?location preferences?$|\bpreferred place of work\b|\b(?:prefer\w*|desired|which|where|choose|select)\b.*\b(?:(?:office|work(?:ing)?|job) )?(?:locations?|offices?)\b|\bwhere (?:would|do) you (?:like|want|prefer|wish) to (?:work|be based)\b", r"\b(?:sponsor\w*|attend\w*|require\w*|country)\b|\b(?:remote\w*|hybrid|relocat\w*|current\w*|live|living|reside\w*|if|why|based from|hear|days|how many|school|interview|home|travel|other|not|previous\w*|schedul\w*)\b"),
+        ("degree", r"\b(?:what|which|type of|level of)\b.*\b(?:degree|level of (?:study|education))\b.*\b(?:pursuing|seeking|working towards?|enrolled|studying|obtaining|earning)\b|^(?:current )?degree (?:being )?(?:pursued|sought)$|\bpursuing a bachelor'?s?,? .*\bdegree\b", r"\b(?:major|date|when|gpa|subject|field|graduat\w+|other|second)\b"),
+        ("enrolled", r"\b(?:are you|do you)\b.*\b(?:enrolled|attending|a (?:current |full-time )?student|pursuing)\b.*\b(?:universit\w+|colleges?|school|programs?|degree|institution|student)\b", r"\bf-?1\b|\b(?:cpt|opt|visa|status|competition|plan|planning|after|higher|event|conference|final year|canada|full[- ]time employ\w*|which|what|when|if|high school|online|law|medical)\b"),
+        ("school", r"^(?:which|what) (?:university|college|school) (?:do|are|do ?/ ?did) you (?:currently )?attend(?:ing)?\W*$", r"$^"),
+        ("degree", r"^(?:what|which) (?:education level|level of education|degree level) are you (?:currently )?(?:pursuing|working towards?|enrolled in|completing|in)\W*$", r"$^"),
+        ("preferred first name", r"^do you (?:have|use|go by) an? (?:preferred|chosen|different) (?:first )?name\b.*\b(?:indicate|list|provide|what|enter|share|specify|write|tell us)\b", r"\bpronouns?\b"),
+        ("full address", r"^(?:legal|residential) address$|^(?:street )?address,? city,? state,?(?: and| &)? zip(?: ?code)?$|\b(?:full|complete|entire)\b.{0,20}\b(?<!e-mail )(?<!email )address\b", r"\b(?:e-?mail|web|url|supervisor|employer|company|school|previous)\b"),
+        ("location", r"\bcity\b.{0,12}\bstate\b.*\b(?:resid\w+|live|living|located|based)\b|\bwhere (?:do|are) you (?:currently |presently )?(?:live|living|reside|located|based)\b|^(?:please select )?(?:your )?current location$|^(?:(?:what (?:is|are)|please (?:enter|provide|list)) )?(?:your )?(?:current |home |present )?(?:city|town)(?:,? (?:and|&) |, ?| ?/ ?)state(?:(?:,? (?:and|&) |, ?| ?/ ?)country)?(?: of residence)?$", r"\b(?:office|job|prefer\w*|relocat\w*|school|work)\b"),
+        ("country", r"\bcountry\b.*\b(?:based|resid\w+|located|live|living)\b|\bcurrent(?:ly)? located country\b|\bcountry of residence\b", r"\b(?:citizen\w*|job|office|role|position|authori[sz]\w*|visa|sponsor\w*|if|permanent|previous\w*)\b"),
+        ("state", r"^(?:what is )?(?:your )?current state$|\bstate\b.*\b(?:resid\w+|live|living|located)\b", r"\b(?:city|if|whether|job|school|office|previous\w*|please state)\b"),
+        ("relocate", r"\brelocat\w+\b", r"\b(?:assistance|support|package|when|why|where|which|cost|own|if)\b"),
+        ("full time", r"\b(?:available|able|commit)\b.*\b(?:full[- ]time|40 hours)\b", r"\b(?:permanent|after|graduat\w*|when|(?<!summer )(?<!summer of )20\d\d|on-?site|in[- ]person|6[- ]month|offered|contract|canada)\b"),
+        ("government official", r"\b(?:are|were|have) you\b.*\bgovernment official\b", r"\b(?:relative|related|family|spouse)\b"),
+        ("official's relative", r"\b(?:relative|related|family)\b.*\bgovernment official\b", r"$^"),
+        ("non-compete", r"\bnon-?(?:compete|competition|solicit\w*)\b", r"\b(?:comments|if|describe|explain)\b"),
+        ("interviewed here", rf"\binterviewed\b.*{_HERE}", r"\b(?:when|which|if|applied)\b"),
+        ("offers", r"\b(?:offers?|deadlines?)\b.*\b(?:deadlines?|aware|outstanding|other (?:firms|companies))\b|\boutstanding offers?\b|\bin process with other companies\b", r"\b(?:if|please (?:share|list)|when|which)\b"),
+        ("essential functions", r"\bessential functions\b", r"\b(?:describe|if|which)\b"),
+        ("future opportunities", r"\b(?:considered|contact\w*|kept)\b.*\bfuture (?:opportunit\w+|openings|roles|jobs|positions)\b", r"$^"),
+        ("current title", r"^(?:what is your )?(?:current|most recent|current or (?:previous|most recent)) (?:job )?(?:title|position|role)$", r"$^"),
+        ("say the name", r"\b(?:pronounce|pronunciation)\b.*\bname\b|\bname\b.*\bpronunciation\b", r"$^"),
+        ("visa status", r"\b(?:visa|immigration) status\b", r"\b(?:sponsor\w*|employment visa|if|h-?1b)\b"),
+        ("referred by", r"\bemployee refer you\b.*\bnames?\b|\b(?:name|who|identify|individual|person)\b.*\b(?:recommended|directed|referred) you\b|^(?:employee )?referral name$|\b(?:name|who)\b.*\brefer(?:red|ring|ral)\b|\brefer(?:red|ral)\b.*\b(?:names?|who)\b", r"\b(?:referred to as|be referred to)\b|\bhow did you\b(?!.*\bname\b)|\bphone\b|\be-?mail\b|\btitle\b"),
+    )
+]  # fmt: skip
+_TURNED = re.compile(r"\b(?:not|never|un(?:able|willing)|without|cannot|can't|won't|don't|aren't|haven't)\b", re.I)
+
+
+# "Please indicate if you have ...", "I certify that I am 18 or older": the question without its politeness.
+_POLITE = [
+    (re.compile(r"^(?:please |kindly )?(?:(?:indicate|specify|confirm|provide|select|disclose|enter|share|tell us|let us know|list|note|state|identify|choose|say)(?= (?:if|whether|that|your?|how|the|any|all|an?|i|what|which|when)\b)|(?:please|kindly) (?:indicate|specify|confirm|provide|select|disclose|enter|share|list|note|state|identify|choose))(?: (?:if|whether|that)\b)? ", re.I), ""),
+    (re.compile(r"^i (?:hereby )?(?:certify|confirm|attest|declare|affirm|verify) (?:that )?i am\b", re.I), "are you"),
+    (re.compile(r"^i am\b", re.I), "are you"),
+    (re.compile(r"^you are\b", re.I), "are you"),
+]
+
+
+def _plainly(question: str) -> str:
+    said = " ".join(clean_label(question).replace("\u2019", "'").split())
+    said = re.sub(r"^(?:to|in accordance with|in order to|for|as part of|under|per|due to|because) [^?,]{4,120}, (?=\w+ \w+ \w+)", "", said, flags=re.I)  # "To comply with federal law, ..."
+    said = re.sub(r"^if you are (?:currently )?(?:enrolled|a student|studying)\b[^,?]{0,60}, ", "", said, flags=re.I)
+    if (note := re.match(r"([^(]{4,120}?)\W*\((?:optional|not required|voluntary|this information|for |required|data provided)[^)]*\)\W*$", said, re.I)) is not None:
+        said = note[1]
+    for rx, new in _POLITE:
+        said = rx.sub(new, said, count=1)
+    return said
+
+
+def topic_of(question: str) -> str:
+    whole = _topic(question)
+    head = question.split("?")[0]
+    if (last := re.search(r"(?<=[.!] )(?:are|do|have|will|is) you\b[^.?!]{12,}\?\W*$", question, re.I)) and (asks := _topic(last[0])) and asks != whole and asks != "authorized":
+        return asks  # "This role is for students of a school. Are you currently enrolled in a school?"
+    return whole or (_topic(head) if len(head) > 20 and len(question) - len(head) > 12 else "")  # "... in any capacity? This includes, but is not limited to ..."
+
+
+def _topic(question: str) -> str:
+    said = _plainly(question)
+    said = re.sub(r"[.?!,;] *if (?:not|no|none|you (?:do|did|have|were) not)\b.*$", "", said, flags=re.I)  # "... If not, type N/A"
+    if len(said) > 260 or _TURNED.search(said):
+        return ""
+    return next((name for name, rx, no in _TOPICS if rx.search(said) and not no.search(said)), "")
+
+
+CONSENT_ASKED = "Agree to privacy notices and terms, and confirm that my answers are true"
+CONSENT = CONSENT_ASKED.lower()
+TERMS_ASKED = "Press I accept for the privacy notice and the terms of use of an application site"
+TERMS = TERMS_ASKED.lower()
+_CONSENT = re.compile(r"\b(?:privacy|personal (?:data|information)|data protection|terms|notice at collection|true (?:and|,)|accurate|correct and complete|complete and correct|misrepresentations?|e-?verify)\b", re.I)
+_SAYS_SO = re.compile(r"\b(?:acknowledg\w*|agree\w*|accept|certify|confirm|attest|consent|understand|read|review)\b", re.I)
+_OWN_WORD = re.compile(
+    r"\b(?:arbitrat\w*|non-?compete|background check|drug|(?-i:AI)|artificial|text messages?|sms|market\w*|future|newsletters?|credit|waive\w*|relocat\w*|hours|on-?site|remote|sponsor\w*|sanction\w*|export|citizen\w*|official"
+    r"|relationships?|relatives?|assessments?|agreement from)\b", re.I)  # fmt: skip
+
+
+_SKIPS_IT = re.compile(
+    r"\W*(?:(?:ok|okay|just|please|you can|no|nah|then|and|uh|um|let'?s)[\s,]+)*(?:(?:skip|ignore|pass on|leave(?= \w))\b(?: (?:it|that|this|them|those|these|both|all(?: of (?:them|it|those))?|(?:that|this|the) (?:one|question|field)|(?:those|these|the) (?:ones|questions|fields)))?"
+    r"(?: (?:blank|empty|out|open|alone))?|(?:pass|next question))(?:[\s,]+(?:please|for now|then|(?:and )?(?:go on|continue|keep going|move on|submit(?: it)?|send it)))*\W*", re.I)  # fmt: skip
+
+
+def skips_question(text: str) -> bool:
+    """ "Skip it", "leave that one blank and go on", said to the question of a form; not "skip the ad"."""
+    return _SKIPS_IT.fullmatch(text.replace("\u2019", "'")) is not None
+
+
+def asks_consent(label: str, options: list[str]) -> bool:
+    """ "I have read the privacy notice", "I certify that the above is true": the same in every application, so it is asked
+    once. What signs away more, or says something about the user, is a question of its own."""
+    text = " ".join(label.split())
+    if _OWN_WORD.search(text) or len(options) > 3 or re.match(r"\W*(?:if|why|how|what|when)\b", text, re.I):
+        return False
+    return _CONSENT.search(text) is not None and _SAYS_SO.search(text + " " + " ".join(options)) is not None
+
+
+def asks_to_work_there(label: str) -> bool:
+    return _LAW.search(label) is not None and re.search(rf"\b{_US}", label, re.I) is None
+
+
+_TERM = re.compile(r"\b(spring|fall|autumn)\b(?: (?:semester|term|quarter))?(?: of)?,? ?(20\d\d)\b", re.I)
+_STANDING = re.compile(r"\b(?:school year|year (?:in|of) (?:school|college|study|university)|class (?:standing|year|level)|academic (?:year|standing|level)|grade level)\b", re.I)
+_BY_YEARS_LEFT = (("Senior", "4th year", "Fourth year"), ("Junior", "3rd year", "Third year"), ("Sophomore", "2nd year", "Second year"), ("Freshman", "1st year", "First year"))
+
+
+def school_year(label: str, details: dict[str, str]) -> list[str]:
+    """ "What will be your school year during the Fall 2027 semester?": it follows from the month of the graduation, and must
+    go with the year in which they began. [] when it does not follow."""
+    terms = {(m[1].lower(), m[2]) for m in _TERM.finditer(label)}
+    if len(terms) != 1 or not _STANDING.search(label) or re.search(r"\bgraduat\w*|\bhigh school\b|\bbegin|\bstart(?:ed)?\b(?! ?ing)", label, re.I) or not re.search(r"\bbachelor|\bundergrad|^b\.?[sa]?\b", details.get("degree", ""), re.I):
+        return []
+    (term, year), = terms
+    out = details.get("graduation date", "")
+    month, last = date_part(out, "month"), date_part(out, "year")
+    if not month or not last:
+        return []
+    ends = int(last) + (int(month) > 8)  # the school year that a December graduation is in ends in the next year
+    then = int(year) + (term != "spring")
+    left = ends - then
+    began = re.search(r"\b20\d\d\b", details.get("school start year", ""))
+    if not 0 <= left <= 3 or began and then - int(began[0]) != 4 - left:
+        return []
+    return list(_BY_YEARS_LEFT[left])
+
+
+_HIGHER = r"(?:master'?s?|ph\.?d\.?|mba|doctora\w*|(?:post-?)?graduate (?:program\w*|degree|school|stud\w+|level|course\w*))"
+
+
+def _enrolled(name: str, details: dict[str, str]) -> str:
+    """A student until the date of their graduation. "A Master's program?" is a No while they study for a Bachelor's."""
+    if not details.get("school"):
+        return ""
+    higher = re.search(r"\b(?:master'?s?|ph\.?d|mba|doctora\w*|graduate)\b", name) and not re.search(r"\b(?:undergraduate|bachelor'?s?|bs|ba|b\.s)\b", name)
+    if higher and (not re.search(rf"\b{_HIGHER}", name) or not _YES_NO.match(name) or re.search(rf"\bnot\b|\bor\b(?!(?: \w+){{0,2}} {_HIGHER})", name)):
+        return ""  # "enrolled, or a graduate of ...?"
+    if higher and not re.match(r"\W*(?:bachelor|undergrad|b\.?s|b\.?a)", details.get("degree", ""), re.I):
+        return ""
+    until = details.get("graduation date", "")
+    year, month = date_part(until, "year"), date_part(until, "month")
+    return ("No" if higher else "Yes") if year and month and (int(year), int(month)) > time.localtime()[:2] else ""
+
+
+_MONTHS = "january february march april may june july august september october november december".split()
+_WHEN = rf"(?:(?P<{{0}}m>{'|'.join(_MONTHS)}|spring|summer|fall|autumn) ?(?:of )?,? ?)?(?P<{{0}}y>20\d\d)?"
+
+
+def _graduates_then(label: str, details: dict[str, str]) -> str:
+    """ "Will you graduate between December 2027 and June 2028?", from the date in the file."""
+    name = _plainly(label).lower()
+    if not re.match(r"(?:will|are|do|is) (?:you|your)\b", name) or not re.search(r"\bgraduat(?:e|ing|ion)\b", name) or re.search(r"\b(?:master\w*|ph\.?d|mba|high school|not|or (?:have|are|do))\b", name):
+        return ""
+    year, month = (date_part(details.get("graduation date", ""), p) for p in ("year", "month"))
+    m = re.search(r"\b(?:between|from) " + _WHEN.format("a") + r" ?(?:and|to|through|until|-|\u2013|\u2014) ?" + _WHEN.format("b") + r"\b", name) if year and month else None
+    if m is None or not m["by"] or not m["ay"] and not m["am"]:
+        return ""
+    first = {"spring": 1, "summer": 5, "fall": 8, "autumn": 8} | {n: i for i, n in enumerate(_MONTHS, 1)}
+    last = first | {"spring": 6, "summer": 8, "fall": 12, "autumn": 12}
+    begin, end = (int(m["ay"] or m["by"]), first.get(m["am"], 1)), (int(m["by"]), last.get(m["bm"], 12))
+    return "" if begin > end else "Yes" if begin <= (int(year), int(month)) <= end else "No"
+
+
+def _asked_at_the_end(label: str) -> str:
+    """Half a page about the law, and then "If hired, are you legally authorized to work in the United States?": that question.
+    Only the usual ones, and only when no other country is named before it."""
+    text = " ".join(label.replace("\u2019", "'").split())
+    m = re.fullmatch(r"([^?]+[.:!] )([A-Z][^?.:!]{12,240}(?:U\.S\.[^?.:!]{0,120})?\?)\W*", text)
+    if m is None or (topic_of(m[2]) or kind_of(m[2])) not in ("authorized", "sponsorship", "over 18", "citizen") and not re.search(r"\b(?:authori[sz]ed to work|sponsorship)\b", m[2], re.I):
+        return ""
+    return "" if any(not re.search(_US, e[0], re.I) for e in _ELSEWHERE.finditer(m[1])) else m[2]
+
+
+def _lives_in(label: str, details: dict[str, str]) -> str:
+    """ "Do you live in New York or California?": only when all the places are states, and theirs is in the file."""
+    m = re.fullmatch(r"(?:are|do) you (?:currently |presently )?(?:live|reside|living|residing|based|located|a resident)(?: (?:in|of))+ (?:the states? of )?([\w ,/.]+?)\W*", _plainly(label), re.I)
+    states = {v.replace("_", " ") for v in STATES.values()}
+    home = details.get("state", "").split("|")[0].strip().lower()
+    home = STATES.get(home, home).replace("_", " ")
+    places = [p.strip().lower() for p in re.split(r",| or | and |/", m[1]) if p.strip()] if m else []
+    us = {"united states", "us", "usa", "u.s", "u.s.", "u.s.a", "united states of america"}
+    if places and us & {p.removeprefix("the ") for p in places} and details.get("country", "").split("|")[0].strip().lower() in us:
+        return "Yes"
+    if places and details.get("country", "").split("|")[0].strip().lower() in us and all(_ABROAD.fullmatch(p) for p in places):
+        return "No"  # "Are you located in Qatar?"
+    return ("Yes" if home in places else "No") if places and home in states and all(p in states for p in places) else ""
+
+
+_STEM = re.compile(r"\b(?:\w*engineering|comput\w+|software|mathematics|math|statistics|physics|chemistry|biology|data science|information (?:systems|technology)|robotics|cyber\w*)\b", re.I)
 
 
 def value_for(label: str, details: dict[str, str]) -> str:
@@ -237,6 +612,65 @@ def value_for(label: str, details: dict[str, str]) -> str:
     kind, name = kind_of(label), clean_label(label).lower()
     if name in details:
         return details[name]
+    if not kind and re.search(r"\?\s*\(|\?\s+(?:if (?:applicable|available|you have one)|please (?:share|provide|include|enter|paste)|optional)\b", label, re.I):  # "What is your legal first name? (As it stands on your passport)"
+        kind = kind_of(label.split("?")[0])
+    if not kind and re.fullmatch(r".*\bfull legal name\b.*\bas it appears\b.*", name):
+        kind = "full name"
+    if re.search(r"\bn/?a if you (?:do not|don't|will not) (?:require|need) (?:any |a )?(?:work authori[sz]ation|(?:visa )?sponsorship|(?:a )?visa)\b", name) and details.get("sponsorship", "").lower().startswith("n"):
+        return "N/A"
+    if re.search(r"\bif you (?:do not|don't|will not) (?:require|need) (?:any |a )?(?:work authori[sz]ation|(?:visa )?sponsorship|visa)\b[^.?]{0,40}\b(?:not applicable|n/a)", name) and details.get("sponsorship", "").lower().startswith("n"):
+        return "Not applicable | N/A"
+    if (colon := name.replace(":", " -")) in details:
+        return details[colon]  # as keep() writes it
+    if (bare := _bare(name)) and (same := next((k for k in details if _bare(k) == bare), "")):
+        return details[same]  # "... which type (e.g. H1-B, STEM OPT)", "... because of it? (Maximum 300 words)"
+    if re.search(r"\?\s+\w", name) and (bare := _bare(name.split("?")[0])) and (same := next((k for k in details if _bare(k) == bare), "")):
+        return details[same]  # "Were you other than honorably discharged? A dishonorable discharge is ..."
+    if m := re.match(r"(?P<w>undergrad\w*|bachelor\S*|master\S*|doctora\w*|ph\.?d\S*|graduate) gpa\b", name):
+        theirs = re.search(r"\bbachelor|\bundergrad|^b\.?s?\b", details.get("degree", ""), re.I) is not None
+        if m["w"][0] in "ub":
+            return details.get("gpa", "")
+        return "Not Applicable | N/A" if theirs and re.search(r"\bnot applicable\b|\bn/a\b", name) else ""
+    if re.match(r"are you (?:currently )?(?:majoring|studying|pursuing (?:a|an) (?:degree|major)) in (?:a )?stem\b", name):
+        return "Yes" if _STEM.search(details.get("major", "")) else ""
+    if (topic := topic_of(label)) == "authorized" and (settled := of_the_law(label, details)) is not None:
+        return settled
+    if (kind or topic) == "salary" and re.search(r"\b(?:annual\w*|year\w*|month\w*|week\w*|yr)\b", name) and re.fullmatch(r"\D*\d{1,3}(?:\.\d+)?\D*", details.get("salary", "")):
+        return ""  # they said what they want for an hour
+    if (kind or topic) == "start date" and re.search(r"\b(?:permanent|full[- ]time (?:job|position|employ\w*|offer|role))\b", name) or (kind or topic) == "gpa" and re.search(r"(?<!under)(?<!under-)\bgraduate\b|\bmaster|\bhigh school\b", name):
+        return ""  # after their studies, not for the summer
+    if (kind or topic) == "graduation date" and re.search(r"\bhigh school\b", name):
+        return ""
+    if (kind or topic) == "over 18" and re.search(r"\b(?:younger|under|below|less)\b", name):
+        return ""
+    if re.match(r"(?:were|have) you (?:been )?referred (?:to \w+ \w+ )?by (?:an?|one of our|any)? ?(?:current )?employees?\W*$", _plainly(label), re.I):
+        who = value_for("What is the name of the employee who referred you?", details)
+        return "No" if re.fullmatch(r"n/?a|none|no|nobody", who.split("|")[0].strip(), re.I) else "Yes" if who else ""
+    if len(name) > 260 and (said := _asked_at_the_end(label)):
+        return value_for(said, details)
+    if there := _lives_in(label, details) or _graduates_then(label, details):
+        return there
+    if topic == "enrolled" and not any(topic_of(k) == topic for k in details):
+        return _enrolled(name, details)
+    if re.search(r"\b(?:list|names? of)\b.*\b(?:friends?|family|relatives?)\b.*\bwork\w*\b", name) and (nobody := next((v for k, v in details.items() if topic_of(k) == "relatives"), "")).lower().startswith("n"):
+        return "None" if nobody else ""
+    if topic == "full address" and all(details.get(k) for k in ("address", "city", "state", "zip code")):
+        return f"{details['address']}, {details['city']}, {details['state']} {details['zip code']}"
+    if re.search(r"\b(?:[FJM]-?1|OPT|CPT)\b|\b(?:optional|curricular) practical training\b", label) and not re.search(r"\bsponsor|\bvisa status\b", name) and re.match(r"\W*(?:are|do|will|if so,? are|after the opt,? are) you\b", name):
+        citizen = next((v for k, v in details.items() if topic_of(k) == "citizen"), "")
+        return "No | N/A" if citizen.lower().startswith("y") else ""  # a citizen studies on no visa
+    if topic == "visa status" and not any(topic_of(k) == topic for k in details) and next((v for k, v in details.items() if topic_of(k) == "citizen"), "").lower().startswith("y"):
+        return "U.S. citizen | N/A | Not applicable"
+    if topic == "discharge type":
+        served = value_for("Have you ever served in the U.S. armed forces?", details)
+        return "N/A | Not applicable | I have not served | None" if served.lower() == "no" else ""
+    if topic and (same := next((k for k in details if k == topic or len(k) > 14 and topic_of(k) == topic), "")):
+        whole, part = in_parts(label)
+        return date_part(details[same], part) if part and topic in _DATES else details[same]
+    if HISPANIC in details and _HISPANIC.search(name):
+        return details[HISPANIC]
+    if kind == "city" and "location" in name and "location" in details:
+        return details["location"]
     if (settled := of_the_law(label, details)) is not None:
         return settled
     if kind == "previously worked" and _ASKS_MORE.search(label):
@@ -255,18 +689,34 @@ def value_for(label: str, details: dict[str, str]) -> str:
         return full[0] if kind == "first name" else full[-1]
     if kind:
         return ""
+    if (cut := re.match(r"[^:?]{4,60}: (?=\S)(.{4,})$", clean_label(label))) and kind_of(cut[1]):
+        return value_for(cut[1], details)  # "Voluntary Self-Identification: What is your gender?"
     want = set(_words(name))
     best = ("", 0.0)
+    essay = re.search(r"\b(?:why|describe|explain|tell (?:us|me)|what (?:interests|excites|motivates))\b", name) is not None
     for key, value in details.items():
+        if key.startswith(RESUME) or key in (SENDS, OFFICES):
+            continue
         has = set(_words(key))
         if len(has) >= 2 and want:
             share = len(has & want) / len(has | want)
+            if essay and len(first := _bare(name.split(".")[0])) > 40 and first == _bare(key.split(".")[0]):
+                share = 0.8  # it begins with the same sentence, and goes on a little differently
+            if len(has) >= 6 and has <= want and share >= 0.35:
+                share = 0.7  # the whole of it is in a longer question
+            if (essay or len(value) > 120) and share < 0.8:
+                continue  # an answer in sentences fits its own question only
+            if bool(_TURNED.search(name)) != bool(_TURNED.search(key)) or value.lower() == "no" and re.search(r"\bor\b", name) and not re.search(r"\bor\b", key):
+                continue  # "are you not ...?"; and a No to "a citizen?" is none to "a citizen or permanent resident?"
+            if (has ^ want) & _OTHERS:
+                continue  # "... in your current position" is not "... in the position you are applying for"
+            if value.lower() in ("yes", "no") and has != want and (share < 0.8 or (has ^ want) & _TELLING or any(w.isdigit() for w in has ^ want)) and not (len(has) >= 6 and has <= want):
+                continue  # "Are you 21 or older?" is not the question for 18
             if share > best[1]:
                 best = (value, share)
     return best[0] if best[1] >= 0.6 else ""
 
 
-_MONTHS = "january february march april may june july august september october november december".split()
 _DATES = ("graduation date", "start date", "date of birth")
 _MONTH_SAID = re.compile(rf"\b(?:{'|'.join(_MONTHS)}|\d{{1,2}}/\d{{1,4}})\b", re.I)
 _PART = re.compile(r"^(?P<of>.*?) ?[|] ?(?P<part>month|day|year)$", re.I)
@@ -276,9 +726,11 @@ _YEAR_ASKED = re.compile(r"^(?:in )?(?:what|which) (?P<p>year|month) (?:do|will|
 
 def in_parts(label: str) -> tuple[str, str]:
     """ "Start Date | month", "Graduation Year": the date that it is a piece of, and which piece."""
-    label = clean_label(label)
+    label = re.sub(r"^(?:(?:what|when)(?:'s| is| will be) |please (?:select|choose|enter|provide|indicate) )(?:your |the )(.*\b(?:month|year|day))\W*$", r"\1", clean_label(label), flags=re.I)
     if m := _PART.match(label):
         return m["of"], m["part"].lower()
+    if m := re.fullmatch(r"(?:please )?(?:select |choose |in |what |which |the |enter )*(month|year) (?:that |in which )?(?:you|do you|can you|will you|are you)\b[^.?]{0,30}\b(?:start|begin)\b(?:[^.?]{0,30}\binternship)?\W*", label, re.I):
+        return "start date", m[1].lower()  # "Please select the month you will be able to start your internship"
     if m := _YEAR_ASKED.match(label):
         return "graduation date", m["p"].lower()
     if m := _PART_NAMED.match(label):
@@ -314,6 +766,23 @@ def date_part(value: str, part: str) -> str:
 
 
 _FORMAT = re.compile(r"\b(?:(?P<my>mm ?[/.-] ?y{2,4})|(?P<mdy>mm ?[/.-] ?dd ?[/.-] ?y{2,4})|(?P<ymd>yyyy ?- ?mm ?- ?dd)|(?P<y>yyyy))\b", re.I)
+
+
+def whole_date(value: str) -> str:
+    """ "May 15, 2029" as 05/15/2029; "" when the day is not said."""
+    month, day, year = (date_part(value, p) for p in ("month", "day", "year"))
+    return f"{month}/{day}/{year}" if month and day and year and re.search(r"\d\W+\d+\W+\d{4}|[a-z]\W+\d{1,2}(?:st|nd|rd|th)?\W+\d{4}", value, re.I) else ""
+
+
+def against_the_file(label: str, value: str, known: dict[str, str]) -> bool:
+    """Something about visas, sponsors or the right to work that no rule knows, filled in by Simplify with the opposite of what
+    the user's file says. 24 December: "Requesting visa sponsorship? Yes" would have been sent."""
+    yes, no = re.match(r"\W*yes\b", value, re.I), re.match(r"\W*no\b", value, re.I)
+    if re.search(r"\bsponsor\w*|\bvisa\b", label, re.I) and not re.search(r"\bwithout\b", label, re.I):
+        return bool(yes and known.get("sponsorship", "").lower().startswith("n") or no and known.get("sponsorship", "").lower().startswith("y"))
+    if re.search(r"\b(?:authori[sz]\w*|eligib\w*|right|legally|permitted|allowed)\b.*\bwork\w*\b", label, re.I) and not re.search(r"\bnot\b|\b(?:canada|u\.?k\.?|united kingdom|europe\w*|ireland|singapore|australia|india)\b", label, re.I):
+        return bool(no and known.get("authorized", "").lower().startswith("y"))
+    return False
 
 
 def in_format(value: str, hint: str) -> str:
@@ -465,6 +934,9 @@ def loose_answer(text: str) -> bool:
     text = text.replace("\u2019", "'")
     if len(text.split()) > 40 or "?" in text or _command(text):
         return False
+    parts = [p.strip() for p in re.split(r"[,;.!]\s+(?:and |then )?", text) if p.strip(" .,;!")]
+    if len(parts) > 2 and any(re.fullmatch(r"(?:and )?(?:yes|yeah|yep|no|nope)\W*", p, re.I) for p in parts):
+        return not any(_command(p) for p in parts)  # 24 December: "May 20 to August 15, yes, yes, a scheduling tool, and no"
     return any(rx.match(text) for rx in (_LOOSE, _TELLS)) or _BARE.fullmatch(text) is not None
 
 
@@ -509,6 +981,16 @@ def _by_its_look(part: str, open_: dict[str, list[str]], out: dict[str, str]) ->
     return None
 
 
+def several(value: str, options: list[str]) -> str:
+    """ "Python, Java and C++" of a list where more than one may be ticked: all of them, as the list writes them."""
+    names = {o.strip().lower(): o.strip() for o in options}
+    if value.strip().lower() in names:
+        return ""
+    parts = [p.strip().lower() for p in re.split(r"\s*(?:,\s*(?:and\b|&)?|;|&|\band\b|\bplus\b(?! plus))\s*", value, flags=re.I) if p.strip()]
+    said = list(dict.fromkeys(names.get(p.replace(" plus plus", "++").replace(" sharp", "#"), "") for p in parts))
+    return ", ".join(said) if len(said) > 1 and all(said) and not {"yes", "no"} & {x.lower() for x in said} else ""
+
+
 def _fits(value: str, question: str, options: list[str]) -> str:
     value = re.sub(r"^(?:that |to |as )\s*", "", value.strip(" .,!?\"'"), flags=re.I)
     value = re.sub(r"^(?:(?:just|like|hit me with|gimme|give me|let'?s (?:go with|say|do)|call it|(?:i )?guess|(?:i(?:'d| would) )?(?:say|want|go with)(?! to\b)|i(?:'m| was) (?:thinking|looking for|lookin'? for)|maybe|probably|i think|please|use|put|yo)[\s,]+)+|[\s,]+(?:i guess|please|you know|thanks|straight up|and|then|in that box|would be (?:great|good|fine))$", "", value, flags=re.I).strip(" .,!?\"'")
@@ -520,6 +1002,8 @@ def _fits(value: str, question: str, options: list[str]) -> str:
         if not options:
             return ""  # "40" is no answer to "Can you work 40 hours per week?"
         if options:
+            if some := several(value, options):
+                return some
             hits = [o for o in options if len(value) > 2 and (value.lower() in o.lower() or o.lower() in value.lower())]
             exact = [o for o in options if o.lower() == value.lower()]
             return exact[0] if exact else hits[0] if len(hits) == 1 else ""
@@ -726,7 +1210,18 @@ def in_digits(text: str) -> str:
     return re.sub(rf"\b(?:{_UNIT})(?= (?:years?|months?|weeks?|hours?|bucks|dollars)\b)", lambda m: str(_ONES[m[0].lower()]), text, flags=re.I)
 
 
-_SECRET = re.compile(r"\b(?:ssn|social security|passport|bank|routing|account number|card number|cvv|licen[sc]e number|driver'?s licen[sc]e|password|passcode|pin|tax id|national id)\b", re.I)
+_SECRET = re.compile(r"\b(?:ssn|social security|passport|bank (?:account|details|info\w*|numbers?|statements?|name)|(?:your|which|what) bank|iban|routing|account number|card number|cvv|licen[sc]e number|driver'?s licen[sc]e|password|passcode|pin|tax id|national id)\b", re.I)
+
+
+def behind_safelinks(url: str) -> str:
+    """Where a link of a mail really leads: Outlook puts its own address before it."""
+    for _ in range(3):
+        u = urlsplit(url)
+        inner = parse_qs(u.query).get("url", [""])[0] if u.netloc.lower().endswith("safelinks.protection.outlook.com") else ""
+        if not inner:
+            return url
+        url = inner
+    return url
 
 
 def is_secret(question: str) -> bool:
@@ -784,7 +1279,89 @@ def _by_law(out: dict[str, str], text: str, open_: dict[str, list[str]]) -> dict
     return kept
 
 
+SIZES = {"extra small": "XS", "small": "S", "medium": "M", "large": "L", "extra large": "XL", "double extra large": "XXL", "triple extra large": "XXXL"}
+
+
+def _fits_there(words: str, question: str, options: list[str]) -> str:
+    """The answer to a question that the user pointed at by its number: "California" is "Costa Mesa, CA (HQ)" of these two."""
+    if v := _fits(words, question, options):
+        return v
+    code = next((k for k, name in STATES.items() if name.replace("_", " ") == words.lower().strip(" .,")), "")
+    hits = [o for o in options if code and re.search(rf", {code}\b", o, re.I)]
+    return hits[0] if len(hits) == 1 else one_choice(words, options)  # "1501 to 1600", "I don't have an ACT score"
+
+
+_A_DAY = re.compile(rf"\b(?:(?:{'|'.join(m[:3] for m in _MONTHS)})[a-z]*\.? \d{{1,2}}(?:st|nd|rd|th)?,? \d{{4}}|\d{{1,2}}/\d{{1,2}}/\d{{4}})\b", re.I)
+
+
+_YES_TO = re.compile(r"(?:^|(?<=[,.;])|\band)\s*(?P<v>yes|no) (?:to|for) (?P<l>(?:(?!,|;|\. |\band (?:yes|no)\b).)+)", re.I)
+_JOB_TITLE = re.compile(r"\W*(?:(?:um|uh|well|so|i'm|i am|it's|i was|an?|the)[\s,]+)*(?P<t>(?!(?:louder|faster|slower|quieter|softer|clearer|bigger|smaller|other|another|either|neither|never|later|over|under|after|lower|higher|better|whatever|want|cancel|answer|enter|remember|computer|assistant)\b\W*$)(?!(?:open|close|play|stop|go|show|tell|call|text|turn)\b)(?:[\w&/-]+ ){0,4}(?:\w+(?:er|or|ist|ant|ian|tern|man|woman)|barista|tutor|lead|head|clerk|chef|cook|coach|host|nurse|aide|staff|associate))\W*(?:please)?\W*", re.I)
+
+
 def replies(text: str, open_: dict[str, list[str]], needed: list[str] = ()) -> dict[str, str]:
+    """What the user says for questions that a form left open: "medium" is the M of XS, S, M, L."""
+    text = re.sub(rf"\b((?:{'|'.join(m[:3] for m in _MONTHS)})[a-z]*\.? \d{{1,2}}(?:st|nd|rd|th)?), (?=\d{{4}}\b)", r"\1 ", text, flags=re.I) if len(open_) > 1 else text  # the comma of a date
+    found = _heard(text, open_, needed)
+    if len(text) > 1500 or _command(text) or re.search(r"\b(?:instead of|rather than|but not|anything but|except|isn't|not sure)\b", text, re.I):
+        return found
+    for m in _YES_TO.finditer(text) if len(open_) > 1 else ():
+        q, _ = _asked(m["l"].strip(), open_)
+        if q and takes_yes(q, open_[q]) and clean_label(q).lower() in found and not _SECRET.search(q):  # over what "I am available ..." seemed to say to it
+            found[clean_label(q).lower()] = "Yes" if m["v"].lower().startswith("y") else "No"
+    for q, named in as_listed(text, open_).items():
+        key, whole = clean_label(q).lower(), ", ".join(named)
+        now = found.get(key, "")
+        if _SECRET.search(q) or now == whole:
+            continue
+        if now in ("Yes", "No") and len(named) == 1 and (sum(o.lower().startswith(now.lower()) for o in open_[q]) != 1 or not named[0].lower().startswith(now.lower())):
+            found[key] = whole  # "Yes - Previous Contractor" was "Yes", and "Undecided" too
+        elif now in named and now != whole or re.match(r"\W*none of\b", whole, re.I) or not now and len(named) == 1 or not now and len(open_) == 1 or now and set(re.split(r", ", now)) < set(named) or len(named) == 1 and now in open_[q] and re.search(rf"\b{re.escape(now)}\b", whole, re.I):
+            found[key] = whole  # "Python and JAX" was one of the two; "Yes - Previous Contractor" was "Yes"
+    return found
+
+
+def _heard(text: str, open_: dict[str, list[str]], needed: list[str] = ()) -> dict[str, str]:
+    bare = re.sub(r"^\W*(?:(?:put|pick|select|choose|say|i(?: usually| normally)? wear|i'?m|it'?s|make it|let'?s (?:say|go with)|go with|probably|just) )*(?:an? |the )?|(?: please| thanks| thank you| one)*\W*$", "", text, flags=re.I).lower()
+    if bare and len(hit := [(q, o) for q, offers in open_.items() for o in offers if o.strip().lower() == bare]) == 1 and bare not in ("yes", "no"):
+        return {clean_label(hit[0][0]).lower(): hit[0][1].strip()}
+    only = needed[0] if len(needed) == 1 and needed[0] in open_ else next(iter(open_)) if len(open_) == 1 else ""
+    if only and not _SECRET.search(only):
+        text = re.sub(r"^\W*(?:1\.|1\)|number one:?)\s+(?=\S)", "", text)
+        if not open_[only] and (kind_of(only) in ("graduation date", "start date") or re.search(r"\bdate\b|^\W*when\b", only, re.I)) and not _command(text) and len(days := _A_DAY.findall(text)) == 1:
+            return {clean_label(only).lower(): days[0]}  # "May 15, 2029, and yes": the comma is the date's own
+        same = any(o.strip().lower() == text.strip(" .!").lower() for o in open_[only])
+        if (same or not _command(text)) and (choice := one_choice(text, open_[only])):
+            return {clean_label(only).lower(): choice}
+        if not _command(text) and takes_yes(only, open_[only]) and (v := one_answer(text, only, open_[only], plausible)):
+            return {clean_label(only).lower(): v}
+        if re.search(r"\b(?:title|position|role|occupation)\b", only, re.I) and not open_[only] and not _command(text) and (m := _JOB_TITLE.fullmatch(text)):
+            return {clean_label(only).lower(): m["t"] if re.search(r"[A-Z]", m["t"]) else m["t"].title()}
+        if nothing(text) and not open_[only] and not SKIPS.match(text) and not _YES_NO.match(only):
+            return {clean_label(only).lower(): "None"}
+        if _WANTS_WORDS.search(only) and not open_[only] and 60 < len(text) < 4000 and not _command(text) and (len(text) > 160 or loose_answer(text)):
+            return {clean_label(only).lower(): re.sub(r"^\W*(?:(?:put|write|say|enter|answer)(?: that| this)?[:,]? )?", "", text).strip()}  # their own words, as they are
+    if len(open_) > 1 and len(text) < 3000 and not _command(text):
+        by_place = by_number(text, open_, _fits_there) or by_name(text, open_)
+        if not by_place and len(_said_for(text, open_, needed)) < len(open_):
+            by_place = one_each(text, open_, plausible) or in_order(text, open_, _fits_there, plausible)
+        if by_place := {clean_label(q).lower(): amount(q, v) for q, v in by_place.items() if not _SECRET.search(q)}:
+            return by_place
+    return _said_for(text, open_, needed)
+
+
+def _said_for(text: str, open_: dict[str, list[str]], needed: list[str]) -> dict[str, str]:
+    sized = {q for q, offers in open_.items() if offers and {o.strip().upper() for o in offers} <= {*SIZES.values(), "2XL", "3XL", "XXS", "4XL"}}
+    if not sized:
+        return _replies(text, open_, needed)
+    short = re.sub(r"\b(?:x-?large|xl)\b", "XL", text, flags=re.I)
+    for word, sign in sorted(SIZES.items(), key=lambda kv: -len(kv[0])):
+        short = re.sub(rf"\b{word.replace(' ', '[ -]')}\b", sign, short, flags=re.I)
+    found, words = _replies(short, open_, needed), {v: k for k, v in SIZES.items()}
+    keys = {clean_label(q).lower() for q in sized}
+    return {q: words.get(v.upper(), v).capitalize() if q in keys else v for q, v in found.items()}
+
+
+def _replies(text: str, open_: dict[str, list[str]], needed: list[str] = ()) -> dict[str, str]:
     """What the user says for questions that a form left open ({question: what it offers}):
     "put 25 an hour for the salary", "yes to relocating", "I'm over 18", or "$25" when one question is left."""
     text = " ".join(text.replace("\u2019", "'").replace("\u201c", '"').replace("\u201d", '"').split()).strip()

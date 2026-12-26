@@ -3,7 +3,7 @@ import QwenFallClient
 import QwenFallCore
 import SwiftUI
 
-/// `qwenfall-client overlay-demo [--state listening|sent|thinking|working|waiting|autopilot|answer|paused|error|done|all] [--seconds N] [--sheet] [--no-buddy]
+/// `qwenfall-client overlay-demo [--state listening|sent|thinking|working|waiting|autopilot|activity|answer|ask|paused|error|done|all] [--seconds N] [--sheet] [--no-buddy] [--hover]
 ///                   [--theme light|dark] [--page] [--frame-file PATH]`
 ///
 /// Shows the real overlay over its own stage window (so screenshots contain
@@ -83,6 +83,10 @@ enum OverlayDemo {
             at(0.3) { m.setLabel("Listening"); m.transcript("play the newest minecraft video by", final: false) }
             at(2.0) { m.microphoneOpen = false; m.set(state: .thinking) }
             at(2.4) { m.transcript("Play the newest Minecraft video by Skeppy.") }
+        case "norequest":  // one word that asks for nothing: the message takes the place of the words, once
+            at(0.3) { m.setLabel("Listening"); m.transcript("yeah", final: false) }
+            at(1.2) { m.microphoneOpen = false; m.set(state: .thinking) }
+            at(1.4) { m.transcript("Yeah."); m.showError("I only heard “Yeah.” Tell me what to do.") }
         case "working":
             at(0.4) { m.setLabel("Working", detail: "Typing in Search"); m.fly(to: field) }
             at(1.6) { card.query = "Jev"; m.fly(to: button) }
@@ -98,12 +102,28 @@ enum OverlayDemo {
             at(4.0) { m.fly(to: button) }
             at(5.0) { m.fly(to: field) }
             at(7.0) { m.set(state: .done); m.finish("Bluetooth turned off"); m.autopilot = false }
+        case "activity" where args.flags.contains("hover"):
+            for i in 0..<4 { at(1.4 + 2 * Double(i)) { m.showsActivity = i % 2 == 0 || i == 3 } }
+            fallthrough
+        case "activity":  // what it is working on: a bounce with each, and the words while the pointer is on the dots
+            for (i, words) in ["Working out what to do", "Opening YouTube", "Reading 3 of 8", "Writing the abstract"].enumerated() {
+                at(0.4 + 2 * Double(i)) { m.autopilot = true; m.setLabel("Working", detail: words) }
+            }
         case "answer":  // a written answer in the corner box
             at(0.4) { m.setLabel("Thinking") }
             at(1.5) {
                 m.setLabel("Listening")
                 m.answer("## Great Depression\nIt began with the **stock market crash** of October 1929 and lasted until about 1939.\n- One in four Americans lost their job\n- Thousands of banks closed, and many families lost their savings\n1. The New Deal created jobs\n2. War production ended it")
             }
+        case "ask":  // the questions of a form, with buttons
+            at(0.4) {
+                m.microphoneOpen = false
+                m.set(state: .idle)
+                m.ask([FormQuestion(question: "Have you applied to this company before?", choices: ["Yes", "No"]),
+                       FormQuestion(question: "Which of these describes your work authorization?", choices: ["I am authorized to work permanently in the country", "I am authorized to work for a limited time", "I need sponsorship"]),
+                       FormQuestion(question: "What are you most proud of?")])
+            }
+            if let step = args.options["step"].flatMap(Int.init) { for i in 0..<step { at(1 + Double(i) * 0.3) { m.pick("Yes") } } }
         case "paused":
             at(0.6) { m.setLabel("Paused") }
         case "error":

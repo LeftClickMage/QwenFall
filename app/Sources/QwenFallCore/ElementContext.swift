@@ -7,6 +7,13 @@ import Foundation
 public enum ElementContext {
     public static let dialogLimit = 200
     public static let nameLimit = 120
+    public static let wholeLimit = 6000
+
+    /// All of a text that is longer than a name, for a form: what somebody signs with "Yes, I agree" is read to its end.
+    /// nil when its beginning is all of it, and when it is longer than is sent: then the brain knows only that it is cut.
+    public static func whole(_ text: String) -> String? {
+        text.count > nameLimit && text.count <= wholeLimit ? text : nil
+    }
 
     /// A container whose title and text make the context of the buttons in
     /// it: a sheet, a dialog or alert window, or a web page's dialog (a group

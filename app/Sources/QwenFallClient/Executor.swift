@@ -287,6 +287,7 @@ public final class Executor {
     func postAll(_ evs: [OSEvent], to target: PostTarget) throws {
         do {
             for e in evs {
+                if case .system = target, let x = e.x, let y = e.y { OwnWindows.willPoint(at: CGPoint(x: x, y: y)) }
                 try poster.post(e, to: target)
                 if e.kind != .sleep { postedCount += 1 }
                 let at = e.x.flatMap { x in e.y.map { CGPoint(x: x, y: $0) } }

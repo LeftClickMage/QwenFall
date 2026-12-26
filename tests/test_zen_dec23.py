@@ -52,7 +52,7 @@ def test_gemini_in_this_window(front, mode, typed):
     async def nothing(*_a, **_k):
         return None
 
-    s = SimpleNamespace(cfg=SimpleNamespace(max_seconds=5), fresh=nothing, ring=SimpleNamespace(newest=lambda: SimpleNamespace(width=1000, height=800)), pointer_px=lambda _f: None, mode=mode, state={"frontmost_app": front}, direct_brain=lambda _d: Brain(), publish_tasks=nothing, searches_instead=lambda *_a: False, tasks=SimpleNamespace(note=lambda *_a: None, done=lambda *_a: None), stopped=set(), remember=lambda *_a: None, telemetry=None, label=nothing, clock=SimpleNamespace(now=lambda: 0), emit=nothing, INSTANT_ERRORS={}, quit_said=None, close_said="")
+    s = SimpleNamespace(cfg=SimpleNamespace(max_seconds=5), fresh=nothing, ring=SimpleNamespace(newest=lambda: SimpleNamespace(width=1000, height=800)), pointer_px=lambda _f: None, mode=mode, target_app=None, comes_to_front=nothing, state={"frontmost_app": front}, direct_brain=lambda _d: Brain(), publish_tasks=nothing, searches_instead=lambda *_a: False, tasks=SimpleNamespace(note=lambda *_a: None, done=lambda *_a: None), stopped=set(), remember=lambda *_a: None, telemetry=None, label=nothing, clock=SimpleNamespace(now=lambda: 0), emit=nothing, INSTANT_ERRORS={}, quit_said=None, close_said="")
     browser = front if instant.is_browser(front) else "Zen"
     asyncio.run(Session.run_instant(s, SimpleNamespace(id=1, title="x"), instant.Intent("open", text="https://gemini.google.com", browser=browser)))
     assert (ran[0] == "press cmd+t") is typed, ran

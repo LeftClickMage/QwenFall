@@ -1,4 +1,5 @@
 import Foundation
+import ScreenCaptureKit
 import Testing
 @testable import QwenFallClient
 import QwenFallCore
@@ -152,6 +153,93 @@ import QwenFallCore
         let until = Date().addingTimeInterval(3)
         while session.capturer === ready, Date() < until { try await Task.sleep(nanoseconds: 5_000_000) }
         #expect(session.capturer != nil && session.capturer !== ready && session.capturing && ready?.stopped == true)
+    }
+
+    /// macOS restarted its capture service in between: the start gives no error, and no picture comes.
+    @Test func aCaptureWithoutPicturesIsReplacedUntilOneComes() {
+        let session = onDemand()
+        session.paceCapture(connected: true)
+        let ready = session.standby
+        session.look()
+        session.paceCapture(connected: true)
+        var seen = [session.capturer]
+        #expect(seen[0] === ready)
+        session.superviseCapture()
+        #expect(session.capturer === ready)  // it gets its time
+        for wait in [1.1, 2.1, 4.1, 8.1, 10.1, 10.1] {  // never gives up, but slows down
+            session.superviseCapture(now: session.clock.now() + wait - 0.6)
+            #expect(session.capturer === seen.last!)
+            session.superviseCapture(now: session.clock.now() + wait)
+            #expect(seen.last!?.stopped == true && session.capturer !== seen.last! && session.capturing)
+            seen.append(session.capturer)
+        }
+    }
+
+    @Test func aCaptureThatFallsSilentInTheMiddleOfATaskIsReplaced() {
+        let session = onDemand()
+        session.look()
+        session.paceCapture(connected: true)
+        let c = session.capturer
+        c?.arrived(at: session.clock.now())
+        session.superviseCapture(now: session.clock.now() + 2)
+        #expect(session.capturer === c)
+        session.superviseCapture(now: session.clock.now() + 3.1)
+        #expect(session.capturer !== c && c?.stopped == true && session.capturing)
+    }
+
+    @Test func aCaptureThatMacOSEndsIsReplacedButNotWhenTheUserEndsIt() async throws {
+        let session = onDemand()
+        session.look()
+        session.paceCapture(connected: true)
+        let c = session.capturer
+        c?.ended(NSError(domain: SCStreamErrorDomain, code: SCStreamError.Code.userStopped.rawValue))
+        try await Task.sleep(nanoseconds: 50_000_000)
+        session.superviseCapture(now: session.clock.now() + 60)
+        #expect(session.capturer === c)
+        let other = onDemand()
+        other.look()
+        other.paceCapture(connected: true)
+        other.startCapture()
+        let d = other.capturer
+        d?.ended(NSError(domain: SCStreamErrorDomain, code: SCStreamError.Code.failedApplicationConnectionInterrupted.rawValue))
+        let until = Date().addingTimeInterval(3)
+        while other.capturer === d, Date() < until { try await Task.sleep(nanoseconds: 5_000_000) }
+        #expect(other.capturer !== d && d?.stopped == true && other.capturing)
+    }
+
+    @Test func aStartThatFailsIsTriedAgainBeforeAnythingIsSaid() async throws {
+        let session = onDemand()
+        var tries = 0, errors: [String] = []
+        session.events.error = { errors.append($0.message) }
+        session.beginCapture = { _ in tries += 1; throw NSError(domain: "test", code: 1) }
+        session.look()
+        session.paceCapture(connected: true)
+        let until = Date().addingTimeInterval(3)
+        while errors.isEmpty, Date() < until { try await Task.sleep(nanoseconds: 5_000_000) }
+        #expect(tries == 4 && errors == ["Screen capture failed. Try reconnecting."])
+        session.beginCapture = { _ in }
+        session.superviseCapture(now: session.clock.now() + 11)  // and after that it still goes on
+        #expect(session.capturing)
+    }
+
+    @Test func aReadyCaptureIsMadeAgainWhenTheServiceRestarted() {
+        let session = onDemand()
+        session.paceCapture(connected: true)
+        let ready = session.standby
+        ready?.service = ProcessIdentity.of(getpid())
+        session.paceCapture(connected: true)
+        #expect(session.standby === ready)
+        ready?.service?.startSec -= 1  // the same number, another process
+        session.paceCapture(connected: true)
+        #expect(session.standby != nil && session.standby !== ready && ready?.stopped == true)
+    }
+
+    @Test func aProcessIsFoundByItsName() {
+        let me = ProcessIdentity.of(getpid())
+        var name = [CChar](repeating: 0, count: 64)
+        proc_name(getpid(), &name, 64)
+        #expect(me != nil && ProcessIdentity.named(String(cString: name)) != nil)
+        #expect(ProcessIdentity.named("no such process here") == nil)
     }
 
     @Test func noPermissionNothingMadeReady() {

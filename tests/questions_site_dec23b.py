@@ -1126,6 +1126,10 @@ class Application(Site):
             if s.menu:
                 s.bad.append("return in list")
                 s.menu = None
+        elif rest == "tab":  # out of a box that was typed into, and nowhere else
+            if s.menu or not s.focus:
+                s.bad.append("tab in a list" if s.menu else "tab nowhere")
+            s.focus = None
         else:
             s.bad.append(line)
         s.refresh()

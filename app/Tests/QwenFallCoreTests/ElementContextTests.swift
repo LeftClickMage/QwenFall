@@ -47,4 +47,13 @@ import Testing
         let bare = ClientState(held: [], frontmostApp: nil, pointerX: 1, pointerY: 2, axFocus: (role: "AXButton", title: "OK"), focusContext: " ")
         #expect(bare.ax_focus?.context == nil)
     }
+
+    /// What is signed with "Yes, I agree" is read to its end; a name stays a name.
+    @Test func aLongTextIsSentWhole() throws {
+        #expect(ElementContext.whole(String(repeating: "a", count: 120)) == nil)
+        #expect(ElementContext.whole(String(repeating: "a", count: 121))?.count == 121)
+        #expect(ElementContext.whole(String(repeating: "a", count: 6001)) == nil)
+        let short = try String(decoding: JSONEncoder().encode(AXElementInfo(role: "AXStaticText", value: "a", x: 1, y: 2, w: 3, h: 4)), as: UTF8.self)
+        #expect(!short.contains("full"))
+    }
 }

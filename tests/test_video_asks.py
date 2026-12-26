@@ -213,6 +213,9 @@ class Page(steps.Steps):
     def _log(self, *a, **kw):
         pass
 
+    async def _player_shows(self):
+        return self.depth < 300
+
     async def controls(self, frame):
         if not self.video:
             return [el("Reload", 10, 10)]
@@ -323,7 +326,7 @@ def test_a_press_that_fell_beside_the_button_is_made_again():
 
 def test_without_either_it_says_so():
     end, page = run("Summarize this video", Model("no"), has_transcript=False)
-    assert end == 'done "answered"' and "no Ask button and no transcript" in page.ran[-2]
+    assert end == 'done "answered"' and "no Ask button, and I could not open its description" in page.ran[-2]  # this page never says that it is open
 
 
 def test_the_summary_goes_into_a_new_note():
@@ -664,7 +667,8 @@ class PanelPage(Page):
     async def controls(self, frame):
         if self.state == "answered":
             field = el("", 1300, 800, "AXTextField", placeholder="Ask a question...")
-            return [*ROW, el("0:05", 1250, 300), el("12:34", 1250, 650), field]
+            bar = {**el("", 100, 700, "AXSlider"), "value": "754 of 1800"}  # where the click on that time took it
+            return [*ROW, el("0:05", 1250, 300), el("12:34", 1250, 650), field, bar]
         return await super().controls(frame)
 
     async def page_text(self):
@@ -684,7 +688,8 @@ def test_gemini_time_is_clicked(monkeypatch):
         "Can you skip to the part of the video where MKBHD talks about the price of the car?", Model("no"), ask="row"
     )
     end = asyncio.run(page.go())
-    assert end == 'done "Skipped to 12:34"' and page.ran[-2].startswith("click ") and '"12:34"' in page.ran[-2]
+    assert end == 'done "Skipped to 12:34"' and page.ran[-3].startswith("click ") and '"12:34"' in page.ran[-3]
+    assert page.ran[-2].startswith("move ")  # 26 December: the player's bar is looked at before that is said
     assert not [r for r in page.ran if "transcript" in r.lower() or r.startswith("press 0")]
 
 

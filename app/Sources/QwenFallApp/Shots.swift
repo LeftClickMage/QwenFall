@@ -21,6 +21,13 @@ enum Shots {
 
     static func run(name: String, argv: [String]) {
         isolateSettings()
+        // Never the user's own answers and tasks: a made-up person in a folder of its own.
+        AppState.memoryDirectory = FileManager.default.temporaryDirectory.appendingPathComponent(suite)
+        try? FileManager.default.removeItem(at: AppState.memoryDirectory)
+        _ = try? ApplyDetails.change(AppState.memoryDirectory) { d in
+            for (q, a) in [("First name", "Sam"), ("Last name", "Rivers"), ("Email", "sam@example.com"), ("Phone", "555 0100"), ("City", "Lakewood"), ("State", "New Jersey"),
+                           ("Resume", "~/Documents/Resume.pdf"), ("Need sponsorship", "No"), ("Phone type", "Mobile"), ("Degree", "Bachelor's Degree | BS"), ("Disability status", "No, I do not have a disability"), ("Gender", "Agender"), ("Shift available", "Day"), ("Can you work on weekends?", "Yes"), ("Resume for film, video", "~/Documents/Film.pdf")] { d.set(q, to: a) }
+        }
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
         if let i = argv.firstIndex(of: "--theme"), i + 1 < argv.count {
@@ -51,6 +58,11 @@ enum Shots {
         case "permissions":
             state.settingsPane = .permissions
             if argv.contains("--missing") { state.grants = { Self.nothingGranted } }
+            w = AppWindows.make("settings", state: state)
+        case "apply":
+            state.settingsPane = .apply
+            if argv.contains("--tall") { state.settingsHeight = 3300 }  // all of it, more than a screen shows
+            if let i = argv.firstIndex(of: "--search"), i + 1 < argv.count { state.applySearch = argv[i + 1] }
             w = AppWindows.make("settings", state: state)
         case "models", "voice":
             state.settingsPane = name == "models" ? .models : .voice

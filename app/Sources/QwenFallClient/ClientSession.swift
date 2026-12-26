@@ -296,6 +296,7 @@ public final class ClientSession {
         var c = QwenFall.capabilities
         if overlay != nil {
             c.append("draw")
+            c.append("ask.choices")
             if config.mode == .drive { c.append("autopilot") }
             if config.drawingsVisible && config.captureMode == .screen && !config.isPrivate { c.append("draw.visible") }
         }
@@ -359,6 +360,7 @@ public final class ClientSession {
         overlay?.model.onConfirm = { [weak self] id, ok in
             self?.send(EventType.confirmReply, ConfirmReply(confirmID: id, approved: ok))
         }
+        overlay?.model.onAnswers = { [weak self] in self?.sendAnswers($0, later: $1) }
         overlay?.drawing.store.onEvent = { [weak self] e in
             guard let self, !self.stopped else { return }
             self.send(EventType.drawEvent, e)
@@ -417,6 +419,7 @@ public final class ClientSession {
             self?.tap?.repair()
             self?.updateEscapeKey()
             self?.publishState()
+            self?.superviseCapture()
             self?.checkSight()
             self?.followDisplay(pointer: Displays.containing(Displays.pointer)?.id)
             self?.paceCapture()
@@ -535,6 +538,25 @@ public final class ClientSession {
     private(set) var standby: ScreenCapturer?
     var mayCapture: () -> Bool = { ScreenCapturer.hasPermission }
     var prepareCapture: (ScreenCapturer) -> Void = { $0.prepare() }
+    private var captureBegan = 0.0
+    private var captureWatch = CaptureWatch()
+
+    /// A capture that says nothing is replaced, whatever the reason: macOS
+    /// gives no error when its capture service was restarted in between.
+    func superviseCapture(now: Double? = nil) {
+        guard let c = capturer, capturing || (config.looksOnDemand && mayCapture()), !c.stopped, !c.endedByUser,
+              !config.isPrivate, CGDisplayIsAsleep(c.options.displayID) == 0 else { return }
+        guard captureWatch.silent(now: now ?? clock.now(), began: captureBegan, last: c.lastArrival) else { return }
+        restartCapture(c, why: "no pictures come")
+    }
+
+    private func restartCapture(_ c: ScreenCapturer, why: String) {
+        guard capturer === c, !c.stopped else { return }
+        captureWatch.failed()
+        events.log("capture: \(why), starting it again (\(captureWatch.failures))")
+        c.stop()
+        startCapture()
+    }
 
     private func readyCapture() {
         guard mayCapture(), standby == nil || standby?.outdated == true || standby?.options.displayID != configCapture().displayID
@@ -562,6 +584,12 @@ public final class ClientSession {
                 if e.contains("target app exited") { self?.capturing = false }
             }
         }
+        c.onBroken = { [weak self, weak c] in
+            DispatchQueue.main.async {
+                guard let self, let c, self.captureWatch.mayRetry else { return }  // superviseCapture goes on, slower
+                self.restartCapture(c, why: "macOS ended it")
+            }
+        }
         return c
     }
 
@@ -573,15 +601,20 @@ public final class ClientSession {
         c.count(after: lastSeq)
         capturer = c
         capturing = true
+        captureBegan = clock.now()
+        // The timer looks every half second; the first picture is waited for.
+        DispatchQueue.main.asyncAfter(deadline: .now() + CaptureWatch.first + 0.02) { [weak self] in self?.superviseCapture() }
         Task {
             do { try await beginCapture(c) } catch {
                 await MainActor.run {
-                    if ready != nil, self.capturer === c, !c.stopped {  // made too long ago, say before the Mac slept
-                        c.stop()
-                        self.startCapture()
+                    guard self.capturer === c, !c.stopped else { return }
+                    // Made too long ago, say before the Mac slept, or macOS was busy: a new one, before anything is said.
+                    let permitted = self.mayCapture()
+                    if ready != nil || (permitted && !self.config.isPrivate && self.captureWatch.mayRetry) {
+                        self.restartCapture(c, why: "the start failed")
                         return
                     }
-                    self.captureStartFailed(c, error: error, permitted: ScreenCapturer.hasPermission)
+                    self.captureStartFailed(c, error: error, permitted: permitted)
                 }
             }
         }
@@ -666,6 +699,20 @@ public final class ClientSession {
         send(EventType.inputTextAppend, InputTextAppend(text: text, replay: replay ? true : nil))
     }
 
+    /// The buttons under a question of a form. `later`: the rest is for another time, so only write these down.
+    func sendAnswers(_ answers: [String: String], later: Bool) {
+        guard !answers.isEmpty else { return }
+        if !later {
+            resumeInput()
+            asked()
+            overlay?.model.set(state: .thinking)
+        }
+        var d = InputTextAppend(text: "My answers for this form")
+        d.answers = answers
+        d.later = later ? true : nil
+        send(EventType.inputTextAppend, d)
+    }
+
     public func sendAudio(_ chunk: Data, seq: UInt32) {
         DispatchQueue.main.async { [weak self] in
             guard let self, self.live == nil else { return }  // Live's microphone is always on: speech raises the rate
@@ -743,6 +790,7 @@ public final class ClientSession {
         let target = config.targetApp ?? q.app
         let bound = config.isPrivate ? capturer?.bound : nil
         let mapping = latest
+        let picture = q.seen == true ? newestPicture : nil
         let t0 = Date()
         axWork.async { [weak self] in
             // The brain waits 0.4 to 0.6 s for a page, 2 s for the elements and 9 s for all the text.
@@ -759,6 +807,15 @@ public final class ClientSession {
                 return
             }
             AXNode.waiting(wait) {
+                if q.seen == true {
+                    let area = AXSearch.pageRect(of: app, mapping: mapping)
+                    let words = picture.map { SightReader.words(jpeg: $0, within: area) } ?? []
+                    DispatchQueue.main.async {
+                        self?.send(EventType.axResult, AXResult(queryID: q.query_id, app: app?.localizedName, elements: words, windows: area.map { [$0] },
+                                                                frame: mapping.map { [$0.shotW, $0.shotH] }))
+                    }
+                    return
+                }
                 if q.page == true {
                     let url = AXSearch.page(of: app)
                     let wins = AXSearch.windowRects(of: app, mapping: mapping, split: target == nil)
@@ -776,7 +833,7 @@ public final class ClientSession {
                     }
                     return
                 }
-                let (name, els) = AXSearch.elements(of: app, mapping: mapping)
+                let (name, els) = AXSearch.elements(of: app, mapping: mapping, form: q.form == true)
                 let wins = AXSearch.windowRects(of: app, mapping: mapping, split: target == nil)
                 let title = AXSearch.frontTitle(of: app)
                 DispatchQueue.main.async {
@@ -788,6 +845,9 @@ public final class ClientSession {
             }
         }
     }
+
+    /// What `latest` belongs to: read only when the brain asks for `seen`.
+    var newestPicture: Data?
 
     var blankTimer: Timer?
 
@@ -824,6 +884,7 @@ public final class ClientSession {
     func sendFrame(_ f: CapturedFrame) {
         guard connection.isOpen else { return }
         lastCaptureFailure = nil
+        captureWatch.worked()
         sight.lastFrame = clock.now()
         sawScreen = true
         connection.send(media: MediaFrame(kind: .jpeg, ts: f.ts, seq: f.seq, payload: f.jpeg))
@@ -832,6 +893,7 @@ public final class ClientSession {
         frames[f.seq] = f.mapping
         if frames.count > 64, let oldest = frames.keys.min() { frames[oldest] = nil }
         latest = f.mapping
+        newestPicture = f.jpeg
         events.frame(f)
         refreshElements(seq: f.seq, mapping: f.mapping)
     }
@@ -971,7 +1033,7 @@ public final class ClientSession {
                 running = l.label != "Paused" && l.label != "Listening"
                 // The first response can take seconds. A confirmation
                 // is waiting for the user to click or type.
-                planning = l.label == "Thinking" || l.label == "Working"
+                planning = l.label == "Thinking" || l.label == "Working" || l.label.hasPrefix("Reading ")  // pages are being opened
                 if planning { paceCapture() }  // asked by another app (MCP), say
                 if l.label == "Paused" || l.label == "Listening" {
                     takeoverPending = false
@@ -1020,6 +1082,9 @@ public final class ClientSession {
                     overlay?.model.set(state: .done)
                     if let text = t.summary, !stopped { overlay?.model.finish(text) }
                     if t.waits == true, !stopped { overlay?.model.keepUp() }
+                    if let asks = t.asks, !asks.isEmpty, !stopped { overlay?.model.ask(asks) }
+                } else if t.state == "active" {
+                    overlay?.model.stopAsking()  // something else runs now
                 }
                 track(t)
                 if !openTasks.isEmpty { paceCapture() }

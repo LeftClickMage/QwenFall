@@ -198,7 +198,7 @@ def test_already_there_or_on_its_videos(monkeypatch):
     assert end.startswith("done") and ran == [f'open "{HOME}"']
 
 
-@pytest.mark.parametrize("kw", [dict(page=""), dict(page="https://example.com/"), dict(task="Go to MrBeast's channel")])
+@pytest.mark.parametrize("kw", [dict(page=""), dict(page="https://example.com/"), dict(task="Go to MrBeast's channel and play a video")])
 def test_the_model_does_everything_else(monkeypatch, kw):
     assert go(monkeypatch, **kw) == ("", [])
 

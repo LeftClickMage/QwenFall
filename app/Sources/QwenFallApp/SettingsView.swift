@@ -2,16 +2,17 @@ import QwenFallClient
 import QwenFallCore
 import SwiftUI
 
-/// Settings: 700 x 520, sidebar + grouped forms.
+/// Settings: 720 x 520, sidebar + grouped forms.
 struct SettingsView: View {
     enum Pane: String, CaseIterable, Identifiable {
-        case general = "General", voice = "Voice", models = "Models", safety = "Safety", shortcuts = "Shortcuts", privacy = "Privacy", permissions = "Permissions", about = "About"
+        case general = "General", voice = "Voice", models = "Models", apply = "Apply with Simplify", safety = "Safety", shortcuts = "Shortcuts", privacy = "Privacy", permissions = "Permissions", about = "About"
         var id: String { rawValue }
         var icon: (String, Color) {
             switch self {
             case .general: return ("gearshape.fill", .gray)
             case .voice: return ("mic.fill", P.canopy)
             case .models: return ("cpu", P.sky)
+            case .apply: return ("doc.text.fill", P.landed)
             case .safety: return ("shield.fill", P.hold)
             case .shortcuts: return ("command", .gray)
             case .privacy: return ("lock.fill", P.landed)
@@ -24,6 +25,7 @@ struct SettingsView: View {
     @ObservedObject var state: AppState
     @ViewState var pane: Pane? = .general
     @StateObject var appNotes = AppNotesModel()
+    @StateObject var applyModel = ApplyModel()
     @ViewState var noteApp = ""
     @ViewState var noteText = ""
     /// The app whose notes Remove is about to delete (asks first).
@@ -44,12 +46,13 @@ struct SettingsView: View {
                 }
                 .tag(p)
             }
-            .navigationSplitViewColumnWidth(170)
+            .navigationSplitViewColumnWidth(190)
         } detail: {
             Group {
                 switch pane ?? .general {
                 case .general: general
                 case .models: models
+                case .apply: ApplyPage(directory: state.memory.directory, model: applyModel, search: state.applySearch)
                 case .safety: safety
                 case .privacy: privacy
                 case .permissions: permissions
@@ -67,7 +70,7 @@ struct SettingsView: View {
             }
         }
         .tint(P.canopy)
-        .frame(width: 700, height: state.settingsHeight)
+        .frame(width: 720, height: state.settingsHeight)
         .onAppear { state.refreshMissing(); goToPane() }
         .onChange(of: state.settingsPane) { _, _ in goToPane() }
     }

@@ -167,7 +167,7 @@ def test_words_that_stay_and_go(said, kept):
     ("said", "want"),
     [
         ("pause the video thank you so much", ("video", "pause")), ("oh, pause it", ("video", "pause")), ("wait, go back", ("press", "cmd+[")), ("oops, undo that", ("press", "cmd+z")),
-        ("I'd like captions", ("video", "captions_on")), ("I'd like theater mode", ("video", "theater")), ("pause pause pause", ("video", "pause")), ("wait 5 seconds", None), ("I'd like to like this video", None), ("tell Anna thank you so much", None),
+        ("I'd like captions", ("video", "captions_on")), ("I'd like theater mode", ("video", "theater")), ("pause pause pause", ("video", "pause")), ("wait 5 seconds", None), ("I'd like to like this video", ("video", "like")), ("tell Anna thank you so much", None),
     ],
 )  # fmt: skip
 def test_around_a_command(said, want):

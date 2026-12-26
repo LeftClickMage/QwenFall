@@ -70,6 +70,9 @@ public struct Mapping: Equatable, Sendable {
         return (Int(lx * Double(shotW) / display.widthPt), Int(ly * Double(shotH) / display.heightPt))
     }
 
+    /// Global y -> screenshot pixel, also above and below the display: where a page goes on out of sight.
+    public func shotY(_ gy: Double) -> Int { Int(((gy - display.y) * Double(shotH) / display.heightPt).rounded(.down)) }
+
     public func scaleDelta(_ dx: Double, _ dy: Double) -> (Double, Double) {
         (dx * display.widthPt / Double(shotW), dy * display.heightPt / Double(shotH))
     }

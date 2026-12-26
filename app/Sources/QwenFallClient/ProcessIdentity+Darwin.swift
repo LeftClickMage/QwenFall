@@ -13,3 +13,15 @@ extension ProcessIdentity {
         return ProcessIdentity(pid: pid, startSec: Int(t.tv_sec), startUsec: Int(t.tv_usec))
     }
 }
+
+extension ProcessIdentity {
+    /// The user's own running process with this name, the newest one.
+    static func named(_ name: String) -> ProcessIdentity? {
+        var pids = [pid_t](repeating: 0, count: Int(max(0, proc_listallpids(nil, 0))) + 64)
+        let n = Int(proc_listallpids(&pids, Int32(pids.count * MemoryLayout<pid_t>.size)))
+        var text = [CChar](repeating: 0, count: 64)
+        return pids.prefix(max(0, n)).filter { pid in
+            proc_name(pid, &text, UInt32(text.count)) > 0 && strcmp(text, name) == 0
+        }.compactMap { of($0) }.max { ($0.startSec, $0.startUsec) < ($1.startSec, $1.startUsec) }
+    }
+}

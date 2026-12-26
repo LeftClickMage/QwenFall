@@ -718,7 +718,8 @@ import Testing
         #expect(BuddyState(label: "Listening") == .listening)
         #expect(BuddyState(label: "Waiting for you") == .waiting)
         #expect(BuddyState(label: "Paused") == .paused)
-        #expect(BuddyState(label: "whatever") == .idle)
+        #expect(BuddyState(label: "Writing section 3 of 8") == .working)  // the box went away while a paper was written
+        #expect(BuddyState(label: "Idle") == .idle && BuddyState(label: "") == .idle)
     }
 
     @Test func confirmationCountsDownPausesOnHoverAndTimesOutToNo() {

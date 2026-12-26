@@ -28,6 +28,30 @@ public enum OwnWindows {
         takingClicks[source] = rects
     }
 
+    private static var posted: CGPoint?
+    private static var reached = false
+
+    /// Where QwenFall itself puts the pointer: told before the event is posted.
+    static func willPoint(at p: CGPoint) {
+        lock.lock()
+        defer { lock.unlock() }
+        if let at = posted, reached, abs(at.x - p.x) <= 2, abs(at.y - p.y) <= 2 { posted = p; return }
+        (posted, reached) = (p, false)
+    }
+
+    /// Whether the pointer still is where QwenFall put it. The first time the user has moved it, it is theirs.
+    static func pointerIsOurs(_ p: CGPoint) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        guard let at = posted else { return false }
+        if abs(at.x - p.x) <= 2, abs(at.y - p.y) <= 2 {
+            reached = true
+            return true
+        }
+        if reached { posted = nil }  // else the event is still on its way
+        return false
+    }
+
     public static func snapshot() -> (clickThrough: Set<Int>, takingClicks: [CGRect]) {
         lock.lock()
         defer { lock.unlock() }

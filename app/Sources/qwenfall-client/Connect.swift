@@ -62,6 +62,12 @@ enum Connect {
                 ? "capture: the whole screen (every window) goes to the brain and its models; --capture app --target-app NAME sends one app only"
                 : "capture: Private mode, only \(args.app ?? "?")'s windows")
         }
+        // "--text A --then B": B once the task of A is over, in the same session (the answer to a question of QwenFall).
+        var next = (args.options["then"] ?? "").components(separatedBy: " || ").filter { !$0.isEmpty }
+        // "--picks "car=No || size=M"" (with --overlay): what is pressed in the box for a form's questions, by a word of the question.
+        let picks = (args.options["picks"] ?? "").components(separatedBy: " || ").compactMap { p in
+            p.range(of: "=").map { (p[..<$0.lowerBound].lowercased(), String(p[$0.upperBound...])) }
+        }
         s.events.connected = { c in
             log("session.created \(c.session) brain=\(c.brain ?? "?") provider=\(c.provider ?? "?") decider=\(c.decider ?? "?")")
             if let text = args.options["text"] {
@@ -95,7 +101,17 @@ enum Connect {
                 }
             }
         }
-        s.events.task = { t in log("task \(t.task_id) \(t.state) \"\(t.title)\"") }
+        s.events.task = { t in
+            for (i, q) in (t.asks ?? []).enumerated() {
+                let pick = picks.first { q.question.lowercased().contains($0.0) }?.1
+                log("asks \"\(q.question)\" [\(q.choices.joined(separator: " | "))]\(q.note.map { " (\($0))" } ?? "") pick=\(pick ?? "-")")
+                if let pick { DispatchQueue.main.asyncAfter(deadline: .now() + 1.5 + Double(i) * 0.5) { overlay?.model.pick(pick) } }
+            }
+            log("task \(t.task_id) \(t.state) \"\(t.title)\"")
+            guard !["active", "queued", "running", "planning"].contains(t.state), !next.isEmpty else { return }
+            let text = next.removeFirst()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) { log("input.text.append \"\(text)\""); s.sendText(text) }
+        }
         s.events.error = { e in log("error \(e.code): \(e.message)") }
         s.events.clock = { c in
             log("clock \(c.cmd_id) obs=\(fmt(c.obs)) net=\(fmt(c.net)) inf=\(fmt(c.inf)) disp=\(fmt(c.disp)) app=\(fmt(c.app)) fb=\(fmt(c.fb))")

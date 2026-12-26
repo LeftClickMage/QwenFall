@@ -61,6 +61,14 @@ import Testing
         #expect(off?["layer"] == nil)
     }
 
+    @Test func whatAFieldInsistsOnTravelsOnlyWhenItDoes() throws {
+        func sent(_ e: AXElementInfo) throws -> [String: Any]? { try JSONSerialization.jsonObject(with: JSONEncoder().encode(e)) as? [String: Any] }
+        let asks = try sent(AXElementInfo(role: "AXTextField", title: "Phone", x: 1, y: 2, w: 3, h: 4, required: true, invalid: true))
+        #expect(asks?["required"] as? Bool == true && asks?["invalid"] as? Bool == true)
+        let plain = try sent(AXElementInfo(role: "AXTextField", title: "Phone", x: 1, y: 2, w: 3, h: 4))
+        #expect(plain?["required"] == nil && plain?["invalid"] == nil)
+    }
+
     /// A popover, menu or sheet is walked from its own entry, not from its
     /// window. It still carries the text of the dialog it sits in, so the
     /// gate keeps asking before "OK" in "Delete account? This cannot be undone."

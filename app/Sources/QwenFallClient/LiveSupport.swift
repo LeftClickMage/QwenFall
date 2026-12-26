@@ -51,8 +51,10 @@ public enum AXSearch {
         ElementContext.isSecure(role: role, subrole: subrole)
     }
 
-    public static func elements(of a: NSRunningApplication?, mapping: Mapping?, limit: Int = 400, maxNodes: Int = 4000) -> (String?, [AXElementInfo]) {
-        let (name, found) = collect(of: a, mapping: mapping, limit: limit, maxNodes: maxNodes, minimized: false)
+    public static func elements(of a: NSRunningApplication?, mapping: Mapping?, limit: Int = 400, maxNodes: Int = 4000, form: Bool = false) -> (String?, [AXElementInfo]) {
+        let (name, found) = form
+            ? collect(of: a, mapping: mapping, limit: 1500, maxNodes: 12_000, minimized: false, seconds: 1.5, form: true)
+            : collect(of: a, mapping: mapping, limit: limit, maxNodes: maxNodes, minimized: false)
         return (name, found.map(\.1))
     }
 
@@ -67,6 +69,9 @@ public enum AXSearch {
     /// still names the places it had, and a click there lands in whatever is on the screen now.
     static func onDesk(_ minimized: [Bool]) -> [Int] { minimized.indices.filter { !minimized[$0] } }
 
+    /// What a form asks with.
+    static let fields: Set<String> = ["AXTextField", "AXTextArea", "AXComboBox", "AXPopUpButton", "AXCheckBox", "AXRadioButton", "AXIncrementor"]
+
     /// The part of an element that its window can show; nil when none of it is. A page goes on below its window, and
     /// Accessibility gives places there too. 23 December: a click on one, under a window that ended above the bottom of
     /// the screen, went to the app behind it. `pane` nil: an open menu or popover may reach out of its window.
@@ -74,6 +79,21 @@ public enum AXSearch {
         guard let pane, pane.width > 1, pane.height > 1 else { return frame }
         guard frame.minX < pane.maxX - 1, frame.minY < pane.maxY - 1, frame.maxX > pane.minX + 1, frame.maxY > pane.minY + 1 else { return nil }
         return CGRect(x: frame.minX, y: frame.minY, width: min(frame.maxX, pane.maxX) - frame.minX, height: min(frame.maxY, pane.maxY) - frame.minY)
+    }
+
+    /// The files in a window that asks for one ("open-panel"): list, icons, columns or gallery, and the folders beside them.
+    /// They are nothing to press here: the path is typed.
+    static func listsFiles(role: String, identifier: String) -> Bool {
+        ["AXOutline", "AXBrowser", "AXCollection"].contains(role) || ["ListView", "IconView", "ColumnView", "GalleryView"].contains(identifier)
+    }
+
+    /// The drop-down of a page: it shows ten lines or so of all it has, and Accessibility gives the others places above
+    /// and below it. Not a plain list of a page (AXContentList), which may let a menu hang out.
+    static func isListBox(role: String, subrole: String?) -> Bool { role == "AXList" && subrole != "AXContentList" }
+
+    /// 24 December: "New Jersey", 300 points under the end of the list, was clicked: that click closed the list.
+    static func scrolledAway(_ line: CGRect, in box: CGRect) -> Bool {
+        box.height > 20 && box.width > 20 && line.height > 1 && (line.midY < box.minY || line.midY > box.maxY)
     }
 
     /// How many of `limit` elements may be plain texts, for each window: three
@@ -88,7 +108,9 @@ public enum AXSearch {
     /// Accessibility lists them; `onScreen`: the window server's list, front first.
     /// 22 December: with six Safari windows the backmost was read first, and
     /// the list was full before it came to the exam in front.
-    static func readingOrder(_ frames: [CGRect?], onScreen: [CGRect]) -> (order: [Int], seen: Int) {
+    /// `screens`: the displays. 26 December: a window behind the page reached out of the screen on the right, that part
+    /// passed for in sight, and the links of its page lay over the buttons of the video in front.
+    static func readingOrder(_ frames: [CGRect?], onScreen: [CGRect], screens: [CGRect] = []) -> (order: [Int], seen: Int) {
         func same(_ a: CGRect, _ b: CGRect) -> Bool {
             abs(a.minX - b.minX) <= 2 && abs(a.minY - b.minY) <= 2 && abs(a.width - b.width) <= 2 && abs(a.height - b.height) <= 2
         }
@@ -99,6 +121,7 @@ public enum AXSearch {
             for i in 0..<12 {
                 for j in 0..<12 {
                     let p = CGPoint(x: r.minX + r.width * (Double(i) + 0.5) / 12, y: r.minY + r.height * (Double(j) + 0.5) / 12)
+                    if !screens.isEmpty, !screens.contains(where: { $0.contains(p) }) { continue }
                     if !onScreen[..<k].contains(where: { $0.contains(p) }) { free += 1 }
                 }
             }
@@ -116,6 +139,15 @@ public enum AXSearch {
         return (seen.sorted { $0.place < $1.place }.map(\.window) + elsewhere + covered, seen.count)
     }
 
+    /// The middle of it lies under a window in front.
+    static func hidden(_ f: CGRect, under above: [CGRect]) -> Bool { above.contains { $0.contains(CGPoint(x: f.midX, y: f.midY)) } }
+
+    /// Of the windows in reading order: the first real one, and the small ones (a window for files, a notice).
+    static func onTop(_ order: [Int], real: (Int) -> Bool) -> [Int] {
+        let front = order.first(where: real)
+        return order.filter { $0 == front || !real($0) }
+    }
+
     /// The title of the app's front window; nil when it has none. In Messages
     /// it is the name of the conversation that is open.
     static func frontTitle(of a: NSRunningApplication?) -> String? {
@@ -128,12 +160,65 @@ public enum AXSearch {
         return nil
     }
 
+    /// "Select all the languages you speak *": only the group around the boxes says that it is required, and the star is
+    /// hidden from Accessibility (24 December, Greenhouse). Its name is the question, which may be scrolled out of sight.
+    /// Boxes of one group come one after the other: it is asked once.
+    struct AskingGroups {
+        struct Group { var name = "", required = false }
+        private var last: (element: AXUIElement, group: Group)?
+
+        mutating func around(_ n: AXNode, role: String) -> Group {
+            guard role == "AXCheckBox" || role == "AXRadioButton", let parent = n.node(kAXParentAttribute) else { return Group() }
+            if let last, CFEqual(last.element, parent.element) { return last.group }
+            var node: AXNode? = parent, found = Group()
+            for _ in 0..<3 {
+                guard let group = node, group.role == "AXGroup" || group.role == "AXRadioGroup" else { break }
+                let named = [group.title, group.label].compactMap { $0 }.first { !$0.isEmpty } ?? ""
+                found.required = (group.attr("AXRequired") as? Bool) == true
+                if found.required || !named.isEmpty { found.name = String(named.prefix(ElementContext.nameLimit)); break }
+                node = group.node(kAXParentAttribute)
+            }
+            last = (parent.element, found)
+            return found
+        }
+    }
+
+    /// The pages that stand inside a page. 25 December: an application of eight steps was laid over the page of the job, and
+    /// the browser does not call that a dialog. "Apply Now" behind it was pressed again and again.
+    struct InnerPages {
+        private var pages: [(frame: CGRect, outer: Int)] = []
+        private var listed: [(index: Int, page: Int, center: CGPoint, text: Bool)] = []
+
+        /// Its number; `outer` is that of the page it is in.
+        mutating func add(_ frame: CGRect, in outer: Int) -> Int {
+            pages.append((frame, outer))
+            return pages.count
+        }
+
+        mutating func list(_ index: Int, page: Int, at frame: CGRect, text: Bool) {
+            listed.append((index, page, CGPoint(x: frame.midX, y: frame.midY), text))
+        }
+
+        /// What is in the largest page that lies over the texts of the page around it. A form that has its own place in a page
+        /// has none of that page's texts under it.
+        func over() -> [Int] {
+            let covers = pages.indices.filter { i in
+                pages[i].frame.width > 200 && pages[i].frame.height > 200
+                    && listed.filter { $0.text && $0.page == pages[i].outer && pages[i].frame.contains($0.center) }.count >= 2
+            }
+            guard let top = covers.max(by: { pages[$0].frame.width * pages[$0].frame.height < pages[$1].frame.width * pages[$1].frame.height }) else { return [] }
+            func inside(_ page: Int) -> Bool { page > 0 && (page == top + 1 || inside(pages[page - 1].outer)) }
+            return listed.filter { inside($0.page) }.map(\.index)
+        }
+    }
+
     /// The walk behind `elements` and the element table (`ElementReader`):
     /// each listed element with its AX handle.
     /// `minimized`: also the windows in the Dock; the element table keeps them, as its elements can be pressed without a
     /// place on the screen. Stops after `seconds`, for an app that hangs on the way.
+    /// `form`: also what the page has above and below its window (AXQuery.form).
     static func collect(of a: NSRunningApplication?, mapping: Mapping?, limit: Int, maxNodes: Int, minimized: Bool = true,
-                        seconds: Double = 5) -> (String?, [(AXNode, AXElementInfo)]) {
+                        seconds: Double = 5, form: Bool = false) -> (String?, [(AXNode, AXElementInfo)]) {
         guard let a, let m = mapping else { return (nil, []) }
         let root = AXNode.application(pid: a.processIdentifier)
         var out: [(AXNode, AXElementInfo)] = []
@@ -142,11 +227,18 @@ public enum AXSearch {
         if !minimized { all = onDesk(all.map { ($0.attr(kAXMinimizedAttribute) as? Bool) == true }).map { all[$0] } }
         let (listed, inSight) = readingOrder(all.map(\.frame), onScreen: all.count < 2 ? [] : ScreenCapturer.windowBounds(pid: a.processIdentifier).map {
             CGRect(x: $0.x, y: $0.y, width: $0.w, height: $0.h)
-        })
+        }, screens: Displays.all().map { CGRect(x: $0.x, y: $0.y, width: $0.widthPt, height: $0.heightPt) })
         // A window that nobody can see (behind another, minimized, on another Space) is not read: what is in it has
         // places on the screen too. 23 December: of five browser windows at one spot, videos of the backmost were
         // taken for those of the front one. Only real windows: a small panel may be missing in the server's list.
-        let order = inSight == 0 ? listed : listed.enumerated().filter { $0.offset < inSight || all[$0.element].subrole != kAXStandardWindowSubrole }.map(\.element)
+        var order = inSight == 0 ? listed : listed.enumerated().filter { $0.offset < inSight || all[$0.element].subrole != kAXStandardWindowSubrole }.map(\.element)
+        // An application is on the page on top (the owner, 24 December): "Save" in the window behind it was read as one of its
+        // fields. All other tasks go on reading the windows behind, too.
+        if form {
+            let sizes = all.map { w in w.subrole == kAXStandardWindowSubrole ? w.frame.map { $0.width * $0.height } ?? 0 : 0 }
+            let most = sizes.max() ?? 0
+            order = onTop(order) { sizes[$0] > 0 && sizes[$0] >= 0.12 * most }  // a small video over the page is no page
+        }
         let windows = order.map { all[$0] }
         // Open menus, popovers, sheets and dialogs are walked first, so the
         // node and element caps never cut them for controls behind them.
@@ -158,13 +250,17 @@ public enum AXSearch {
         // Then: true only for an open container's own entry; and whether the
         // row, cell or tab it sits in is the selected one.
         // Last: the frame of the window it is in; none for an open container.
-        var stack: [(AXNode, String, String, String?, Bool, Bool, CGRect?)] = windows.reversed().map { ($0, "", "", nil, false, false, $0.frame) }
+        // And the frame of the list box that it is a line of.
+        // With `form`, which page inside a page it is in (`InnerPages`); 0 is the page itself.
+        var stack: [(AXNode, String, String, String?, Bool, Bool, CGRect?, CGRect?, Int)] = windows.reversed().map { ($0, "", "", nil, false, false, $0.frame, nil, 0) }
+        var inner = InnerPages()
         // An open container starts with the dialog text of the dialog it sits
         // in (a popover in a "Delete account?" dialog window), as it would
         // have had walked from its window: the gate reads it.
-        stack += transient.reversed().map { ($0.node, "", ElementContext.inheritedDialogText($0.node), $0.layer, true, false, nil) }
+        stack += transient.reversed().map { ($0.node, "", ElementContext.inheritedDialogText($0.node), $0.layer, true, false, nil, nil, 0) }
         var seen = 0
         var raised = RaisedText()
+        var groups = AskingGroups()
         // Zen lists one page of a split view; the others are added here, each as if it were a window.
         let splits = order.prefix(max(1, inSight)).compactMap { SplitPages.of(all[$0], in: root) }
         // Plain texts are listed up to a share of `limit` for each window, so
@@ -173,9 +269,15 @@ public enum AXSearch {
         // page's Submit was not in the list, and was looked for in a picture.
         let textShare = textLimit(limit: limit, windows: (inSight > 0 ? inSight : windows.count) + splits.map { $0.pages.count - 1 }.reduce(0, +))
         var texts = 0
-        while let (n, ancestor, dialog, inherited, isRoot, inSelected, window) = stack.popLast(), seen < maxNodes, out.count < limit, Date() < until {
+        // Of a window that shows only in part, what is under the windows in front of it cannot be pressed.
+        let solid = windows.prefix(inSight).map { $0.subrole == kAXStandardWindowSubrole ? $0.frame : nil }
+        var above: [CGRect] = []
+        while let (n, ancestor, dialog, inherited, isRoot, inSelected, window, box, outer) = stack.popLast(), seen < maxNodes, out.count < limit, Date() < until {
             seen += 1
-            if ancestor.isEmpty, windows.contains(where: { CFEqual($0.element, n.element) }) { texts = 0 }  // the next window
+            if ancestor.isEmpty, let k = windows.firstIndex(where: { CFEqual($0.element, n.element) }) {  // the next window
+                texts = 0
+                above = form || k >= inSight ? [] : solid[..<k].compactMap { $0 }
+            }
             if splits.contains(where: { $0.pages.contains { CFEqual($0.element, n.element) } }) { texts = 0 }  // or half of one
             // An open container is walked once, from its own entry: not again
             // from its window, nor from a dialog window it sits in (a popover
@@ -184,8 +286,14 @@ public enum AXSearch {
             let facts = n.facts
             let role = facts.role, subrole = facts.subrole
             if isSecure(role: role, subrole: subrole) { continue }  // and nothing under it
+            if let box, let f = facts.frame, scrolledAway(f, in: box) { continue }
             let layer = ElementContext.layer(role: role, subrole: subrole) ?? inherited
-            let pane = layer == nil ? window : nil
+            // A form's page counts in its whole height; of the browser around it (address bar, tabs) nothing.
+            let pane = layer != nil ? nil : form && role == "AXWebArea" ? window.map { CGRect(x: $0.minX, y: -1e6, width: $0.width, height: 2e6) } : window
+            let whole = form && layer == nil, inPage = (pane?.height ?? 0) > 1e6
+            // A page in a page: the window's own height has given way to that of a page already.
+            let page = whole && role == "AXWebArea" && (window?.height ?? 0) > 1e6 ? inner.add(facts.frame ?? .zero, in: outer) : outer
+            if form, layer == "sheet", listsFiles(role: role, identifier: facts.identifier) { continue }
             var title = facts.title
             let label = facts.label
             let selected = facts.selected && selectable.contains(role) || inSelected
@@ -195,10 +303,9 @@ public enum AXSearch {
                 title = String((n.first(maxNodes: 12) { $0.role == "AXStaticText" && $0.value?.isEmpty == false }?.value ?? "").prefix(120))
             }
             let seekBar = isSeekBar(role: role, name: title.isEmpty ? label : title)
-            if roles.contains(role) || seekBar, role != "AXStaticText" || texts < textShare, let whole = facts.frame,
-               let f = within(whole, pane: pane), f.width > 1, f.height > 1,
-               let p0 = m.toShot(f.minX, f.minY), let p1 = m.toShot(min(f.maxX, m.display.x + m.display.widthPt - 0.5),
-                                                                     min(f.maxY, m.display.y + m.display.heightPt - 0.5))
+            if roles.contains(role) || seekBar, role != "AXStaticText" || texts < textShare, !whole || inPage, let frame = facts.frame,
+               let f = within(frame, pane: pane), f.width > 1, f.height > 1, layer != nil || !hidden(f, under: above),
+               let (p0, p1) = corners(f, m, beyond: whole)
             {
                 let id = facts.identifier, placeholder = facts.placeholder
                 let help = String(facts.help.prefix(ElementContext.nameLimit))
@@ -206,17 +313,25 @@ public enum AXSearch {
                 if role == "AXStaticText" { value = raised.written(value, of: n) }
                 if role == "AXRadioButton" || role == "AXCheckBox" { title = raised.written(title, of: n) }
                 if seekBar { value = "\(value) of \(n.string(kAXMaxValueAttribute) ?? "")" }
+                let full = whole && role == "AXStaticText" ? ElementContext.whole(value) : nil
                 value = String(value.prefix(120))
                 let named = !(title.isEmpty && label.isEmpty && id.isEmpty && placeholder.isEmpty && value.isEmpty)
                 if named || listsNameless(role) || ElementContext.listsUnnamed(pressable: AXNode.pressRoles.contains(role), help: help, ancestor: ancestor) {
                     let unnamed = title.isEmpty && label.isEmpty && placeholder.isEmpty && help.isEmpty && id.isEmpty
                     if role == "AXStaticText" { texts += 1 }
+                    let asks = Self.fields.contains(role) && layer != "sheet"
+                    let group = asks ? groups.around(n, role: role) : AskingGroups.Group()
                     out.append((n, AXElementInfo(role: role, title: title.nilIfEmpty, label: label.nilIfEmpty, placeholder: placeholder.nilIfEmpty,
                                                  id: id.nilIfEmpty, value: value.nilIfEmpty,
                                                  x: p0.x, y: p0.y, w: max(1, p1.x - p0.x), h: max(1, p1.y - p0.y),
+                                                 enabled: form && facts.disabled && AXNode.pressRoles.contains(role) ? false : nil,
                                                  help: help.nilIfEmpty, ancestor: unnamed ? ancestor.nilIfEmpty : nil,
                                                  dialog: dialog.nilIfEmpty, layer: layer, selected: selected ? true : nil,
-                                                 url: role == "AXLink" ? facts.url : nil)))
+                                                 url: role == "AXLink" ? facts.url : nil,
+                                                 required: asks && (group.required || (n.attr("AXRequired") as? Bool) == true) ? true : nil,
+                                                 invalid: asks && !["false", ""].contains(n.string("AXInvalid") ?? "") ? true : nil,
+                                                 group: group.name.nilIfEmpty, full: full)))
+                    if form { inner.list(out.count - 1, page: page, at: frame, text: role == "AXStaticText") }
                 }
             }
             // Text fields and buttons rarely hold more actionable children.
@@ -224,11 +339,25 @@ public enum AXSearch {
                 let own = title.isEmpty ? label : title
                 let childAncestor = ElementContext.ancestor(role: role, ownName: own, inherited: ancestor)
                 let childDialog = ElementContext.isDialog(role: role, subrole: subrole, title: own) ? dialogText(n, title: own) : dialog
-                let children = splits.first { CFEqual($0.container.element, n.element) }?.pages ?? facts.children
-                stack.append(contentsOf: children.reversed().map { ($0, childAncestor, childDialog, layer, false, selected, pane) })
+                var children = splits.first { CFEqual($0.container.element, n.element) }?.pages ?? facts.children
+                // 24 December: the window that asks for a file listed 300 files, most of them scrolled away, and took 8 s.
+                if layer != nil, children.count > 40, let shown = n.visibleRows { children = shown }
+                stack.append(contentsOf: children.reversed().map { ($0, childAncestor, childDialog, layer, false, selected, pane, isListBox(role: role, subrole: subrole) ? facts.frame : box, page) })
             }
         }
+        for i in inner.over() { out[i].1.over = true }
         return (a.localizedName, out)
+    }
+
+    /// The corners of `f` in the screenshot; nil when it begins outside the display. `beyond`: above and below it counts too.
+    static func corners(_ f: CGRect, _ m: Mapping, beyond: Bool) -> ((x: Int, y: Int), (x: Int, y: Int))? {
+        let right = min(f.maxX, m.display.x + m.display.widthPt - 0.5)
+        if beyond {
+            guard let a = m.toShot(f.minX, m.display.y), let b = m.toShot(right, m.display.y) else { return nil }
+            return ((a.x, m.shotY(f.minY)), (b.x, m.shotY(f.maxY)))
+        }
+        guard let a = m.toShot(f.minX, f.minY), let b = m.toShot(right, min(f.maxY, m.display.y + m.display.heightPt - 0.5)) else { return nil }
+        return (a, b)
     }
 
     /// The address of the page in the app's front window: that of its first
@@ -237,7 +366,7 @@ public enum AXSearch {
     ///
     /// A browser lists what is in a page only after it was asked for once: the
     /// first look at a page that just opened finds none (22 December, YouTube).
-    static func page(of a: NSRunningApplication?, tries: Int = 3, seconds: Double = 2) -> String? {
+    public static func page(of a: NSRunningApplication?, tries: Int = 3, seconds: Double = 2) -> String? {
         let until = Date().addingTimeInterval(seconds)
         for i in 0..<tries where Date() < until {
             if i > 0 { usleep(80_000) }
@@ -246,19 +375,38 @@ public enum AXSearch {
         return nil
     }
 
+    /// The window that a sheet hangs on. 24 December: with the window that asks for a file in front, the page was looked for
+    /// among 2,785 files, three times. The brain had stopped waiting by then, and its next looks stood in line behind that.
+    static func under(_ front: AXNode) -> AXNode {
+        var window = front
+        for _ in 0..<3 {
+            guard window.role == "AXSheet", let parent = window.node(kAXParentAttribute) else { break }
+            window = parent
+        }
+        return window
+    }
+
     /// The first web area of the front window; nil when there is none (yet).
     private static func pageNow(of a: NSRunningApplication?, until: Date, maxNodes: Int = 600) -> AXNode.Facts? {
         guard let a else { return nil }
         let root = AXNode.application(pid: a.processIdentifier)
-        guard let window = root.node(kAXFocusedWindowAttribute) ?? root.node(kAXMainWindowAttribute) ?? root.allWindows.first else { return nil }
+        guard let front = root.node(kAXFocusedWindowAttribute) ?? root.node(kAXMainWindowAttribute) ?? root.allWindows.first else { return nil }
+        let window = under(front)
         var queue = [SplitPages.of(window, in: root)?.pages.first ?? window], next = 0
         while next < queue.count, next < maxNodes, Date() < until {
             let facts = queue[next].facts
             next += 1
             if facts.role == "AXWebArea" { return facts }
+            if listsFiles(role: facts.role, identifier: facts.identifier) { continue }
             if !isSecure(role: facts.role, subrole: facts.subrole) { queue += facts.children }
         }
         return nil
+    }
+
+    /// Where the page in the front window stands, in frame pixels, and only what the window shows of it.
+    static func pageRect(of a: NSRunningApplication?, mapping: Mapping?) -> [Int]? {
+        guard let m = mapping, let page = pageNow(of: a, until: Date().addingTimeInterval(1))?.frame else { return nil }
+        return CaptureSource.maskRects(windows: [(x: Double(page.minX), y: Double(page.minY), w: Double(page.width), h: Double(page.height))], mapping: m).first
     }
 
     /// All text of the app's front window in reading order, also what is
@@ -266,11 +414,13 @@ public enum AXSearch {
     /// is a long list in a small panel. Of a split view only the page that has
     /// the keys. Nothing from a password field. Stops
     /// after `seconds`, so a huge page gives what was read until then.
-    static func text(of a: NSRunningApplication?, seconds: Double = 6, maxNodes: Int = 40_000, maxChars: Int = 400_000) -> (texts: [String], buttons: [String]) {
+    public static func text(of a: NSRunningApplication?, seconds: Double = 6, maxNodes: Int = 40_000, maxChars: Int = 400_000) -> (texts: [String], buttons: [String]) {
         guard let a else { return ([], []) }
         let root = AXNode.application(pid: a.processIdentifier)
         guard let window = root.node(kAXFocusedWindowAttribute) ?? root.node(kAXMainWindowAttribute) ?? root.allWindows.first else { return ([], []) }
         let buttonRoles: Set<String> = ["AXButton", "AXMenuItem", "AXPopUpButton", "AXCheckBox", "AXRadioButton"]
+        // Over a window that asks for a file, not the names of its files: 2,785 of them took all of the 6 s (24 December).
+        let asksForFile = window.role == "AXSheet"
         let until = Date().addingTimeInterval(seconds)
         var texts: [String] = [], buttons: [String] = [], chars = 0, seen = 0
         var raised = RaisedText()
@@ -280,6 +430,7 @@ public enum AXSearch {
             seen += 1
             let facts = n.facts
             if isSecure(role: facts.role, subrole: facts.subrole) { continue }
+            if asksForFile, listsFiles(role: facts.role, identifier: facts.identifier) { continue }
             if facts.role == "AXStaticText" {
                 let own = String(raised.written(n.value ?? facts.title, of: n).prefix(2000))
                 guard !own.isEmpty else { continue }

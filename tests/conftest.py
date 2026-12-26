@@ -26,6 +26,18 @@ def no_own_apps(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def the_wheel_is_measured_anew(monkeypatch):
+    """What one test page taught about the wheel says nothing about the next."""
+    monkeypatch.setattr("qwenfall.brain.apply.PULLS", {"Zen": 0.35, "Firefox": 0.35})
+
+
+@pytest.fixture(autouse=True)
+def no_own_windows(monkeypatch):
+    """No test sees the windows of the person who runs it, or brings one forward."""
+    monkeypatch.setattr("qwenfall.fronting.windows", list)
+
+
+@pytest.fixture(autouse=True)
 def each_number_once(monkeypatch):
     """The app drops a command whose number it has run already. So did no
     test client, and a click that never ran passed (20 December)."""

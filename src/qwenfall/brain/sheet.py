@@ -26,6 +26,7 @@ from ..types import Frame, Message
 from . import exam as ex
 from .aim import _usable
 from .cards import name_of
+from .stages import Stages, which_question
 
 PICKS = {"AXRadioButton": "one", "AXCheckBox": "many"}
 BOXES = ("AXTextField", "AXTextArea", "AXComboBox", "AXIncrementor")
@@ -195,15 +196,31 @@ def browser_tabs(controls: list[dict], area=None) -> int:
     """How far to the right a browser's sidebar with tabs goes; 0 without one. 22 December, 20:02: the tabs in Safari's
     sidebar are radio buttons, the open one is "selected": a question that the user had answered, and the exam was over.
     23 December: pinned tabs in the bar at the top are no sidebar; the left of the page below them was passed over."""
+    return max((el["x"] + el["w"] for el in _sidebar_tabs(controls, area) if el["w"] < 500), default=0)
+
+
+def _sidebar_tabs(controls: list[dict], area=None) -> list[dict]:
     left, bar = (area[0], area[1]) if area is not None else (0, 0)
     bar += 100  # the address field, and a row of tabs under it
-    tabs = [
+    return [
         el for el in controls
         if el.get("role") == "AXRadioButton" and all(isinstance(el.get(k), int) for k in ("x", "y", "w", "h"))
         and (area is None or area[0] <= el["x"] < area[0] + area[2]) and 0 <= el["x"] - left <= 60 and el["y"] + el["h"] // 2 >= bar
         and (str(el.get("id") or "").startswith("TabBarTab") or el["x"] - left <= 14 and el["w"] >= 28 and el["h"] >= 20)
     ]  # fmt: skip
-    return max((el["x"] + el["w"] for el in tabs if el["w"] < 500), default=0)
+
+
+def without_tabs(controls: list[dict], area=None) -> list[dict]:
+    """Without the tabs in the sidebar and the words on them, for reading a form. 24 December: in Zen's compact mode it lies over the left of the page,
+    hidden, and "Back to pinned url" from a pinned tab was taken for the question of the boxes beside it."""
+    tabs = [(str(t.get("title") or t.get("label") or ""), t) for t in _sidebar_tabs(controls, area)]
+
+    def on_a_tab(el: dict) -> bool:
+        return el.get("role") == "AXStaticText" and any(
+            name and el.get("ancestor") == name and t["x"] <= el["x"] < t["x"] + t["w"] and t["y"] - 2 <= el["y"] <= t["y"] + t["h"] for name, t in tabs
+        )
+
+    return [el for el in controls if not on_a_tab(el) and not any(el is t for _, t in tabs)] if tabs else controls
 
 
 def tabs_over_page(controls: list[dict], area=None) -> int:
@@ -564,7 +581,7 @@ _UNANSWERED = re.compile(r"\b(?:unanswered|not (?:been )?answered|haven'?t answe
 _MORE_TRIES = re.compile(r"\W*(?:try again|retry|ok(?:ay)?|got it|close|try another.*)\W*", re.I)
 
 
-class SheetSteps:
+class SheetSteps(Stages):
     """Part of Brain (loop.py), beside Steps."""
 
     _sheet: Sheet | None = None
@@ -604,6 +621,33 @@ class SheetSteps:
                 first.known = same[0]  # 23 December: a few of its choices had gone off the screen, and it was answered again
         return items, controls
 
+    @staticmethod
+    def _sheet_doing(w: Sheet) -> str:
+        """The stage in words: "Working out question 3"."""
+        e, items = w.exam, w.items
+        numbers = [it.number for it in items if it.number]
+        one = which_question(e, numbers[0] if len(items) == 1 and numbers else None).split(" of ")[0]
+        these = one if len(items) < 2 else f"questions {numbers[0]} to {numbers[-1]}" if len(numbers) == len(items) else f"{len(items)} questions"
+        answers = "the answers" if w.many else "the answer"
+        if w.stage == "read":
+            return "Reading the questions" if w.many else f"Reading {which}" if (which := which_question(e)) else ""
+        if w.stage in ("submit", "submit_scrolled"):
+            return f"Submitting {answers}"
+        if w.stage in ("next", "next_scrolled", "went_on"):
+            return "" if w.many or len(e.done) >= e.count else "Going to the next question"
+        return {
+            "scrolled": "Reading the questions" if w.many else "",
+            "lists": "Reading the choices" if any(box.get("role") == LIST for it in items for box in it.boxes) else "",
+            "listed": "Reading the choices",
+            "ask": f"Asking {e.via}",
+            "wait": f"Waiting for {e.via}",
+            "solve": f"Working out {these}" if these else "",
+            "fill": f"Filling in {answers}",
+            "pick": f"Filling in {answers}",
+            "check": f"Filling in {answers}",  # a look of a second: the words would go to and fro
+            "sent": f"Checking {answers}",
+        }.get(w.stage, "")
+
     async def _work_sheet(self, frame: Frame, turn: int) -> str:
         w = self._sheet
         if w is None:
@@ -628,6 +672,7 @@ class SheetSteps:
         for _ in range(14):
             if self._stopping() or w.stage == "over":
                 return ""
+            await self._does(self._sheet_doing(w))
             line = await getattr(self, f"_sheet_{w.stage}")(w, self.ring.newest() or frame)
             if line is not None:
                 return line
@@ -878,7 +923,8 @@ class SheetSteps:
         def click(el: dict, name: str) -> str:
             x, y = _mid(el)
             label = " ".join(name.replace('"', "'").split())[:50]
-            return f"click {round(x * 1000 / frame.width)} {round(y * 1000 / frame.height)} {quote(label or 'answer')}"
+            said = re.sub("[\"\u201c\u201d\u201e]", "'", label) or "answer"
+            return f"click {round(x * 1000 / frame.width)} {round(y * 1000 / frame.height)} {quote(said)}"
 
         if it.kind == "fill":
             out = []

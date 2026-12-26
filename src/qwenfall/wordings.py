@@ -78,7 +78,7 @@ _CALLED = re.compile(r"^\W*(?:(?:hey|hi|ok|okay|yo)\s+(?:siri|alexa|google|compu
 _FIGURES = "zero one two three four five six seven eight nine".split()
 _POINT = re.compile(rf"\b({'|'.join(_FIGURES)})\s+point\s+((?:{'|'.join(_FIGURES)})(?:[\s-]+(?:{'|'.join(_FIGURES)}))*)\b", re.I)
 _COURTEOUS = re.compile(
-    r"^(?:please[\s,]+)?(?:(?:would|will|could|can)\s+you\s+(?:please\s+)?(?:be\s+(?:so\s+)?(?:kind|nice|good)\s+(?:enough\s+)?(?:as\s+)?to\s+|(?=mind\s+[a-z]+ing\b))|i(?:'d|\s+would)\s+(?:really\s+)?(?:like|love|want|need)\s+(?:for\s+)?you\s+to\s+|i\s+(?:need|want)\s+you\s+to\s+"
+    r"^(?:please[\s,]+)?(?:(?:would|will|could|can)\s+you\s+(?:please\s+)?(?:be\s+(?:so\s+)?(?:kind|nice|good)\s+(?:enough\s+)?(?:as\s+)?to\s+|be\s+able\s+to\s+|(?:kindly|possibly|maybe|perhaps)\s+|(?=mind\s+[a-z]+ing\b))|would\s+it\s+be\s+possible\s+(?:for\s+you\s+)?to\s+|is\s+it\s+possible\s+for\s+you\s+to\s+|i(?:'d|\s+would)\s+(?:really\s+)?(?:like|love|want|need)\s+(?:for\s+)?you\s+to\s+|i\s+(?:need|want)\s+you\s+to\s+"
     r"|i\s+(?:was|am)\s+wondering\s+if\s+you\s+(?:can|could)\s+|do\s+you\s+think\s+you\s+(?:can|could)\s+|i(?:'d|\s+would)\s+(?:appreciate\s+it|be\s+grateful)\s+if\s+you\s+(?:can|could|would)\s+|if\s+you\s+(?:don't|wouldn't|do\s+not|would\s+not)\s+mind[\s,]+)(?:please\s+)?", re.I)
 _THANKS = re.compile(r"(?:[\s,]+(?:please|thank\s+you(?:\s+(?:so|very)\s+much)?|thanks(?:\s+a\s+lot)?|if\s+you\s+(?:please|would|(?:don't|wouldn't|do\s+not|would\s+not)\s+mind)|if\s+(?:that's|that\s+is|it's)\s+(?:ok|okay|all\s*right|possible)))+(?=[.!?]*$)", re.I)
 
@@ -124,6 +124,19 @@ def without_ums(text: str) -> str:
         out = rx.sub(right, out)
     out = " ".join(out.split()) if out != text else text
     return out if re.search(r"\w", out) else text
+
+
+_CHAT_FIRST = re.compile(
+    rf"^(?:(?:{_UM}|oh|hey|yo|so|like|ok|okay|wait|well|just|please|now|alright|you know|if (?:you|u) can|(?:can|could|would|will) (?:you|u)|i(?:'ll)? (?:just )?(?:need|want) (?:you|u) to|(?:just )?go ahead and|be (?:able|willing) to|kindly)\b[\s,.]*)+", re.I)  # fmt: skip
+_CHAT_LAST = re.compile(r"(?:[\s,.]+(?:for me|(?:right )?here|(?:right |just )?now|please|okay|ok|yeah|real quick(?:ie|ly)?|if (?:you|u) can|or (?:something|whatever)|like|just))+[\s.,!?]*$", re.I)
+
+
+def casual(text: str) -> str:
+    """ "yo so like can u just write a paper on sleep for me real quick" -> "write a paper on sleep": the 1,000 wordings of 26
+    December. Only for a rule that found nothing in the words as they are."""
+    said = _CHAT_LAST.sub("", _CHAT_FIRST.sub("", " ".join(text.replace("\u2019", "'").split())))
+    said = re.sub(r"^(?:mind|consider|help(?:ing)? me(?: out)? by)\s+([a-z]+?)ing\b", lambda m: _verb(m[1]), said, flags=re.I)
+    return re.sub(r"\bu\b", "you", said)
 
 
 def trimmed(text: str) -> str:

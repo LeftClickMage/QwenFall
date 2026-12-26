@@ -1,0 +1,77 @@
+# Your answers for job applications. QwenFall reads this file and adds what you tell it.
+# One answer a line: the question, a colon, your answer. Change anything you like.
+# "LinkedIn | Other" means: LinkedIn, and where that is not offered, Other.
+# This file stays on this Mac. No passwords in here: Simplify fills those in.
+# An example: this person, the school and all the answers are made up.
+
+# ---- You
+First name: Sam
+Last name: Rivers
+Full name: Sam Rivers
+Preferred first name: Sam
+Pronouns: They/them
+Email: sam.rivers@example.com
+Phone: 555-010-7788
+Phone type: Mobile
+Phone country: United States of America
+
+# ---- Where you live
+Address: 14 Harbor Ln
+City: Lakewood
+State: New Jersey
+Zip code: 08701
+Country: United States of America
+Location: Lakewood, NJ, USA | Lakewood, New Jersey, United States
+
+# ---- School
+School: Harborview State University - Lakeside
+Degree: Bachelor's Degree | BS
+Major: Mechanical Engineering
+GPA: 3.8
+School start year: 2025
+Graduation date: May 2029
+Are you a rising Junior or Senior in an Undergraduate Program?: Yes
+
+# ---- Links
+LinkedIn: https://www.linkedin.com/in/samrivers
+Website: https://samrivers.example.com/
+Second website: https://films.example.com/samrivers
+
+# ---- Your resumes. The words before the colon are what the job is about; the first one is for everything else.
+
+# ---- Work
+Legally authorized to work: Yes
+Need sponsorship: No
+Should you require sponsorship in the future, please note below which type of sponsorship: No
+Are you a U.S. citizen?: Yes
+You answered Yes to the previous question. Please choose the answer below which most accurately fits your situation.: I am authorized to work permanently in the country
+Can you provide proof of authorization to work in the U.S.?: Yes
+Are you 18 years of age or older?: Yes
+If you are under 18, do you have Working Papers?: No
+How did you hear about us: LinkedIn | Other
+If "Employee Referral" was selected, please type the full name of the referring employee: N/A
+Preferred work location: New York
+Can you meet the onsite requirements as detailed in the job posting?: Yes
+Shift available: Day, Night
+Desired salary: $24
+Start date: 06/01/2027
+How many years of experience do you have in the position you are applying for?: 1-3
+Do you have friends or relatives employed by this company?: No
+Have you applied to this company before?: No
+Previously worked here: No
+Have you ever served in the U.S. armed forces?: No
+Were you other than honorably discharged?: No
+May we send text messages that pertain to your job application?: Yes
+
+# ---- Voluntary questions, as you answered them
+Gender: Female
+Are you Hispanic or Latino?: No
+Race: White
+Veteran status: I am not a protected veteran | I am not a veteran
+Disability status: No, I do not have a disability
+
+# ---- Longer answers
+Tell us about one thing you built that other people used. What was it, what did you build it with, what broke, and what did you change because of it?: I built a small timer app in Python, and my robotics club used it for a year.
+
+# ---- What QwenFall may do
+Send the application when everything is filled in: Yes

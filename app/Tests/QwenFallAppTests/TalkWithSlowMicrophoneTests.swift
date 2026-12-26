@@ -42,6 +42,25 @@ import QwenFallCore
         #expect(!s.listening && s.session!.connection.sentEvents == sent + 1 && s.overlay.model.state == .thinking)
     }
 
+    /// 26 December: the brain's resting "Listening" showed for two seconds in which nothing was heard.
+    @Test func itNeverSaysListeningBeforeItHears() async {
+        for resting in [BuddyState.listening, .idle] {
+            let gate = DispatchSemaphore(value: 0), s = connected(gate: gate)
+            let m = s.overlay.model
+            m.visible = false
+            m.set(state: resting)
+            s.startListening()
+            let t = BuddyModel.now
+            #expect(m.chatBox(at: t) == nil)  // most openings are over before anybody could read it
+            #expect(m.chatBox(at: t + 0.5)?.status == BuddyModel.openingMicrophone)
+            gate.signal()
+            await until("listening") { m.chatBox(at: BuddyModel.now)?.status == "Listening" }
+            #expect(m.chatBox(at: BuddyModel.now + 5)?.status == "Listening")
+            s.stopListening()
+            #expect(m.microphoneOpeningSince == nil)
+        }
+    }
+
     @Test func aTapBeforeItIsOpenSendsNothing() {
         let gate = DispatchSemaphore(value: 0), s = connected(gate: gate)
         defer { gate.signal() }

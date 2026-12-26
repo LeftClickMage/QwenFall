@@ -141,7 +141,7 @@ struct OverlayRootView: View {
         .onPreferenceChange(BoxFrameKey.self) { r in
             if isMain { model.boxRect = r.isNull ? nil : r.offsetBy(dx: origin.x, dy: origin.y) }
         }
-        .accessibilityHidden(model.confirm == nil)
+        .accessibilityHidden(model.confirm == nil && model.asking == nil)
     }
 }
 
@@ -380,6 +380,13 @@ public final class OverlayController {
         CGSize(width: frame.maxX - visible.maxX + Theme.Space.s16, height: frame.maxY - visible.maxY + Theme.Space.s16)
     }
 
+    /// The label and the box catch the user's clicks, never QwenFall's own. 24 December: the companion's label lay over
+    /// the first line of a list that had opened under the pointer, and took the press that was meant for that line.
+    static func catches(_ pill: CGRect?, pointer: CGPoint) -> Bool {
+        guard let pill, pill.contains(pointer) else { return false }
+        return !OwnWindows.pointerIsOurs(pointer)
+    }
+
     func step() {
         if !marks, rest() { return }
         let pointer = Displays.pointer
@@ -393,7 +400,14 @@ public final class OverlayController {
         // The pill takes clicks once the pointer reaches it, so drive mode
         // treats it as a window on top even while the panel lets clicks through.
         OwnWindows.setTakingClicks(pill.map { [$0] } ?? [])
-        let overPill = pill?.contains(pointer) ?? false
+        let overPill = Self.catches(pill, pointer: pointer)
+        // An answer was typed here: the keys go back to the app in front.
+        if model.asking == nil, model.confirm == nil {
+            for p in panels where p.isKeyWindow {
+                p.orderOut(nil)
+                p.orderFrontRegardless()
+            }
+        }
         for p in panels where p.ignoresMouseEvents == overPill {
             p.ignoresMouseEvents = !overPill
         }

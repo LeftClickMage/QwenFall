@@ -2,7 +2,11 @@
 keys are held, and never becomes the request."""
 
 import asyncio
+import time
 
+import pytest
+
+from qwenfall.audio import local_speech
 from qwenfall.audio.live_words import MAX_NEW_WORDS, MAX_PASS_S, LiveWords
 from qwenfall.server import session as session_module
 from test_early_stt import RATE, quiet, voiced
@@ -97,7 +101,7 @@ def test_a_slow_speech_model_is_left_alone(monkeypatch):
     monkeypatch.setattr("qwenfall.audio.live_words.SLOW_S", 0.001)
     stt = GrowingSTT(took=0.01)
     _, live = run(stt, [(voiced(500), True)] * 6)
-    assert live.over and len(stt.sizes) == 2
+    assert live.over and len(stt.sizes) == 3  # the first one may be slow: the model was not in memory
 
 
 async def _talk(monkeypatch, local):
@@ -140,3 +144,118 @@ def test_esc_twice_while_the_speech_is_transcribed_starts_no_task(monkeypatch):
             return s.job, s.tasks.list()
 
     assert asyncio.run(go()) == (None, [])
+
+
+class RealTimeSTT(GrowingSTT):
+    """Its first run is slow, as the model is not in memory. Hears nothing in less than half a second."""
+
+    def __init__(self, first, later=0.03, cold=False):
+        super().__init__(later)
+        self.first, self.cold, self.woken = first, cold, 0
+
+    async def warm(self):
+        self.woken += 1
+        await asyncio.sleep(self.first)
+        self.first, self.cold = 0.0, False
+
+    async def transcribe(self, pcm, rate):
+        wait, self.first = self.first, 0.0
+        await asyncio.sleep(wait)
+        return await super().transcribe(pcm, rate)
+
+
+def talk(stt, seconds, until=None):
+    """A recording in real time: what was shown, and when. `until`: silence after that."""
+
+    async def go():
+        shown, t0 = [], time.monotonic()
+
+        async def show(text):
+            shown.append((time.monotonic() - t0, text))
+
+        live, audio = LiveWords(stt, RATE, show), bytearray()
+        said = 0
+        for i in range(int(seconds * 10)):
+            loud = until is None or i < until * 10
+            audio.extend(voiced(100) if loud else quiet(100))
+            said = len(audio) if loud else said
+            live.feed(audio, said)
+            await asyncio.sleep(max(0, t0 + (i + 1) / 10 - time.monotonic()))
+        live.stop()
+        return shown, live
+
+    return asyncio.run(go())
+
+
+@pytest.mark.parametrize("first", [1.0, 1.5])
+@pytest.mark.parametrize("cold", [False, True])
+def test_a_slow_first_run_does_not_keep_the_words_until_the_release(first, cold):
+    """26 December: right after the start nothing showed before the keys were let go."""
+    shown, live = talk(RealTimeSTT(first, cold=cold), 2.2)
+    assert shown and shown[0][0] < first + 0.45 and live.slow == 0
+
+
+def test_words_said_while_the_model_wakes_show_in_the_pause_after_them():
+    shown, _ = talk(RealTimeSTT(1.0, cold=True), 1.8, until=0.8)
+    assert shown and shown[0][0] < 1.4
+
+
+def test_a_model_that_is_awake_is_not_woken():
+    stt = RealTimeSTT(0.0)
+    shown, _ = talk(stt, 0.9)
+    assert stt.woken == 0 and shown and shown[0][0] < 0.9
+
+
+def test_a_model_that_does_not_load_is_left_alone():
+    class Broken(RealTimeSTT):
+        async def warm(self):
+            raise RuntimeError("no model")
+
+    shown, live = talk(Broken(0.0, cold=True), 0.5)
+    assert shown == [] and live.over and not live.passes
+
+
+def test_the_log_has_times_and_no_words(capfd):
+    talk(GrowingSTT(words="open my secret diary"), 0.5)
+    line = capfd.readouterr().err
+    assert "live words: held 0." in line and "first words after" in line
+    assert not any(word in line for word in ("secret", "diary", "open"))
+
+
+def test_only_two_slow_passes_in_a_row_end_the_words(monkeypatch):
+    monkeypatch.setattr("qwenfall.audio.live_words.SLOW_S", 0.02)
+
+    async def show(_text):
+        pass
+
+    async def go():
+        stt = GrowingSTT()
+        live = LiveWords(stt, RATE, show)
+        for took in (0.0, 0.04, 0.0, 0.04, 0.0):
+            stt.took = took
+            await live._pass(voiced(500), None, 1)
+        return live.over
+
+    assert asyncio.run(go()) is False
+
+
+def test_the_model_on_this_mac_knows_when_it_is_cold(monkeypatch):
+    ran = []
+
+    class Loaded:
+        spec = "parakeet:v3"
+
+        def transcribe(self, pcm, rate, hint=""):
+            ran.append(pcm)
+            return ""
+
+    stt = local_speech.LocalTranscription("parakeet:v3")
+    monkeypatch.setattr(local_speech, "_model", None)
+    monkeypatch.setattr(local_speech, "_used", 0.0)
+    assert stt.cold
+    monkeypatch.setattr(local_speech, "_model", Loaded())
+    asyncio.run(stt.warm())
+    assert not stt.cold and ran and not any(ran[0])  # it ran, on silence
+    assert local_speech.LocalTranscription("whisper:small").cold
+    monkeypatch.setattr(local_speech, "_used", time.monotonic() - local_speech.REST_S - 1)
+    assert stt.cold

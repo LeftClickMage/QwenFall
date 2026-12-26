@@ -113,6 +113,34 @@ import Testing
         #expect(m.chatBox(at: BuddyModel.now) == nil && m.heard.isEmpty && m.shownWords.isEmpty)
     }
 
+    /// 26 December: "it said the correct thing, but then jumped again with the same text". What was asked went into dots
+    /// that nobody saw, and the box with the answer was taken for the one with the dots and came in again.
+    @Test func whatComesBeforeTheDotsComesInOnlyOnce() {
+        let comes: [(String, (BuddyModel) -> Void)] = [
+            ("message", { $0.showError("I only heard “Yeah.” Tell me what to do.") }), ("answer", { $0.say("It is a quarter to five.") }),
+            ("long answer", { $0.answer("It is a quarter to five.") }), ("summary", { $0.finish("Opened Notes") }),
+            ("question", { $0.requestConfirm(id: "1", summary: "Quit Notes", countdown: 30) }),
+        ]
+        for (what, come) in comes {
+            for wait in [0.0, 1.25] {  // at once, and while the words are already on their way into the dots
+                let m = talking()
+                m.transcript("yeah", final: false)
+                _ = play(m, from: BuddyModel.now, seconds: 0.3)
+                m.microphoneOpen = false
+                m.set(state: .thinking)
+                m.transcript("Yeah.")
+                #expect(m.chatBox(at: BuddyModel.now)?.sent == true)
+                let t = play(m, from: BuddyModel.now, seconds: wait)
+                come(m)
+                m.advance(pointer: .zero, now: t + 0.01)
+                #expect(m.chatBox(at: t + 0.01)?.sent != true, "\(what)")
+                let turn = m.sentCount
+                _ = play(m, from: t + 0.02, seconds: 3)
+                #expect(m.sentCount == turn, "\(what) after \(wait) s came in again")
+            }
+        }
+    }
+
     /// Until 19 December they were gone at once, so nobody saw what the AI got.
     @Test func whatWasAskedStaysToBeReadThenGoesIntoTheDots() throws {
         let m = talking()
@@ -210,6 +238,83 @@ import Testing
             #expect(abs(m.x - middle.x) < 0.01 && abs(m.y - middle.y) < 0.01)
         }
         #expect(dots.contains(box.applying(at(AroundDots.gone))) && box.applying(at(1)) == box)
+    }
+
+    @Test func aFormsQuestionsComeOneAfterTheOther() {
+        let m = BuddyModel()
+        var out: [([String: String], Bool)] = []
+        m.onAnswers = { out.append(($0, $1)) }
+        let car = FormQuestion(question: "Do you have a car?", choices: ["Yes", "No"]), why = FormQuestion(question: "Why us?")
+        for visible in [true, false] {  // in the corner also with the companion on
+            m.visible = visible
+            m.ask([car, why])
+            #expect(m.chatBox(at: BuddyModel.now)?.ask == AskContent(question: car, number: 1, of: 2))
+            #expect(m.chatBox(at: BuddyModel.now)?.takesClicks == true && m.chatBox(at: BuddyModel.now)?.copyText == nil)
+            m.pick("  ")
+            #expect(m.asking?.at == 0)
+            m.pick("Yes")
+            m.askAgain()
+            #expect(m.chatBox(at: BuddyModel.now)?.ask?.picked == "Yes")
+            m.pick("No")
+            m.pick(" Your work ")
+            #expect(m.asking == nil && out.last?.0 == ["Do you have a car?": "No", "Why us?": "Your work"] && out.last?.1 == false)
+        }
+        out = []
+        m.ask([car, why])
+        m.putOff()
+        #expect(out.isEmpty && m.asking == nil)
+        m.ask([car, why])
+        m.pick("No")
+        m.putOff()
+        #expect(out.count == 1 && out[0].0 == ["Do you have a car?": "No"] && out[0].1)
+        m.ask([car])
+        m.stopAsking()
+        #expect(m.asking == nil && out.count == 1)
+    }
+
+    /// 25 December: "It gave me 1 second to respond and the bubble popped away." The words of a spoken request are cleared
+    /// away when nothing has run for a few seconds, and the question went with them.
+    @Test func aQuestionStaysUntilItIsAnswered() {
+        for visible in [true, false] {
+            let m = BuddyModel(), why = FormQuestion(question: "Why us?")
+            m.visible = visible
+            m.microphoneOpen = true
+            m.transcript("Apply with Simplify")
+            m.microphoneOpen = false
+            m.set(state: .working)
+            m.set(state: .done)
+            m.ask([why])
+            m.setLabel("Listening")
+            for _ in 0..<3 {
+                m.lastStateChange -= 3600
+                m.heardAt -= 3600
+                m.advance(pointer: .zero)
+            }
+            #expect(m.heard.isEmpty && m.chatBox(at: BuddyModel.now + 3600)?.ask?.question == why)
+            // The talk key, pressed by mistake or to say the answer: it is out of the way meanwhile, and what was typed stays.
+            m.askDraft = "Your wo"
+            m.clearConversation()
+            m.microphoneOpen = true
+            #expect(m.chatBox(at: BuddyModel.now)?.ask == nil)
+            m.microphoneOpen = false
+            m.set(state: .thinking)
+            #expect(m.chatBox(at: BuddyModel.now)?.ask == nil)
+            m.showError(BuddyModel.nothingHeard)
+            #expect(m.chatBox(at: BuddyModel.now)?.ask?.question == why && m.askDraft == "Your wo")
+            m.stopAsking()
+            #expect(m.asking == nil && m.askDraft.isEmpty)
+        }
+    }
+
+    @Test func theQuestionIsInMessagesAndBack() throws {
+        let raw = #"{"task_id": 3, "state": "done", "title": "x", "waits": true, "asks": [{"question": "Q?", "choices": ["Yes", "No"], "note": "n"}]}"#
+        let t = try JSONDecoder().decode(TaskUpdated.self, from: Data(raw.utf8))
+        #expect(t.asks == [FormQuestion(question: "Q?", choices: ["Yes", "No"], note: "n")])
+        #expect(try JSONDecoder().decode(TaskUpdated.self, from: Data(#"{"task_id": 3, "state": "done", "title": "x"}"#.utf8)).asks == nil)
+        var d = InputTextAppend(text: "x")
+        #expect(!String(decoding: try JSONEncoder().encode(d), as: UTF8.self).contains("answers"))
+        d.answers = ["Q?": "No"]
+        #expect(try JSONDecoder().decode(InputTextAppend.self, from: JSONEncoder().encode(d)).answers == ["Q?": "No"])
     }
 
     @Test func theDotsAreAsBigAsTheWordsThink() {
@@ -516,5 +621,99 @@ import Testing
             try? await Task.sleep(for: .seconds(0.1))  // the other tests go on meanwhile
         }
         #expect(copied == ["Mail is open."])
+    }
+
+    /// What opens under a box begins right under the pointer, where the companion's label is.
+    @Test func theLabelCatchesTheUsersClicksAndNotOurs() {
+        let label = CGRect(x: 500, y: 400, width: 160, height: 26), line = CGPoint(x: 560, y: 412)
+        #expect(OverlayController.catches(label, pointer: line))
+        OwnWindows.willPoint(at: line)
+        #expect(OverlayController.catches(label, pointer: CGPoint(x: 510, y: 405)))  // not there yet
+        #expect(!OverlayController.catches(label, pointer: line))
+        #expect(!OverlayController.catches(label, pointer: line))  // for as long as it stays there
+        #expect(OverlayController.catches(label, pointer: CGPoint(x: 570, y: 412)))  // the user moved it
+        #expect(OverlayController.catches(label, pointer: line))
+        #expect(!OverlayController.catches(label, pointer: .zero) && !OverlayController.catches(nil, pointer: line))
+    }
+
+    @Test func realClicksAnswerAFormsQuestions() async throws {
+        for visible in [false, true] {
+            let m = hiddenBuddy()
+            m.visible = visible
+            var out: [[String: String]] = []
+            m.onAnswers = { a, _ in out.append(a) }
+            let w = stage(m)
+            w.alphaValue = 0.01
+            w.ignoresMouseEvents = true
+            w.orderFrontRegardless()
+            defer { w.orderOut(nil) }
+            m.set(state: .idle)
+            m.ask([FormQuestion(question: "Do you have a car?", choices: ["Yes", "No"]), FormQuestion(question: "Which one?", choices: ["A small car that is mine", "A car of someone else"])])
+            for (x, y) in [(CGFloat(36), CGFloat(76)), (CGFloat(100), CGFloat(80))] {  // "Yes", and the first of two rows
+                await settle(w, m)
+                var box = try #require(m.pillRect)
+                for _ in 0..<20 {  // it grows in, slower beside the other tests
+                    await settle(w, m)
+                    let now = try #require(m.pillRect)
+                    if now == box, now.maxX == 1440 - 16, now.width > FormAsk.width { break }
+                    box = now
+                }
+                for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+                    let e = NSEvent.mouseEvent(with: type, location: CGPoint(x: box.minX + x, y: 900 - box.minY - y), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                               windowNumber: w.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: type == .leftMouseDown ? 1 : 0)
+                    w.sendEvent(try #require(e))
+                    try? await Task.sleep(for: .seconds(0.1))
+                }
+            }
+            #expect(out == [["Do you have a car?": "Yes", "Which one?": "A small car that is mine"]], "companion \(visible)")
+        }
+        try await anAnswerIsTypedAndTheArrowSendsIt()
+    }
+
+    /// 25 December: a question without choices. "Make it a free response answer, and an arrow in the top right."
+    /// Part of the test above: two windows that both want the keyboard are in each other's way.
+    func anAnswerIsTypedAndTheArrowSendsIt() async throws {
+        let m = hiddenBuddy()
+        var out: [[String: String]] = []
+        m.onAnswers = { a, _ in out.append(a) }
+        let w = stage(m)
+        w.alphaValue = 0.01
+        w.ignoresMouseEvents = true
+        w.orderFrontRegardless()
+        defer { w.orderOut(nil) }
+        m.set(state: .idle)
+        m.ask([FormQuestion(question: "Why us?")])
+        await settle(w, m)
+        var box = try #require(m.pillRect)
+        for _ in 0..<20 {
+            await settle(w, m)
+            let now = try #require(m.pillRect)
+            if now == box, now.maxX == 1440 - 16, now.width > FormAsk.width { break }
+            box = now
+        }
+        #expect(box.height > 130, "room for more than one line: \(box)")
+        func click(_ x: CGFloat, _ y: CGFloat) async throws {
+            for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+                let e = NSEvent.mouseEvent(with: type, location: CGPoint(x: x, y: 900 - y), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                           windowNumber: w.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: type == .leftMouseDown ? 1 : 0)
+                w.sendEvent(try #require(e))
+                try? await Task.sleep(for: .seconds(0.1))
+            }
+        }
+        // From the box's lower edge: 9 of its own, then the three lines of the answer (about 70), the arrow at their top right.
+        let arrow = CGPoint(x: box.maxX - 13 - 6 - AnswerBox.arrow / 2, y: box.maxY - 9 - 70 + 6 + AnswerBox.arrow / 2)
+        try await click(arrow.x, arrow.y)
+        #expect(out.isEmpty, "nothing is typed yet")
+        try await click(box.minX + 60, box.maxY - 40)
+        let editor = try #require(w.firstResponder as? NSTextView, "the box takes the keyboard")
+        editor.insertText("New York, four days", replacementRange: editor.selectedRange())
+        await settle(w, m)
+        #expect(m.askDraft == "New York, four days" && out.isEmpty)
+        m.microphoneOpen = true  // it goes, and comes back with what was typed
+        await settle(w, m)
+        m.microphoneOpen = false
+        for _ in 0..<5 { await settle(w, m) }
+        try await click(arrow.x, arrow.y)
+        #expect(out == [["Why us?": "New York, four days"]])
     }
 }

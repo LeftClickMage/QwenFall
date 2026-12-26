@@ -350,25 +350,31 @@ class Model:
         return str(self.asr.recognize(wave, sample_rate=RATE, **options)).strip()
 
 
+REST_S = 60.0  # unused for so long, macOS may have moved the model out of memory
+_SILENCE = bytes(RATE)  # half a second
+
 _model: Model | None = None
+_used = 0.0  # when it last ran
 _lock = threading.Lock()  # one load, and one utterance at a time
 
 
 def _run(spec: str, pcm: bytes | None, rate: int = RATE, language_hint: str = "") -> str:
-    global _model
+    global _model, _used
     with _lock:
         if _model is None or _model.spec != spec:
             if why := problem(spec):
                 raise LocalSpeechError(why)
             _model = None  # free the other one first
             _model = Model(spec)
-        return _model.transcribe(pcm, rate, language_hint) if pcm is not None else ""
+        text = _model.transcribe(pcm, rate, language_hint) if pcm is not None else ""
+        _used = time.monotonic()
+        return text
 
 
 def preload(spec: str) -> None:
-    """Load the model in the background, so the first request does not wait."""
+    """Load the model in the background and run it once, so the first request does not wait."""
     if problem(spec) is None:
-        threading.Thread(target=_run, args=(spec, None), name="speech-model", daemon=True).start()
+        threading.Thread(target=_run, args=(spec, _SILENCE), name="speech-model", daemon=True).start()
 
 
 class LocalTranscription:
@@ -377,9 +383,14 @@ class LocalTranscription:
         self.language_hint = language_hint
         self.last_ms = 0.0
 
+    @property
+    def cold(self) -> bool:
+        """Its next run will be slow: still loading (`preload`), or not used for a while."""
+        return _model is None or _model.spec != self.name or time.monotonic() - _used > REST_S
+
     async def warm(self) -> None:
-        """Load the model now (seconds), so the first request does not wait."""
-        await asyncio.to_thread(_run, self.name, None)
+        """Load the model now (seconds) and run it once on silence, so the first request does not wait."""
+        await asyncio.to_thread(_run, self.name, _SILENCE)
 
     async def transcribe(self, pcm: bytes, rate: int) -> str:
         t0 = time.perf_counter()

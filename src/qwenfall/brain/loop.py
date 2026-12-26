@@ -86,7 +86,7 @@ from .look import (
     what_they_want,
     youtube_video,
 )
-from .pages import ends_it, is_channel_videos, on_a_video, page_line, sends_unasked, unasked
+from .pages import ends_it, is_channel_videos, on_a_video, on_youtube, page_line, sends_unasked, unasked
 from .prompt import (
     acts_on_it,
     asks_us,
@@ -105,6 +105,7 @@ from .prompt import (
 from .sheet import _spot
 from .steps import ROBOT_CHECK, ROBOT_WORDS, Steps, deletes_comment, search_name
 from .stream_guard import LOOP_TAIL, SameLines, StreamGuard, looping
+from .unwatched import still_empty, told_apart, was_played, without_the_wish
 from .videos import (
     Age,
     Hunt,
@@ -129,6 +130,7 @@ from .videos import (
     topic_search,
     videos_on,
     videos_page,
+    opens_one_video,
     wants_some_video,
     words_to_search,
 )
@@ -813,6 +815,12 @@ class Brain(Steps):
         self._same_screens = 0  # ... in a row that did not move
         self._found_bar = False  # the browser's own search ran in the last turn
         self._hunt: Hunt | None = None  # a video of some age (brain/videos.py)
+        self._unwatched = False  # "... that I have not watched yet" (brain/unwatched.py)
+        self._chip: tuple | None = None  # the results there were when YouTube's "Unwatched" was pressed; None: not looked for
+        self._blank: set[str] = set()  # titles that had no picture beside them at the last look
+        self._title_before = ""  # the window's, when the last click was sent
+        self._list_title = ""  # the window's, while the list of videos was open
+        self.played: list[str] = []  # titles that QwenFall played in this session
         self._started = 0.0
         self._chat_looked = False  # whose conversation is open was read without a click (asks_us)
         self._want = ""  # what that person's last message asks to have looked up
@@ -1154,6 +1162,11 @@ class Brain(Steps):
         """The element with keyboard focus as the client last reported it
         (client.state `ax_focus`), as an element dict; None here."""
         return None
+
+    def resting_focus(self) -> dict | None:
+        """The same, also from a report that came soon after the last line, once nothing newer followed it. It may be
+        out of date when an app is slow, so the safety gate never reads this one."""
+        return self.client_focus()
 
     def _note_focus_moved(self) -> None:
         """A line that may have moved keyboard focus just ran: older focus
@@ -1786,12 +1799,13 @@ class Brain(Steps):
             self._card = None  # 23 December: "Join" was not pressed, and the task ended with "Opened: Join this channel"
             self._finish_timing(timing)
             return
+        clicked_again = clicked_again or self._script is not None and cmd.verb != "say"  # apply.py looks before each step, and may open the mailbox twice
         repeated = not clicked_again and cmd.verb in MUTATING and self._repeats(cmd)
         typed_again = not clicked_again and cmd.verb in MUTATING and self._types_again(cmd)
         made_again = not clicked_again and cmd.verb in MUTATING and self._creates_again(cmd)
         opened_again = not clicked_again and self._opens_again(cmd)
         deleted_again = not clicked_again and self._deletes_again(cmd)
-        if clicked_again or repeated or typed_again or made_again or opened_again or deleted_again:
+        if clicked_again and self._script is None or repeated or typed_again or made_again or opened_again or deleted_again:
             self._not_run(cmd)
             if assessment is not None:
                 assessment.cancel()
@@ -1939,6 +1953,8 @@ class Brain(Steps):
         seq0 = getattr(self.ring, "seq", None)
         shown0 = self.ring.latest(4) if cmd.verb in CLICKS else []
         landed_on: dict = {}
+        if cmd.verb in CLICKS:
+            self._title_before = (self.app_title() if self.app_title else "") or ""
         if cmd.verb in CLICKS and "x" in cmd.args:
             landed_on = hit[1] if hit is not None else await self._control_at(cmd, frame)
         res = await self.executor.execute(
@@ -2243,13 +2259,17 @@ class Brain(Steps):
             self._problem_shots = []
         if turn == 1 or self._exam is not None or self._sheet is not None:  # between two questions too
             frame = await self._tabs_aside(frame)
+        self.stage_doing = ""
         written = (
             await self._skip_checked(frame)
+            or await self._work_apply(frame, turn)
+            or await self._paper_step()
             or await self._work_form(frame, turn)
             or await self._work_sheet(frame, turn)
             or await self._work_exam(frame, turn)
             or await self._solve_shown(frame, turn)
             or await self._their_channel(frame, turn)
+            or await self._write_comment(frame, turn)
             or await self._about_video(frame, turn)
             or await self._open_site(frame, turn)
             or await self._find_chat(frame)
@@ -2259,6 +2279,8 @@ class Brain(Steps):
             or await self._show_video(frame)
             or await self._research(frame)
         )
+        if not written:
+            self.stage_doing = ""  # that job gave up: the commands of the model name themselves
         if written or self._result is not None:
             # The steps waited for pages: what is written is for the one that is there now.
             frame = self.ring.newest() or frame
@@ -2267,6 +2289,8 @@ class Brain(Steps):
             await self._read_answer(frame)
         await self._check_chat(frame)
         written = written or await self._skip_in_video(frame) or (await self._write_text() if turn == 1 else "")
+        if not written and turn > 1 and (self._hunt is None or self._hunt.stage == "over"):
+            written = await self._opened_video()
         if not written:
             written = await self._find_video(turn) if turn == 1 or self._hunt else ""
             if self._hunt is not None and table is None and (newest := self.ring.newest()) is not None:
@@ -2455,6 +2479,7 @@ class Brain(Steps):
                     self.feedback.append(f"rejected {p.raw!r}: {p.reason}")
                     self._log("rejected", raw=p.raw, reason=p.reason)
                     self._unread(p)
+                    blind = blind or getattr(self, "apply_on", False) is True  # what follows was meant for the field that was not clicked
                     continue
                 if blind:
                     continue
@@ -2607,6 +2632,7 @@ class Brain(Steps):
                     and looks_up(self.task)
                     and getattr(self.provider, "brief", False)
                     and link_key(p)
+                    and self._sources is None  # "a few websites": code opens them, each once
                     and (len(self._links) >= MAX_SEARCHES or link_key(p) in self._links)
                 ):
                     # 18 December: one search after another for the numbers of
@@ -2628,6 +2654,15 @@ class Brain(Steps):
                     self.feedback.append(
                         f"{opened} ran: do not open it again. {p.as_written} and the lines after it did not run, "
                         "because you wrote them before seeing what opened. Continue from this new screenshot."
+                    )
+                    continue
+                if not n_acts and not written and self._types_shortcuts(p):
+                    blind = True
+                    self.print(f"dropped {p.raw}: the keys go to the page")
+                    self._log("typed_at_page", turn=turn)
+                    self.feedback.append(
+                        f"Nothing was typed: no text field has the cursor, and on this page letters are shortcuts and the space bar scrolls. "
+                        f"Click the field first, then in the same reply write {p.as_written}"
                     )
                     continue
                 if not n_acts and self._unaimed_search(p):
@@ -2830,7 +2865,9 @@ class Brain(Steps):
     def _made_up(self, cmd: Command, controls: list[dict] | None) -> str:
         """The model types a name, a phone number or the like of the user into a form, and they never gave it.
         22 December, a made-up job page: "John", "Doe"."""
-        if self._form is not None or cmd.verb != "type" or self.form_details is None or not getattr(self.provider, "brief", False):
+        # The script of an application types only what the user wrote down, also in my-jobs.txt, which is not in `form_details`.
+        # 25 December, 18:44: "Harbor Film Club" was no company of theirs, so the box stayed empty.
+        if self._form is not None or self._script is not None or cmd.verb != "type" or self.form_details is None or not getattr(self.provider, "brief", False):
             return ""
         last = next((c for c in reversed(self._ran) if c.verb in CLICKS and "x" in c.args), None)
         if last is None or not controls:
@@ -3265,6 +3302,8 @@ class Brain(Steps):
         a = cmd.args
         if cmd.verb != "scroll" or not getattr(self.provider, "brief", False):
             return cmd
+        if self._script is not None:
+            return cmd  # apply.py measured it. 24 December: a list at the foot of the window was missed, and others went past lines unread
         x, y, dx, dy = a["x"], a["y"], a["dx"], a["dy"]
         if not SCROLL_EDGE * frame.height <= y <= (1 - SCROLL_EDGE) * frame.height:
             y = frame.height // 2
@@ -3330,9 +3369,29 @@ class Brain(Steps):
         self._aim_asked = True
         return True
 
+    def _types_shortcuts(self, cmd: Command) -> bool:
+        """Text for a YouTube page while something else than a field has the keys, as the client says. 25 December: a comment
+        was typed that way, and the space bar scrolled far past the comments. Held back three times at most."""
+        focus = self.client_focus()
+        if (
+            cmd.verb not in TEXT_VERBS or not getattr(self.provider, "brief", False) or self.cfg.dry_run or not on_youtube(self._page)
+            or not focus or focus.get("role") in TEXT_ROLES or self._held_keys >= 3
+        ):  # fmt: skip
+            return False
+        self._held_keys += 1
+        return True
+
+    _held_keys = 0
+
     def _in_text_field(self) -> bool:
         """The client says that the keyboard is in a text field."""
-        return (self.client_focus() or {}).get("role") in TEXT_ROLES
+        return self.focused_name() is not None
+
+    def focused_name(self) -> str | None:
+        """The name of the text field that has the keyboard, "" when it has none; None when no such field has it, or
+        when that is not known."""
+        focus = self.resting_focus() or {}
+        return str(focus.get("title") or "") if focus.get("role") in TEXT_ROLES else None
 
     def _hint_submitted(self) -> None:
         """The turn ended with text and Return, and the screen changed: say so,
@@ -3434,6 +3493,7 @@ class Brain(Steps):
             and self._exam.via  # the question, on its way into Gemini
             or self._sheet is not None
             and self._sheet.stage == "wait"  # the same, from the page's own controls
+            or self._script is not None  # 24 December, 11:33: the path of the resume was shown as an answer, and the window for files stood open
             or self._form is not None  # their answer to "Why do you want to work here?", on its way into the form
             and cmd.verb == "type"
         ):
@@ -3445,8 +3505,8 @@ class Brain(Steps):
         """`cmd` without the start an earlier turn already typed (the model
         wrote the whole essay again and went on), or None when it has none."""
         text = cmd.args.get("text", "") if cmd.verb == "type" else ""
-        if not text or not self._typed or copies_asked(self.task) > 1:
-            return None
+        if not text or not self._typed or copies_asked(self.task) > 1 or self._script is not None:
+            return None  # apply.py: two boxes of a form may begin with the same words
         for t in reversed(self._typed):
             if not (_long(t.text) and t.cmd.verb == "type" and self._still_there(t, True)):
                 continue
@@ -3791,6 +3851,7 @@ class Brain(Steps):
         if shows == "ad":
             return f"say {quote('An ad is playing. Ask me again when the video starts.')}"
         self.did_skip = skip
+        await self._does("Skipping in the video")
         return await self._skip_keys(skip, frame, away=self._in_text_field())  # in the search box, they would be letters
 
     async def _write_text(self) -> str:
@@ -3799,6 +3860,7 @@ class Brain(Steps):
             return ""
         if (asked := writing_request(self.task, self.frontmost_app())) is None:
             return ""
+        await self._does("Writing the text")
         text = await write_text(self.provider, *asked)
         self._log("wrote_text", words=len(text.split()), asked=asked[1])
         if not text or self._stopping():
@@ -3836,14 +3898,22 @@ class Brain(Steps):
                 and not here
                 and asks_for_a_video(self.task)
             ):
+                await self._does("Working out which video it is")
                 self._hunt = await read_hunt(self.provider, self.task) or self._hunt
             if (
                 self._hunt is None
                 and (wants_some_video(self.task) or plays_one(self.task) and asks_for_a_video(self.task))
                 and not here
             ):
+                await self._does("Working out what to search for")
                 if words := await words_to_search(self.provider, self.task):
                     self._hunt = Hunt(words, Age(0, "any"), True)
+            if self._unwatched:
+                if on_a_video(await self._read_page() or "") and self.app_title:
+                    await self._controls_now(self.ring.newest())  # its answer brings the title too
+                    self.played = [*self.played, re.sub(r"^\(\d+\+?\) | - YouTube\b.*$", "", self.app_title() or "")]  # the open one
+                if self._hunt is None:
+                    self.hints.append("The user wants a video that they have not watched: none with a red bar at the foot of its picture.")
         hunt = self._hunt
         if hunt is not None and hunt.stage == "clicked":
             hunt.stage = "over"
@@ -4046,17 +4116,61 @@ class Brain(Steps):
 
     async def _title_now(self, sought: str) -> str:
         """The title of the video that is open: the window's own, once it is that of `sought`; else as the 4B reads it."""
-        for _ in range(4 if self.app_title else 0):
+        first, others = None, 0
+        words = self._hunt.name.casefold() if self._hunt else ""
+        searched = {words, f"{words} video"}  # the page of the results is called by them
+        for _ in range(12 if self.app_title else 0):
             self._reading = None
             await self._controls_now(self.ring.newest())  # its answer brings the title too
             title = self.app_title() or ""
             m = re.match(r"(?:\(\d+\+?\) )?(?P<title>.+?) - YouTube\b", title)
             if m and same_title(m["title"], sought):
                 return m["title"]
-            if self._stopping() or not title:
+            # 26 December: Zen's window had the name of the results for 2 to 3 s more, and the right video was left and opened again.
+            first = title if first is None else first
+            # Another video's title is no late one of the results: four looks at it are enough.
+            others += title != first or bool(m) and f"{m['title']} - YouTube" not in self._list_title and m["title"].casefold() not in searched
+            if self._stopping() or not title or others >= 4:
                 break
             await asyncio.sleep(0.4)
         return await open_title(self.provider, self.ring.newest())
+
+    async def _opened_video(self) -> str:
+        """The end, when the model's click opened the video and that was all the user wanted: the address says so. 26 December:
+        the video played for 16 s while the 4B was asked what to do next, twice; it wanted to click it once more."""
+        if (
+            not self._ran
+            or self._ran[-1].verb not in CLICKS
+            or self.page_address is None
+            or not self._leads()
+            or not (opens_one_video(self.task) or wants_some_video(self.task))
+        ):
+            return ""
+        before, listed = self._page_before, self._title_before
+        for look in range(5):  # it takes a moment after the click
+            if look:
+                await asyncio.sleep(0.3)
+            address = await self._read_page()
+            if not before or not address or self._stopping():
+                return ""
+            if address != before and on_a_video(address):
+                break
+        else:
+            return ""
+        title = ""
+        for look in range(3 if self.app_title else 0):  # Zen's window keeps the name of the page before for longer
+            if look:
+                await asyncio.sleep(0.3)
+            self._reading = None
+            await self._controls_now(self.ring.newest())  # its answer brings the title too
+            now = self.app_title() or ""
+            if self._stopping():
+                return ""
+            if now != listed and (m := re.match(r"(?:\(\d+\+?\) )?(?P<title>.+?) - YouTube\b", now)):
+                title = m["title"]
+                break
+        self._log("opened_video", titled=bool(title))
+        return f"done {quote(f'Playing: {title}' if title else 'The video is open')}"
 
     async def _plays_now(self) -> str:
         """The title of the video that the model's own click opened, when a video
@@ -4099,8 +4213,9 @@ class Brain(Steps):
         them for a screen reader: "Tesla's NEW 2027 Model Y Has a HUGE Surprise! 21
         minutes". A Short has no length in its name, and an ad no ordinary one.
         20 December: a Short was clicked, then an ad about the new Tesla."""
-        out = []
-        for el in await self._controls_now(frame) or []:
+        out, controls = [], await self._controls_now(frame) or []
+        self._list_title = self.app_title() or "" if self.app_title else ""
+        for el in controls:
             name = " ".join(name_of(el).split())
             m = WATCH_LINK.match(name)
             x, y = el["x"] + el["w"] // 2, el["y"] + el["h"] // 2
@@ -4114,6 +4229,74 @@ class Brain(Steps):
             ):
                 out.append((re.sub(r"\s+by\s+.+?\s+[\d.,]+\s*[KMB]?\s+views\b.*$", "", m["title"]).strip(), el))
         return out
+
+    async def _unwatched_button(self, frame: Frame) -> dict | None:
+        self._reading = None
+        for el in await self._controls_now(frame) or []:
+            if el.get("role") in ("AXRadioButton", "AXButton", "AXTab") and name_of(el).strip().lower() == "unwatched" and 0 < el["y"] + el["h"] // 2 < 0.4 * frame.height:
+                return el
+        return None
+
+    async def _only_unwatched(self) -> str:
+        """YouTube's own button "Unwatched" above its results, pressed once; then the list is waited for."""
+        if self._chip is None:
+            self._chip = ()
+            for look in range(3):  # 26 December: it may be listed a moment after the titles
+                if look:
+                    await asyncio.sleep(0.4)
+                if self._stopping():
+                    break
+                frame = self.ring.newest()
+                if el := await self._unwatched_button(frame):
+                    if str(el.get("value")) == "1":
+                        break
+                    self._chip, self._blank = tuple(t for t, _ in await self._watch_links(frame)) or ("",), set()
+                    self._log("hunt_unwatched_button", videos=len(self._chip))
+                    return self._click(el["x"] + el["w"] // 2, el["y"] + el["h"] // 2, frame, "Unwatched")
+        elif self._chip:
+            until, last, same = time.monotonic() + 5.0, None, 0
+            while time.monotonic() < until and not self._stopping():
+                frame = self.ring.newest()
+                button = await self._unwatched_button(frame)
+                now = [(t, el["y"]) for t, el in await self._watch_links(frame)]
+                same = same + 1 if now and now == last else 0
+                if same and tuple(t for t, _ in now) != self._chip:
+                    break  # the new list, and it stands still
+                if same >= 3 and button and str(button.get("value")) == "1":
+                    break  # none of these was watched: the new list is the old one, if it does not come in a second more
+                last = now
+                await asyncio.sleep(0.4)
+            self._chip = ()
+        return ""
+
+    async def _not_watched(self) -> tuple[Frame, tuple, list[tuple[str, dict]]]:
+        """The screen, the titles on it, and the videos of it that were not watched as far as can be seen."""
+        await asyncio.sleep(0.5)  # the bars are drawn a moment after the titles
+        until = time.monotonic() + 2.0
+        while True:
+            frame, self._reading = self.ring.newest(), None
+            links = [(t, el) for t, el in await self._watch_links(frame) if el["y"] + el["h"] // 2 >= 0.1 * frame.height]
+            # 26 December, Safari: two titles stood there before their pictures, and with them the bars.
+            empty = await asyncio.to_thread(still_empty, frame, links)
+            if not empty or time.monotonic() > until or self._stopping():
+                break
+            await self.ring.wait_for(lambda f, seq=frame.seq: f.seq > seq, 0.5)
+        # Nothing is known of those, unless there was none at the last look either: a black picture on the dark page.
+        blank, self._blank = self._blank, {links[i][0] for i in empty}
+        bars = await asyncio.to_thread(told_apart, frame, links) | dict.fromkeys(i for i in empty if links[i][0] not in blank)
+        new = [(t, el) for i, (t, el) in enumerate(links) if bars.get(i, False) is False and not was_played(t, self.played)]
+        self._log("hunt_watched", videos=len(links), bars=sum(b is True for b in bars.values()), hidden=sum(b is None for b in bars.values()), new=len(new))
+        return frame, tuple(t for t, _ in links), new
+
+    def _on_down(self, hunt: Hunt, titles: tuple) -> str:
+        """The next screen, as all videos of this one were watched."""
+        self._same_screens = self._same_screens + 1 if titles == hunt.titles else 0
+        hunt.titles = titles
+        if self._same_screens > 1 or self._screens >= SEEK_SCREENS or self.clock.now() - self._started > self.cfg.max_seconds - 15:
+            hunt.stage = "over"
+            return f"say {quote('I found no video about it that you have not watched.')}"
+        self._screens += 1
+        return self._mid_scroll(600)
 
     async def _next_with_views(self, hunt: Hunt) -> str:
         """The first video on the page with that many views, further down when
@@ -4132,6 +4315,9 @@ class Brain(Steps):
             return ""
         gone = {" ".join(t.casefold().split()) for t in hunt.left}
         fit = [row for row in rows if hunt.views.fits(row[2]) and " ".join(row[0].casefold().split()) not in gone]
+        if self._unwatched and fit:
+            new = {t for t, _ in (await self._not_watched())[2]}
+            fit = [row for row in fit if row[0] in new]
         self._log("hunt_views", videos=len(links), counted=len(rows), fit=len(fit))
         if fit:
             title, el, _, hunt.seen_views = fit[best_title(hunt.name, [row[0] for row in fit])]
@@ -4174,6 +4360,8 @@ class Brain(Steps):
 
     async def _next_screen(self, hunt: Hunt) -> str:
         """Reads the videos on the screen: the one that fits, or on down the page."""
+        if self._unwatched and (line := await self._only_unwatched()):
+            return line
         if hunt.views:
             return await self._next_with_views(hunt)
         if (
@@ -4187,9 +4375,15 @@ class Brain(Steps):
             gone = {" ".join(t.casefold().split()) for t in hunt.left}
             links = [(t, el) for t, el in await self._watch_links(frame) if " ".join(t.casefold().split()) not in gone]
             self._log("hunt_links", videos=len(links))
+            if self._unwatched and links:
+                frame, seen, links = await self._not_watched()
+                links = [(t, el) for t, el in links if " ".join(t.casefold().split()) not in gone]
+                if not links:
+                    return self._on_down(hunt, seen)
             if links:
                 title, el = links[best_title(hunt.name, [t for t, _ in links])]
                 hunt.stage, self._sought = "clicked", title
+                self._placed = True  # 26 December: what a card holds was offered instead, and the line "6:04 ..." under the title was clicked
                 x, y = el["x"] + min(el["w"] // 2, 200), el["y"] + el["h"] // 2
                 return f"click {round(x * 1000 / frame.width)} {round(y * 1000 / frame.height)}"
         rows = await self._ages_on_page(hunt) if not hunt.topic else []  # a topic is told by the pictures
@@ -4210,8 +4404,16 @@ class Brain(Steps):
             at = hunt.nth - 1 if hunt.nth else best_title(hunt.name, [t for t, _ in listed])
             if at >= len(listed):
                 return self._hunt_over("Click the picture of the video that the user wants.")
-            listed = [listed[at]]
+            listed = [listed[at], *(listed if self._unwatched else [])]
         titles = tuple(t for t, _ in listed)
+        if self._unwatched and listed:
+            _, seen, new = await self._not_watched()
+            old = [t for t in seen if t not in [n for n, _ in new]]
+            listed = [row for row in listed if not was_played(row[0], self.played) and not any(row[0] == t if rows else same_title(row[0], t) for t in old)]
+            if not listed and hunt.age.how == "any":
+                return self._on_down(hunt, titles)
+        if hunt.age.how == "any" and not hunt.nth:
+            listed = listed[:1]
         self._same_screens = self._same_screens + 1 if titles == hunt.titles else 0
         hunt.titles = titles
         hunt.oldest = max((a for _, a in listed), key=days_old, default=hunt.oldest)
@@ -4562,7 +4764,8 @@ class Brain(Steps):
             raise
 
     async def _run(self, task: str) -> RunResult:
-        self.task = task
+        plain = without_the_wish(task) if getattr(self.provider, "brief", False) and not self.cfg.guide else ""
+        self.task, self._unwatched, self._chip, self._blank = plain or task, bool(plain), None, set()
         start = self._started = self.clock.now()
         if self.tasks.active() is None:
             if self.note_task_id is None:
@@ -4570,9 +4773,10 @@ class Brain(Steps):
             else:
                 # Another CLI job may have taken and released the active slot.
                 self.tasks.activate(self.note_task_id)
-        first = await self.ring.wait_first(timeout=5.0)
+        first = await self.ring.wait_first()
         if first is None:
-            return RunResult("error", error="no frames captured (Screen Recording permission?)")
+            return RunResult("error", error="no picture of the screen came, after several new tries. "
+                             "Is QwenFall allowed under Screen & System Audio Recording in System Settings?")
         utterance = self.transcript[-1] if self.transcript else task
         await self.ground_target(utterance, self.ring.newest() or first)
         result = RunResult("max_turns")

@@ -223,6 +223,9 @@ class Landing:
     since: float
     speed: float | None = None
     tries: int = 0
+    seen: int = -1  # what the bar said before the last keys
+    woke: bool = False  # the pointer was moved over the video since, as the bar had not changed
+    up: bool = False  # the bar went out of sight, and the page back up to it
 
 
 _BAR = re.compile(r"(\d+)(?:\.\d+)? of (\d+)(?:\.\d+)?")

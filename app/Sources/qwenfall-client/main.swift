@@ -25,7 +25,7 @@ struct Args {
 
     init(_ argv: [String]) {
         var i = 0
-        let flagNames: Set<String> = ["overlay", "drive-consent", "json", "no-capture", "help", "no-ax", "sheet", "in-app-frame", "full-display", "live", "speak", "rect", "no-buddy", "page"]
+        let flagNames: Set<String> = ["overlay", "drive-consent", "json", "no-capture", "help", "no-ax", "sheet", "in-app-frame", "full-display", "live", "speak", "rect", "no-buddy", "page", "hover"]
         while i < argv.count {
             let a = argv[i]
             if a.hasPrefix("--") {
@@ -118,7 +118,23 @@ case "elements":
     guard let app = args.app else { fail("elements needs --app") }
     let mode = args.mode()
     if mode == .drive { fail("elements refuses drive mode") }
+    if args.flags.contains("json") || args.flags.contains("form") {  // what the brain gets for ax.query
+        Probe.query(app: app, form: args.flags.contains("form"))
+        break
+    }
+    if args.flags.contains("text") {
+        Probe.text(app: app)
+        break
+    }
+    if args.flags.contains("page") {
+        Probe.page(app: app)
+        break
+    }
     Probe.elements(app: app, lines: args.positional, mode: mode)
+case "words":
+    // qwenfall-client words picture.jpg: what text recognition finds in it
+    guard let picture = args.positional.first else { fail("words needs a picture") }
+    Probe.words(picture: picture)
 case "doctor":
     Doctor.run()
 case "connect":

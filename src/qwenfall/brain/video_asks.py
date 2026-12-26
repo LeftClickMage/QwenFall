@@ -140,10 +140,18 @@ class VideoAsk:
     screens: int = 0
     presses: int = 0  # of the Ask button
     shuts: bool = False  # the last of them closed a panel that was open
-    opened: bool = False  # the description is unfolded
+    opened: int = 0  # presses of the description's "more"
+    unfolded: bool = False  # ... and the page says that it is open
+    listed: bool = False  # the page has a button for its transcript, on the screen or below it
     tab: bool = False  # the panel's Transcript tab was pressed
     again: bool = False  # "Show transcript" was pressed a second time
     asked: bool = False  # Gemini got the question
+    at: int = 0  # the second that Gemini's link was clicked for
+    spot: tuple = ()  # where its field was clicked
+    tries: int = 0  # clicks on it that did not put the cursor there
+    looked: bool = False  # the answer was read from the picture, or the panel said that it has none
+    links: list[str] = field(default_factory=list)  # the times that were links in the panel before it
+    up: bool = False  # back up once, as the player was not to be seen
     before: list[str] = field(default_factory=list)  # the page's text before it
     buttons: list[str] = field(default_factory=list)  # ... and its buttons
     ask_y: int = 0  # how far down Ask was, in thousandths of the screen
@@ -159,6 +167,34 @@ class VideoAsk:
 
     def unsent(self) -> str:
         return f" I did not send it to {self.sends}." if self.sends else ""
+
+
+_HINT = re.compile(
+    r"(?:(?:no|but|hey|ok|okay|actually|well|um|uh|yes|look|see|you know|i think|i see|wait)[\s,.!]+)*"
+    r"(?:(?:(?:the|its|a|that|this|your|youtube's)\s+)?(?:(?:video|youtube)(?:'s)?\s+)?transcripts?(?:\s+(?:button|thing|section))?\s+(?:is|are|should\s+be|would\s+be|can\s+be\s+found|must\s+be|will\s+be|might\s+be)\s+(?:right\s+|down\s+|all\s+|actually\s+|usually\s+|probably\s+|always\s+|found\s+|there\s+)*"
+    r"(?:in|under|inside|at|below|within|there|near|behind|on)\b.*"
+    r"|(?:there(?:'s|\s+is)|it\s+(?:has|does\s+have)|(?:the|this|that)\s+video\s+(?:has|does\s+have)|you\s+(?:can|will|should|could)\s+(?:find|see|get|open)|i\s+can\s+see)\s+(?:(?:a|the|its)\s+)?(?:\w+\s+)?transcripts?\b.*"
+    r"|it(?:'s|\s+is)\s+(?:right\s+|down\s+|there\s+)*(?:in|under|inside)\s+(?:the|its)\s+(?:video(?:'s)?\s+)?description\b.*"
+    r"|(?:(?:please|just|now|then|so|can\s+you|could\s+you|try\s+to|you\s+have\s+to|you\s+need\s+to)\s+)*(?:look|check|open|expand|unfold|click|press|use|read|get|find|show|see|try|go|pull\s+up)\s+(?:\w+\s+){0,4}?(?:description\b.*\btranscript|transcript\b.*\bdescription)\b.*"
+    r"|(?:(?:please|just|now|then|so)\s+)*(?:(?:look|check|search)\s+(?:in|inside|under)|expand|unfold)\s+(?:the|its)\s+(?:video(?:'s)?\s+)?description(?:\s+(?:for\s+it|again|please|box))*)",
+    re.I,
+)
+
+
+# Without the word: "it's in the description under more", "check the description though". It counts only in the minutes after
+# such a question (`Session.after_video`), so it may be said in few words.
+_WHERE_IT_IS = re.compile(
+    r"\b(?:in|under|inside|underneath|beneath|within|below|at\s+the\s+(?:bottom|end)\s+of)\s+(?:the|that|its|this|youtube's)\s+(?:\w+(?:'s)?\s+){0,2}?description\b"
+    r"|\bmore\s+(?:section|part|tab|button)\s+(?:of|in)\s+(?:the\s+)?(?:video(?:'s)?\s+)?description\b|\bunder\s+more\b|\bdescription\s+(?:has|contains|includes|shows)\s+(?:it|the\s+(?:\w+\s+)?transcript)\b"
+    r"|\b(?:check|look\s+(?:at|in|under|inside)|try|click|press|tap|hit|open|expand)\s+(?:on\s+)?(?:the|that|its)\s+(?:\w+\s+){0,3}?description\b"
+    r"|\b(?:look|check|it's|it\s+is|is|click|press|tap|hit|try)\s+(?:on\s+|under\s+|inside\s+|behind\s+)*(?:the\s+)?[\"']?(?:show\s+)?more\b[\"']?(?:\s+(?:tab|button|part|section|option|link|first|and\b.*))?$", re.I)
+
+
+def points_to_transcript(said: str) -> bool:
+    """ "The transcript is in the description.": said after a question about the video that found none (25 December). The
+    question is then gone through once more."""
+    said = " ".join(said.replace("\u2019", "'").split()).strip(" .,!?")
+    return len(said) <= 160 and (_HINT.fullmatch(said) is not None or _WHERE_IT_IS.search(said) is not None) and re.search(r"\b(?:copy|note|translate|download|send|save|write|summari[sz]e|skip|links?|codes?|coupon|merch|songs?|product|sponsor|job|website|tell|what|who|when|how|why|meeting|call|zoom|podcast|email|pdf|file)\b", said, re.I) is None
 
 
 def video_ask(task: str) -> VideoAsk | None:
@@ -345,12 +381,31 @@ def transcript(*lists: list[str]) -> list[tuple[int, str]]:
     return best
 
 
+# Only the panel's own lines, whole. 26 December: "The host runs an experiment with ..." passed for its foot, "Reports from ..." for a
+# button and "Working from home ..." for a sign that it was at it, so an answer that stood there was not taken.
 _FOOT = re.compile(
-    r"^\W*(?:ask (?:a question|anything|about|gemini|youtube)\b.*|.*\bcan make mistakes\b.*|.*\b(?:quality|accuracy) may vary\b.*|.*\bexperiment(?:al)?\b.*"
-    r"|(?:good|bad) response|copy(?: (?:text|response))?|learn more|share feedback|send(?: feedback)?|report.*)\W*$",
+    r"\W*(?:ask|ask (?:a question|anything|gemini|youtube|about this video)|(?:.{0,40}\b(?:quality|accuracy) may vary\b.{0,60})|(?:this is )?(?:an )?experiment(?:al)?(?: (?:feature|ai|tool))?"
+    r"|(?:good|bad) response|copy(?: (?:text|response))?|learn more|share feedback|send(?: feedback)?|report(?: (?:response|abuse|a problem|an issue|this))?)\W*",
     re.I,
 )
-_BUSY = re.compile(r"^\W*(?:thinking|generating|loading|analy[sz]ing|searching|working)\b.{0,40}$", re.I)
+# Under every answer and over the field: nothing below it is an answer.
+_END = re.compile(r"\W*(?:(?:ai|gemini|ask)(?:\W+\w+){0,4}|(?:its |the )?(?:responses|answers))\s+can make mistakes\b.{0,80}", re.I)
+_BUSY = re.compile(
+    r"\W*(?:gemini (?:is typing|said)|(?:thinking|generating|loading|analy[sz]ing|searching|working|looking|watching|reading|checking)"
+    r"(?: (?:it|on it|(?:(?:through|for|at|on|up) )?(?:(?:the|this|your|an?) )?(?:video|transcript|response|answers?|question|request|details)))?)\W*"
+    r"|\W*(?:thinking|generating|loading|analy[sz]ing|searching|working|looking|watching|reading|checking)\b.{0,50}(?:\u2026|\.{3})\s*",
+    re.I,
+)
+_FAILED = re.compile(
+    r"\W*(?:(?:oops|sorry|hmm)\W+)?(?:something went wrong|an error (?:has )?occurred|(?:please )?try again(?: later)?|(?:i'?m |we'?re )?having (?:trouble|problems)\b"
+    r"|(?:i|we|gemini|ask) (?:can(?:'|\u2019)?t|cannot|could(?:n(?:'|\u2019)t| not)) (?:answer|respond|load|connect|help with that|generate)\b|(?:ask|gemini|this feature) is(?:n(?:'|\u2019)t| not) available\b).{0,120}",
+    re.I | re.S,
+)
+
+
+def failed(said: str) -> bool:
+    """The panel's own word that it has no answer, as after a lost connection."""
+    return bool(_FAILED.fullmatch(said))
 
 
 _VIEWS = re.compile(r"[\d.,]+\s?[KMB]?\s+views?\b.{0,40}", re.I)
@@ -376,29 +431,34 @@ def _plain(text: str) -> str:
     return " ".join(re.findall(r"[^\W_]+", text.lower()))
 
 
-def gemini_answer(texts: list[str], question: str, before: list[str]) -> str:
-    """What the page says under the question and did not say before it was asked."""
+def _question_at(texts: list[str], question: str) -> int:
     asked = _plain(question)
     # The panel may show the question cut short, or in other letters: 20 December, a long one was not found.
-    at = max(
-        (
-            i
-            for i, t in enumerate(texts)
-            if (p := _plain(t)) == asked or len(p) >= 24 and (asked.startswith(p) or p.startswith(asked[:60]))
-        ),
-        default=-1,
-    )
+    return max((i for i, t in enumerate(texts) if (p := _plain(t)) == asked or len(p) >= 24 and (asked.startswith(p) or p.startswith(asked[:60]))), default=-1)
+
+
+def stands_there(texts: list[str], question: str) -> bool:
+    return _question_at(texts, question) >= 0
+
+
+def gemini_answer(texts: list[str], question: str, before: list[str]) -> str:
+    """What the page says under the question and did not say before it was asked."""
+    at = _question_at(texts, question)
     if at < 0:
         return ""
-    old, out, known = set(before), [], 0
-    for text in (" ".join(t.split()) for t in texts[at + 1 :]):
-        if not text or _BUSY.match(text):
+    now = [" ".join(t.split()) for t in texts]
+    # Counted: asked a second time, the same question gets the same answer, and that is one more than before.
+    old, there, out, known = Counter(" ".join(t.split()) for t in before), Counter(now), [], 0
+    for text in now[at + 1 :]:
+        if not text or _BUSY.fullmatch(text):
             continue
-        if _FOOT.match(text):
+        if _END.fullmatch(text):
+            break
+        if _FOOT.fullmatch(text):
             if out:
                 break
             continue
-        if text in old and len(text) > 2:
+        if there[text] <= old[text] and len(text) > 2:
             known += 1
             if out and known >= 3:
                 break  # the rest of the page
@@ -423,6 +483,56 @@ def new_times(buttons: list[str], before: list[str]) -> list[str]:
             old[name] -= 1
         elif len(name) <= 40 and first_time(name) is not None:
             out.append(name)
+    return out
+
+
+# "1 minute" has no seconds: 26 December, of "1:00 - 1:23" only the end was seen, and the video went there.
+_SPOKEN_TIME = re.compile(r"(?=.*\d)\W*(?:\d+ hours?\b\W*)?(?:\d+ minutes?\b\W*)?(?:\d+ seconds?\b\W*)?|\W*\d{1,2}(?::\d{2}){1,2}\W*", re.I)
+_LINK_TIME = re.compile(r"[?&]t=(\d+)s?(?:&|#|$)")
+
+
+def link_time(el: dict) -> int | None:
+    """The second that a link by the name of a time leads to."""
+    m = _LINK_TIME.search(str(el.get("url") or "")) if el.get("role") == "AXLink" else None
+    return int(m[1]) if m and _SPOKEN_TIME.fullmatch(str(el.get("label") or el.get("title") or "")) else None
+
+
+_HEAD = re.compile(r"\W*ask about this video\W*", re.I)
+
+
+def linked_times(controls: list[dict], question: str, foot: int = 10**6, before: list[str] | tuple = ()) -> list[str]:
+    """The times under the question in Ask's panel, in order. 26 December: "10:33" was a link there by the name of "10 minutes,
+    33 seconds", neither text nor a button, and the answer was waited for until the time was up. `foot`: where the panel's
+    field is; a chapter's link below it is no answer."""
+    asked = _plain(question)
+
+    def is_it(el):
+        p = _plain(str(el.get("value") or ""))
+        return el.get("role") == "AXStaticText" and len(p) >= 12 and (p == asked or len(p) >= 24 and asked.startswith(p))
+
+    bubble = max((el for el in controls if is_it(el)), key=lambda el: el["y"], default=None)
+    # A long answer moves the question out of sight: then all of the panel that shows, and only what is new there.
+    head = next((el for el in controls if el.get("role") in ("AXStaticText", "AXHeading") and _HEAD.fullmatch(str(el.get("value") or el.get("title") or ""))), None)
+    if bubble is None and (head is None or foot == 10**6):
+        return []
+    old = Counter(before if bubble is None else ())
+    start = bubble or {**head, "w": 330}
+    out = []
+    rows, top = [], None  # line by line: two links of one line may stand a pixel apart
+    for el in sorted(controls, key=lambda el: el["y"]):
+        if link_time(el) is not None:
+            top = el["y"] if top is None or el["y"] - top > 8 else top
+            rows.append((top, el["x"], el))
+    for _, _, el in sorted(rows, key=lambda r: r[:2]):
+        at = link_time(el)
+        # Under the question and in its column: the description has such links, too.
+        if at is not None and start["y"] < el["y"] < foot and start["x"] - 120 < el["x"] < start["x"] + start["w"]:
+            h, rest = divmod(at, 3600)
+            name = f"{h}:{rest // 60:02d}:{rest % 60:02d}" if h else f"{rest // 60}:{rest % 60:02d}"
+            if old[name] > 0:
+                old[name] -= 1
+            else:
+                out.append(name)
     return out
 
 

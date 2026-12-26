@@ -150,6 +150,7 @@ public struct AXNode: CustomStringConvertible {
         public var role = "", subrole = "", title = "", label = "", identifier = "", placeholder = "", help = ""
         public var frame: CGRect?
         public var selected = false
+        public var disabled = false
         public var url: String?  // where a link leads, or the address of a page
         public var children: [AXNode] = []
     }
@@ -167,7 +168,14 @@ public struct AXNode: CustomStringConvertible {
 
     static let factNames = [kAXRoleAttribute, kAXSubroleAttribute, kAXTitleAttribute, kAXDescriptionAttribute,
                             kAXIdentifierAttribute, "AXPlaceholderValue", kAXHelpAttribute, kAXPositionAttribute,
-                            kAXSizeAttribute, kAXChildrenAttribute, kAXSelectedAttribute, kAXURLAttribute]
+                            kAXSizeAttribute, kAXChildrenAttribute, kAXSelectedAttribute, kAXURLAttribute, kAXEnabledAttribute]
+
+    /// The rows of a long list that its window shows; nil for what has none.
+    var visibleRows: [AXNode]? {
+        guard ["AXTable", "AXOutline", "AXList"].contains(role) else { return nil }
+        let rows = (attr(kAXVisibleRowsAttribute) as? [AXUIElement]) ?? (attr(kAXVisibleChildrenAttribute) as? [AXUIElement])
+        return rows.map { $0.map(AXNode.init) }
+    }
 
     public var facts: Facts {
         var raw: CFArray?
@@ -183,6 +191,7 @@ public struct AXNode: CustomStringConvertible {
             f.frame = CGRect(origin: origin, size: size)
         }
         f.selected = (v[10] as? Bool) == true
+        f.disabled = (v[12] as? Bool) == false
         f.url = (v[11] as? URL).flatMap(Self.webAddress)
         f.children = ((v[9] as? [AXUIElement]) ?? []).map(AXNode.init)
         return f

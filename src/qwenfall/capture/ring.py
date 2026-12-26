@@ -9,6 +9,11 @@ from collections import deque
 from ..types import Frame
 
 
+# The app starts a capture that shows nothing again after 1, 2 and 4 s (CaptureWatch);
+# a task that gives up before that fails for nothing.
+FIRST_PICTURE_S = 12.0
+
+
 class FrameRing:
     def __init__(self, size: int = 8):
         self._frames: deque[Frame] = deque(maxlen=size)
@@ -109,7 +114,7 @@ class FrameRing:
                 with self._lock:
                     self._waiters.discard((loop, ready))
 
-    async def wait_first(self, timeout: float = 5.0) -> Frame | None:
+    async def wait_first(self, timeout: float = FIRST_PICTURE_S) -> Frame | None:
         return await self.wait_for(lambda f: True, timeout)
 
     async def wait_change_after(self, t: float, timeout: float, client_t: float | None = None) -> Frame | None:

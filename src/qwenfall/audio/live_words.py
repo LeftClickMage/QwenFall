@@ -13,12 +13,15 @@ A pass covers at most MAX_PASS_S. Before a recording grows past that, its
 first part is cut at a quiet moment, transcribed once more, and kept, so a
 long recording costs no more per pass than a short one. Passes also take at
 most half the time, and a speech model too slow for this is left alone,
-so the transcription after the release does not have to wait for it.
+so the transcription after the release does not have to wait for it. A model
+that is still loading or was not used for a while is run once on silence as
+soon as the keys are down, and the first pass never counts as slow.
 """
 
 from __future__ import annotations
 
 import asyncio
+import sys
 import time
 from collections.abc import Awaitable, Callable
 
@@ -34,7 +37,7 @@ MAX_PASS_S = 6.0  # Parakeet: about 120 ms a pass on an M4 Max
 # fast talker is not left behind.
 MAX_NEW_WORDS = 2
 NEW_WORDS_A_SECOND = 3
-SLOW_S = 0.6  # two passes slower than this and the recording goes on without live words
+SLOW_S = 0.6  # two passes in a row slower than this and the recording goes on without live words
 
 
 class LiveWords:
@@ -51,9 +54,16 @@ class LiveWords:
         self.last = ""
         self.last_end = 0  # bytes of the recording the shown words came from
         self.task: asyncio.Task | None = None
+        self.began = time.monotonic()
+        self.passes: list[tuple[float, float, int]] = []  # start, seconds, words
+        self.woke = 0.0
+        self.first: float | None = None  # when the first words were shown
 
     def feed(self, audio: bytearray, voiced: int) -> None:
         """`voiced`: how many bytes of `audio` there are up to the last sound."""
+        if self.task is None and not self.over and getattr(self.stt, "cold", False):
+            self.task = asyncio.get_running_loop().create_task(self._wake())
+            return
         if self.over or voiced <= self.covered or time.monotonic() < self.next_t:
             return
         if self.task is not None and not self.task.done():
@@ -66,7 +76,18 @@ class LiveWords:
 
     def stop(self) -> None:
         """No words after this, also not from a pass that is still running."""
-        self.over = True
+        gave_up, self.over = self.over, True
+        # For brain.log: times and counts, never a word of what was said.
+        ran = ", ".join(f"{at:.1f}+{took:.2f} s ({n})" for at, took, n in self.passes[:6])
+        print(
+            f"live words: held {time.monotonic() - self.began:.1f} s, "
+            + (f"first words after {self.first:.1f} s" if self.first is not None else "none shown")
+            + (f", woken in {self.woke:.1f} s" if self.woke else "")
+            + f", {len(self.passes)} passes (words): {ran or 'none'}"
+            + (", gave up" if gave_up else ""),
+            file=sys.stderr,
+            flush=True,
+        )
 
     def _quiet_moment(self, audio: bytearray) -> int:
         """Where to cut: the quietest 0.2 s in the last half of the part."""
@@ -74,6 +95,13 @@ class LiveWords:
         first = self.start + (len(audio) - self.start) // 2 // step * step
         at = min(range(first, len(audio) - 2 * step, step), key=lambda i: rms_dbfs(bytes(audio[i : i + 2 * step])))
         return at + step
+
+    async def _wake(self) -> None:
+        try:
+            await self.stt.warm()
+        except Exception:
+            self.over = True  # the transcription after the release reports it
+        self.woke = time.monotonic() - self.began
 
     async def _pass(self, pcm: bytes, cut: int | None, end: int = 0) -> None:
         t0 = time.monotonic()
@@ -83,11 +111,16 @@ class LiveWords:
             self.over = True  # the transcription after the release reports it
             return
         took = time.monotonic() - t0
+        self.passes.append((t0 - self.began, took, len(text.split())))
         self.next_t = t0 + max(EVERY_S, PACE * took)
-        if took > SLOW_S:
-            self.slow += 1
-            if self.slow == 2:
-                self.over = True
+        if len(self.passes) == 1 and took > SLOW_S:
+            # 26 December, the app just opened: the first pass took 1 to 2 s, the next one waited as long again, and nothing
+            # was shown before the keys were let go. The next one starts at once, on all that was said meanwhile.
+            self.next_t = 0.0
+        else:
+            self.slow = self.slow + 1 if took > SLOW_S else 0
+        if self.slow == 2:
+            self.over = True
         if self.over:
             return
         if cut is not None:
@@ -104,4 +137,6 @@ class LiveWords:
         text = " ".join(words[:shown])
         if text and text != self.last:
             self.last, self.last_end = text, end
+            if self.first is None:
+                self.first = time.monotonic() - self.began
             await self.show(text)

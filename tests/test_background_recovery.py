@@ -466,7 +466,7 @@ ANSWER = ['answer "The file takes 14 bytes."', 'done "Answer provided"']
     "then, verdict, age, changes, knows",
     [
         ("why so many?", "followup", 5, True, True),  # checked, and it is one
-        ("put that in my notes", "followup", 5, False, True),  # goes on from the answer, but has to act
+        ("put that in the search box", "followup", 5, False, True),  # goes on from the answer, but has to act
         ("find a table for two in Boston", "new", 5, False, False),  # checked: a fresh task, without the earlier ones
         ("find a table for two in Boston", "", 5, False, False),  # refers to nothing: not asked
         ("why so many?", "", 5, False, True),  # no verdict: as before

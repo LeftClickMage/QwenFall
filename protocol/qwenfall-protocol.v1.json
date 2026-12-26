@@ -23,7 +23,7 @@
   },
   "x-modes": ["dry-run", "background", "drive", "guide"],
   "x-default-mode": "dry-run",
-  "x-capabilities": ["ax.query", "ax.elements", "live", "voice.out", "draw", "draw.visible", "routines"],
+  "x-capabilities": ["ax.query", "ax.form", "ax.seen", "ax.elements", "live", "voice.out", "draw", "draw.visible", "routines"],
   "x-client-errors": ["stale_target", "system_prompt", "no_frame_mapping", "no_target_app", "off_target_window", "off_target_element", "element_disabled", "background_focus", "bad_command", "draw_limit", "draw_secure_field", "draw_paused"],
   "x-observed-via": ["ax-press", "ax-focus", "ax-insert", "ax-value", "ax-confirm", "pid-events", "hid-events", "dry-run", "noop", "overlay"],
   "x-draw": {
@@ -173,9 +173,11 @@
       "properties": {
         "text": {"type": "string"},
         "routine_only": {"type": "boolean", "description": "Explicit Run button. Reject if the named routine is absent. Never treat the name as a new planner prompt."},
-        "replay": {"type": "boolean", "description": "true: a History replay. The title may be model text, so the task starts with origin model and is never remembered. Absent or false: typed by the user."}
+        "replay": {"type": "boolean", "description": "true: a History replay. The title may be model text, so the task starts with origin model and is never remembered. Absent or false: typed by the user."},
+        "answers": {"type": "object", "minProperties": 1, "maxProperties": 20, "additionalProperties": {"type": "string", "minLength": 1, "maxLength": 2000}, "description": "What the user picked for the questions in `asks` of task.updated, by question. The brain writes them down and goes on with the form; `text` is then only a title."},
+        "later": {"type": "boolean", "description": "Only with answers. true: they are written down and nothing is started."}
       },
-      "examples": [{"text": "show me a dry run"}, {"text": "show me a dry run", "replay": true}, {"text": "run weekly report", "routine_only": true}]
+      "examples": [{"text": "show me a dry run"}, {"text": "show me a dry run", "replay": true}, {"text": "run weekly report", "routine_only": true}, {"text": "My answers", "answers": {"Have you applied to this company before?": "No"}}]
     },
     "RoutineStep": {
       "description": "Resolve a role and label in the live table. A type step uses a one-based word in the original request, never an arbitrary command or a field value. A plan step hands off to the normal planner.",
@@ -338,6 +340,11 @@
         "layer": {"type": "string", "enum": ["menu", "popover", "sheet", "dialog"], "description": "The open menu, popover, sheet or dialog the element sits in, on top of the app. Listed first."},
         "url": {"type": "string", "description": "Of a link: the http(s) address it leads to."},
         "selected": {"type": "boolean", "description": "true: the element is the selected row, cell or tab, or sits in it."},
+        "required": {"type": "boolean", "description": "true: the page says that this field has to be filled in."},
+        "invalid": {"type": "boolean", "description": "true: the page says that what is in this field is wrong."},
+        "group": {"type": "string", "description": "Of a check box or radio button: the name of the group that it is in, which is the question it belongs to."},
+        "over": {"type": "boolean", "description": "Only with `form`. true: the element is in a page that is laid over the page it is in, such as an application over the page of the job."},
+        "full": {"type": "string", "description": "Only with `form`. Of a text that is longer than `value` can be: all of it. Left out when it is longer than 6000 characters."},
         "x": {"type": "integer"}, "y": {"type": "integer"}, "w": {"type": "integer"}, "h": {"type": "integer"}
       },
       "examples": [{"n": 2, "role": "field", "placeholder": "Search", "enabled": false, "x": 10, "y": 20, "w": 200, "h": 24}]
@@ -491,9 +498,13 @@
         "routine": {"$ref": "#/$defs/RoutinePlan", "description": "A candidate for the user to review and explicitly save, only on successful user tasks."},
         "summary": {"type": "string", "description": "What was done, in a few words, for the client to show for a moment. Only when a task that acted on screen has finished; never for a question, an instant command or a failure."},
         "origin": {"enum": ["user", "model"], "description": "user: typed, spoken or re-activated in the app; model: added by the model, delegated by the Live model or started by an MCP client; re-activation keeps the origin. Memory keeps only user tasks."},
-        "waits": {"type": "boolean", "description": "True when the task ended with a question to the user (its last spoken line asks something, such as what to pick in a page's dialog): the client keeps that line up until the user answers or starts something else. Only with a finished task."}
+        "waits": {"type": "boolean", "description": "True when the task ended with a question to the user (its last spoken line asks something, such as what to pick in a page's dialog): the client keeps that line up until the user answers or starts something else. Only with a finished task."},
+        "asks": {"type": "array", "maxItems": 20, "description": "The questions of a form that the user is to answer, only for a client with the capability `ask.choices` and only with `waits`. The client shows the choices as buttons, or a box to type in when there are none, and sends the picks as `answers` of input.text.append.",
+                 "items": {"type": "object", "required": ["question", "choices"], "additionalProperties": false,
+                           "properties": {"question": {"type": "string", "maxLength": 600}, "choices": {"type": "array", "maxItems": 14, "items": {"type": "string", "maxLength": 300}}, "note": {"type": "string", "maxLength": 200}}}}
       },
-      "examples": [{"task_id": 1, "state": "active", "title": "show me a dry run", "notes": [], "origin": "user"}]
+      "examples": [{"task_id": 1, "state": "active", "title": "show me a dry run", "notes": [], "origin": "user"},
+                   {"task_id": 2, "state": "done", "title": "apply with Simplify", "waits": true, "asks": [{"question": "Have you applied to this company before?", "choices": ["Yes", "No"]}]}]
     },
     "ClockReport": {
       "x-events": ["clock.report"], "x-direction": "brain-to-client", "x-swift": "ClockReport",
@@ -542,7 +553,7 @@
       "x-events": ["ax.query"], "x-direction": "brain-to-client", "x-swift": "AXQuery",
       "description": "Only sent to clients whose session.create capabilities include ax.query. The answer holds only the bound target app's elements, or the frontmost app's in a session without a target.",
       "type": "object", "required": ["query_id"], "additionalProperties": false,
-      "properties": {"query_id": {"type": "string"}, "app": {"type": ["string", "null"]}, "text": {"type": "boolean", "description": "true: the answer holds all text of the window (text, buttons) and no elements."}, "page": {"type": "boolean", "description": "true: the answer holds only url, the address of the page in the front window."}},
+      "properties": {"query_id": {"type": "string"}, "app": {"type": ["string", "null"]}, "text": {"type": "boolean", "description": "true: the answer holds all text of the window (text, buttons) and no elements."}, "page": {"type": "boolean", "description": "true: the answer holds only url, the address of the page in the front window."}, "form": {"type": "boolean", "description": "true: the elements of the whole page, also those scrolled away (y outside the frame), and of a window that asks for a file all but the files."}, "seen": {"type": "boolean", "description": "true: the words that the newest frame shows of the page in the front window, read from its pixels on this computer, for a form that its site hides from accessibility. Each is an AXStaticText with n, the number of its line; windows holds only the rectangle of the page."}},
       "examples": [{"query_id": "ax_1"}]
     }
   }

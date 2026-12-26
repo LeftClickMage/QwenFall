@@ -61,7 +61,6 @@ def test_a_new_note_goes_to_the_notes_app_in_front():
         "open a new note in Mail",
         "open a new window",
         "open a new document in Photoshop",
-        "open a new tab in safari and go to youtube",
         "make a note",
         "open the new note in the notes app",
     ],

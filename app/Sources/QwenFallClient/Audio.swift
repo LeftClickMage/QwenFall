@@ -177,16 +177,32 @@ final class DirectMic: MicInput {
     private var watches: [(AudioObjectID, AudioObjectPropertyAddress, AudioObjectPropertyListenerBlock)] = []
     private var closed = false
 
+    /// The kind of unit that hears. The first question for it in the life of an app can take two seconds: macOS answers
+    /// from a helper of its own (AudioComponentRegistrar), which it has to start when it is not there. On 26 December
+    /// that was the first press after QwenFall had opened, and the first words were lost.
+    private static let component: AudioComponent? = {
+        var what = AudioComponentDescription(componentType: kAudioUnitType_Output, componentSubType: kAudioUnitSubType_HALOutput,
+                                             componentManufacturer: kAudioUnitManufacturer_Apple, componentFlags: 0, componentFlagsMask: 0)
+        return AudioComponentFindNext(nil, &what)
+    }()
+
+    /// Everything about the first opening that takes long, and no microphone: nothing is heard or asked for.
+    /// False when there is no such unit.
+    @discardableResult static func warmUp() -> Bool {
+        var unit: AudioUnit?
+        guard let component, AudioComponentInstanceNew(component, &unit) == noErr, let unit else { return false }
+        AudioComponentInstanceDispose(unit)
+        return true
+    }
+
     /// `device`: Core Audio device to open; nil = the system default input.
     /// `changed`: devices came or went, or the microphone got another format.
     init(device wanted: UInt32?, buffer: @escaping (AVAudioPCMBuffer) -> Void, changed: @escaping () -> Void) throws {
         // A device that vanished since Settings listed it: the default.
         let picked = wanted.flatMap { Self.alive($0) ? $0 : nil }
         guard let device = picked ?? Self.defaultInput() else { throw MicStreamer.MicError.noInput }
-        var what = AudioComponentDescription(componentType: kAudioUnitType_Output, componentSubType: kAudioUnitSubType_HALOutput,
-                                             componentManufacturer: kAudioUnitManufacturer_Apple, componentFlags: 0, componentFlagsMask: 0)
         var made: AudioUnit?
-        guard let component = AudioComponentFindNext(nil, &what) else { throw MicStreamer.MicError.noInput }
+        guard let component = Self.component else { throw MicStreamer.MicError.noInput }
         try Self.check(AudioComponentInstanceNew(component, &made))
         guard let unit = made else { throw MicStreamer.MicError.noInput }
         var sink: Unmanaged<Sink>?
@@ -353,6 +369,10 @@ public final class MicStreamer {
     var patience = 1.0
     /// macOS is asking the user for the microphone, which can take any time.
     var askingPermission: () -> Bool = { MicStreamer.permission == .notDetermined }
+
+    /// When the app opens, so the first press of the talk keys is as quick as the others. Not on the microphone's own
+    /// queue: a press meanwhile opens it as soon as the same answer is there.
+    public static func warmUp() { DispatchQueue.global(qos: .userInitiated).async { DirectMic.warmUp() } }
 
     public convenience init() { self.init(open: { try DirectMic(device: $0, buffer: $1, changed: $2) }) }
 

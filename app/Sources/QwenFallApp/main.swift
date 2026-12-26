@@ -10,7 +10,7 @@ import SwiftUI
 // straight to the menu bar, and what is missing has a warning sign (Missing.swift).
 //
 //   QwenFall.app                       normal launch
-//   QwenFallApp --shot popover|popover-missing|settings|permissions|history [--theme light|dark] [--frame-file PATH]
+//   QwenFallApp --shot popover|popover-missing|settings|permissions|apply|history [--theme light|dark] [--frame-file PATH]
 //                                     render one window with sample data for screenshots
 //                                     (no brain connection, no microphone, no prompts)
 //   QwenFall --self-test DIR          a dry run of the Demo model with the app's own
@@ -105,7 +105,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         // or without a key is offered the ChatGPT plan without opening Settings.
         if state.modelOffer != nil { state.checkChatGPTPlan() }
         state.connect()
+        MicStreamer.warmUp()
         state.refreshMissing()
+        SightReader.prepare(store: state.defaults)
         missingObserver = state.$missing.sink { [weak self] _ in DispatchQueue.main.async { self?.refreshIndicator() } }
         // Often while something is missing (a permission given in System
         // Settings takes its sign away at once) or a window shows it.

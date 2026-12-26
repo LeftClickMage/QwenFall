@@ -269,6 +269,12 @@ public struct AXQuery: Codable, Equatable, Sendable {
     public var text: Bool?
     /// true: only the address of the page in the front window.
     public var page: Bool?
+    /// true: the elements of the whole page, also those scrolled away (their `y` lies outside the frame), and of a
+    /// window that asks for a file all but the files.
+    public var form: Bool?
+    /// true: the words that the newest frame shows of the page in the front window, read from its pixels. For a form that
+    /// its site hides from accessibility.
+    public var seen: Bool?
 }
 
 /// One actionable element, frame in screenshot pixels of the latest frame.
@@ -285,7 +291,7 @@ public struct AXElementInfo: Codable, Equatable, Sendable {
     public var h: Int
     /// Element-table id (`ax.elements` only).
     public var n: Int?
-    /// false when the element is disabled (`ax.elements` only; omitted when enabled).
+    /// false when the element is disabled (`ax.elements`, and `ax.query` with `form`; omitted when enabled).
     public var enabled: Bool?
     /// AX help text (tooltip): the name of many icon buttons.
     public var help: String?
@@ -299,11 +305,26 @@ public struct AXElementInfo: Codable, Equatable, Sendable {
     public var selected: Bool?
     /// Of a link: where it leads (http and https only).
     public var url: String?
+    /// Of a field: the page says that it has to be filled in, or that what is in it is wrong (omitted otherwise).
+    public var required: Bool?
+    public var invalid: Bool?
+    /// Of a check box or radio button: the name of the group that it is in, which is the question it belongs to.
+    public var group: String?
+    /// true in a page that is laid over the page it is in, such as an application over the page of the job (omitted otherwise).
+    public var over: Bool?
+    /// Of a long text, with `form` only: all of it, where `value` is its beginning (`ElementContext.whole`).
+    public var full: String?
     public init(role: String, title: String? = nil, label: String? = nil, placeholder: String? = nil, id: String? = nil, value: String? = nil,
                 x: Int, y: Int, w: Int, h: Int, n: Int? = nil, enabled: Bool? = nil,
                 help: String? = nil, ancestor: String? = nil, dialog: String? = nil, layer: String? = nil,
-                selected: Bool? = nil, url: String? = nil) {
+                selected: Bool? = nil, url: String? = nil, required: Bool? = nil, invalid: Bool? = nil, group: String? = nil, over: Bool? = nil,
+                full: String? = nil) {
+        self.full = full
         self.n = n
+        self.over = over
+        self.required = required
+        self.invalid = invalid
+        self.group = group
         self.url = url
         self.selected = selected
         self.layer = layer
@@ -419,6 +440,10 @@ public struct InputTextAppend: Codable, Equatable, Sendable {
     public var text: String
     public var replay: Bool?
     public var routine_only: Bool? = nil
+    /// Picked under the questions of a form (`TaskUpdated.asks`), by question.
+    public var answers: [String: String]? = nil
+    /// With `answers`: write them down, start nothing.
+    public var later: Bool? = nil
     public init(text: String, replay: Bool? = nil) {
         self.text = text
         self.replay = replay
@@ -677,6 +702,18 @@ public struct NamedRoutine: Codable, Equatable, Sendable {
     }
 }
 
+/// A question of a form that QwenFall has no answer for, and what the form offers.
+public struct FormQuestion: Codable, Equatable, Sendable {
+    public var question: String
+    public var choices: [String]
+    public var note: String?
+    public init(question: String, choices: [String] = [], note: String? = nil) {
+        self.question = question
+        self.choices = choices
+        self.note = note
+    }
+}
+
 public struct TaskUpdated: Codable, Equatable, Sendable {
     public var routine: RoutinePlan? = nil
     public var task_id: String
@@ -692,6 +729,8 @@ public struct TaskUpdated: Codable, Equatable, Sendable {
     /// line stays up until they answer (21 December: "The page asks you
     /// something" was gone before it was read).
     public var waits: Bool?
+    /// What the form asks: each with its choices as buttons.
+    public var asks: [FormQuestion]?
     public init(taskID: String, state: String, title: String, notes: [String]? = nil, origin: String? = nil) {
         self.task_id = taskID
         self.state = state
@@ -722,6 +761,7 @@ public struct TaskUpdated: Codable, Equatable, Sendable {
         origin = try? c.decode(String.self, forKey: .origin)
         summary = try c.decodeIfPresent(String.self, forKey: .summary)
         waits = try? c.decode(Bool.self, forKey: .waits)
+        asks = try? c.decode([FormQuestion].self, forKey: .asks)
         routine = try? c.decode(RoutinePlan.self, forKey: .routine)
     }
 }
@@ -748,13 +788,13 @@ public struct ErrorEvent: Codable, Equatable, Sendable {
 }
 
 public enum QwenFall {
-    public static let version = "0.5.0"
+    public static let version = "0.6.0"
     public static let clientName = "QwenFall.app/\(version)"
     /// Value put in kCGEventSourceUserData on every event QwenFall posts, so the
     /// listen-only tap can tell agent input from user input. Same as the Python core.
     public static let eventTag: Int64 = 0x05C7_D1FE
     public static let defaultBrainURL = "ws://127.0.0.1:8765/v1/session"
-    public static let capabilities = ["ax.query", "ax.elements", "live", "voice.out"]
+    public static let capabilities = ["ax.query", "ax.form", "ax.seen", "ax.elements", "live", "voice.out"]
     /// Instant commands that need no model or key (src/qwenfall/instant.py).
     public static let instantExamples = ["scroll down", "next tab", "zoom in", "open Safari", "again"]
 }

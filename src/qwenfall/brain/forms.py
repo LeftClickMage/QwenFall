@@ -15,6 +15,7 @@ import re
 import time
 from contextlib import suppress
 from dataclasses import dataclass, field
+from difflib import SequenceMatcher
 
 from .. import details
 from ..commands import quote
@@ -22,6 +23,7 @@ from ..types import Frame
 from .aim import _usable
 from .cards import name_of
 from .sheet import _mid, _same_row, _spot, is_on, list_lines
+from .stages import Stages
 
 NUMBER = "AXIncrementor"  # a box for a number, or a piece of a date
 BOXES = ("AXTextField", "AXTextArea", "AXComboBox", NUMBER)
@@ -50,13 +52,15 @@ _NOT_FORM = re.compile(
     r"\b(?:apply (?:the |a |an )?(?:filter|effect|preset|lut|changes?|style|theme|settings?|update|discount|coupon|code|formula|patch|transition|grade|color)|cover letter|essay|e-?mail|letter|can i (?:still )?apply|do i|did i|is it|spreadsheet|sheet|excel|formula|cells?|column|shape|bucket|write (?:me )?(?:a|an|the)\b(?! (?:answer|name))|folder|(?<!on )(?<!my )files?|find (?:me )?(?:a|an|some)|search|look (?:up|for)|google|youtube|video|quiz|exam|test|homework|exercises?|problems?|questions?(?! (?:on|in|of) (?:this|the|my) (?:job |internship )?(?:form|application))|worksheet|should i|how (?:do|can|to)|what(?:'s| is| are)|when|why)\b",
     re.I,
 )
-_STARTS = re.compile(r"\W*(?:easy apply|quick apply|apply(?: now| here| online| for (?:this )?(?:job|position|internship))?|start (?:my |your )?application|continue (?:my |your )?application|begin(?: application)?)\W*", re.I)
+_STARTS = re.compile(r"\W*(?:easy apply|quick apply|apply(?: now| here| online| for (?:this )?(?:job|position|internship))?|start (?:my |your )?application|continue (?:to )?(?:my |your |the )?application|begin(?: application)?)\W*", re.I)
 _BY_HAND = re.compile(r"\W*(?:apply manually|enter (?:it )?manually|fill (?:out|in) manually|manual(?:ly)?(?: entry)?)\W*", re.I)
-_ONWARDS = re.compile(r"\W*(?:save (?:and|&) (?:continue|next)|continue|next(?: (?:step|page|section))?|save & continue|proceed|go to next(?: \w+)?)\W*", re.I)
+_ONWARDS = re.compile(r"\W*(?:save (?:and|&) (?:continue|next)|continue(?: to (?:my |your |the )?application)?|next(?: (?:step|page|section))?|save & continue|proceed|go to next(?: \w+)?)\W*", re.I)
 _SENDS = re.compile(r"\W*(?:submit(?: (?:my |your |the )?(?:application|form|now))?|send(?: application)?|finish(?: application)?|apply|complete(?: application)?|agree (?:and|&) submit|sign (?:and|&) submit|register|create account|sign up)\W*", re.I)
 _SIGN_IN = re.compile(r"\W*(?:sign in|log ?in|create account|sign in with .*|forgot (?:your )?password\??)\W*", re.I)
-_REQUIRED = re.compile(r"\*|\brequired\b", re.I)
+_REQUIRED = re.compile(r"[*\u2731\uff0a]|\brequired\b", re.I)
+_STARS = ("*", "\u2731", "\uff0a")
 _EMPTY = re.compile(r"\W*(?:select(?: one| an? \w+|\.\.\.)?|please select|choose(?: one| an? \w+)?|none selected|--+|)\W*", re.I)
+_LINE = re.compile(r"\s*([-=~*\u2013\u2014])\1{11,}\s*")
 _AGREES = re.compile(r"\b(?:agree|consent|terms|conditions|certify|acknowledge|authorize|privacy|accurate|understand|accept|signature)\b", re.I)
 _COMPLAINS = re.compile(r"\b(?:errors?|is required|are required|required field|invalid|not valid|enter a valid|must (?:be|have|enter|select|answer)|please (?:enter|select|answer|correct|fix|fill|complete|provide)|can'?t be (?:blank|empty)|cannot be (?:blank|empty)|missing)\b", re.I)
 _ATTACH = re.compile(r"\W*(?:select files?|choose files?|upload(?: (?:a |your )?(?:file|resume|cv|resume/cv))?|attach(?: \w+)?|browse)\W*", re.I)
@@ -107,8 +111,10 @@ class Field:
     whole: str = ""  # the name of the date that this is a piece of
     asks: str = ""  # what it asks for, where its label alone does not say it
     hint: str = ""  # "MM/DD/YYYY"
+    cut: bool = False  # only the beginning of the text over it is known
     others: bool = False  # about a reference, an employer, a school: only what was said for this very field
     searches: bool = False  # Workday: words, Return, and then one of the results; words alone are thrown away
+    known: dict[str, str] = field(default_factory=dict, repr=False)  # what else the user has said: a citizen needs no visa
 
     @property
     def key(self) -> str:
@@ -152,17 +158,19 @@ def _above(el: dict, texts: list[dict], controls: list[dict] = ()) -> str:
     best, near, at = "", 70, 0
     for t in texts:
         gap = el["y"] - (t["y"] + t["h"])
+        if _text(t) in _STARS:
+            continue
         if -4 <= gap < near and t["x"] < el["x"] + min(el["w"], 260) and t["x"] + t["w"] > el["x"] - 30 and not any(_mid(o)[1] > _mid(t)[1] and not _same_row(o, t) for o in between):
             best, near, at = _text(t), gap, t["x"]
-    left = [t for t in texts if _same_row(t, el) and t["x"] + t["w"] <= el["x"] + 4 and el["x"] - t["x"] - t["w"] < 520 and _text(t) != "*" and not _is_choice(t, controls)]
+    left = [t for t in texts if _same_row(t, el) and t["x"] + t["w"] <= el["x"] + 4 and el["x"] - t["x"] - t["w"] < 520 and _text(t) not in _STARS and not _is_choice(t, controls)]
     beside = [o for o in controls if o is not el and _same_row(o, el) and o["x"] < el["x"]]
     left = [t for t in left if el["x"] - t["x"] - t["w"] < 240 or not any(t["x"] < o["x"] for o in beside)]
     if left and (not best or abs(at - el["x"]) > 30 or near > 14):  # a table: its label is in the row, not above
         t = max(left, key=lambda t: t["x"])
-        star = any(_text(s) == "*" and _same_row(s, el) and 0 <= s["x"] - t["x"] - t["w"] < 12 for s in texts)
+        star = any(_text(s) in _STARS and _same_row(s, el) and 0 <= s["x"] - t["x"] - t["w"] < 12 for s in texts)
         return _text(t) + (" *" if star else "")
     if best:
-        star = next((True for t in texts if _text(t) == "*" and 0 <= el["y"] - t["y"] - t["h"] < 60), False)
+        star = next((True for t in texts if _text(t) in _STARS and 0 <= el["y"] - t["y"] - t["h"] < 60), False)
         return best + (" *" if star and "*" not in best else "")
     return ""
 
@@ -175,7 +183,12 @@ _AT_WORK = re.compile(r"\b(?:company|employer|job title|position held|role descr
 def _pieces(out: list[Field], texts: list[dict], ours: list[dict]) -> list[Field]:
     """Month, day and year in boxes of their own are one question: "Graduation Date | month". And "To" is the
     graduation where the fields before it are about the school."""
-    names = [t for t in texts if not _PIECE.fullmatch(_text(t)) and re.search(r"[a-z]", _text(t), re.I)]
+    # Not "Current", the name of a switch between "End Date" and its lists.
+    ticks = [o for o in ours if o.get("role") == "AXCheckBox"]
+    # Such a switch takes clicks far beyond its knob, so its name may begin inside of it (25 December, 18:55: the end of a job
+    # was called "Current (year)", and stayed empty).
+    of_tick = lambda t: _is_choice(t, ticks) or any(_same_row(o, t) and o["x"] <= t["x"] < o["x"] + o["w"] + 30 for o in ticks)  # noqa: E731
+    names = [t for t in texts if not _PIECE.fullmatch(_text(t)) and re.search(r"[a-z]", _text(t), re.I) and not of_tick(t)]
     section, row = "", None  # the first piece of this row
     for f in out:
         m = _PIECE.fullmatch(details.clean_label(f.label)) if f.kind in ("text", "popup") else None
@@ -187,7 +200,7 @@ def _pieces(out: list[Field], texts: list[dict], ours: list[dict]) -> list[Field
                 f.asks = "graduation date"
             continue
         if row is None or not _same_row(row.el, f.el) or f.el["x"] <= row.el["x"]:
-            over = _above(f.el, names, [o for o in ours if not _same_row(o, f.el)])
+            over = _above(f.el, names, [o for o in ours if o.get("role") != "AXCheckBox" and not _same_row(o, f.el)])
             row = Field(over, "row", f.el, required="*" in over or f.required)
         if not row.label:
             continue
@@ -254,16 +267,108 @@ def _clears(button: dict, text: dict) -> bool:
     return near and (name in ("x", "\u00d7", "\u2715", "clear", "remove", "delete") or re.search(r"\b(?:remove|clear|delete)\b", name) is not None and _text(text).lower() in name)
 
 
+_ANNOUNCED = re.compile(r"(option (.+), selected\.|(?:option .+, deselected|\d+ results? available.*|.+, \d+ of \d+)\.?)", re.I)
+
+
 def _picked(el: dict, texts: list[dict], label: str) -> str:
     """The text in a list's box that is not its label."""
     asked = details.clean_label(label).lower()
+    if el["w"] < 40:  # Greenhouse's country beside the phone number: a box of 4 pixels, then the flag, then "+" and "1", each a text of its own
+        near = sorted((t for t in texts if el["y"] - 2 <= _mid(t)[1] <= el["y"] + el["h"] + 2 and -2 <= t["x"] - el["x"] < 60 and t.get("layer") not in ("menu", "popover")), key=lambda t: t["x"])
+        if near and re.fullmatch(r"\+ ?\d{0,4}", _text(near[0])):
+            return "".join(_text(t) for t in near if re.fullmatch(r"\+? ?\d{0,4}", _text(t)))
     for t in texts:
         if el["y"] - 26 <= _mid(t)[1] <= el["y"] + el["h"] + 4 and el["x"] - 30 <= t["x"] < el["x"] + el["w"] and t.get("layer") not in ("menu", "popover"):
             said = _text(t)
+            if m := _ANNOUNCED.fullmatch(said):  # for screen readers, and in the page until the box is left
+                if m[2]:
+                    return m[2]
+                continue
             low = details.clean_label(said).lower()
-            if said != "*" and low != asked and not (len(low) > 14 and low in asked):
+            inside = el["y"] - 2 <= _mid(t)[1] <= el["y"] + el["h"] + 2 and t["x"] >= el["x"] - 2  # "Machine Learning", picked for "Which of these (Machine Learning, ...)?"
+            if said not in _STARS and low != asked and not (len(low) > 14 and low in asked and not inside):
                 return said
     return ""
+
+
+_CHOOSE = re.compile(r"\W*(?:please )?(?:select|choose|pick)(?: (?:one|an? (?:option|answer|value|item)|from (?:the )?list))?\W*", re.I)
+_DOES = re.compile(r"\W*(?:add|attach|upload|browse|select files?|choose files?|save|submit|send|next|back|cancel|continue|close|collapse|expand|show|hide|view|edit|delete|remove|clear|apply|autofill|locate|open|"
+                   r"report|settings|sign|log|create|search|refine|generate|tailor|copy|download|print|share|toggle|calendar|help|learn|more|menu|start|review|preview|find|try|get|use|skip|retry|job details)\b", re.I)  # fmt: skip
+
+
+def _by_its_place(el: dict, texts: list[dict], over: dict, inside: list[dict]) -> dict:
+    """24 December, 16:41: the questions of a real Workday application are lists whose name is only what is picked, "Select
+    One Required" or "No", with the question right over them. None of seventeen was seen as a question, and seven whose
+    answers were in the user's file stayed empty."""
+    said = re.sub(r"\s*\brequired\W*$", "", str(el.get("label") or ""), flags=re.I).strip()
+    empty = _CHOOSE.fullmatch(said or name_of({**el, "value": ""})) is not None
+    if not empty and (not said or el.get("title") or inside or el["w"] < 200 or _DOES.match(said) or abs(over["x"] - el["x"]) > 4):
+        return el  # a button that does something: "Save", "Add another"
+    # The question is the text itself, or a longer one that it hangs under; what an error says about it is none.
+    if re.match(r"\W*(?:error\b|the field .+ is required)", _text(over), re.I):
+        return el
+    must = bool(re.search(r"\brequired\W*$", str(el.get("label") or ""), re.I)) or any(_text(t) in _STARS and _same_row(t, over) and 0 <= t["x"] - over["x"] - over["w"] < 30 for t in texts)
+    return {**el, "role": "AXPopUpButton", "title": _text(over), "label": "", "value": "" if empty else said, "own_list": True, "required": must or el.get("required") is True}
+
+
+def _as_list(el: dict, texts: list[dict]) -> dict:
+    """A button that is a drop-down: Workday's are named after the question over them, and show what is picked ("Select
+    One"). Zen calls them plain buttons, Safari pop-ups."""
+    if el.get("role") != "AXButton" or el["w"] < 110 or not 18 <= el["h"] <= 70:
+        return el
+    name = name_of({**el, "value": ""}).lower()
+    inside = [t for t in texts if el["x"] <= t["x"] < el["x"] + el["w"] and el["y"] - 2 <= _mid(t)[1] <= el["y"] + el["h"] + 2 and re.search(r"\w", _text(t))]
+    over = [t for t in texts if 0 <= el["y"] - t["y"] - t["h"] < 24 and abs(t["x"] - el["x"]) < 30]
+    if not over or inside and _text(inside[0]).lower() == name:
+        return el
+    plain = lambda s: re.sub(r"\W+", " ", s.lower()).strip()  # noqa: E731
+    asked = plain(_text(max(over, key=lambda t: t["y"])))
+    if len(asked) < 3:
+        return el
+    if not plain(name).startswith(asked[:60]):
+        return _by_its_place(el, texts, max(over, key=lambda t: t["y"]), inside)
+    if inside:
+        return {**el, "role": "AXPopUpButton", "value": _text(inside[0]), "own_list": True}
+    # 24 December: on a real page nothing stood inside, "State Indiana Required" was all there was, and Indiana stayed.
+    said = re.match(r"\W*" + r"\W+".join(map(re.escape, asked.split())) + r"(?!\w)[\s*:?]*(.*)", str(el.get("label") or ""), re.I | re.S)
+    if said is None or not said[1].strip():
+        return el
+    return {**el, "role": "AXPopUpButton", "value": re.sub(r"\s*\brequired\W*$", "", said[1], flags=re.I).strip(), "own_list": True}
+
+
+def with_lists(controls: list[dict]) -> list[dict]:
+    """The same controls, with the lists of a page that look like buttons told as lists."""
+    texts = [el for el in controls if el.get("role") == "AXStaticText" and _text(el) and all(isinstance(el.get(k), int) for k in ("x", "y", "w", "h"))]
+    return [_as_list(el, texts) if all(isinstance(el.get(k), int) for k in ("x", "y", "w", "h")) else el for el in controls]
+
+
+def to_ask(form: Form) -> list[dict]:
+    """What the user is to be asked, for a client that shows the choices as buttons."""
+    out = []
+    for q in form.needed:
+        why, choices = form.missing.get(q, ""), [c for c in form.offers.get(q, []) if not _EMPTY.fullmatch(c)]
+        if q not in form.missing or details.is_secret(q) or re.fullmatch(r"\W*(?:resume|cv)\W*", q, re.I) or "go on" in why:
+            continue  # a file, or something to do on the page: no answer in words helps
+        out.append({"question": q[:600], "choices": [c[:300] for c in choices[:14]], **({"note": why[:200]} if why else {})})
+    order = list(form.missing)
+    return sorted(out, key=lambda a: order.index(a["question"]) if a["question"] in order else 0)[:20]
+
+
+def _inside(el: dict, texts: list[dict]) -> list[dict]:
+    """The texts at the left in a box, or on its upper edge, where the name of a box goes that has something in it."""
+    return [t for t in texts if el["x"] <= t["x"] < el["x"] + 0.5 * el["w"] and el["y"] - 8 <= _mid(t)[1] <= el["y"] + el["h"] and t["h"] <= el["h"]]
+
+
+def _only_asks(value: str, label: str) -> bool:
+    """What stands in a list before anything is chosen: "Select Country", "Country *". 25 December: it was taken for the
+    answer, and the list of countries was passed over."""
+    words = lambda s: re.findall(r"[a-z0-9]+", s.lower())  # noqa: E731
+    said, asks = words(value), set(words(details.clean_label(label)))
+    if said[:1] == ["please"]:
+        said = said[1:]
+    if said[:1] and said[0] in ("select", "choose", "pick"):
+        return set(said[1:]) <= asks | {"a", "an", "the", "your", "one", "option", "of", "from", "list"}
+    return len(asks) > 0 and set(said) == asks
 
 
 def read_fields(controls: list[dict], width: int, height: int) -> list[Field]:
@@ -276,23 +381,32 @@ def read_fields(controls: list[dict], width: int, height: int) -> list[Field]:
     if any(el.get("layer") == "dialog" for el in here):
         here = [el for el in here if el.get("layer") == "dialog" or el.get("role") == "AXStaticText"]
     texts = [el for el in here if el.get("role") == "AXStaticText" and _text(el)]
+    here = [_as_list(el, texts) for el in here]
     every, buttons = texts, [el for el in here if el.get("role") == "AXButton"]
     texts = [t for t in every if not any(_clears(b, t) for b in buttons)]  # what was picked, with its x: no label
     ours = [el for el in here if el.get("role") in (*BOXES, *POPUPS, "AXRadioButton", "AXCheckBox")]
+    # 25 December: a page writes the name of each box inside it. The list "Country" has no other name, so it was called after the
+    # line above it: "City", the name in the box over it. State was Country, and the zip code State.
+    names_in = {id(o): {id(t) for t in _inside(o, texts)} for o in ours if o.get("role") in (*BOXES, *POPUPS)}
     out: list[Field] = []
     group: Field | None = None
     for el in here:
         role = el.get("role")
+        others = {i for o, ids in names_in.items() if o != id(el) for i in ids}
+        free = [t for t in texts if id(t) not in others] if others else texts
         if role == "AXStaticText":
             if group is not None and not any(_text(el) and _text(el) in name for name, _ in group.options):
                 group = None
             continue
         named = str(el.get("title") or el.get("label") or "").strip()
+        if role in BOXES and _LINE.fullmatch(str(el.get("value") or "")):
+            group = None
+            continue  # 25 December: a page draws its lines as boxes full of dashes, under "Race/Ethnicity:" and "Veteran Status:"
         if role in BOXES:
             group = None
             label = named or str(el.get("placeholder") or "")
-            over = _above(el, texts, ours)
-            if not over and (tag := next((t for t in every if t not in texts and 0 <= el["y"] - t["y"] - t["h"] < 40 and el["x"] - 30 <= t["x"] < el["x"] + el["w"]), None)):
+            over = "" if el.get("seen") else _above(el, free, ours)  # sight.py knows its name; what stands above may be the name in another box
+            if not over and not el.get("seen") and (tag := next((t for t in every if t not in texts and 0 <= el["y"] - t["y"] - t["h"] < 40 and el["x"] - 30 <= t["x"] < el["x"] + el["w"]), None)):
                 over = _above({**el, "y": tag["y"], "h": el["y"] + el["h"] - tag["y"]}, texts, ours)  # what was picked has moved the box down, away from its name
             piece = next((t for t in (named, over, str(el.get("placeholder") or "")) if t and _PIECE.fullmatch(details.clean_label(t))), "")
             if piece:
@@ -309,15 +423,20 @@ def read_fields(controls: list[dict], width: int, height: int) -> list[Field]:
                 out.append(Field(label, "popup", el, _picked(el, every, label), bool(_REQUIRED.search(f"{named} {over}")), searches=True))
                 continue
             value = str(el.get("value") or "")
-            if role == NUMBER and value == "0":  # an empty one says 0
+            if role == NUMBER and value.lower() in ("0", "nan"):  # an empty one says 0
                 value = ""
             if _PIECE.fullmatch(value) or re.fullmatch(r"[mdy/ .-]{4,}", value, re.I):
                 value = ""  # "MM", "MM/DD/YYYY" stands in it
             out.append(Field(label, "text", el, value, bool(_REQUIRED.search(f"{named} {over} {el.get('placeholder') or ''}")), hint=f"{named} {over} {el.get('placeholder') or ''} {el.get('help') or ''}"))
         elif role in POPUPS:
             group = None
-            over = _above(el, texts, ours)
+            over = "" if el.get("seen") else _above(el, free, ours)
             value = str(el.get("value") or "").strip()
+            if not over and not named and not el.get("seen"):
+                over = next((_text(t) for t in _inside(el, texts) if _text(t) != value and _text(t) not in _STARS), "")
+            # "Year" in the box, under "Start Date": the piece is its name, and the line above it that of the date (`_pieces`).
+            if not named and (piece := next((_text(t) for t in _inside(el, texts) if _PIECE.fullmatch(_text(t))), "")):
+                over = piece
             label = over or named
             if not value:  # Workday: "State Select One Required" is all in its name
                 value = re.sub(r"\brequired\b|\*", "", named, flags=re.I).strip()
@@ -328,10 +447,11 @@ def read_fields(controls: list[dict], width: int, height: int) -> list[Field]:
                 label = "A list without a name" if label else ""
             if not label:
                 continue
-            out.append(Field(label, "popup", el, "" if _EMPTY.fullmatch(value) or _PIECE.fullmatch(value) else value, bool(_REQUIRED.search(f"{named} {over}"))))
+            out.append(Field(label, "popup", el, "" if _EMPTY.fullmatch(value) or _PIECE.fullmatch(value) or _only_asks(value, label) else value, bool(_REQUIRED.search(f"{named} {over}"))))
         elif role == "AXRadioButton":
             if group is None or group.kind != "radio":
-                group = Field(_above(el, texts, ours), "radio", el, required=bool(_REQUIRED.search(_above(el, texts, ours))))
+                over = _above(el, texts, ours)
+                group = Field(over or str(el.get("group") or ""), "radio", el, required=bool(_REQUIRED.search(over)))
                 out.append(group)
             name = name_of({**el, "value": ""}) or next((_text(t) for t in texts if _same_row(t, el) and 0 <= t["x"] - el["x"] - el["w"] < 40), "")
             group.options.append((name, el))
@@ -339,8 +459,13 @@ def read_fields(controls: list[dict], width: int, height: int) -> list[Field]:
                 group.value = name
         elif role == "AXCheckBox":
             group = None
-            label = name_of({**el, "value": ""}) or next((_text(t) for t in texts if _same_row(t, el) and 0 <= t["x"] - el["x"] - el["w"] < 40), "")
+            inside = el["w"] / 2 if el["w"] > 2 * el["h"] else 0  # a switch: its name may begin inside of what takes the click
+            label = name_of({**el, "value": ""}) or next((_text(t) for t in texts if _same_row(t, el) and -inside <= t["x"] - el["x"] - el["w"] < 40), "")
             out.append(Field(label, "check", el, "1" if is_on(el) else "", bool(_REQUIRED.search(label))))
+    for f in out:
+        if f.kind == "popup" and _EMPTY.fullmatch(f.value) and (chosen := _chips(f, controls)):
+            f.value = ", ".join(chosen)
+        f.required = f.required or any(el.get("required") is True for el in (f.el, *(el for _, el in f.options)))
     return _pieces([f for f in out if f.kind != "radio" or len(f.options) > 1], texts, ours)
 
 
@@ -349,11 +474,27 @@ def _places(controls: list[dict]) -> set[tuple]:
     return {(name_of({**el, "value": ""}) or _text(el), el["y"]) for el in controls if isinstance(el.get("y"), int) and el.get("layer") not in ("menu", "popover")}
 
 
+_CHIP = re.compile(r"(?:remove|delete|clear|deselect) (?!all|sel|file|the|this)(?P<a>.{2,})|(?P<b>.{2,}?),? press (?:delete|backspace) to (?:clear|remove).*", re.I)
+
+
+def _chips(f: Field, controls: list[dict]) -> list[str]:
+    """What is chosen already in a box that takes several, each on a small button: "Remove United States of America (+1)"."""
+    x, y, w, h = (f.el[k] for k in ("x", "y", "w", "h"))
+    out = []
+    for el in controls:
+        if el.get("role") not in ("AXButton", "AXStaticText", "AXGroup", "AXCell", "AXRow") or not isinstance(el.get("y"), int) or not -8 <= el["y"] + el["h"] // 2 - y <= h + 8 or not x - 420 <= el["x"] <= x + w:
+            continue
+        if m := _CHIP.fullmatch(_text(el) or name_of(el)):
+            out.append((m["a"] or m["b"]).strip())
+    return list(dict.fromkeys(out))
+
+
 def pick_option(want: str, names: list[str]) -> int | None:
     """The one of `names` that is what the user wrote: "United States" is "United States of America"."""
 
     def plain(s: str) -> str:
-        return " ".join(re.findall(r"[a-z0-9]+", s.lower().replace("'s", "s")))
+        s = re.sub(r"\bi'm\b", "i am", re.sub(r"\b(do|does|did|have|has|am|is|are|was|were|would|could|should)n't\b", r"\1 not", s.lower().replace("\u2019", "'")))
+        return " ".join(re.findall(r"[a-z0-9]+", s.replace("'s", "s")))
 
     w = plain(want)
     all_ = [plain(n) for n in names]
@@ -365,7 +506,33 @@ def pick_option(want: str, names: list[str]) -> int | None:
         hits = [i for i, n in enumerate(all_) if n and test(n) and not _another(w, n)]
         if len(hits) == 1:
             return hits[0]
-    return None
+    return _misspelled(w, all_)
+
+
+_NEGATES = re.compile(r"\b(?:not|non|never|no|none|neither|nor|without)\b")
+
+
+def _slip(a: str, b: str) -> bool:
+    """One word, spelled wrong by a letter or two: "particpated". Not "graduate" and "undergraduate", "employee" and "employer"."""
+    if a == b:
+        return True
+    if any(c.isdigit() for c in a + b) or min(len(a), len(b)) < 5 or a.endswith(b) or b.endswith(a) or a[:-1] == b[:-1]:
+        return False
+    return SequenceMatcher(None, a, b).ratio() >= 0.85
+
+
+def _misspelled(want: str, names: list[str]) -> int | None:
+    """The only choice that has every word of a longer answer, a slip of the finger aside. 25 December: "I have never
+    particpated in a harbor office internship" was none of the choices, though it stood in the box already."""
+    words = want.split()
+    if len(words) < 3 or len(want) < 14:
+        return None
+    hits = [
+        i for i, n in enumerate(names)
+        if n and all(any(_slip(w, x) for x in n.split()) for w in words)
+        and bool(_NEGATES.search(want)) == bool(_NEGATES.search(n)) and re.findall(r"\d+", want) == re.findall(r"\d+", n)
+    ]  # fmt: skip
+    return hits[0] if len(hits) == 1 else None
 
 
 def _another(want: str, name: str) -> bool:
@@ -373,16 +540,12 @@ def _another(want: str, name: str) -> bool:
     veteran" for "veteran", "West Virginia" for "Virginia" while the list shows only its end."""
     if re.search(r"\b(?:not|non|never)\b", name.split(want)[0]) and not re.search(r"\b(?:not|non|never|no)\b", want):
         return True
+    if (m := re.search(r"\b(?:personal|friend|employee|refer\w*|recruiter|colleague|relative)\b", name)) and m[0] not in want:
+        return True  # "Saw on personal LinkedIn feed" for "LinkedIn": it asks for that person's name next
     return name.replace(" ", "_") in _STATES.values() or "outlying" in name and "outlying" not in want
 
 
-_STATES = dict(
-    x.split(":") for x in (
-        "al:alabama ak:alaska az:arizona ar:arkansas ca:california co:colorado ct:connecticut de:delaware fl:florida ga:georgia hi:hawaii id:idaho il:illinois in:indiana ia:iowa ks:kansas ky:kentucky la:louisiana me:maine md:maryland"
-        " ma:massachusetts mi:michigan mn:minnesota ms:mississippi mo:missouri mt:montana ne:nebraska nv:nevada nh:new_hampshire nj:new_jersey nm:new_mexico ny:new_york nc:north_carolina nd:north_dakota oh:ohio ok:oklahoma or:oregon"
-        " pa:pennsylvania ri:rhode_island sc:south_carolina sd:south_dakota tn:tennessee tx:texas ut:utah vt:vermont va:virginia wa:washington wv:west_virginia wi:wisconsin wy:wyoming dc:district_of_columbia"
-    ).split()
-)  # fmt: skip
+_STATES = details.STATES
 _DEGREES = {"bachelors": ["bachelor", "bs", "ba", "bsc", "b s", "undergraduate"], "masters": ["master", "ms", "ma", "msc", "graduate"], "associates": ["associate", "aa", "as"], "doctorate": ["phd", "doctor", "doctoral"]}
 
 
@@ -390,7 +553,7 @@ def other_words(value: str, label: str) -> list[str]:
     """The same said another way: IN is Indiana, BS is Bachelor's, USA is United States of America."""
     if details.in_parts(label)[1] == "month":
         return details.month_names(value)
-    kind, low = details.kind_of(label), " ".join(re.findall(r"[a-z]+", value.lower()))
+    kind, low = details.kind_of(label) or details.topic_of(label), " ".join(re.findall(r"[a-z]+", value.lower()))
     if kind == "state" and low in _STATES:
         return [_STATES[low].replace("_", " ")]
     if kind == "state":
@@ -403,6 +566,8 @@ def other_words(value: str, label: str) -> list[str]:
         return ["I am not a protected veteran", "I'm not a protected veteran", "I am not a veteran", "I'm not a veteran", "Not a protected veteran", "Not a veteran"]
     if kind == "disability" and low in ("no", "yes"):
         return ["No, I do not have a disability", "No, I don't have a disability", "I do not have a disability", "I don't have a disability"] if low == "no" else ["Yes, I have a disability", "I have a disability"]
+    if re.search(r"\bsize\b", label, re.I) and (value.strip().lower() in details.SIZES or value.strip().upper() in details.SIZES.values()):
+        return [details.SIZES.get(value.strip().lower()) or next(k for k, v in details.SIZES.items() if v == value.strip().upper())]
     if kind == "gender" and low in ("male", "female"):
         return ["Man"] if low == "male" else ["Woman"]
     if kind == "ethnicity" and low in ("black", "african american"):
@@ -410,7 +575,7 @@ def other_words(value: str, label: str) -> list[str]:
     if kind == "ethnicity" and low in ("hispanic", "latino", "latina", "latinx"):
         return ["Hispanic or Latino", "Hispanic", "Latino"]
     if kind == "degree":
-        return [k for k, v in _DEGREES.items() if low.split(" of ")[0].split(" in ")[0].removesuffix(" degree").removesuffix(" s") in (k, *v)] + ([f"{k}s degree" for k in ("bachelor", "master") if low.startswith(k)])
+        return [k for k, v in _DEGREES.items() if low.split(" of ")[0].split(" in ")[0].removesuffix(" degree").removesuffix(" s") in (k, *v)] + ([f"{k}s degree" for k in ("bachelor", "master") if low.startswith(k)]) + (["Undergraduate/Bachelors", "Undergraduate"] if low.startswith("bachelor") else [])
     return []
 
 
@@ -441,11 +606,16 @@ class Form:
     rewound: bool = False  # up to the top once more, for an answer whose field is above
 
 
-class FormSteps:
+# All others are filling it in, also "check": that is a look after each few boxes, and the words would go to and fro.
+_STAGES = {"start": "Opening the form", "onwards": "Going to the next page", "arrived": "Going to the next page"}
+
+
+class FormSteps(Stages):
     """Part of Brain (loop.py), beside Steps."""
 
     _form: Form | None = None
     form_details: dict[str, str] | None = None  # set by the session: the file, the memory, what was said
+    form_jobs: list = []  # set by the session: the user's own jobs (jobs.py)
     form_asks: list[str] = []  # "yes" may answer each of these
     form_skips = False  # "skip it, go on": the page may refuse, and then says why
     form_goes_on = False  # "go on", after it stopped for something
@@ -462,6 +632,9 @@ class FormSteps:
         if len(wins) > 1:
             x, y, w, h = wins[0]
             controls = [el for el in controls if _usable(el) and x <= _mid(el)[0] < x + w and y <= _mid(el)[1] < y + h]
+        return await self._fields_of(controls, frame)
+
+    async def _fields_of(self, controls: list[dict], frame: Frame) -> tuple[list[Field], list[dict]]:
         fields = read_fields(controls, frame.width, frame.height)
         texts = [el for el in controls if el.get("role") == "AXStaticText" and _text(el) and all(isinstance(el.get(k), int) for k in ("x", "y", "w", "h")) and 0 <= _mid(el)[1] < frame.height and el.get("layer") not in ("menu", "popover")]
         heads = _headings(texts, fields)
@@ -541,6 +714,7 @@ class FormSteps:
         for _ in range(16):
             if self._stopping() or w.stage == "over":
                 return ""
+            await self._does(_STAGES.get(w.stage, "Filling in the form"))
             line = await getattr(self, f"_form_{w.stage}")(w, self.ring.newest() or frame)
             if line is not None:
                 return line
@@ -645,7 +819,9 @@ class FormSteps:
                 lines.append(self._click(*_mid(f.options[i][1]), frame, names[i]))
             else:
                 lines += [self._click(*_mid(f.el), frame, details.clean_label(f.label)), f"type {quote(value)}"]
-            if len(lines) >= 8:
+                if f.el.get("role") == "AXTextField" and len(value) < 120:
+                    lines.append("press tab")  # else the browser's saved addresses hang over the next box, and take its click
+            if len(lines) >= (12 if "press tab" in lines else 8):
                 break
         if lines:
             self._fresh_step()

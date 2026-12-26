@@ -63,6 +63,13 @@ class ScreenAhead:
         """What was said so far: some requests (videos, notes) have instructions of their own."""
         self.words = words
 
+    def last_one(self, task: str) -> None:
+        """The request is known, and the model is asked something short about it before it is planned: what is being read
+        now is the last, when it fits `task`. Another one would only stand in the way of that question."""
+        self.over = True
+        if self.reading is not None and self.reading[0] != self.prompt_for(task):
+            self.cancel()
+
     def cancel(self) -> None:
         self.over = True
         if self.task is not None:

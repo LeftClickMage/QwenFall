@@ -108,6 +108,38 @@ enum Probe {
     /// The element table the client sends for the app (cropped app frame,
     /// like `qwenfall-client connect --target-app`), then element lines run against it
     /// (`press #2`, `type #1 "Jev"`) with the same re-check as a session.
+    /// What `ax.query` answers for this app, as JSON; `form`: the whole page (AXQuery.form).
+    static func query(app name: String, form: Bool) {
+        let a = app(name), m = Displays.mapping(for: Displays.main), t = Date()
+        let (_, els) = AXSearch.elements(of: a, mapping: m, form: form)
+        let ms = Date().timeIntervalSince(t) * 1000
+        let result = AXResult(queryID: String(format: "%.0f ms", ms), app: name, elements: els, windows: AXSearch.windowRects(of: a, mapping: m),
+                              frame: [m.shotW, m.shotH])
+        print((try? JSONEncoder().encode(result)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}")
+    }
+
+    /// The words of a picture, as `ax.query` with `seen` answers them.
+    static func words(picture path: String) {
+        guard let jpeg = FileManager.default.contents(atPath: path) else { return print("no such picture") }
+        let t = Date(), words = SightReader.words(jpeg: jpeg), ms = Date().timeIntervalSince(t) * 1000
+        let result = AXResult(queryID: String(format: "%.0f ms", ms), app: nil, elements: words)
+        print((try? JSONEncoder().encode(result)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}")
+    }
+
+    /// The address of the page in front, and how long it took to find.
+    static func page(app name: String) {
+        let a = app(name), t = Date()
+        let url = AXSearch.page(of: a)
+        print(String(format: "%.0f ms", Date().timeIntervalSince(t) * 1000), url ?? "no page")
+    }
+
+    /// All text of the window in front, and how long that took.
+    static func text(app name: String) {
+        let a = app(name), t = Date()
+        let read = AXSearch.text(of: a), ms = Date().timeIntervalSince(t) * 1000
+        print((try? JSONEncoder().encode(["ms": [String(format: "%.0f", ms)], "text": read.texts, "buttons": read.buttons])).flatMap { String(data: $0, encoding: .utf8) } ?? "{}")
+    }
+
     static func elements(app name: String, lines: [String], mode: InputMode) {
         let a = app(name)
         var d = Displays.main

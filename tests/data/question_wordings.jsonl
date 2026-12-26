@@ -1,0 +1,868 @@
+{"same_as": "Can you meet the onsite requirements as detailed in the job posting?", "text": "Ability to meet the onsite requirements:"}
+{"same_as": "What is your major?", "text": "Academic Discipline"}
+{"same_as": "What is your GPA?", "text": "Academic GPA"}
+{"same_as": "What school do you attend?", "text": "Academic Institution"}
+{"same_as": "What is your major?", "text": "Academic Major"}
+{"same_as": "What is your GPA?", "text": "Academic Standing: GPA"}
+{"same_as": "What is your major?", "text": "Academic major"}
+{"same_as": "When do you graduate?", "text": "Anticipated completion date"}
+{"same_as": "When do you graduate?", "text": "Anticipated completion date of degree"}
+{"same_as": "When do you graduate?", "text": "Anticipated date of degree conferral"}
+{"same_as": "When do you graduate?", "text": "Anticipated graduation date"}
+{"same_as": "When do you graduate?", "text": "Anticipated graduation term"}
+{"same_as": "Do you have friends or relatives employed by this company?", "text": "Any relatives or friends currently employed at this company?"}
+{"same_as": "Do you have friends or relatives employed by this company?", "text": "Are any of your relatives or close associates currently on our payroll?"}
+{"same_as": "", "text": "Are you 16 years of age or older?"}
+{"same_as": "Are you 18 years of age or older?", "text": "Are you 18 or older?"}
+{"same_as": "Are you 18 years of age or older?", "text": "Are you 18 years of age or older?"}
+{"same_as": "Are you 18 years of age or older?", "text": "Are you 18 years of age or older? (Note: This is required for legal compliance in your region)"}
+{"same_as": "", "text": "Are you 18 years of age or younger?"}
+{"same_as": "Are you 18 years of age or older?", "text": "Are you 18+?"}
+{"same_as": "", "text": "Are you 21 years of age or older?"}
+{"same_as": "", "text": "Are you 65 years of age or older?"}
+{"same_as": "", "text": "Are you Asian or Pacific Islander?"}
+{"same_as": "", "text": "Are you Black or African American?"}
+{"same_as": "Are you Hispanic or Latino?", "text": "Are you Hispanic or Latino?"}
+{"same_as": "Are you Hispanic or Latino?", "text": "Are you Hispanic or Latino? Yes"}
+{"same_as": "", "text": "Are you Middle Eastern or North African?"}
+{"same_as": "", "text": "Are you Native American or Alaska Native?"}
+{"same_as": "", "text": "Are you White or Caucasian?"}
+{"same_as": "Are you Hispanic or Latino?", "text": "Are you a Hispanic or Latino person? Yes"}
+{"same_as": "", "text": "Are you a U.S. citizen by birth?"}
+{"same_as": "", "text": "Are you a U.S. citizen by naturalization?"}
+{"same_as": "", "text": "Are you a U.S. citizen or permanent resident?"}
+{"same_as": "Are you a U.S. citizen?", "text": "Are you a U.S. citizen?"}
+{"same_as": "Are you a U.S. citizen?", "text": "Are you a U.S. citizen? (Required for security clearance purposes)"}
+{"same_as": "Are you a U.S. citizen?", "text": "Are you a U.S. citizen? Please note that we are an equal opportunity employer and do not discriminate based on national origin."}
+{"same_as": "Are you a U.S. citizen?", "text": "Are you a U.S. citizen? This information is collected solely to determine work authorization requirements."}
+{"same_as": "Are you a U.S. citizen?", "text": "Are you a U.S. citizen? Under federal law, we must verify your identity and legal authorization to work in the United States."}
+{"same_as": "", "text": "Are you a U.S. national?"}
+{"same_as": "", "text": "Are you a U.S. permanent resident?"}
+{"same_as": "", "text": "Are you a U.S. resident?"}
+{"same_as": "Are you a U.S. citizen?", "text": "Are you a United States citizen?"}
+{"same_as": "Are you a U.S. citizen?", "text": "Are you a citizen of the United States of America?"}
+{"same_as": "Are you a U.S. citizen?", "text": "Are you a citizen of the United States?"}
+{"same_as": "Have you ever worked for this company?", "text": "Are you a former employee of this organization?"}
+{"same_as": "", "text": "Are you a former junior or senior in an undergraduate program?"}
+{"same_as": "", "text": "Are you a graduating senior in an undergraduate program?"}
+{"same_as": "", "text": "Are you a junior or a senior in an undergraduate program?"}
+{"same_as": "", "text": "Are you a junior or senior in a graduate program?"}
+{"same_as": "Are you Hispanic or Latino?", "text": "Are you a member of a Hispanic or Latino group?"}
+{"same_as": "If you are under 18, do you have working papers?", "text": "Are you a minor with valid work permits?"}
+{"same_as": "Are you Hispanic or Latino?", "text": "Are you a person of Hispanic or Latino ethnicity?"}
+{"same_as": "Do you have a disability?", "text": "Are you a person with a disability?"}
+{"same_as": "What is your veteran status?", "text": "Are you a protected veteran?"}
+{"same_as": "", "text": "Are you a rising freshman or sophomore in an undergraduate program?"}
+{"same_as": "", "text": "Are you a rising junior or a senior in a high school program?"}
+{"same_as": "", "text": "Are you a rising junior or senior in a graduate program?"}
+{"same_as": "Are you a rising junior or senior in an undergraduate program?", "text": "Are you a rising junior or senior in an undergraduate program?"}
+{"same_as": "Are you a rising junior or senior in an undergraduate program?", "text": "Are you a rising junior or senior in an undergraduate program? (Required for internship eligibility)"}
+{"same_as": "Are you a rising junior or senior in an undergraduate program?", "text": "Are you a rising junior or senior?"}
+{"same_as": "", "text": "Are you a rising sophomore or junior in an undergraduate program?"}
+{"same_as": "", "text": "Are you a senior in an undergraduate program?"}
+{"same_as": "What is your veteran status?", "text": "Are you a veteran of the U.S. military?"}
+{"same_as": "What is your veteran status?", "text": "Are you a veteran of the United States Armed Forces?"}
+{"same_as": "What is your veteran status?", "text": "Are you a veteran?"}
+{"same_as": "Can you meet the onsite requirements as detailed in the job posting?", "text": "Are you able to comply with the onsite presence policy for this position?"}
+{"same_as": "Can you meet the onsite requirements as detailed in the job posting?", "text": "Are you able to comply with the onsite presence requirements stated above for this position?"}
+{"same_as": "Can you meet the onsite requirements as detailed in the job posting?", "text": "Are you able to fulfill the onsite attendance requirements specified in the job description?"}
+{"same_as": "Can you meet the onsite requirements as detailed in the job posting?", "text": "Are you able to fulfill the onsite work requirements as specified in the posting?"}
+{"same_as": "Can you meet the onsite requirements as detailed in the job posting?", "text": "Are you able to fulfill the onsite work requirements specified in the job description?"}
+{"same_as": "Can you meet the onsite requirements as detailed in the job posting?", "text": "Are you able to meet the on-site expectations set forth in the job description?"}
+{"same_as": "", "text": "Are you able to meet the remote work requirements as detailed in the job posting?"}
+{"same_as": "", "text": "Are you able to meet the travel requirements as detailed in the job posting?"}
+{"same_as": "Can you meet the onsite requirements as detailed in the job posting?", "text": "Are you able to work onsite as required?"}
+{"same_as": "", "text": "Are you applying to this company for the first time?"}
+{"same_as": "Are you 18 years of age or older?", "text": "Are you at least 18 years of age?"}
+{"same_as": "Are you 18 years of age or older?", "text": "Are you at least 18 years old?"}
+{"same_as": "Are you legally authorized to work in the United States?", "text": "Are you authorized to work in the U.S. for any employer?"}
+{"same_as": "Can you provide proof of authorization to work in the U.S.?", "text": "Are you authorized to work in the U.S.?"}
+{"same_as": "Are you legally authorized to work in the United States?", "text": "Are you authorized to work in the US?"}
+{"same_as": "Can you provide proof of authorization to work in the U.S.?", "text": "Are you authorized to work in the United States?"}
+{"same_as": "", "text": "Are you currently 18 years of age or older than your siblings?"}
+{"same_as": "Are you a rising junior or senior in an undergraduate program?", "text": "Are you currently a rising junior or senior in an undergraduate degree program?"}
+{"same_as": "Are you a rising junior or senior in an undergraduate program?", "text": "Are you currently a rising junior or senior in an undergraduate program?"}
+{"same_as": "Can you provide proof of authorization to work in the U.S.?", "text": "Are you currently authorized to work in the U.S. and will you require visa sponsorship now or in the future?"}
+{"same_as": "Are you legally authorized to work in the United States?", "text": "Are you currently authorized to work in the U.S.?"}
+{"same_as": "Are you legally authorized to work in the United States?", "text": "Are you currently authorized to work in the US?"}
+{"same_as": "", "text": "Are you currently authorized to work in the United Kingdom?"}
+{"same_as": "Are you a rising junior or senior in an undergraduate program?", "text": "Are you currently enrolled as a rising junior or senior in an undergraduate program?"}
+{"same_as": "", "text": "Are you currently honorably discharged from active duty?"}
+{"same_as": "", "text": "Are you currently serving in the U.S. armed forces?"}
+{"same_as": "Are you a rising junior or senior in an undergraduate program?", "text": "Are you entering your junior or senior year of college?"}
+{"same_as": "Are you a rising junior or senior in an undergraduate program?", "text": "Are you entering your junior or senior year of undergraduate studies?"}
+{"same_as": "", "text": "Are you legally authorized to reside in the United States?"}
+{"same_as": "", "text": "Are you legally authorized to sponsor a work visa in the United States?"}
+{"same_as": "", "text": "Are you legally authorized to sponsor work in the United States?"}
+{"same_as": "Are you legally authorized to work in the United States?", "text": "Are you legally authorized to work in the U.S. for any employer?"}
+{"same_as": "Can you provide proof of authorization to work in the U.S.?", "text": "Are you legally authorized to work in the U.S.?"}
+{"same_as": "Can you provide proof of authorization to work in the U.S.?", "text": "Are you legally authorized to work in the U.S.? (Note: Sponsorship is not provided for this role.)"}
+{"same_as": "Are you legally authorized to work in the United States?", "text": "Are you legally authorized to work in the US?"}
+{"same_as": "Are you a U.S. citizen?", "text": "Are you legally authorized to work in the United States as a citizen?"}
+{"same_as": "Can you provide proof of authorization to work in the U.S.?", "text": "Are you legally authorized to work in the United States?"}
+{"same_as": "Are you legally authorized to work in the United States?", "text": "Are you legally authorized to work in the United States? (Requirement: Legal Right to Work)"}
+{"same_as": "Are you legally authorized to work in the United States?", "text": "Are you legally authorized to work in the United States? (Yes/No)"}
+{"same_as": "Can you provide proof of authorization to work in the U.S.?", "text": "Are you legally eligible to work in the U.S.?"}
+{"same_as": "Are you legally authorized to work in the United States?", "text": "Are you legally eligible to work in the US?"}
+{"same_as": "Are you legally authorized to work in the United States?", "text": "Are you legally eligible to work in the United States?"}
+{"same_as": "Are you legally authorized to work in the United States?", "text": "Are you legally permitted to work in the U.S.?"}
+{"same_as": "", "text": "Are you legally required to work in the United States?"}
+{"same_as": "Are you Hispanic or Latino?", "text": "Are you of Hispanic or Latino origin? Yes"}
+{"same_as": "Are you Hispanic or Latino?", "text": "Are you of Hispanic, Latino, or Spanish descent?"}
+{"same_as": "Are you Hispanic or Latino?", "text": "Are you of Hispanic, Latino, or Spanish origin?"}
+{"same_as": "Are you 18 years of age or older?", "text": "Are you of legal age to work (18+) in this jurisdiction?"}
+{"same_as": "Are you 18 years of age or older?", "text": "Are you of legal age to work in this position?"}
+{"same_as": "Are you 18 years of age or older?", "text": "Are you of legal age to work?"}
+{"same_as": "Do you have friends or relatives employed by this company?", "text": "Are you related to or do you have a close personal relationship with any current employee?"}
+{"same_as": "Do you have friends or relatives employed by this company?", "text": "Are you related to or do you have a close relationship with any current employees?"}
+{"same_as": "Do you have friends or relatives employed by this company?", "text": "Are you related to or do you know any current employees at this company?"}
+{"same_as": "Do you have friends or relatives employed by this company?", "text": "Are you related to, or do you have a close personal relationship with, any current employee of this organization?"}
+{"same_as": "Do you have friends or relatives employed by this company?", "text": "Are you related to, or do you have a personal relationship with, any current employee?"}
+{"same_as": "If you are under 18, do you have working papers?", "text": "Are you under 18 and do you possess valid working papers?"}
+{"same_as": "If you are under 18, do you have working papers?", "text": "Are you under 18 and in possession of valid working papers?"}
+{"same_as": "If you are under 18, do you have working papers?", "text": "Are you under 18 years of age? If yes, do you have working papers?"}
+{"same_as": "If you are under 18, do you have working papers?", "text": "Are you under 18? If so, please confirm you have working papers."}
+{"same_as": "If you are under 18, do you have working papers?", "text": "Are you under the age of 18 and do you possess valid working papers?"}
+{"same_as": "Can you provide proof of authorization to work in the U.S.?", "text": "Authorization to work in the U.S."}
+{"same_as": "May we send you text messages about your application?", "text": "Authorize us to send you text messages concerning your application?"}
+{"same_as": "Which shifts are you available for (day, night)?", "text": "Availability (Day/Night)"}
+{"same_as": "Can you meet the onsite requirements as detailed in the job posting?", "text": "Availability for onsite work as per the job description: Yes/No"}
+{"same_as": "When can you start?", "text": "Availability to start:"}
+{"same_as": "Which shifts are you available for (day, night)?", "text": "Availability: Day/Night shifts"}
+{"same_as": "When can you start?", "text": "Available start date"}
+{"same_as": "When can you start?", "text": "Available starting date"}
+{"same_as": "When can you start?", "text": "Available to start from"}
+{"same_as": "When can you start?", "text": "Available to start on"}
+{"same_as": "May we send you text messages about your application?", "text": "By checking this box, you consent to receiving SMS notifications regarding your job application."}
+{"same_as": "May we send you text messages about your application?", "text": "Can we contact you via SMS for interview scheduling and updates?"}
+{"same_as": "May we send you text messages about your application?", "text": "Can we send you text messages to provide updates on your application?"}
+{"same_as": "May we send you text messages about your application?", "text": "Can we text you about your application status?"}
+{"same_as": "", "text": "Can we use your phone number to send you application updates?"}
+{"same_as": "Can you meet the onsite requirements as detailed in the job posting?", "text": "Can you fulfill the in-office attendance requirements outlined in the job description?"}
+{"same_as": "Can you meet the onsite requirements as detailed in the job posting?", "text": "Can you meet the in-office presence requirements outlined in the position details?"}
+{"same_as": "Can you meet the onsite requirements as detailed in the job posting?", "text": "Can you meet the in-person requirements as detailed in the job description?"}
+{"same_as": "Can you meet the onsite requirements as detailed in the job posting?", "text": "Can you meet the onsite attendance expectations outlined in the posting?"}
+{"same_as": "Can you meet the onsite requirements as detailed in the job posting?", "text": "Can you meet the physical presence requirements detailed in the advertisement?"}
+{"same_as": "", "text": "Can you meet the physical requirements as detailed in the job posting?"}
+{"same_as": "", "text": "Can you meet the relocation requirements as detailed in the job posting?"}
+{"same_as": "Can you provide proof of authorization to work in the U.S.?", "text": "Can you provide documentation proving your right to work in the U.S.?"}
+{"same_as": "", "text": "Can you provide proof of legal status in the U.S.?"}
+{"same_as": "", "text": "Can you provide proof of your address?"}
+{"same_as": "", "text": "Can you provide proof of your citizenship?"}
+{"same_as": "", "text": "Can you provide proof of your educational background?"}
+{"same_as": "", "text": "Can you provide proof of your identity?"}
+{"same_as": "", "text": "Can you provide proof of your legal name?"}
+{"same_as": "Can you meet the onsite requirements as detailed in the job posting?", "text": "Can you satisfy the onsite attendance policy as described in the job listing?"}
+{"same_as": "Can you meet the onsite requirements as detailed in the job posting?", "text": "Can you satisfy the onsite work requirements as stated in the job advertisement?"}
+{"same_as": "", "text": "Can you start by providing references?"}
+{"same_as": "Are you 18 years of age or older?", "text": "Candidate must be 18 years of age or older."}
+{"same_as": "What school do you attend?", "text": "College or University"}
+{"same_as": "Are you 18 years of age or older?", "text": "Confirm that you are 18 years of age or older."}
+{"same_as": "Are you 18 years of age or older?", "text": "Confirm you are at least 18 years old"}
+{"same_as": "Can you meet the onsite requirements as detailed in the job posting?", "text": "Confirm your ability to adhere to the onsite working arrangements specified."}
+{"same_as": "Can you meet the onsite requirements as detailed in the job posting?", "text": "Confirm your ability to meet the location requirements specified for this role."}
+{"same_as": "Can you meet the onsite requirements as detailed in the job posting?", "text": "Confirm your capacity to work from the office as specified in the vacancy."}
+{"same_as": "Can you meet the onsite requirements as detailed in the job posting?", "text": "Confirming your availability for the onsite schedule described in the job post is necessary for legal compliance."}
+{"same_as": "Do you have friends or relatives employed by this company?", "text": "Conflict of Interest: Do you have any friends or family members working at this organization?"}
+{"same_as": "May we send you text messages about your application?", "text": "Consent to receive SMS communications regarding your application?"}
+{"same_as": "May we send you text messages about your application?", "text": "Consent to receive text messages about this role"}
+{"same_as": "What is your GPA?", "text": "Cumulative GPA"}
+{"same_as": "What is your GPA?", "text": "Cumulative Grade Point Average (GPA)"}
+{"same_as": "What is your GPA?", "text": "Current Cumulative GPA"}
+{"same_as": "What school do you attend?", "text": "Current Institution"}
+{"same_as": "What school do you attend?", "text": "Current educational institution"}
+{"same_as": "What school do you attend?", "text": "Current institution of enrollment"}
+{"same_as": "What school do you attend?", "text": "Current school name."}
+{"same_as": "Are you a rising junior or senior in an undergraduate program?", "text": "Current status: Rising junior or senior undergraduate student?"}
+{"same_as": "When do you graduate?", "text": "Date of degree conferral"}
+{"same_as": "When do you graduate?", "text": "Date of graduation"}
+{"same_as": "What is your major?", "text": "Degree Discipline"}
+{"same_as": "What is your major?", "text": "Degree Major"}
+{"same_as": "When do you graduate?", "text": "Degree completion date"}
+{"same_as": "What is your major?", "text": "Degree subject"}
+{"same_as": "What is your desired hourly pay?", "text": "Desired hourly compensation"}
+{"same_as": "What is your desired hourly pay?", "text": "Desired hourly pay rate"}
+{"same_as": "What is your desired hourly pay?", "text": "Desired hourly rate"}
+{"same_as": "What is your desired hourly pay?", "text": "Desired hourly wage"}
+{"same_as": "Which office location do you prefer?", "text": "Desired office location"}
+{"same_as": "When can you start?", "text": "Desired start date"}
+{"same_as": "If somebody referred you, what is the name of that employee?", "text": "Did a current employee refer you? Please specify their name to ensure proper credit is awarded."}
+{"same_as": "", "text": "Did you ever serve in a branch of the U.S. armed forces?"}
+{"same_as": "Have you ever worked for this company?", "text": "Did you have any prior tenure with us?"}
+{"same_as": "", "text": "Did you opt in to receive text messages about our company news?"}
+{"same_as": "Have you ever served in the U.S. armed forces?", "text": "Did you serve in the United States military?"}
+{"same_as": "Do you have a disability?", "text": "Disability disclosure statement"}
+{"same_as": "Do you have a disability?", "text": "Disability status"}
+{"same_as": "Do you have a disability?", "text": "Disability status (Self-identification):"}
+{"same_as": "Were you other than honorably discharged?", "text": "Discharge status (Other than honorable: Yes/No)"}
+{"same_as": "May we send you text messages about your application?", "text": "Do you agree to receive text message notifications throughout the recruitment process?"}
+{"same_as": "May we send you text messages about your application?", "text": "Do you consent to receive SMS updates regarding your candidacy?"}
+{"same_as": "", "text": "Do you consent to receive text messages about marketing offers?"}
+{"same_as": "May we send you text messages about your application?", "text": "Do you consent to receive text messages regarding your application status?"}
+{"same_as": "Do you have a disability?", "text": "Do you have a condition that qualifies as a disability?"}
+{"same_as": "", "text": "Do you have a criminal record?"}
+{"same_as": "", "text": "Do you have a degree?"}
+{"same_as": "Do you have a disability?", "text": "Do you have a disability or a condition that requires accommodation?"}
+{"same_as": "Do you have a disability?", "text": "Do you have a disability?"}
+{"same_as": "", "text": "Do you have a driver's license?"}
+{"same_as": "", "text": "Do you have a preference for remote work?"}
+{"same_as": "Do you have friends or relatives employed by this company?", "text": "Do you have any connections to current employees via family or personal relationships?"}
+{"same_as": "Do you have friends or relatives employed by this company?", "text": "Do you have any connections to existing personnel within this firm?"}
+{"same_as": "Do you have friends or relatives employed by this company?", "text": "Do you have any family members or friends currently employed by the company?"}
+{"same_as": "Do you have friends or relatives employed by this company?", "text": "Do you have any family or personal connections currently on our staff?"}
+{"same_as": "Do you have friends or relatives employed by this company?", "text": "Do you have any friends or relatives employed here?"}
+{"same_as": "Do you have friends or relatives employed by this company?", "text": "Do you have any known acquaintances or family members in our workforce?"}
+{"same_as": "Do you have a disability?", "text": "Do you have any physical or mental impairments?"}
+{"same_as": "Do you have friends or relatives employed by this company?", "text": "Do you have any relatives or acquaintances currently on our staff?"}
+{"same_as": "Do you have friends or relatives employed by this company?", "text": "Do you have any relatives or acquaintances currently working at this organization?"}
+{"same_as": "Do you have friends or relatives employed by this company?", "text": "Do you have any relatives or friends currently working at this company?"}
+{"same_as": "", "text": "Do you have any relatives who could provide a reference for this company?"}
+{"same_as": "Are you legally authorized to work in the United States?", "text": "Do you have authorization to work in the United States?"}
+{"same_as": "", "text": "Do you have friends or relatives who would recommend this company?"}
+{"same_as": "", "text": "Do you have legal authorization to work in the European Union?"}
+{"same_as": "Are you a U.S. citizen?", "text": "Do you have legal authorization to work in the U.S.?"}
+{"same_as": "If you are under 18, do you have working papers?", "text": "Do you have legal working papers if you are a minor?"}
+{"same_as": "", "text": "Do you have relatives or friends that are currently applying to this company?"}
+{"same_as": "", "text": "Do you have relatives or friends who have previously worked for this company?"}
+{"same_as": "", "text": "Do you have relatives who have previously worked for this company?"}
+{"same_as": "Are you legally authorized to work in the United States?", "text": "Do you have the legal right to work in the U.S.?"}
+{"same_as": "Are you legally authorized to work in the United States?", "text": "Do you have the legal right to work in the United States?"}
+{"same_as": "If you are under 18, do you have working papers?", "text": "Do you have the necessary working papers if you are under the age of 18?"}
+{"same_as": "Can you provide proof of authorization to work in the U.S.?", "text": "Do you have valid documentation to work in the U.S.?"}
+{"same_as": "If you are under 18, do you have working papers?", "text": "Do you have working papers (if under 18)?"}
+{"same_as": "If you are under 18, do you have working papers?", "text": "Do you have working papers if you are under the age of 18?"}
+{"same_as": "Are you a U.S. citizen?", "text": "Do you hold United States citizenship?"}
+{"same_as": "If you are under 18, do you have working papers?", "text": "Do you hold valid employment papers for workers under 18?"}
+{"same_as": "Are you Hispanic or Latino?", "text": "Do you identify as Hispanic or Latino? (Providing this information is voluntary and will not affect your application.)"}
+{"same_as": "Are you Hispanic or Latino?", "text": "Do you identify as Hispanic or Latino? (This information is used for EEO compliance purposes.)"}
+{"same_as": "Are you Hispanic or Latino?", "text": "Do you identify as Hispanic or Latino? Yes"}
+{"same_as": "Do you have a disability?", "text": "Do you identify as a member of a protected disability group?"}
+{"same_as": "Do you have a disability?", "text": "Do you identify as a person with a disability?"}
+{"same_as": "Do you have a disability?", "text": "Do you identify as having a disability?"}
+{"same_as": "", "text": "Do you meet the educational requirements as detailed in the job posting?"}
+{"same_as": "Can you meet the onsite requirements as detailed in the job posting?", "text": "Do you meet the in-person attendance expectations described in the role profile?"}
+{"same_as": "", "text": "Do you meet the scheduling requirements as detailed in the job posting?"}
+{"same_as": "Will you now or in the future require visa sponsorship?", "text": "Do you need visa sponsorship now or in the future?"}
+{"same_as": "", "text": "Do you now or in the future require assistance with visa processing?"}
+{"same_as": "", "text": "Do you now or in the future require equipment upgrades?"}
+{"same_as": "", "text": "Do you now or in the future require relocation assistance?"}
+{"same_as": "", "text": "Do you now or in the future require travel reimbursement?"}
+{"same_as": "", "text": "Do you now or in the future require tuition reimbursement?"}
+{"same_as": "", "text": "Do you now or in the future require work authorization?"}
+{"same_as": "Will you now or in the future require visa sponsorship?", "text": "Do you now or will you in the future require sponsorship for employment visa status?"}
+{"same_as": "Will you now or in the future require visa sponsorship?", "text": "Do you now or will you in the future require sponsorship to work?"}
+{"same_as": "Will you now or in the future require visa sponsorship?", "text": "Do you now or will you in the future require visa sponsorship to work in the US?"}
+{"same_as": "If you are under 18, do you have working papers?", "text": "Do you possess the required working papers if under the age of 18?"}
+{"same_as": "Can you provide proof of authorization to work in the U.S.?", "text": "Do you possess valid authorization to work in the U.S.?"}
+{"same_as": "Are you legally authorized to work in the United States?", "text": "Do you possess valid legal authorization to work in the United States?"}
+{"same_as": "", "text": "Do you provide authorization for a background check?"}
+{"same_as": "", "text": "Do you require a person who is 18 years of age or older to assist you?"}
+{"same_as": "Will you now or in the future require visa sponsorship?", "text": "Do you require sponsorship to work in this country?"}
+{"same_as": "Will you now or in the future require visa sponsorship?", "text": "Do you require visa sponsorship to work in this country?"}
+{"same_as": "Do you have a disability?", "text": "Do you wish to identify yourself as a person with a disability?"}
+{"same_as": "When can you start?", "text": "Earliest available start date"}
+{"same_as": "When can you start?", "text": "Earliest commencement date"}
+{"same_as": "When can you start?", "text": "Earliest date available to commence employment"}
+{"same_as": "When can you start?", "text": "Earliest start date"}
+{"same_as": "When can you start?", "text": "Earliest start date:"}
+{"same_as": "What school do you attend?", "text": "Educational Institution"}
+{"same_as": "If somebody referred you, what is the name of that employee?", "text": "Employee Referral Name"}
+{"same_as": "If somebody referred you, what is the name of that employee?", "text": "Employee Referral: Name"}
+{"same_as": "What is your desired hourly pay?", "text": "Enter your desired hourly pay (USD):"}
+{"same_as": "What is your GPA?", "text": "Enter your overall GPA."}
+{"same_as": "When do you graduate?", "text": "Estimated graduation date"}
+{"same_as": "What is your race?", "text": "Ethnicity"}
+{"same_as": "Are you Hispanic or Latino?", "text": "Ethnicity: Hispanic or Latino"}
+{"same_as": "What is your desired hourly pay?", "text": "Expected compensation per hour"}
+{"same_as": "When do you graduate?", "text": "Expected date of completion of academic program"}
+{"same_as": "When do you graduate?", "text": "Expected date of graduation"}
+{"same_as": "When do you graduate?", "text": "Expected graduation date"}
+{"same_as": "What is your desired hourly pay?", "text": "Expected hourly pay"}
+{"same_as": "What is your desired hourly pay?", "text": "Expected hourly pay rate"}
+{"same_as": "What is your desired hourly pay?", "text": "Expected hourly wage"}
+{"same_as": "How many years of experience do you have in the position you are applying for?", "text": "Experience level (in years)"}
+{"same_as": "What is your major?", "text": "Field of Study"}
+{"same_as": "What is your major?", "text": "Field of study"}
+{"same_as": "Have you applied to this company before?", "text": "Former applicant status"}
+{"same_as": "Have you ever worked for this company?", "text": "Former employee status"}
+{"same_as": "What is your GPA?", "text": "GPA (Scale 4.0)"}
+{"same_as": "What is your GPA?", "text": "GPA (e.g., 3.5/4.0)"}
+{"same_as": "What is your GPA?", "text": "GPA (if applicable)"}
+{"same_as": "What is your GPA?", "text": "GPA (on a 4.0 scale)"}
+{"same_as": "What is your GPA?", "text": "GPA (out of 4.0)"}
+{"same_as": "What is your gender?", "text": "Gender"}
+{"same_as": "What is your gender?", "text": "Gender (Data provided is used for equal opportunity compliance)."}
+{"same_as": "What is your gender?", "text": "Gender (Optional)"}
+{"same_as": "What is your gender?", "text": "Gender Identity"}
+{"same_as": "What is your gender?", "text": "Gender designation"}
+{"same_as": "What is your gender?", "text": "Gender disclosure"}
+{"same_as": "What is your gender?", "text": "Gender identity"}
+{"same_as": "What is your gender?", "text": "Gender identity (Optional)"}
+{"same_as": "What is your GPA?", "text": "Grade Point Average"}
+{"same_as": "When do you graduate?", "text": "Graduation date"}
+{"same_as": "When do you graduate?", "text": "Graduation date (MM/YYYY)"}
+{"same_as": "", "text": "Have any of your relatives been employed by this company in the past?"}
+{"same_as": "Have you applied to this company before?", "text": "Have you applied for a role at this company in the past?"}
+{"same_as": "Have you applied to this company before?", "text": "Have you applied for any roles at this company in the past?"}
+{"same_as": "", "text": "Have you applied to another company before?"}
+{"same_as": "Have you applied to this company before?", "text": "Have you applied to us before?"}
+{"same_as": "", "text": "Have you been contacted by this company before?"}
+{"same_as": "", "text": "Have you been discharged from any other position?"}
+{"same_as": "", "text": "Have you been discharged from employment for cause?"}
+{"same_as": "", "text": "Have you been interviewed by this company in the past?"}
+{"same_as": "", "text": "Have you been offered a position at this company before?"}
+{"same_as": "", "text": "Have you been referred to this company before?"}
+{"same_as": "", "text": "Have you been referred to this company by someone else?"}
+{"same_as": "Have you applied to this company before?", "text": "Have you ever applied for a position at our company?"}
+{"same_as": "Have you applied to this company before?", "text": "Have you ever applied for a role with us before?"}
+{"same_as": "Have you applied to this company before?", "text": "Have you ever been a candidate for a position at this company in the past?"}
+{"same_as": "Have you ever served in the U.S. armed forces?", "text": "Have you ever been a member of the U.S. Armed Forces?"}
+{"same_as": "Have you ever served in the U.S. armed forces?", "text": "Have you ever been a member of the U.S. Armed Forces? (This information is used for voluntary equal opportunity monitoring purposes)"}
+{"same_as": "Have you ever served in the U.S. armed forces?", "text": "Have you ever been a member of the United States military?"}
+{"same_as": "Have you ever worked for this company?", "text": "Have you ever been a staff member at this company?"}
+{"same_as": "Have you applied to this company before?", "text": "Have you ever been an applicant at this company?"}
+{"same_as": "Have you applied to this company before?", "text": "Have you ever been an applicant for any position within our company?"}
+{"same_as": "Were you other than honorably discharged?", "text": "Have you ever been discharged from military service other than honorably?"}
+{"same_as": "Were you other than honorably discharged?", "text": "Have you ever been discharged from military service under conditions other than honorable?"}
+{"same_as": "", "text": "Have you ever been discharged from the U.S. armed forces?"}
+{"same_as": "Have you ever worked for this company?", "text": "Have you ever been employed by this employer?"}
+{"same_as": "Have you ever worked for this company?", "text": "Have you ever been employed by us before?"}
+{"same_as": "Have you ever worked for this company?", "text": "Have you ever been employed by us?"}
+{"same_as": "", "text": "Have you ever held a position in the U.S. armed forces?"}
+{"same_as": "", "text": "Have you ever received benefits from the U.S. armed forces?"}
+{"same_as": "", "text": "Have you ever served in a U.S. government position?"}
+{"same_as": "Have you ever served in the U.S. armed forces?", "text": "Have you ever served in a military capacity within the United States?"}
+{"same_as": "Have you ever served in the U.S. armed forces?", "text": "Have you ever served in the U.S. armed forces?"}
+{"same_as": "Have you ever served in the U.S. armed forces?", "text": "Have you ever served in the United States Armed Forces?"}
+{"same_as": "Have you ever served in the U.S. armed forces?", "text": "Have you ever served in the United States military?"}
+{"same_as": "Have you applied to this company before?", "text": "Have you ever submitted an application to this company?"}
+{"same_as": "", "text": "Have you ever worked for a company in this industry?"}
+{"same_as": "", "text": "Have you ever worked for a competitor of this company?"}
+{"same_as": "", "text": "Have you ever worked for a different company?"}
+{"same_as": "", "text": "Have you ever worked for a similar company?"}
+{"same_as": "", "text": "Have you ever worked for this company in a different role?"}
+{"same_as": "", "text": "Have you ever worked for this company through an agency?"}
+{"same_as": "Have you ever worked for this company?", "text": "Have you ever worked for this company?"}
+{"same_as": "", "text": "Have you ever worked for this industry?"}
+{"same_as": "Have you ever worked for this company?", "text": "Have you ever worked for this organization in the past?"}
+{"same_as": "Have you ever worked for this company?", "text": "Have you ever worked for us before?"}
+{"same_as": "Do you have a disability?", "text": "Have you experienced a disability that may require workplace adjustments?"}
+{"same_as": "Have you ever worked for this company?", "text": "Have you held a position with this company in the past?"}
+{"same_as": "Have you applied to this company before?", "text": "Have you previously applied for a position at our company?"}
+{"same_as": "Have you applied to this company before?", "text": "Have you previously applied for a position with us?"}
+{"same_as": "Have you applied to this company before?", "text": "Have you previously applied for a role within our organization?"}
+{"same_as": "Have you applied to this company before?", "text": "Have you previously applied for any roles at this company?"}
+{"same_as": "Have you applied to this company before?", "text": "Have you previously applied to our company? (This information is used to consolidate your existing records)."}
+{"same_as": "Have you applied to this company before?", "text": "Have you previously applied to this company?"}
+{"same_as": "Have you ever worked for this company?", "text": "Have you previously been employed by this company?"}
+{"same_as": "Have you ever worked for this company?", "text": "Have you previously been on our payroll?"}
+{"same_as": "Have you ever served in the U.S. armed forces?", "text": "Have you previously held a position within the United States Armed Forces?"}
+{"same_as": "Have you ever worked for this company?", "text": "Have you previously held a position within this company?"}
+{"same_as": "Have you applied to this company before?", "text": "Have you previously sought employment with this firm?"}
+{"same_as": "Have you ever worked for this company?", "text": "Have you previously worked at this company?"}
+{"same_as": "Have you ever worked for this company?", "text": "Have you previously worked for this company?"}
+{"same_as": "Were you other than honorably discharged?", "text": "Have you received a discharge status other than honorable?"}
+{"same_as": "", "text": "Have you received any previous offers from this company?"}
+{"same_as": "Have you applied to this company before?", "text": "Have you submitted an application to this organization in the past?"}
+{"same_as": "", "text": "Have you worked at any company like this before?"}
+{"same_as": "Are you Hispanic or Latino?", "text": "Hispanic or Latino (Yes/No)"}
+{"same_as": "Are you Hispanic or Latino?", "text": "Hispanic or Latino (Yes/No): Yes"}
+{"same_as": "Are you Hispanic or Latino?", "text": "Hispanic/Latino: Yes/No"}
+{"same_as": "What is your desired hourly pay?", "text": "Hourly pay expectation"}
+{"same_as": "How did you hear about us?", "text": "How did you discover our company?"}
+{"same_as": "How did you hear about us?", "text": "How did you discover this opportunity?"}
+{"same_as": "How did you hear about us?", "text": "How did you find out about our company?"}
+{"same_as": "How did you hear about us?", "text": "How did you find out about this position?"}
+{"same_as": "How did you hear about us?", "text": "How did you find out about us?"}
+{"same_as": "How did you hear about us?", "text": "How did you hear about the vacancy?"}
+{"same_as": "How did you hear about us?", "text": "How did you hear about this job?"}
+{"same_as": "How did you hear about us?", "text": "How did you hear about this position?"}
+{"same_as": "How did you hear about us?", "text": "How did you hear about us?"}
+{"same_as": "How did you hear about us?", "text": "How did you learn about this opening?"}
+{"same_as": "How did you hear about us?", "text": "How did you learn about this opportunity?"}
+{"same_as": "How did you hear about us?", "text": "How did you learn about this vacancy?"}
+{"same_as": "What is your gender?", "text": "How do you identify your gender?"}
+{"same_as": "What is your race?", "text": "How do you identify your race/ethnicity?"}
+{"same_as": "What is your race?", "text": "How do you identify your race?"}
+{"same_as": "", "text": "How many years of experience do you have in a different position?"}
+{"same_as": "", "text": "How many years of experience do you have in a leadership position?"}
+{"same_as": "How many years of experience do you have in the position you are applying for?", "text": "How many years of experience do you have in this field?"}
+{"same_as": "How many years of experience do you have in the position you are applying for?", "text": "How many years of experience do you have in this field?: 5"}
+{"same_as": "How many years of experience do you have in the position you are applying for?", "text": "How many years of experience do you have in this role?"}
+{"same_as": "", "text": "How many years of experience do you have in your current position?"}
+{"same_as": "How many years of experience do you have in the position you are applying for?", "text": "How many years of experience do you have performing these duties?"}
+{"same_as": "How many years of experience do you have in the position you are applying for?", "text": "How many years of experience do you possess in this specific job function?"}
+{"same_as": "How many years of experience do you have in the position you are applying for?", "text": "How many years of professional experience do you possess in this specific job function?"}
+{"same_as": "", "text": "How may we hear from you?"}
+{"same_as": "", "text": "How were you informed about our opening?"}
+{"same_as": "", "text": "How were you referred to our company?"}
+{"same_as": "May we send you text messages about your application?", "text": "I agree to receive text message notifications about my application."}
+{"same_as": "Can you provide proof of authorization to work in the U.S.?", "text": "I am legally authorized to work in the United States."}
+{"same_as": "Are you 18 years of age or older?", "text": "I certify that I am 18 years of age or older."}
+{"same_as": "Are you 18 years of age or older?", "text": "I certify that I meet the minimum age requirement of 18 years."}
+{"same_as": "Are you 18 years of age or older?", "text": "I confirm that I am 18 years of age or older."}
+{"same_as": "What is your veteran status?", "text": "I identify as a protected veteran"}
+{"same_as": "What is your veteran status?", "text": "I identify as a veteran"}
+{"same_as": "If somebody referred you, what is the name of that employee?", "text": "Identify the individual who recommended you for this role."}
+{"same_as": "Do you have a disability?", "text": "Identify your disability status"}
+{"same_as": "What is your race?", "text": "Identify your race or ethnic group"}
+{"same_as": "Are you Hispanic or Latino?", "text": "Identity: Hispanic or Latino"}
+{"same_as": "If you are under 18, do you have working papers?", "text": "If under 18, do you have valid work permits/papers?"}
+{"same_as": "If you are under 18, do you have working papers?", "text": "If under 18, do you have work authorization/papers?"}
+{"same_as": "If you are under 18, do you have working papers?", "text": "If under the age of 18, do you possess required work authorization papers?"}
+{"same_as": "", "text": "If you are a minor, do you have parental consent?"}
+{"same_as": "If you are under 18, do you have working papers?", "text": "If you are a minor, do you have your working papers ready?"}
+{"same_as": "", "text": "If you are a resident, do you have a work visa?"}
+{"same_as": "", "text": "If you are a student, do you have a work permit?"}
+{"same_as": "", "text": "If you are an employee, do you have a payroll card?"}
+{"same_as": "", "text": "If you are over 18, do you have a driver's license?"}
+{"same_as": "", "text": "If you are under 18, do you have a disability waiver?"}
+{"same_as": "", "text": "If you are under 18, do you have a driver's license?"}
+{"same_as": "", "text": "If you are under 18, do you have a parent's consent?"}
+{"same_as": "", "text": "If you are under 18, do you have a scholarship?"}
+{"same_as": "", "text": "If you are under 18, do you have a social security number?"}
+{"same_as": "", "text": "If you are under 18, do you have a valid driver's license?"}
+{"same_as": "", "text": "If you are under 18, do you have emergency contact information?"}
+{"same_as": "", "text": "If you are under 18, do you have parental consent?"}
+{"same_as": "", "text": "If you are under 18, do you have valid identification?"}
+{"same_as": "If you are under 18, do you have working papers?", "text": "If you are under 18, do you have working papers?"}
+{"same_as": "If you are under 18, do you have working papers?", "text": "If you are under the age of 18, please indicate if you currently hold the required legal working papers for employment."}
+{"same_as": "If somebody referred you, what is the name of that employee?", "text": "If you were referred by a current staff member, please indicate their full name below."}
+{"same_as": "Were you other than honorably discharged?", "text": "In accordance with legal compliance standards, please disclose if you were discharged from military service for reasons other than honorable service."}
+{"same_as": "Do you have a disability?", "text": "In accordance with legal requirements, please disclose if you have any disabilities."}
+{"same_as": "What is your desired hourly pay?", "text": "In accordance with local pay transparency laws, please provide your desired hourly rate."}
+{"same_as": "Have you ever worked for this company?", "text": "In accordance with our internal records policy, please state if you are a former employee."}
+{"same_as": "Which office location do you prefer?", "text": "In accordance with our regional staffing requirements, please specify your preferred work site."}
+{"same_as": "Can you provide proof of authorization to work in the U.S.?", "text": "In compliance with federal law, please confirm you are authorized to work in the U.S."}
+{"same_as": "What is your veteran status?", "text": "In compliance with federal regulations, please disclose your veteran status for affirmative action purposes."}
+{"same_as": "If you are under 18, do you have working papers?", "text": "In compliance with labor laws, please confirm if you have obtained working papers if you are under 18 years of age."}
+{"same_as": "If somebody referred you, what is the name of that employee?", "text": "In compliance with our internal referral program, please state the name of the individual who recommended you."}
+{"same_as": "Which shifts are you available for (day, night)?", "text": "In compliance with our staffing requirements, please denote whether you are available for day or night shifts."}
+{"same_as": "How did you hear about us?", "text": "In compliance with our tracking procedures, please specify how you became aware of this role."}
+{"same_as": "Which office location do you prefer?", "text": "In which office location would you like to be based?"}
+{"same_as": "Have you ever served in the U.S. armed forces?", "text": "Indicate if you have prior military service."}
+{"same_as": "Which office location do you prefer?", "text": "Indicate your preferred geographic location for this role."}
+{"same_as": "What school do you attend?", "text": "Institution Name"}
+{"same_as": "If somebody referred you, what is the name of that employee?", "text": "Internal Referral Name"}
+{"same_as": "Are you Hispanic or Latino?", "text": "Is your ethnicity Hispanic or Latino?"}
+{"same_as": "Are you Hispanic or Latino?", "text": "Is your ethnicity Hispanic or Latino? Yes"}
+{"same_as": "Which office location do you prefer?", "text": "Kindly select your preferred office location for assignment purposes."}
+{"same_as": "Which shifts are you available for (day, night)?", "text": "Kindly state your availability for day and night shifts"}
+{"same_as": "Which office location do you prefer?", "text": "Location preference"}
+{"same_as": "What is your major?", "text": "Major"}
+{"same_as": "What is your major?", "text": "Major Field of Study"}
+{"same_as": "What is your major?", "text": "Major/Field of Study"}
+{"same_as": "May we send you text messages about your application?", "text": "May we contact you via SMS regarding your application status?"}
+{"same_as": "May we send you text messages about your application?", "text": "May we contact you via text message to provide updates on your application?"}
+{"same_as": "", "text": "May we send you text messages about company news?"}
+{"same_as": "", "text": "May we send you text messages about future job opportunities?"}
+{"same_as": "", "text": "May we send you text messages about future openings?"}
+{"same_as": "", "text": "May we send you text messages about job updates?"}
+{"same_as": "", "text": "May we send you text messages about marketing?"}
+{"same_as": "", "text": "May we send you text messages about our newsletters?"}
+{"same_as": "", "text": "May we send you text messages about promotions?"}
+{"same_as": "", "text": "May we send you text messages regarding our marketing promotions?"}
+{"same_as": "May we send you text messages about your application?", "text": "May we use text messaging to communicate with you about this role?"}
+{"same_as": "Were you other than honorably discharged?", "text": "Military Discharge: Other than Honorable?"}
+{"same_as": "Have you ever served in the U.S. armed forces?", "text": "Military Service: Have you ever served in the U.S. Armed Forces?"}
+{"same_as": "Have you ever served in the U.S. armed forces?", "text": "Military Service: Yes/No"}
+{"same_as": "Were you other than honorably discharged?", "text": "Military discharge status: Other than honorable?"}
+{"same_as": "Were you other than honorably discharged?", "text": "Military service status: indicate if discharge was anything other than honorable."}
+{"same_as": "Are you 18 years of age or older?", "text": "Minimum age requirement: 18"}
+{"same_as": "If you are under 18, do you have working papers?", "text": "Minor working permit status"}
+{"same_as": "What school do you attend?", "text": "Name of School"}
+{"same_as": "What school do you attend?", "text": "Name of institution currently attending"}
+{"same_as": "If somebody referred you, what is the name of that employee?", "text": "Name of person who referred you"}
+{"same_as": "If somebody referred you, what is the name of that employee?", "text": "Name of referring employee"}
+{"same_as": "What school do you attend?", "text": "Name of school currently attending"}
+{"same_as": "What school do you attend?", "text": "Name of school:"}
+{"same_as": "What school do you attend?", "text": "Name of your present academic institution"}
+{"same_as": "How many years of experience do you have in the position you are applying for?", "text": "Number of years in a related position"}
+{"same_as": "How many years of experience do you have in the position you are applying for?", "text": "Number of years of experience for this position: 5"}
+{"same_as": "Which office location do you prefer?", "text": "Office location preference"}
+{"same_as": "Which office location do you prefer?", "text": "Office preference:"}
+{"same_as": "What is your GPA?", "text": "Overall GPA"}
+{"same_as": "Are you a rising junior or senior in an undergraduate program?", "text": "Please confirm if you are a rising junior or senior undergraduate."}
+{"same_as": "Are you legally authorized to work in the United States?", "text": "Please confirm if you are legally authorized to work in the United States."}
+{"same_as": "Are you 18 years of age or older?", "text": "Please confirm you are 18 years of age or older."}
+{"same_as": "Can you meet the onsite requirements as detailed in the job posting?", "text": "Please confirm your ability to comply with the onsite schedule mentioned in the posting."}
+{"same_as": "Can you meet the onsite requirements as detailed in the job posting?", "text": "Please confirm your ability to work onsite as required by the role's location details."}
+{"same_as": "Can you meet the onsite requirements as detailed in the job posting?", "text": "Please confirm your availability for the onsite working arrangement described."}
+{"same_as": "Can you provide proof of authorization to work in the U.S.?", "text": "Please confirm your eligibility to work in the United States."}
+{"same_as": "Have you applied to this company before?", "text": "Please disclose any previous applications made to this company."}
+{"same_as": "Have you ever worked for this company?", "text": "Please disclose any prior working relationship with this company."}
+{"same_as": "Do you have a disability?", "text": "Please disclose if you have a disability."}
+{"same_as": "Do you have friends or relatives employed by this company?", "text": "Please disclose if you have any family members or personal acquaintances employed by us."}
+{"same_as": "Do you have friends or relatives employed by this company?", "text": "Please disclose if you have any family members or personal acquaintances employed here."}
+{"same_as": "Do you have friends or relatives employed by this company?", "text": "Please disclose if you have any family members or personal connections employed here."}
+{"same_as": "Have you ever worked for this company?", "text": "Please disclose if you have held any prior positions within this company."}
+{"same_as": "Have you ever served in the U.S. armed forces?", "text": "Please disclose if you have served in any branch of the U.S. military to help us process veteran preference."}
+{"same_as": "Were you other than honorably discharged?", "text": "Please disclose if your military discharge was something other than honorable."}
+{"same_as": "What is your GPA?", "text": "Please enter your cumulative GPA"}
+{"same_as": "What is your GPA?", "text": "Please enter your most recent GPA"}
+{"same_as": "How did you hear about us?", "text": "Please indicate how you became aware of this position."}
+{"same_as": "May we send you text messages about your application?", "text": "Please indicate if you agree to receive automated text notifications about your recruitment progress."}
+{"same_as": "Are you a U.S. citizen?", "text": "Please indicate if you are a United States citizen."}
+{"same_as": "Are you a U.S. citizen?", "text": "Please indicate if you are a citizen of the United States of America."}
+{"same_as": "Have you ever worked for this company?", "text": "Please indicate if you are a former employee of this organization."}
+{"same_as": "Are you a rising junior or senior in an undergraduate program?", "text": "Please indicate if you are a rising junior or senior undergraduate student."}
+{"same_as": "Are you a rising junior or senior in an undergraduate program?", "text": "Please indicate if you are currently entering your junior or senior year of undergraduate study."}
+{"same_as": "Can you provide proof of authorization to work in the U.S.?", "text": "Please indicate if you are legally authorized to work in the United States."}
+{"same_as": "Are you Hispanic or Latino?", "text": "Please indicate if you are of Hispanic, Latino, or Spanish origin."}
+{"same_as": "May we send you text messages about your application?", "text": "Please indicate if you are willing to receive text notifications during the hiring process."}
+{"same_as": "Do you have a disability?", "text": "Please indicate if you have a disability for our diversity monitoring purposes."}
+{"same_as": "Have you applied to this company before?", "text": "Please indicate if you have a prior application on file with us."}
+{"same_as": "Do you have friends or relatives employed by this company?", "text": "Please indicate if you have any familial or personal ties to our staff."}
+{"same_as": "Have you ever worked for this company?", "text": "Please indicate if you have any previous employment history with this organization."}
+{"same_as": "Have you ever served in the U.S. armed forces?", "text": "Please indicate if you have any prior military service."}
+{"same_as": "Do you have friends or relatives employed by this company?", "text": "Please indicate if you have any relatives or acquaintances working within the firm."}
+{"same_as": "Have you applied to this company before?", "text": "Please indicate if you have previously applied for a position with our organization."}
+{"same_as": "Have you ever served in the U.S. armed forces?", "text": "Please indicate if you have previously served in any branch of the U.S. Armed Forces."}
+{"same_as": "Were you other than honorably discharged?", "text": "Please indicate if you have received any discharge status other than honorable."}
+{"same_as": "Have you ever served in the U.S. armed forces?", "text": "Please indicate if you have served in the U.S. military."}
+{"same_as": "What is your veteran status?", "text": "Please indicate if you have served in the United States Armed Forces as a protected veteran."}
+{"same_as": "Have you applied to this company before?", "text": "Please indicate if you have submitted an application to us previously."}
+{"same_as": "Will you now or in the future require visa sponsorship?", "text": "Please indicate if you will require visa sponsorship at any time during your employment."}
+{"same_as": "Were you other than honorably discharged?", "text": "Please indicate if your military service ended in a discharge other than honorable."}
+{"same_as": "When do you graduate?", "text": "Please indicate the month and year you will complete your degree requirements."}
+{"same_as": "What school do you attend?", "text": "Please indicate the name of the educational institution you are currently attending."}
+{"same_as": "How did you hear about us?", "text": "Please indicate the source through which you learned of this vacancy."}
+{"same_as": "How many years of experience do you have in the position you are applying for?", "text": "Please indicate the total number of years you have spent working in a capacity similar to the position being applied for."}
+{"same_as": "What is your veteran status?", "text": "Please indicate whether you hold protected veteran status."}
+{"same_as": "Which shifts are you available for (day, night)?", "text": "Please indicate your availability for the following shifts: Day or Night."}
+{"same_as": "What is your desired hourly pay?", "text": "Please indicate your desired hourly pay rate."}
+{"same_as": "What is your desired hourly pay?", "text": "Please indicate your desired hourly rate"}
+{"same_as": "When can you start?", "text": "Please indicate your earliest available date for commencement of employment."}
+{"same_as": "When can you start?", "text": "Please indicate your earliest possible commencement date."}
+{"same_as": "When do you graduate?", "text": "Please indicate your expected graduation date"}
+{"same_as": "What is your desired hourly pay?", "text": "Please indicate your expected hourly rate of pay."}
+{"same_as": "What is your gender?", "text": "Please indicate your gender identity"}
+{"same_as": "What is your veteran status?", "text": "Please indicate your military veteran status"}
+{"same_as": "What is your GPA?", "text": "Please indicate your overall GPA"}
+{"same_as": "Which office location do you prefer?", "text": "Please indicate your preferred office location"}
+{"same_as": "Which office location do you prefer?", "text": "Please indicate your preferred office location for this position."}
+{"same_as": "Which shifts are you available for (day, night)?", "text": "Please indicate your preferred shift patterns: Day or Night"}
+{"same_as": "Which office location do you prefer?", "text": "Please indicate your preferred work location."}
+{"same_as": "What is your major?", "text": "Please indicate your primary area of academic specialization"}
+{"same_as": "What is your major?", "text": "Please indicate your primary field of study."}
+{"same_as": "What is your race?", "text": "Please indicate your race for our diversity monitoring records."}
+{"same_as": "What is your race?", "text": "Please indicate your race or ethnicity"}
+{"same_as": "What is your race?", "text": "Please indicate your race/ethnicity for diversity monitoring purposes"}
+{"same_as": "How many years of experience do you have in the position you are applying for?", "text": "Please indicate your total years of professional experience in a similar capacity"}
+{"same_as": "If somebody referred you, what is the name of that employee?", "text": "Please list the name of the employee who directed you to apply."}
+{"same_as": "May we send you text messages about your application?", "text": "Please notify me via text message regarding my application."}
+{"same_as": "If somebody referred you, what is the name of that employee?", "text": "Please provide the name of the employee who referred you."}
+{"same_as": "If somebody referred you, what is the name of that employee?", "text": "Please provide the name of the internal employee who referred you for this role."}
+{"same_as": "If somebody referred you, what is the name of that employee?", "text": "Please provide the name of your internal referral."}
+{"same_as": "What is your GPA?", "text": "Please provide your most recent cumulative GPA for academic verification purposes."}
+{"same_as": "How did you hear about us?", "text": "Please select how you heard about this role"}
+{"same_as": "Which office location do you prefer?", "text": "Please select the office location you are applying for."}
+{"same_as": "Which shifts are you available for (day, night)?", "text": "Please select your available shift patterns (Day/Night)."}
+{"same_as": "Which shifts are you available for (day, night)?", "text": "Please select your available working hours (Day/Night)"}
+{"same_as": "What is your gender?", "text": "Please select your gender"}
+{"same_as": "What is your gender?", "text": "Please select your gender identity from the following options."}
+{"same_as": "What is your race?", "text": "Please select your race from the dropdown menu below."}
+{"same_as": "What is your race?", "text": "Please select your race/ethnicity category"}
+{"same_as": "What is your veteran status?", "text": "Please select your veteran status for our diversity and inclusion records."}
+{"same_as": "How did you hear about us?", "text": "Please specify how you were made aware of this opening."}
+{"same_as": "Are you a rising junior or senior in an undergraduate program?", "text": "Please specify if you are a rising junior or senior in an undergraduate program."}
+{"same_as": "Are you Hispanic or Latino?", "text": "Please specify if you identify as Hispanic or Latino for our diversity reporting."}
+{"same_as": "When can you start?", "text": "Please specify the date you would be available to begin working with us."}
+{"same_as": "Which shifts are you available for (day, night)?", "text": "Please specify which time slots you are available to cover: Day or Night"}
+{"same_as": "Which shifts are you available for (day, night)?", "text": "Please specify your availability for day or night shifts for scheduling purposes."}
+{"same_as": "What is your desired hourly pay?", "text": "Please specify your desired hourly wage."}
+{"same_as": "What is your gender?", "text": "Please specify your gender identity"}
+{"same_as": "What is your gender?", "text": "Please specify your gender identity."}
+{"same_as": "What is your major?", "text": "Please specify your major area of study."}
+{"same_as": "Which office location do you prefer?", "text": "Please specify your preferred office location to assist with our logistical planning."}
+{"same_as": "Which office location do you prefer?", "text": "Please specify your preferred place of work."}
+{"same_as": "What is your race?", "text": "Please specify your race"}
+{"same_as": "How many years of experience do you have in the position you are applying for?", "text": "Please specify your years of experience in this role to help us determine your seniority level for this position."}
+{"same_as": "How many years of experience do you have in the position you are applying for?", "text": "Please specify your years of relevant professional experience: 5"}
+{"same_as": "Do you have friends or relatives employed by this company?", "text": "Please state if you have any family members or personal associates employed by this company."}
+{"same_as": "If you are under 18, do you have working papers?", "text": "Please state if you have working papers if you are under 18."}
+{"same_as": "Were you other than honorably discharged?", "text": "Please state if your military discharge status was anything other than honorable."}
+{"same_as": "What school do you attend?", "text": "Please state the name of your current school"}
+{"same_as": "When do you graduate?", "text": "Please state when you will have completed your studies."}
+{"same_as": "Have you ever served in the U.S. armed forces?", "text": "Please state whether you have a military service background."}
+{"same_as": "What school do you attend?", "text": "Please state your current academic institution for our records."}
+{"same_as": "What is your GPA?", "text": "Please state your current or final GPA."}
+{"same_as": "What is your desired hourly pay?", "text": "Please state your desired hourly rate for this position."}
+{"same_as": "What is your desired hourly pay?", "text": "Please state your desired hourly rate."}
+{"same_as": "How did you hear about us?", "text": "Please tell us how you discovered this opportunity with our company."}
+{"same_as": "Which office location do you prefer?", "text": "Preferred office location"}
+{"same_as": "Which shifts are you available for (day, night)?", "text": "Preferred shift availability: Day or Night"}
+{"same_as": "Which office location do you prefer?", "text": "Preferred work location"}
+{"same_as": "Which office location do you prefer?", "text": "Preferred work location?"}
+{"same_as": "Which office location do you prefer?", "text": "Preferred workplace location"}
+{"same_as": "Have you applied to this company before?", "text": "Previous applicant?"}
+{"same_as": "Have you ever worked for this company?", "text": "Previous employment with this company?"}
+{"same_as": "What is your major?", "text": "Primary Area of Study"}
+{"same_as": "Have you applied to this company before?", "text": "Prior application history"}
+{"same_as": "Have you ever worked for this company?", "text": "Prior employment with the company"}
+{"same_as": "When can you start?", "text": "Proposed start date"}
+{"same_as": "What is your veteran status?", "text": "Protected Veteran Status"}
+{"same_as": "If you are under 18, do you have working papers?", "text": "Provide confirmation of working papers if you are a minor."}
+{"same_as": "What is your race?", "text": "Provide your racial identity"}
+{"same_as": "What is your race?", "text": "Race"}
+{"same_as": "What is your race?", "text": "Race (Required for EEO compliance reporting)"}
+{"same_as": "What is your race?", "text": "Race/Ethnicity"}
+{"same_as": "What is your race?", "text": "Race/Ethnicity (Optional)"}
+{"same_as": "What is your race?", "text": "Race/Ethnicity (Required)"}
+{"same_as": "What is your race?", "text": "Race/Ethnicity (Voluntary Disclosure)"}
+{"same_as": "What is your race?", "text": "Race/Ethnicity Disclosure"}
+{"same_as": "What is your race?", "text": "Race/Ethnicity information"}
+{"same_as": "If somebody referred you, what is the name of that employee?", "text": "Referral Name"}
+{"same_as": "If somebody referred you, what is the name of that employee?", "text": "Referral Source Name"}
+{"same_as": "How did you hear about us?", "text": "Referral source"}
+{"same_as": "Do you have friends or relatives employed by this company?", "text": "Relationship to current staff: Yes/No"}
+{"same_as": "How many years of experience do you have in the position you are applying for?", "text": "Relevant experience in years: 5"}
+{"same_as": "May we send you text messages about your application?", "text": "SMS updates for your application?"}
+{"same_as": "What school do you attend?", "text": "School Attended"}
+{"same_as": "What school do you attend?", "text": "School currently enrolled in"}
+{"same_as": "What school do you attend?", "text": "School/University"}
+{"same_as": "Which shifts are you available for (day, night)?", "text": "Select available shifts: Day / Night"}
+{"same_as": "Which shifts are you available for (day, night)?", "text": "Select available shifts: Day/Night"}
+{"same_as": "Which office location do you prefer?", "text": "Select preferred office location"}
+{"same_as": "Which shifts are you available for (day, night)?", "text": "Select the shifts you are available to work"}
+{"same_as": "What school do you attend?", "text": "Select your current school from the list below."}
+{"same_as": "Which office location do you prefer?", "text": "Select your desired office location from the list below."}
+{"same_as": "Which office location do you prefer?", "text": "Select your desired office site"}
+{"same_as": "Are you Hispanic or Latino?", "text": "Select your ethnicity: Hispanic or Latino"}
+{"same_as": "What is your gender?", "text": "Select your gender identity from the options below"}
+{"same_as": "What is your major?", "text": "Select your major field of study."}
+{"same_as": "Which office location do you prefer?", "text": "Select your preferred office location from the list below."}
+{"same_as": "What is your race?", "text": "Select your race/ethnicity"}
+{"same_as": "What is your veteran status?", "text": "Select your veteran status"}
+{"same_as": "What is your veteran status?", "text": "Self-identify veteran status"}
+{"same_as": "Which shifts are you available for (day, night)?", "text": "Shift Availability"}
+{"same_as": "Which shifts are you available for (day, night)?", "text": "Shift preference: Day or Night"}
+{"same_as": "How did you hear about us?", "text": "Source of application"}
+{"same_as": "How did you hear about us?", "text": "Source of discovery"}
+{"same_as": "How did you hear about us?", "text": "Source of referral or advertisement:"}
+{"same_as": "What school do you attend?", "text": "Specify your current place of study."}
+{"same_as": "What is your major?", "text": "Specify your major for our records"}
+{"same_as": "When can you start?", "text": "Start date availability"}
+{"same_as": "Do you have a disability?", "text": "State whether you have a documented disability."}
+{"same_as": "When can you start?", "text": "State your earliest available start date for onboarding purposes."}
+{"same_as": "What is your major?", "text": "Subject of Study"}
+{"same_as": "What is your GPA?", "text": "To assist in our academic background screening, please input your GPA."}
+{"same_as": "Are you legally authorized to work in the United States?", "text": "To comply with federal law, please indicate if you are authorized to work in the U.S."}
+{"same_as": "Are you 18 years of age or older?", "text": "To comply with legal requirements, please confirm you are 18 years of age or older."}
+{"same_as": "Which shifts are you available for (day, night)?", "text": "To ensure adequate coverage for our 24/7 operations, please indicate which shifts you are available to work: Day or Night."}
+{"same_as": "Do you have friends or relatives employed by this company?", "text": "To ensure compliance with our anti-nepotism policies, please indicate if you have any family members or personal connections currently working within the company."}
+{"same_as": "Are you a rising junior or senior in an undergraduate program?", "text": "To ensure eligibility for this internship, please confirm if you are a rising junior or senior in an undergraduate program."}
+{"same_as": "May we send you text messages about your application?", "text": "To expedite our communication, may we send you text messages about your application?"}
+{"same_as": "What is your race?", "text": "To help us ensure equal opportunity, please state your race."}
+{"same_as": "Have you applied to this company before?", "text": "To help us manage your candidate profile, please disclose if you have any prior applications with us."}
+{"same_as": "What is your gender?", "text": "To help us meet our diversity and inclusion goals, please indicate your gender."}
+{"same_as": "What is your GPA?", "text": "Total Grade Point Average"}
+{"same_as": "What is your desired hourly pay?", "text": "Total hourly wage expectation:"}
+{"same_as": "How many years of experience do you have in the position you are applying for?", "text": "Total years of experience in this role"}
+{"same_as": "How many years of experience do you have in the position you are applying for?", "text": "Total years of experience in this role: 5"}
+{"same_as": "How many years of experience do you have in the position you are applying for?", "text": "Total years of relevant experience:"}
+{"same_as": "Are you a U.S. citizen?", "text": "U.S. Citizenship: Yes/No"}
+{"same_as": "Have you ever served in the U.S. armed forces?", "text": "U.S. Military Service: Have you ever served in the armed forces?"}
+{"same_as": "If you are under 18, do you have working papers?", "text": "Under 18? Working papers held?"}
+{"same_as": "What school do you attend?", "text": "University/College Name"}
+{"same_as": "What is your veteran status?", "text": "Veteran Status"}
+{"same_as": "What is your veteran status?", "text": "Veteran Status (Optional)"}
+{"same_as": "What is your veteran status?", "text": "Veteran identity"}
+{"same_as": "What is your veteran status?", "text": "Veteran status"}
+{"same_as": "What is your veteran status?", "text": "Veteran status:"}
+{"same_as": "What is your veteran status?", "text": "Veteran status: Yes/No"}
+{"same_as": "Were you other than honorably discharged?", "text": "Was your military discharge anything other than honorable?"}
+{"same_as": "", "text": "Was your previous contract discharged other than by completion?"}
+{"same_as": "", "text": "Were you discharged for reasons other than misconduct?"}
+{"same_as": "", "text": "Were you discharged for reasons other than redundancy?"}
+{"same_as": "Were you other than honorably discharged?", "text": "Were you discharged from military service in a manner other than honorable?"}
+{"same_as": "Were you other than honorably discharged?", "text": "Were you discharged from service other than honorably?"}
+{"same_as": "Were you other than honorably discharged?", "text": "Were you discharged from the military in a manner other than honorable?"}
+{"same_as": "Were you other than honorably discharged?", "text": "Were you discharged from the military under circumstances other than an honorable discharge?"}
+{"same_as": "", "text": "Were you discharged honorably or otherwise?"}
+{"same_as": "Have you ever worked for this company?", "text": "Were you formerly employed by this company?"}
+{"same_as": "Have you ever worked for this company?", "text": "Were you formerly employed by this firm?"}
+{"same_as": "", "text": "Were you honorably discharged from military service?"}
+{"same_as": "", "text": "Were you honorably discharged from other service?"}
+{"same_as": "", "text": "Were you honorably discharged or other than that?"}
+{"same_as": "Were you other than honorably discharged?", "text": "Were you other than honorably discharged?"}
+{"same_as": "Have you ever worked for this company?", "text": "Were you previously employed by this company?"}
+{"same_as": "If somebody referred you, what is the name of that employee?", "text": "Were you referred by a current employee? If so, please provide their name."}
+{"same_as": "If somebody referred you, what is the name of that employee?", "text": "Were you referred by a current staff member? If so, please state their name."}
+{"same_as": "Were you other than honorably discharged?", "text": "Were you separated from military service for reasons other than an honorable discharge?"}
+{"same_as": "What is your desired hourly pay?", "text": "What are your hourly compensation expectations?"}
+{"same_as": "Which shifts are you available for (day, night)?", "text": "What are your preferred working hours regarding day or night shifts?"}
+{"same_as": "", "text": "What did you graduate in?"}
+{"same_as": "What is your desired hourly pay?", "text": "What hourly rate are you seeking for this position?"}
+{"same_as": "", "text": "What is your G-P-A?"}
+{"same_as": "", "text": "What is your G.P.A.?"}
+{"same_as": "", "text": "What is your GMAT score?"}
+{"same_as": "What is your GPA?", "text": "What is your GPA (please include your scale)?"}
+{"same_as": "", "text": "What is your GPAY?"}
+{"same_as": "", "text": "What is your GRE score?"}
+{"same_as": "", "text": "What is your GRP?"}
+{"same_as": "", "text": "What is your GWA?"}
+{"same_as": "", "text": "What is your academic discipline?"}
+{"same_as": "", "text": "What is your age?"}
+{"same_as": "What is your desired hourly pay?", "text": "What is your anticipated hourly compensation?"}
+{"same_as": "What is your desired hourly pay?", "text": "What is your anticipated hourly rate?"}
+{"same_as": "", "text": "What is your area of expertise?"}
+{"same_as": "Which shifts are you available for (day, night)?", "text": "What is your availability regarding day and night shifts?"}
+{"same_as": "Which shifts are you available for (day, night)?", "text": "What is your availability regarding shift patterns?"}
+{"same_as": "", "text": "What is your citizenship status?"}
+{"same_as": "", "text": "What is your citizenship?"}
+{"same_as": "What is your GPA?", "text": "What is your cumulative grade point average?"}
+{"same_as": "How many years of experience do you have in the position you are applying for?", "text": "What is your cumulative years of experience in this field?"}
+{"same_as": "What is your GPA?", "text": "What is your current GPA?"}
+{"same_as": "", "text": "What is your current hourly pay?"}
+{"same_as": "", "text": "What is your degree subject?"}
+{"same_as": "", "text": "What is your descent?"}
+{"same_as": "", "text": "What is your desired annual pay?"}
+{"same_as": "What is your desired hourly pay?", "text": "What is your desired hourly pay?"}
+{"same_as": "What is your desired hourly pay?", "text": "What is your desired hourly rate?"}
+{"same_as": "", "text": "What is your earliest availability for an interview?"}
+{"same_as": "When can you start?", "text": "What is your earliest available start date?"}
+{"same_as": "", "text": "What is your employment status?"}
+{"same_as": "When do you graduate?", "text": "What is your expected graduation date?"}
+{"same_as": "What is your desired hourly pay?", "text": "What is your expected hourly compensation?"}
+{"same_as": "", "text": "What is your expected monthly pay?"}
+{"same_as": "", "text": "What is your expected weekly pay?"}
+{"same_as": "", "text": "What is your gender assigned at birth?"}
+{"same_as": "What is your gender?", "text": "What is your gender?"}
+{"same_as": "", "text": "What is your heritage?"}
+{"same_as": "What is your desired hourly pay?", "text": "What is your hourly pay requirement?"}
+{"same_as": "What is your major?", "text": "What is your intended major?"}
+{"same_as": "", "text": "What is your last hourly pay?"}
+{"same_as": "", "text": "What is your marital status?"}
+{"same_as": "", "text": "What is your military status?"}
+{"same_as": "", "text": "What is your minimum hourly pay?"}
+{"same_as": "", "text": "What is your minor?"}
+{"same_as": "", "text": "What is your nationality?"}
+{"same_as": "", "text": "What is your origin?"}
+{"same_as": "What is your desired hourly pay?", "text": "What is your preferred hourly rate?"}
+{"same_as": "Which office location do you prefer?", "text": "What is your preferred office location?"}
+{"same_as": "", "text": "What is your previous hourly pay?"}
+{"same_as": "What is your race?", "text": "What is your race/ethnicity?"}
+{"same_as": "What is your race?", "text": "What is your race?"}
+{"same_as": "What is your race?", "text": "What is your racial background?"}
+{"same_as": "", "text": "What is your religion?"}
+{"same_as": "", "text": "What is your residency status?"}
+{"same_as": "", "text": "What is your specialization?"}
+{"same_as": "", "text": "What office location is your preferred commuting method?"}
+{"same_as": "", "text": "What office location were you previously based in?"}
+{"same_as": "", "text": "What school did you attend?"}
+{"same_as": "", "text": "What school do you recommend?"}
+{"same_as": "", "text": "What shifts are you currently working (day, night)?"}
+{"same_as": "", "text": "What shifts are you looking to avoid (day, night)?"}
+{"same_as": "", "text": "What shifts were you assigned to (day, night)?"}
+{"same_as": "", "text": "What was your chosen major?"}
+{"same_as": "", "text": "What was your concentration?"}
+{"same_as": "", "text": "What was your emphasis?"}
+{"same_as": "", "text": "What was your last hourly rate?"}
+{"same_as": "What is your major?", "text": "What was your major during your degree program?"}
+{"same_as": "", "text": "What was your major focus?"}
+{"same_as": "What is your major?", "text": "What was your major?"}
+{"same_as": "", "text": "When are you able to relocate?"}
+{"same_as": "When can you start?", "text": "When are you available to begin this position?"}
+{"same_as": "When can you start?", "text": "When are you available to begin?"}
+{"same_as": "", "text": "When can you attend a mandatory orientation?"}
+{"same_as": "", "text": "When can you commit to a full-time schedule?"}
+{"same_as": "", "text": "When can you finish your current notice period?"}
+{"same_as": "", "text": "When did you apply?"}
+{"same_as": "", "text": "When did you start your last job?"}
+{"same_as": "", "text": "When did you start your last position?"}
+{"same_as": "", "text": "When do you apply?"}
+{"same_as": "", "text": "When do you arrive?"}
+{"same_as": "", "text": "When do you end?"}
+{"same_as": "When do you graduate?", "text": "When do you expect to graduate?"}
+{"same_as": "", "text": "When do you expire?"}
+{"same_as": "", "text": "When do you finish?"}
+{"same_as": "", "text": "When do you leave?"}
+{"same_as": "", "text": "When was your last start date?"}
+{"same_as": "", "text": "When will you apply?"}
+{"same_as": "When do you graduate?", "text": "When will you complete your degree?"}
+{"same_as": "When do you graduate?", "text": "When will you complete your studies?"}
+{"same_as": "How did you hear about us?", "text": "Where did you first encounter our job advertisement?"}
+{"same_as": "How did you hear about us?", "text": "Where did you first see this job posting?"}
+{"same_as": "How did you hear about us?", "text": "Where did you hear about this opening?"}
+{"same_as": "How did you hear about us?", "text": "Where did you see this job posting?"}
+{"same_as": "What school do you attend?", "text": "Which educational institution are you currently enrolled in?"}
+{"same_as": "", "text": "Which employee provided you with this referral?"}
+{"same_as": "Which office location do you prefer?", "text": "Which location are you applying for?"}
+{"same_as": "Which office location do you prefer?", "text": "Which of our office locations is most suitable for you?"}
+{"same_as": "Which office location do you prefer?", "text": "Which of our office locations would you prefer to be based in?"}
+{"same_as": "Which office location do you prefer?", "text": "Which of our offices would you prefer to work from?"}
+{"same_as": "What is your gender?", "text": "Which of the following best describes your gender?"}
+{"same_as": "Which shifts are you available for (day, night)?", "text": "Which of the following shifts are you available for: Day or Night?"}
+{"same_as": "", "text": "Which office location are you currently working at?"}
+{"same_as": "", "text": "Which office location are you willing to relocate to?"}
+{"same_as": "", "text": "Which office location do you currently reside in?"}
+{"same_as": "", "text": "Which office location do you currently work at?"}
+{"same_as": "", "text": "Which office location have you previously worked from?"}
+{"same_as": "", "text": "Which office location is closest to your home?"}
+{"same_as": "", "text": "Which office location is closest to your residence?"}
+{"same_as": "", "text": "Which office location is your current residence?"}
+{"same_as": "Which office location do you prefer?", "text": "Which office location would you prefer?"}
+{"same_as": "What school do you attend?", "text": "Which school are you currently attending?"}
+{"same_as": "Which shifts are you available for (day, night)?", "text": "Which shift schedule are you available to fulfill: Day or Night?"}
+{"same_as": "Which shifts are you available for (day, night)?", "text": "Which shift(s) are you available to work?"}
+{"same_as": "", "text": "Which shifts are currently open (day, night)?"}
+{"same_as": "", "text": "Which shifts are you currently assigned to?"}
+{"same_as": "", "text": "Which shifts are you currently unable to work (day, night)?"}
+{"same_as": "Which shifts are you available for (day, night)?", "text": "Which shifts can you work?"}
+{"same_as": "", "text": "Which shifts have you previously worked (day, night)?"}
+{"same_as": "", "text": "Which shifts have you worked previously (day, night)?"}
+{"same_as": "", "text": "Which shifts were you previously employed for?"}
+{"same_as": "If somebody referred you, what is the name of that employee?", "text": "Who can vouch for your referral?"}
+{"same_as": "", "text": "Who did you hear about us from?"}
+{"same_as": "", "text": "Who is your current employer?"}
+{"same_as": "", "text": "Who is your emergency contact?"}
+{"same_as": "", "text": "Who is your legal guarantor?"}
+{"same_as": "If somebody referred you, what is the name of that employee?", "text": "Who referred you to this position?"}
+{"same_as": "If somebody referred you, what is the name of that employee?", "text": "Who referred you to this role?"}
+{"same_as": "", "text": "Who was your previous supervisor?"}
+{"same_as": "", "text": "Who would you list as a professional reference?"}
+{"same_as": "", "text": "Whom did an employee refer you to?"}
+{"same_as": "", "text": "Whom did you hear about us through?"}
+{"same_as": "Are you 18 years of age or older?", "text": "Will you be 18 years of age or older at the time of hire?"}
+{"same_as": "Can you meet the onsite requirements as detailed in the job posting?", "text": "Will you be able to fulfill the onsite working requirements as detailed in the posting?"}
+{"same_as": "Can you meet the onsite requirements as detailed in the job posting?", "text": "Will you be able to report to the office according to the schedule mentioned in the job advertisement?"}
+{"same_as": "Can you meet the onsite requirements as detailed in the job posting?", "text": "Will you be able to report to the office according to the schedule mentioned in the posting?"}
+{"same_as": "Will you now or in the future require visa sponsorship?", "text": "Will you now or in the future require assistance with visa sponsorship?"}
+{"same_as": "", "text": "Will you now or in the future require flexible working hours?"}
+{"same_as": "", "text": "Will you now or in the future require legal assistance?"}
+{"same_as": "", "text": "Will you now or in the future require legal authorization to work?"}
+{"same_as": "", "text": "Will you now or in the future require relocation assistance?"}
+{"same_as": "", "text": "Will you now or in the future require specialized training?"}
+{"same_as": "Will you now or in the future require visa sponsorship?", "text": "Will you now or in the future require sponsorship for an employment visa?"}
+{"same_as": "Will you now or in the future require visa sponsorship?", "text": "Will you now or in the future require sponsorship for employment visa status (e.g., H-1B)?"}
+{"same_as": "Will you now or in the future require visa sponsorship?", "text": "Will you now or in the future require sponsorship for employment visa status?"}
+{"same_as": "Will you now or in the future require visa sponsorship?", "text": "Will you now or in the future require sponsorship to work in the US?"}
+{"same_as": "Will you now or in the future require visa sponsorship?", "text": "Will you now or in the future require visa sponsorship?"}
+{"same_as": "", "text": "Will you now or in the future require work authorization in Canada?"}
+{"same_as": "", "text": "Will you now or in the future require work authorization?"}
+{"same_as": "Will you now or in the future require visa sponsorship?", "text": "Will you require employer sponsorship for a visa to work in the United States?"}
+{"same_as": "Will you now or in the future require visa sponsorship?", "text": "Will you require sponsorship for work authorization?"}
+{"same_as": "Will you now or in the future require visa sponsorship?", "text": "Will you require visa sponsorship to work for this company?"}
+{"same_as": "Will you now or in the future require visa sponsorship?", "text": "Will you require visa sponsorship to work in this country now or in the future?"}
+{"same_as": "Can you provide proof of authorization to work in the U.S.?", "text": "Work Authorization Status"}
+{"same_as": "Which shifts are you available for (day, night)?", "text": "Work schedule preference (Day/Night)"}
+{"same_as": "If you are under 18, do you have working papers?", "text": "Working papers available for applicants under 18?"}
+{"same_as": "If you are under 18, do you have working papers?", "text": "Working papers provided if under age 18: Yes/No"}
+{"same_as": "Are you Hispanic or Latino?", "text": "Would you classify yourself as Hispanic or Latino?"}
+{"same_as": "Are you Hispanic or Latino?", "text": "Would you describe yourself as Hispanic or Latino? Yes"}
+{"same_as": "What is your veteran status?", "text": "Would you like to disclose your veteran status?"}
+{"same_as": "May we send you text messages about your application?", "text": "Would you like to opt-in to SMS updates about your candidacy?"}
+{"same_as": "", "text": "Would you like to receive text messages regarding future job openings?"}
+{"same_as": "May we send you text messages about your application?", "text": "Would you like to receive text messages regarding your application status?"}
+{"same_as": "What is your veteran status?", "text": "Would you like to self-identify as a veteran?"}
+{"same_as": "What is your veteran status?", "text": "Would you please specify your veteran status for government reporting requirements?"}
+{"same_as": "How many years of experience do you have in the position you are applying for?", "text": "Years of experience in a similar position: 5"}
+{"same_as": "How many years of experience do you have in the position you are applying for?", "text": "Years of experience in this function: 5"}
+{"same_as": "How many years of experience do you have in the position you are applying for?", "text": "Years of experience in this position:"}
+{"same_as": "How many years of experience do you have in the position you are applying for?", "text": "Years of experience in this role:"}
+{"same_as": "How many years of experience do you have in the position you are applying for?", "text": "Years of experience in this specific role"}
+{"same_as": "How many years of experience do you have in the position you are applying for?", "text": "Years of relevant experience"}
+{"same_as": "Are you 18 years of age or older?", "text": "Yes, I am 18 years of age or older."}
+{"same_as": "May we send you text messages about your application?", "text": "Yes, I consent to receive text messages regarding my application."}
+{"same_as": "May we send you text messages about your application?", "text": "Yes, please send me text message updates regarding my candidacy."}

@@ -139,6 +139,17 @@ public final class BuddyModel: ObservableObject {
     /// What the brain last said a running task is doing. An error in the
     /// middle of a task gives way to it again; the brain does not repeat it.
     var running: BuddyState?
+    /// What the running task is doing, in a few words ("Writing the abstract").
+    /// The box shows it only under the pointer (`onDots`), and gives a little
+    /// each time it changes (`taps`), so the user notices without reading.
+    @Published private(set) var activity: String?
+    @Published private(set) var taps = 0
+    @Published private(set) var onDots = false
+    /// For the demo, whose pointer is elsewhere.
+    public var showsActivity = false
+    private var newest: String?, activityAt = -Double.infinity
+    /// One bounce is over before the next: steps can follow each other faster than that.
+    static let betweenTaps = 0.7
     /// What a finished task did. Once all its words are out the box waits,
     /// turns from navy to clear if QwenFall had the mouse, and stays a little.
     @Published private(set) var finished: (text: String, start: Double, navy: Bool)?
@@ -159,6 +170,8 @@ public final class BuddyModel: ObservableObject {
     @Published public var microphoneOpen = false {
         didSet { if oldValue, !microphoneOpen { released = true } }
     }
+    /// The talk keys are down and the microphone is not open yet, since when. It never says "Listening" before it hears.
+    public var microphoneOpeningSince: Double?
     /// The talk keys were let go, so the next words to come are what was asked.
     private var released = false
     /// What the user just asked, under the dots long enough to read it.
@@ -231,7 +244,30 @@ public final class BuddyModel: ObservableObject {
         let s = BuddyState(label: label)
         running = [.thinking, .working, .waiting].contains(s) ? s : nil
         if running != nil || s == .paused { finished = nil }  // the next task, or a stop
-        set(state: s, text: s == .working ? String((detail ?? label).prefix(28)) : (s == .idle ? "" : label))
+        // A label of its own ("Writing section 3 of 8") says what it does. The companion's pill stays a word.
+        let own = s == .working && label != "Working" ? label : nil
+        newest = running == nil ? nil : [detail, own].lazy.compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }.first { !$0.isEmpty }
+        stepActivity(at: Self.now)
+        set(state: s, text: s == .working ? (label.hasPrefix("Copying ") ? String(label.prefix(28)) : "Working") : (s == .idle ? "" : label))
+    }
+
+    func stepActivity(at t: Double) {
+        guard newest != activity else { return }
+        guard newest != nil, activity != nil else {  // it begins or is over: the dots come or go
+            activity = newest
+            activityAt = t
+            return
+        }
+        guard t - activityAt >= Self.betweenTaps else { return }
+        activity = newest
+        activityAt = t
+        taps += 1
+    }
+
+    /// The user's pointer is on the box. QwenFall's own passes there by chance.
+    func stepHover(_ pointer: CGPoint, ours: Bool) {
+        let on = showsActivity || !ours && boxRect?.insetBy(dx: -4, dy: -4).contains(pointer) == true
+        if on != onDots { onDots = on }
     }
 
     public func set(state s: BuddyState, text: String? = nil) {
@@ -287,6 +323,67 @@ public final class BuddyModel: ObservableObject {
         let speech = Speech(f.text), still = t - f.start - speech.seconds
         guard still < Self.finishedSeconds else { return nil }
         return ChatBoxContent(summary: f.text, shown: speech.shown(after: t - f.start), autopilot: autopilot || (f.navy && still < Self.finishedWait))
+    }
+
+    // MARK: Questions of a form
+
+    /// Questions of a form that only the user can answer, one after the other in the corner box.
+    struct Asking: Equatable {
+        var questions: [FormQuestion]
+        var at = 0
+        var answers: [String: String] = [:]
+        var now: FormQuestion { questions[at] }
+    }
+
+    /// In the corner also with the companion on: a box beside the pointer would run away from the click.
+    @Published private(set) var asking: Asking? { didSet { if asking?.at != oldValue?.at || asking?.questions != oldValue?.questions { askDraft = "" } } }
+    /// Typed so far, and not sent: still there when the box comes back.
+    var askDraft = ""
+    /// What was picked; true: only to be written down.
+    var onAnswers: (([String: String], Bool) -> Void)?
+
+    public func ask(_ questions: [FormQuestion]) {
+        guard !questions.isEmpty else { return }
+        bubble = nil  // the same questions, in one long text
+        finished = nil
+        swipe = nil
+        asking = Asking(questions: questions)
+        announceQuestion()
+    }
+
+    /// The answer to the question that shows. After the last one all of them go out.
+    public func pick(_ answer: String) {
+        let answer = answer.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard var a = asking, !answer.isEmpty else { return }
+        a.answers[a.now.question] = answer
+        guard a.at + 1 < a.questions.count else {
+            asking = nil
+            onAnswers?(a.answers, false)
+            return
+        }
+        a.at += 1
+        asking = a
+        announceQuestion()
+    }
+
+    func askAgain() {
+        guard let a = asking, a.at > 0 else { return }
+        asking?.at = a.at - 1
+    }
+
+    /// "Not now": what was answered is kept.
+    func putOff() {
+        guard let a = asking else { return }
+        asking = nil
+        if !a.answers.isEmpty { onAnswers?(a.answers, true) }
+    }
+
+    /// Something else was asked for.
+    func stopAsking() { if asking != nil { asking = nil } }
+
+    private func announceQuestion() {
+        guard let a = asking else { return }
+        Announcer.shared.announce(([a.now.question] + a.now.choices).joined(separator: ", "), high: true)
     }
 
     func dismissAnswer() { if bubble?.written == true { bubble = nil; copiedAt = nil; swipe = nil } }
@@ -390,7 +487,9 @@ public final class BuddyModel: ObservableObject {
         if final { released = false }  // the next text is not from this recording
     }
 
-    /// A new request starts: the last one's words and reply go.
+    /// A new request starts: the last one's words and reply go. A question of a form stays until it is answered, put off
+    /// or something else runs (`stopAsking`). 25 December: after a spoken request the words were cleared away a few seconds
+    /// later, and the question went with them while the user was about to type.
     public func clearConversation() {
         finished = nil
         bubble = nil
@@ -437,6 +536,16 @@ public final class BuddyModel: ObservableObject {
     /// What the corner chat box shows, nil when it is away: only with the
     /// companion hidden, and only while there is something to say.
     func chatBox(at t: Double) -> ChatBoxContent? {
+        var c = box(at: t)
+        if onDots, c?.busy == true { c?.activity = activity }
+        return c
+    }
+
+    private func box(at t: Double) -> ChatBoxContent? {
+        let working = [.thinking, .working, .waiting].contains(shownState)  // what was said now is looked at first
+        if let asking, confirm == nil, !autopilot, !microphoneOpen, !working {
+            return ChatBoxContent(written: true, ask: AskContent(question: asking.now, number: asking.at + 1, of: asking.questions.count, picked: asking.answers[asking.now.question]))
+        }
         // Autopilot shows for as long as QwenFall has the mouse, whatever else goes on.
         guard !visible else {
             if let done = summary(at: t) { return done }
@@ -461,12 +570,13 @@ public final class BuddyModel: ObservableObject {
             c.shown = Speech(b.text, already: b.already).shown(after: t - b.start)
         }
         c.written = bubble?.written == true
+        let opening = microphoneOpeningSince.map { t - $0 }
         switch shownState {
         case .thinking, .working, .waiting: c.busy = true
-        case .listening: c.status = "Listening"
+        case .idle, .listening: if let opening, opening > Self.quickOpening { c.status = Self.openingMicrophone } else if opening == nil, shownState == .listening { c.status = labelText == Self.startingUp ? labelText : "Listening" }
         case .error: if labelText != Self.nothingHeard, !statusSwiped { c.status = labelText }
         case .paused: if !rested(at: t), !statusSwiped { c.status = labelText }
-        case .idle, .done: break
+        case .done: break
         }
         if autopilot { c.busy = true }
         // What the AI got, before the dots stand for it. An answer, a question or an error does not wait.
@@ -491,6 +601,13 @@ public final class BuddyModel: ObservableObject {
         }
         if words != shownWords { shownWords = words }
     }
+
+    /// The microphone hears, but the brain that writes down the words is not there yet.
+    public static let startingUp = "Listening, still starting up"
+
+    /// It opens in less than a tenth of a second; this shows only when it takes longer.
+    public static let openingMicrophone = "Wait, the microphone is starting"
+    static let quickOpening = 0.25
 
     /// The brain's line for a recording without words. The box just goes away.
     static let nothingHeard = "No speech heard"
@@ -687,6 +804,8 @@ public final class BuddyModel: ObservableObject {
             p.tip = CGPoint(x: p.tip.x + velocity.x * dt, y: p.tip.y + velocity.y * dt)
             p.trail = []
         }
+        stepActivity(at: t)
+        stepHover(pointer, ours: OwnWindows.pointerIsOurs(pointer))
         // landing callbacks
         if !landing.isEmpty {
             let due = landing.filter { $0.0 <= t }
@@ -715,6 +834,9 @@ public final class BuddyModel: ObservableObject {
         if let b = bubble, b.expired(at: t - replyExtra(b)), swipe == nil, t >= (pointerOnBox ?? -.infinity) + Self.afterPointer,
            t > (copiedAt ?? 0) + Self.copiedSeconds { bubble = nil; copiedAt = nil }
         stepWords(at: t)
+        // Something else took the place of the words: they do not go into dots any more. Unseen, they still did, and the
+        // message or answer that was already up came in a second time (26 December).
+        if let now = sent, !now.inside, box(at: t)?.sent != true { sent = nil }
         if let was = sent, was.stepped(to: t) != was { sent = was.stepped(to: t) }
         if finished != nil, summary(at: t) == nil { finished = nil }
         if !heard.isEmpty, bubble?.style != .say, rested(at: t) { clearConversation() }

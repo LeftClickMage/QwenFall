@@ -165,18 +165,22 @@ def read_by_a_rule(text: str) -> bool:
     """The code steps of the brain, or its own small questions, take it from here."""
     from .brain.answers import is_chat, wants_lookup
     from .brain.exam import exam_request
-    from .brain.pages import asks_for_their_channel
+    from .brain.pages import asks_for_their_channel, named_channel
     from .brain.prompt import page_is_here, scrolls_to_find, words_on_page, working_on_screen
+    from .brain.sources import wants_several
+    from .brain.unwatched import without_the_wish
     from .brain.video_asks import video_ask
     from .brain.videos import asks_for_a_video, hunt_for, pick_for, wants_some_video
+    from .research_asks import asks
 
+    text = without_the_wish(text) or text
     hunt = hunt_for(text)
     return bool(
         hunt is not None and (hunt.name or hunt.here or page_is_here(text))
-        or pick_for(text) or video_ask(text) or asks_for_their_channel(text)
+        or pick_for(text) or video_ask(text) or asks_for_their_channel(text) or named_channel(text)
         or asks_for_a_video(text) or wants_some_video(text)
         or exam_request(text) or working_on_screen(text) or is_chat(text) or wants_lookup(text)
-        or scrolls_to_find(text) or words_on_page(text)
+        or scrolls_to_find(text) or words_on_page(text) or wants_several(text) or asks(text) is not None
     )  # fmt: skip
 
 

@@ -214,6 +214,8 @@ final class AppState: ObservableObject {
     @Published var settingsPane: SettingsView.Pane?
     /// Taller only for a screenshot of a whole page (Shots).
     var settingsHeight: CGFloat = 520
+    /// Only for pictures: what the search on "Apply with Simplify" begins with.
+    var applySearch = ""
     var localModelProblem: String?
     var localModelChecked = Date.distantPast
     var grants: () -> Missing.Grants = { .now }
@@ -759,6 +761,11 @@ final class AppState: ObservableObject {
 
     func failPending(_ why: String) {
         pendingText.removeAll()
+        if endsWhenConnected {  // spoken and let go: nothing will take it now. Keys that are still down go on.
+            endsWhenConnected = false
+            held.begin(holding: false)
+            overlay.model.showError("QwenFall was not ready. Try again.")
+        }
         if demo == .running {
             demo = .failed(why)
             forcedMode = nil  // the next session uses the mode the user picked
@@ -818,6 +825,7 @@ final class AppState: ObservableObject {
             let queued = self.pendingText
             self.pendingText.removeAll()
             queued.forEach { self.session?.sendText($0.text, replay: $0.replay) }
+            self.sendHeldAudio(to: s)
             if self.reconnectAttempt > 0 || self.restartingBrain {  // back after a drop or a restart: say so
                 self.reconnectAttempt = 0
                 self.restartingBrain = false
@@ -984,6 +992,21 @@ final class AppState: ObservableObject {
     /// The press of the talk keys stopped what QwenFall was doing.
     private var talkStopped = false
 
+    /// The words of a recording that began before the brain was there.
+    let held = HeldAudio()
+    /// ... and its keys are up already: its end goes out right behind it.
+    private var endsWhenConnected = false
+
+    private func sendHeldAudio(to s: ClientSession) {
+        guard held.isHolding else { return }
+        held.send { [self] in
+            audioSeq &+= 1
+            s.sendAudio($0, seq: audioSeq)
+        }
+        if endsWhenConnected { s.endAudio() } else if overlay.model.labelText == BuddyModel.startingUp { overlay.model.set(state: .listening) }
+        endsWhenConnected = false
+    }
+
     /// Push to talk: hold ⌃Space. Whatever was asked before stops at the press.
     /// In Live mode the mic is already open, and the press only stops.
     func startListening() {
@@ -991,7 +1014,10 @@ final class AppState: ObservableObject {
         guard !listening else { return }
         if live { session?.talkStarted(); return }
         guard disclosureAccepted else { needsDisclosure = true; showDisclosure(); return }
-        if session == nil || status != .connected { connect() }
+        // Not while it is being opened: that would begin all over again.
+        if status != .connecting, session == nil || status != .connected { connect() }
+        endsWhenConnected = false
+        held.begin(holding: status != .connected)
         session?.look()  // the screen, from this very press
         // A question on screen ("Quit Messages?") stays: what is said now answers it.
         let answering = overlay.model.asksAloud
@@ -1001,16 +1027,23 @@ final class AppState: ObservableObject {
         session?.resumeInput()
         listening = true
         talkHeldSince = Date()
+        NSLog("QwenFall: talk keys down, brain %@", status == .connected ? "connected" : "still starting")
         if answering {
             overlay.model.hoverConfirm(true)  // its countdown waits for the words
         } else {
             overlay.model.clearConversation()
         }
         // "Listening" shows once the microphone hears, not before.
+        overlay.model.microphoneOpeningSince = BuddyModel.now
         openMicrophone(ready: { [weak self] in
+            self?.overlay.model.microphoneOpeningSince = nil
             guard let self, self.listening, self.overlay.model.confirm == nil else { return }
-            self.overlay.model.set(state: .listening)
-        }, failed: { [weak self] in self?.listening = false })
+            self.overlay.model.set(state: .listening, text: self.held.isHolding ? BuddyModel.startingUp : nil)
+        }, failed: { [weak self] in
+            self?.overlay.model.microphoneOpeningSince = nil
+            self?.listening = false
+            self?.held.begin(holding: false)
+        })
     }
 
     /// Opens the microphone in the background, so a sound system that does not
@@ -1018,7 +1051,7 @@ final class AppState: ObservableObject {
     private func openMicrophone(ready: @escaping () -> Void, failed: @escaping () -> Void) {
         mic.onLevel = { [weak self] lv in DispatchQueue.main.async { self?.overlay.model.setMicLevel(lv) } }
         mic.onChunk = { [weak self] c in
-            guard let self else { return }
+            guard let self, !self.held.keep(c) else { return }
             self.audioSeq &+= 1
             self.session?.sendAudio(c, seq: self.audioSeq)
         }
@@ -1046,8 +1079,10 @@ final class AppState: ObservableObject {
         guard listening, !live else { return }
         let heard = mic.opened
         mic.stop()
+        overlay.model.microphoneOpeningSince = nil
         listening = false
         guard heard else {  // let go before the microphone was open: there is nothing to send
+            held.begin(holding: false)
             if overlay.model.asksAloud {
                 overlay.model.hoverConfirm(false)
             } else if Date().timeIntervalSince(talkHeldSince) > 0.5 {
@@ -1059,7 +1094,7 @@ final class AppState: ObservableObject {
             }
             return
         }
-        session?.endAudio()
+        if held.isHolding { endsWhenConnected = true } else { session?.endAudio() }
         if overlay.model.asksAloud { overlay.model.hoverConfirm(false) } else { overlay.model.set(state: .thinking) }
     }
 

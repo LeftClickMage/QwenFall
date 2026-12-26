@@ -1,9 +1,11 @@
 """Per-run bridge from the streaming planner to an acknowledging client."""
 
+import asyncio
 import base64
 import math
 import re
 import sys
+import time
 import uuid
 from contextlib import suppress
 from dataclasses import replace
@@ -11,7 +13,7 @@ from io import BytesIO
 
 from PIL import Image
 
-from .. import draw
+from .. import activity, draw, fronting
 from ..act.executor import ExecResult, Executor
 from ..act.keys import normalize_key
 from ..act.quartz import DryRunBackend
@@ -33,6 +35,7 @@ from ..commands import (
 from ..elements import _clean_text
 from ..engines import typed_open
 from ..instant import InstantError, is_browser
+from ..placing import PlacingError
 from ..platforms import resolve_platform
 from ..safety.gate import MODIFIER_KEYS, SafetyGate, Verdict, _unside
 from ..tasks.routines import Recording
@@ -334,6 +337,33 @@ class WireSink(Executor):
         now, opened = s.state.get("frontmost_app"), self.opened()
         return bool(now) and now != before and not (opened and same_app(opened, now))
 
+    to_an_address = False
+
+    def tells(self, cmd) -> None:
+        """What this line does goes out with the next label. Not while a stage has a name of its own ("Filling in the form"),
+        and not for the lines that take an `open` to its address."""
+        s = self.s
+        if getattr(getattr(s, "planning", None), "stage_doing", "") or getattr(s, "stage_doing", "") or self.to_an_address:
+            return
+        front = getattr(s, "state", {}).get("frontmost_app")
+        if words := activity.for_command(cmd, self.opened() or (front if isinstance(front, str) else None)):
+            s.activity = words
+
+    async def _to_the_front(self, cmd, window):
+        """`open "window Candidate Home"`: macOS brings it forward, and the app gets nothing to press."""
+        s = self.s
+        self.tells(cmd)
+        await s.label("Working")
+        if self.stopping():
+            return ExecResult(cmd, error=STOPPED_BEFORE_SEND)
+        try:
+            await asyncio.to_thread(fronting.change, window)
+        except PlacingError as exc:
+            return ExecResult(cmd, error=f"window_not_in_front: {exc}")
+        s.acted.append((s.clock.now(), cmd.verb, cmd.raw))
+        s.steps.append(cmd.verb)
+        return ExecResult(cmd, posted_t=s.clock.now(), opened_app=window.app)
+
     async def execute(self, cmd, frame):
         s = self.s
         if self.scripted and not s.scripted_ok(s.mode):
@@ -353,11 +383,28 @@ class WireSink(Executor):
             return res
         s.validate_mode(s.mode)
         if cmd.verb == "open" and s.mode == "drive" and not s.target_app and (tab := self._as_a_tab(cmd)):
-            for line in tab:
-                done = await self.execute(parse_line(line, width=frame.width, height=frame.height), frame)
-                if done.error:
-                    break
+            self.tells(cmd)
+            self.to_an_address = True  # its Return goes there
+            try:
+                for line in tab:
+                    done = await self.execute(parse_line(line, width=frame.width, height=frame.height), frame)
+                    if done.error:
+                        break
+            finally:
+                self.to_an_address = False
             return replace(done, command=cmd)
+        if cmd.verb == "open" and s.mode == "drive" and s.told_windows:
+            name = cmd.args["text"]
+            says = name.lower().startswith(fronting.OPENS)
+            window = fronting.named(name[len(fronting.OPENS) :], s.windows_open()) if says else fronting.titled(name, s.windows_open())
+            if window is not None:
+                return await self._to_the_front(cmd, window)
+        if getattr(s, "told_applying", None) is not None and cmd.verb in ("press", "type") and not self.to_an_address and s.would_send():
+            # 25 December: the 4B typed a link into a box of an application and pressed Return after it.
+            if cmd.verb == "press" and set(cmd.args.get("keys") or ()) & {"return", "enter"}:
+                return ExecResult(cmd, posted_t=s.clock.now())
+            if cmd.verb == "type" and str(cmd.args.get("text", "")).endswith(("\n", "\r")):
+                cmd = replace(cmd, args={**cmd.args, "text": cmd.args["text"].rstrip("\r\n")})
         newest = s.ring.newest()
         # A thumbnail that plays, a page that keeps moving a little: the
         # spot never stays the same for the seconds a small model thinks.
@@ -426,6 +473,7 @@ class WireSink(Executor):
                 # element's centre if AX focus fails (ax_focus_failed).
                 item["ax_only"] = True
         decided = s.clock.now()
+        self.tells(cmd)
         await s.label("Working")
         if self.stopping():
             # A stop or interrupt landed while the label went out: post nothing.
@@ -497,6 +545,7 @@ RECOVERY_HINTS = {
 }
 MAX_RECOVERIES = 2  # refusals in a row before the task stops
 FOCUS_REPORT_LAG_S = 1.2  # a client.state this long after a focus move reflects it
+FOCUS_QUIET_S = 0.5  # the client looks this often and reports only what changed: silence for one look more says the same
 
 
 def _cmd_serial(cmd_id) -> int:
@@ -591,6 +640,22 @@ class SessionBrain(Brain):
         s = self.executor.s
         if getattr(s, "state_t", 0.0) < getattr(s, "focus_moved_t", 0.0) + FOCUS_REPORT_LAG_S:
             return None
+        return self._reported_focus()
+
+    def resting_focus(self):
+        """`client_focus`, or a report that came sooner when nothing new followed
+        it until FOCUS_QUIET_S after that: the client reports only changes. 26
+        December, the box for a comment: its one report came within a second of
+        the click, so it was passed over, and no other was to come.
+
+        Not for the gate: while a page hangs, the client is silent as well, and
+        the old focus would let Return through on "Delete selected"."""
+        if time.monotonic() < getattr(self.executor.s, "focus_moved_t", 0.0) + FOCUS_REPORT_LAG_S + FOCUS_QUIET_S:
+            return self.client_focus()
+        return self._reported_focus()
+
+    def _reported_focus(self):
+        s = self.executor.s
         f = s.state.get("ax_focus")
         if not isinstance(f, dict):
             return None

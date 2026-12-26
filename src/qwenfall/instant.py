@@ -13,6 +13,8 @@
     pause the video | resume | mute the video | activate captions | play it at 1.5x
     next video | start the video over | theater mode | skip the ad
                                -> the player's own key (video_lines)
+    like this video | dislike it | take my like back
+                               -> the page's own button, unless it is so already (likes.py)
     find | open the find bar | go back | go forward | reload | new tab | undo
     (and Spanish: buscar en esta página, atrás, adelante, recargar, nueva pestaña, deshacer)
                                -> press cmd+f | cmd+[ | cmd+] | cmd+r | cmd+t | cmd+z
@@ -60,7 +62,7 @@ import re
 import subprocess
 from dataclasses import dataclass, replace
 
-from . import closing, engines, floating, here, passing, placing, wordings
+from . import closing, engines, floating, here, likes, passing, placing, site_tab, wordings
 from .act.keys import parse_combo
 from .commands import MAX_OPEN_CHARS as MAX_LINK_CHARS
 from .commands import MAX_PRESSES, MAX_TYPE_CHARS, REPEATED_KEYS, app_name, quote
@@ -775,7 +777,7 @@ class InstantError(ValueError):
 
 @dataclass(frozen=True)
 class Intent:
-    kind: str  # open | quit | new | scroll | press | click | type | repeat | video | volume | place | close | pass | float
+    kind: str  # open | quit | new | scroll | press | click | type | repeat | video | volume | place | close | pass | float | front
     text: str = ""  # open, quit and new: the app's name; type: the text; video, volume, place, close, pass and float: what it is to do
     keys: tuple[str, ...] = ()
     dx: int = 0
@@ -877,6 +879,8 @@ def match(
     # "open notes now" looked for an app "notes now"; written "Apocalypse Now", it is a name
     if (m := re.match(r"^(\W*(?:\w+[\s,]+){0,3}?(?:open|launch|start|quit|switch to|go to|pull up|bring up)\s+(?:up\s+)?\w[\w .'-]{1,40}?)(?:\s+right)?\s+now[.!]*$", said)) and not types_this(text):
         text = m[1]
+    if not types_this(text) and (tab := site_tab.asked(text)) is not None:  # first: "in a new Safari tab" went to Zen, in front
+        return Intent("open", text=tab.site, browser=tab.browser or (app if is_browser(app) else ""))
     if (site := _site_here(text, last_scroll, now, platform, app)) is not None:
         return site
     if found := _in_the_page(text, platform, app):
@@ -1016,6 +1020,8 @@ def _match(text, last_scroll, now, platform, app) -> Intent | None:
         m = _VIDEO.match(low)
         if m and m.lastgroup and (is_browser(app) or (app or "").lower() in _PLAYERS):
             return Intent("video", text=m.lastgroup)
+        if is_browser(app) and (kind := likes.asked(text)):
+            return Intent("video", text=kind)
         if is_browser(app) and (speed := video_speed(low)) is not None:
             return Intent("video", text=f"speed {speed:g}")
 

@@ -76,6 +76,8 @@ public final class ScreenCapturer: NSObject, SCStreamOutput, SCStreamDelegate {
     let clock: SessionClock
     let onFrame: (CapturedFrame) -> Void
     public var onError: ((String) -> Void)?
+    /// macOS ended the stream; not when the user did, in the menu bar.
+    var onBroken: (() -> Void)?
     /// Diagnostics (target window changes, region switches), logged only,
     /// never sent to the brain.
     public var onLog: ((String) -> Void)?
@@ -129,6 +131,28 @@ public final class ScreenCapturer: NSObject, SCStreamOutput, SCStreamDelegate {
     public var outdated: Bool {
         makeLock.lock(); defer { makeLock.unlock() }
         return _outdated || display.id != options.displayID || display != Displays.geometry(for: options.displayID)
+            || service.map { !ProcessIdentity.stillBound($0, current: ProcessIdentity.of($0.pid)) } ?? false
+    }
+    /// The macOS service that takes the pictures, as it ran when the stream
+    /// was made. macOS restarts it now and then (short of memory, say). A
+    /// stream from before still starts without an error, and no picture comes.
+    var service: ProcessIdentity?
+    private var _endedByUser = false
+    /// "Stop sharing" in the menu bar: not started again until something is asked.
+    var endedByUser: Bool {
+        makeLock.lock(); defer { makeLock.unlock() }
+        return _endedByUser
+    }
+    private var _lastArrival: Double?
+    /// When the stream last handed over anything, a still screen included
+    /// (session clock); nil: nothing yet.
+    var lastArrival: Double? {
+        makeLock.lock(); defer { makeLock.unlock() }
+        return _lastArrival
+    }
+    func arrived(at now: Double) {
+        makeLock.lock(); defer { makeLock.unlock() }
+        _lastArrival = now
     }
     private func outdate() {
         makeLock.lock(); defer { makeLock.unlock() }
@@ -222,7 +246,13 @@ public final class ScreenCapturer: NSObject, SCStreamOutput, SCStreamDelegate {
         let s = SCStream(filter: filter, configuration: configuration(for: display), delegate: self)
         try s.addStreamOutput(self, type: .screen, sampleHandlerQueue: queue)
         if stopped { throw Self.stoppedError }
+        serve(ProcessIdentity.named("replayd"))
         return s
+    }
+
+    private func serve(_ by: ProcessIdentity?) {
+        makeLock.lock(); defer { makeLock.unlock() }
+        service = by
     }
 
     static let stoppedError = NSError(domain: "QwenFall", code: 3, userInfo: [NSLocalizedDescriptionKey: "capture stopped"])
@@ -408,12 +438,23 @@ public final class ScreenCapturer: NSObject, SCStreamOutput, SCStreamDelegate {
     /// The target process instance this capture is bound to (nil without a target app).
     var bound: ProcessIdentity?
 
-    public func stream(_ stream: SCStream, didStopWithError error: Error) {
+    public func stream(_ stream: SCStream, didStopWithError error: Error) { ended(error) }
+
+    func ended(_ error: Error) {
         onError?("capture stopped: \(error.localizedDescription)")
+        let e = error as NSError
+        if e.domain == SCStreamErrorDomain, e.code == SCStreamError.Code.userStopped.rawValue {
+            makeLock.lock(); defer { makeLock.unlock() }
+            _endedByUser = true
+        } else if !stopped {
+            onBroken?()
+        }
     }
 
     public func stream(_ stream: SCStream, didOutputSampleBuffer sb: CMSampleBuffer, of type: SCStreamOutputType) {
-        guard type == .screen, sb.isValid, let pb = sb.imageBuffer else { return }
+        guard type == .screen, sb.isValid else { return }
+        arrived(at: clock.now())
+        guard let pb = sb.imageBuffer else { return }
         refreshRegionIfDue()
         let info = (CMSampleBufferGetSampleAttachmentsArray(sb, createIfNecessary: false) as? [[SCStreamFrameInfo: Any]])?.first
         // This frame's own geometry: masking and mapping never use another config's.

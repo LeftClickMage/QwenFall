@@ -18,6 +18,8 @@ struct ChatBoxContent: Equatable {
     var status: String?
     /// Thinking or acting: three moving dots.
     var busy = false
+    /// What it is doing, in place of the dots: only while the pointer is on them.
+    var activity: String?
     /// The action waiting for a yes or no.
     var confirm: String?
     /// That is Autopilot, which starts by itself unless it is stopped.
@@ -28,14 +30,17 @@ struct ChatBoxContent: Equatable {
     var autopilot = false
     /// `words` are what was asked, in full, before they go into the dots (`SentWords`).
     var sent = false
+    /// A question of a form, with buttons.
+    var ask: AskContent?
 
     /// What a click copies. Nothing while QwenFall works: a box that takes
     /// clicks would stand in the way of its own clicks under it.
-    var copyText: String? { busy || confirm != nil ? nil : reply }
+    var copyText: String? { busy || confirm != nil || ask != nil ? nil : reply }
+    var takesClicks: Bool { confirm != nil || ask != nil || copyText != nil }
 
     /// About one line, and no buttons.
     var short: Bool {
-        confirm == nil && words.reduce(0) { $0 + $1.count + 1 } + [reply, summary, status].reduce(0) { $0 + ($1?.count ?? 0) } <= 40
+        confirm == nil && ask == nil && words.reduce(0) { $0 + $1.count + 1 } + [reply, summary, status, activity].reduce(0) { $0 + ($1?.count ?? 0) } <= 40
             && reply?.contains("\n") != true
     }
 }
@@ -55,11 +60,14 @@ struct ChatBoxCorner: View, Equatable {
     let popping: Bool
     /// Goes up by one when the dots take the place of the words: they are another box.
     let turn: Int
+    /// Goes up by one each time the task does something else.
+    let taps: Int
 
     init(model: BuddyModel, time: Double, inset: CGSize) {
         self.model = model
         self.inset = inset
         turn = model.sentCount
+        taps = model.taps
         popping = !model.visible && model.sent?.popped != nil
         content = model.chatBox(at: time)
         secondsLeft = model.confirm.map { Int($0.remaining(at: time).rounded(.up)) } ?? 0
@@ -67,7 +75,7 @@ struct ChatBoxCorner: View, Equatable {
     }
 
     static func == (a: Self, b: Self) -> Bool {
-        a.model === b.model && a.content == b.content && a.secondsLeft == b.secondsLeft && a.stir == b.stir && a.inset == b.inset && a.popping == b.popping && a.turn == b.turn
+        a.model === b.model && a.content == b.content && a.secondsLeft == b.secondsLeft && a.stir == b.stir && a.inset == b.inset && a.popping == b.popping && a.turn == b.turn && a.taps == b.taps
     }
 
     @StateObject private var under = UnderBubble()
@@ -81,15 +89,17 @@ struct ChatBoxCorner: View, Equatable {
         ZStack(alignment: .topTrailing) {
             Color.clear
             if let content {
-                ChatBox(content: content, gap: inset.width, under: under.now, stir: stir, edge: model.edge, secondsLeft: secondsLeft,
-                        answer: { model.answerConfirm($0) })
+                ChatBox(content: content, gap: inset.width, under: under.now, stir: stir, taps: taps, edge: model.edge, secondsLeft: secondsLeft,
+                        answer: { model.answerConfirm($0) },
+                        pick: { model.pick($0) }, back: { model.askAgain() }, later: { model.putOff() },
+                        draft: Binding(get: { model.askDraft }, set: { model.askDraft = $0 }))
                     .equatable()
                     .onHover { if content.confirm != nil { model.hoverConfirm($0) } }
                     .contentShape(ChatBox.shape)
                     .onTapGesture { model.copyReply() }
                     .background(GeometryReader { g in
                         // Only a question and a finished reply take clicks; they pass through the rest.
-                        Color.clear.preference(key: PillFrameKey.self, value: content.confirm == nil && content.copyText == nil ? .null : g.frame(in: .named("overlay")))
+                        Color.clear.preference(key: PillFrameKey.self, value: content.takesClicks ? g.frame(in: .named("overlay")) : .null)
                             .preference(key: BoxFrameKey.self, value: g.frame(in: .named("overlay")))
                             .onChange(of: g.size, initial: true) { _, s in under.fit(s) }
                     })
@@ -123,8 +133,8 @@ struct ChatBoxCorner: View, Equatable {
     /// The bubble moves while QwenFall listens, works or talks, not under an
     /// answer that is being read.
     static func stir(_ c: ChatBoxContent, voice: Double) -> CGFloat {
-        if !c.words.isEmpty || c.status == "Listening" { return 1 + (4 * min(1, voice)).rounded() / 4 }
-        return c.busy || c.shown != nil || c.confirm != nil || c.autopilot ? 1 : 0
+        if !c.words.isEmpty || c.status == "Listening" || c.status == BuddyModel.startingUp { return 1 + (4 * min(1, voice)).rounded() / 4 }
+        return c.busy || c.shown != nil || c.confirm != nil || c.autopilot ? 1 : 0  // a form's question stands still
     }
 }
 
@@ -138,21 +148,28 @@ struct ChatBox: View, Equatable {
     var under: Under?
     /// How much the bubble moves (BubbleSkin).
     var stir: CGFloat = 0
+    var taps = 0
     /// How far two fingers have it into the edge of the screen. Only the skin watches it.
     var edge: EdgeOffset?
     var secondsLeft = 0
     var answer: (Bool) -> Void = { _ in }
+    var pick: (String) -> Void = { _ in }
+    var back: () -> Void = {}
+    var later: () -> Void = {}
+    var draft: Binding<String> = .constant("")
 
     static let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
 
     /// Without `answer`: the same question gets the same buttons.
     static func == (a: Self, b: Self) -> Bool {
-        a.content == b.content && a.gap == b.gap && a.under == b.under && a.stir == b.stir && a.secondsLeft == b.secondsLeft && a.edge === b.edge
+        a.content == b.content && a.gap == b.gap && a.under == b.under && a.stir == b.stir && a.taps == b.taps && a.secondsLeft == b.secondsLeft && a.edge === b.edge
     }
     /// How much of the box is navy, 0 to 1.
     @ViewState private var level: CGFloat = 0
     /// Goes up by one each time water comes in or goes out (Wobble).
     @ViewState private var wobbles: CGFloat = 0
+    /// Goes up by one with each tap (Boing).
+    @ViewState private var boings: CGFloat = 0
 
     @Environment(\.colorScheme) private var scheme
 
@@ -199,6 +216,8 @@ struct ChatBox: View, Equatable {
                     .allowsHitTesting(false)
             }
             .modifier(Wobble(turns: wobbles).ignoredByLayout())
+            .modifier(Boing(turns: boings).ignoredByLayout())
+            .onChange(of: taps) { withAnimation(.linear(duration: Boing.seconds)) { boings += 1 } }
             .onChange(of: content.autopilot, initial: true) { was, on in
                 withAnimation(Water.flow) { level = on ? 1 : 0 }
                 if on || was { withAnimation(.linear(duration: Wobble.seconds)) { wobbles += 1 } }
@@ -226,7 +245,10 @@ struct ChatBox: View, Equatable {
             } else if let confirm = content.confirm {
                 question(confirm).transition(.inTurn)
             }
-            if content.busy { ThinkingDots() }
+            if let ask = content.ask {
+                FormAsk(ask: ask, pick: pick, back: back, later: later, draft: draft).id(ask.number).transition(.inTurn)
+            }
+            if content.busy { DotsToWords(activity: content.activity) }
         }
         .geometryGroup()
         .padding(.horizontal, 13)
@@ -454,7 +476,6 @@ struct ThinkingDots: View {
         }
         .opacity(0.85)
         .frame(height: 14)
-        .transition(.inTurn)
         .accessibilityElement()
         .accessibilityLabel("Thinking")
     }
@@ -544,6 +565,25 @@ struct Wobble: GeometryEffect {
         guard size.width > 0, size.height > 0 else { return ProjectionTransform() }
         let x = 1 + give / size.width, y = 1 - 0.7 * give / size.height
         return ProjectionTransform(CGAffineTransform(a: x, b: 0, c: 0, d: y, tx: size.width * (1 - x), ty: size.height * (1 - y) / 2))
+    }
+}
+
+/// The box was tapped: it gives, springs back a little too far, and is still.
+/// Around its own middle, and by the same few points for a wide box.
+struct Boing: GeometryEffect {
+    var turns: CGFloat
+    var animatableData: CGFloat { get { turns } set { turns = newValue } }
+    static let seconds = 0.6
+
+    /// How much bigger, in parts of the box; less than nothing at first.
+    func give(_ width: CGFloat) -> CGFloat {
+        let p = turns - turns.rounded(.down)
+        return Theme.Motion.reduce ? 0 : -min(0.2, 14 / max(1, width)) * sin(2 * .pi * 2 * p) * (1 - p) * (1 - p)
+    }
+
+    func effectValue(size: CGSize) -> ProjectionTransform {
+        let s = 1 + give(size.width)
+        return ProjectionTransform(CGAffineTransform(a: s, b: 0, c: 0, d: s, tx: size.width * (1 - s) / 2, ty: size.height * (1 - s) / 2))
     }
 }
 

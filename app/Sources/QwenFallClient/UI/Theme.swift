@@ -150,7 +150,7 @@ public enum BuddyState: String, CaseIterable, Sendable {
         case "Working": self = .working
         case "Paused": self = .paused
         case "Waiting for you": self = .waiting
-        default: self = label.hasPrefix("Copying ") ? .working : .idle  // "Copying 2 of 6"
+        default: self = ["", "Idle"].contains(label) ? .idle : .working  // "Copying 2 of 6", "Writing the abstract"
         }
     }
 

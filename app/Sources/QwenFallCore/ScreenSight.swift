@@ -1,3 +1,4 @@
+import Foundation
 /// Whether a session still sees the screen. A capture belongs to the display it
 /// started on: unplug that one and no more pictures come, without an error, and
 /// the model would go on working from the last one.
@@ -29,6 +30,30 @@ public struct ScreenSight {
         told = moved || silent
         return told
     }
+}
+
+/// Whether a capture that was started really works. It hands over something at
+/// least once a second, also of a still screen, so silence means it is dead.
+public struct CaptureWatch {
+    /// How long the first picture may take; twice that after each failure in a row, at most `slowest`.
+    public static let first = 1.0, slowest = 10.0
+    /// Pictures came and then stopped.
+    public static let gap = 3.0
+    public private(set) var failures = 0
+
+    public init() {}
+
+    /// Right away; after that only at the pace of `silent`.
+    public var mayRetry: Bool { failures < 3 }
+
+    public func silent(now: Double, began: Double, last: Double?) -> Bool {
+        let patience = min(Self.slowest, Self.first * pow(2, Double(min(failures, 10))))
+        guard let last, last >= began else { return now - began >= patience }
+        return now - last >= max(Self.gap, patience)
+    }
+
+    public mutating func failed() { failures += 1 }
+    public mutating func worked() { failures = 0 }
 }
 
 /// When the screen is looked at at all: from the press of the talk keys, the

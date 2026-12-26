@@ -290,3 +290,11 @@ final class FakeMics: @unchecked Sendable {
         #expect(DirectMic.format(rate: 0, channels: 1) == nil && DirectMic.format(rate: 48_000, channels: 0) == nil)
     }
 }
+
+/// Asks macOS for the unit that hears, without a microphone or a prompt.
+@Test func theSlowPartOfTheFirstOpeningIsDoneBeforehand() {
+    #expect(DirectMic.warmUp())
+    let began = Date()
+    #expect(DirectMic.warmUp())
+    #expect(Date().timeIntervalSince(began) < 0.5)
+}

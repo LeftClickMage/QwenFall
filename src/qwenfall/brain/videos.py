@@ -449,11 +449,11 @@ def wants_some_video(task: str) -> bool:
     )
 
 
-_OTHER_WISH = re.compile(
-    r"\b(?:delete|like|comment|subscribe|skip|pause|stop|download|share|send|text|message|upload|edit|record|film|close|quit|copy|summari[sz]e|tell|explain"
+_OTHER_THINGS = (
+    r"delete|like|comment|subscribe|skip|pause|stop|download|share|send|text|message|upload|edit|record|film|close|quit|copy|summari[sz]e|tell|explain"
     r"|mute|scroll|write|type|note|remind|songs?|music|playlist|next|previous|again|how (?:many|long|do|can|to|much)|why|who (?:is|are|was)|don't|do not|not"
-    r"|(?:this|that|the) (?:video|page|screen|tab|window))\b", re.I
 )  # fmt: skip
+_OTHER_WISH = re.compile(rf"\b(?:{_OTHER_THINGS}|(?:this|that|the) (?:video|page|screen|tab|window))\b", re.I)
 _QUESTION = re.compile(r"^\W*(?:what|when|where|who|which|is|are|was|were|did|does|do|has|have you)\b", re.I)
 _GETS = re.compile(rf"\b{_VERB}\b|\b(?:fire up|start|load|(?:pull|bring|put) (?:it|that|one) (?:up|on))\b", re.I)
 
@@ -465,6 +465,21 @@ def asks_for_a_video(task: str) -> bool:
         len(said) <= 220 and re.search(r"\b(?:videos?|vids?|you ?tube)\b", said, re.I) is not None
         and not (_NOT_YOUTUBE.search(said) or _OTHER_WISH.search(said) or _FIRST_IN_A_LIST.search(said))
         and (_QUESTION.match(said) is None or _GETS.search(said) is not None)
+    )  # fmt: skip
+
+
+_OPENS_ONE = re.compile(
+    rf"{_ASKS}(?:open|click|press|tap|select|pick|choose|play|watch|start|launch|run|put|pull|bring|load|show|get)(?:\s+(?:up|on|me|one\s+of))*(?P<which>(?:\s+(?!(?:of|on|in|to|for|from|below|above|under|beside|next|comments?|description|transcript|links?|buttons?|parts?|settings|channel|menu)\b)\S+){{0,14}}?)\s+(?:videos?|vids?|clips?)\b(?P<rest>.*)", re.I
+)  # fmt: skip
+
+
+def opens_one_video(task: str) -> bool:
+    """ "Open the Nora Films video on my screen": done as soon as a video is open. Nothing else is asked for."""
+    said = " ".join(task.replace("\u2019", "'").split()).strip(" .,!?")
+    m = _OPENS_ONE.fullmatch(said)
+    return (
+        m is not None and len(said) <= 160 and only_plays(said) and not (not_playing(said) or wants_play(said))
+        and not (_NOT_YOUTUBE.search(said) or re.search(rf"\b(?:{_OTHER_THINGS}|full ?screen|theat(?:er|re)|speed|captions?|subtitles|from the (?:start|beginning)|at \d)\b", said, re.I))
     )  # fmt: skip
 
 

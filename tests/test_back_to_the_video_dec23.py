@@ -5,6 +5,7 @@ import asyncio
 
 import pytest
 
+from qwenfall.brain import steps
 from test_video_asks import Model, Page, el
 
 
@@ -12,6 +13,7 @@ class Down(Page):
     """The list of the transcript takes the scroll for itself when the pointer is on it (`stuck`: in the margin too)."""
 
     stuck, seen_at_model = 0, None
+    _player_shows = steps.Steps._player_shows
 
     def _windows(self):
         return [[0, 40, 720, 860]]
