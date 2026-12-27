@@ -18,7 +18,7 @@ from urllib.parse import quote_plus
 from PIL import Image, ImageChops, ImageStat
 
 from ..types import Frame
-from ..wordings import named_video, not_playing, their_video, trimmed, wants_play
+from ..wordings import casual, named_video, not_playing, their_video, trimmed, wants_play, without_reasons
 from .look import _ask
 from .views import Views, views_for
 
@@ -148,7 +148,7 @@ _LOOKED_UP = re.compile(
     re.I,
 )
 _NEW = re.compile(
-    r"\b(?:(?:most recent|latest|newest|last)\b(?!\s+(?:night|time|one)\b)"
+    r"\b(?:(?:most recent|latest|newest|last)\b(?!\s+(?:night|time|one|(?:mon|tues|wednes|thurs|fri|satur|sun)day|weekend|spring|summer|autumn|fall|winter|christmas|january|february|march|april|may|june|july|august|september|october|november|december)\b)"
     # "Giovanni's new video", "the new MrBeast video"; not "a new tab", "New York"
     r"|new\b(?=\s+(?:youtube\s+)?(?:videos?|vids?)\b)"
     r"|(?<=\bthe )new\b(?!\s+(?:tab|window|page|note|york|jersey|zealand|orleans|england|year|years)\b)(?=(?:\s+[^\s,.;]+){1,4}\s+(?:videos?|vids?)\b))",
@@ -221,6 +221,10 @@ class Hunt:
     views: Views | None = None  # how many it is to have; the page says so under each title (brain/views.py)
     by_page: bool = False  # the page's own text gave the titles and ages of the screen before
     seen_views: str = ""  # those of the one that was clicked, as the page writes them
+    channel: bool = False  # "a MrBeast video": one of their channel's, not the first that a search has (`whose_video`)
+    several: bool = False  # "show me MrBeast's videos": their page is what was asked for
+    search: str = ""  # "... about squid game": what their channel is searched for
+    by: str = ""  # their channel was not found: of the results, one that they made
 
     @property
     def order(self) -> str:
@@ -322,6 +326,7 @@ def _hunt_for(task: str) -> Hunt | None:
             r"(?P<who>\S.*?)\s+(?:playing|about|where (?:he|she|they) plays?)\s+(?P<topic>\S.*)", said.strip(), re.I
         ):
             said, topic = m["who"], topic or m["topic"]  # "of Dream playing Minecraft", "by MrBeast about squid game"
+        said = re.sub(r"(?<=\S)(?:\s+(?:the|a|an))+$", "", said.strip())  # "Mr. Beast the most popular video" (26 December)
         owned = re.search(r"(?:'s|s')$", said.strip(' ,"')) is not None
         said = re.sub(r"(?:'s|s')$", lambda s: "" if s[0] == "'s" else "s", said.strip(" ,\"'"))
         if (
@@ -419,6 +424,169 @@ def pick_for(task: str) -> Hunt | None:
     return Hunt(name, Age(0, "any"), True)
 
 
+# 26 December: "a Mr. Beast video that I haven't watched yet" searched those words and played "Inside the Mind of MrBeast".
+# The owner: "a MrBeast video" is one by them; one about them is asked for with "about".
+_LEAD = re.compile(
+    rf"(?:{_ASKS}(?:open|go (?:on to|on|to)|pull up)(?: up)? you ?tube(?:\.com)?[\s,.]+(?:and then |and |then )?)?{_ASKS}"
+    r"(?:(?:search ?(?:on )?you ?tube for|search(?: up| for)?|play(?: ?back)?|watch|put on|find|show|get|give|pull up|bring up|look up|look for|open(?: up)?|start|see"
+    r"|stream|run|launch|load(?: up)?|grab|pick(?: out)?|select|choose|locate|retrieve|discover|seek(?: out)?|identify|display|queue(?: up)?|cue(?: up)?|throw on|pop on|turn on|fire up|track down|listen to|blast"
+    r"|browse(?: for)?|scan for|hunt down|check out|fetch|hit(?= me with)|hook(?= me up with)|set(?= me up with)|(?:i )?need|(?:i )?want(?: to (?:watch|see))?|i(?: am|'m) in the mood for|i feel like(?: watching)?)"
+    r"(?: me| us)?(?: up)?(?: with)? |(?=(?:a|an|one of) ))(?P<what>.+)",  # "a Ryan Trahan video please"
+    re.I,
+)
+_ONE = r"(?:a|an|one|some|any|another)"
+_THEIRS = re.compile(  # "one of MrBeast's videos", "MrBeast's Minecraft video"
+    r"(?:(?P<of>(?:one|some|any) of )|(?!(?:a|an|some|any|the|one|another) ))(?P<x>\S.*?)(?<=\w)(?:'s|(?<=s)')"
+    r"(?: (?P<topic>(?!the\b)\S.*?))? (?P<v>videos?|vids?)(?P<tail> (?:about|on) .+)?",
+    re.I,
+)
+_BY = re.compile(
+    rf"(?:(?:{_ONE}|(?:one|some|any) of (?:the|his|her|their)) )?(?:(?:new|random|good|another|different|fresh|fun|funny|cool|great|nice) )?(?P<v>videos?|vids?)(?: (?:made|uploaded|posted))? (?P<prep>by|from|of) (?P<x>.+?)(?P<tail> (?:about|on) .+)?",
+    re.I,
+)
+_KIND_OF = re.compile(rf"(?:(?P<of>(?:one|some|any) of (?:his|her|their|those))|{_ONE}) (?P<x>.+?) (?P<v>videos?|vids?)(?P<tail> (?:about|on|by|from) .+)?", re.I)
+_NO_ARTICLE = re.compile(r"(?:(?:new|fresh|random|good|another|some) )?(?P<x>(?:[A-Z]|mr)\S*(?: \S+){0,3}?) (?P<v>videos?|vids?)(?P<tail> (?:about|on|by|from) .+)?")  # "play MrBeast video", "see Mark Rober videos"
+_BY_ANOTHER = re.compile(  # "a video about MrBeast by someone else"
+    r"[\s,]+(?:but )?(?:(?:made |uploaded )?by (?:some(?:one|body) else|(?:some|an)?other (?:\w+)|a different \w+)|(?:that )?(?:some(?:one|body) else) (?:made|did|uploaded|created)|(?:that (?:is|was) )?not (?:made )?by (?:him|her|them)(?:self|selves)?|that (?:isn't|is not|wasn't) (?:his|hers|theirs|(?:by|from) \w+)|not one of (?:his|hers|theirs))\b.*$"
+    r"|(?<=video)(?: made)? by (?:some(?:one|body) else|(?:some|an)?other \w+)(?= about )",
+    re.I,
+)
+_ABOUT_THEM = re.compile(rf"(?:(?:{_ONE}|the) )?(?:[\w-]+ ){{0,2}}?(?P<v>videos?|vids?|documentary) (?:about|on|regarding|discussing|covering) (?P<x>(?!(?:the|a|an|how|what|why|my|this|that|it|him|her|them)\b)\S+(?: \S+){{0,2}})", re.I)
+_PRAISE = re.compile(r"^(?:(?:good|random|cool|nice|great|interesting|fun|funny|entertaining|short|long|old|older|recent|different|other|quick|decent|really|very|youtube|you tube|new|fresh)\s+)+(?=\S)")
+# Kinds of video, which nobody's channel is called: no question for the model.
+_A_KIND = set(
+    "funny good cool nice random short long fun interesting great new old youtube tube music cooking food cat cats dog dogs animal nature science history math travel"
+    " gaming game workout exercise yoga news sports sport comedy kids kid children educational relaxing satisfying study tutorial review recipe trailer documentary"
+    " reaction compilation vlog podcast asmr meditation howto explainer highlights interview lecture lesson speedrun walkthrough unboxing".split()
+)
+_NO_NAME = re.compile(
+    r"\b(?:and|or|then|that|which|where|while|before|after|during|until|as|by|because|since|who(?!')|with|about|on|for|in|to|than|under|over|at|views?|minutes?|seconds?|hours?|ago|today|tonight|yesterday|week|month|year|morning"
+    r"|my|your|his|her|their|this|these|those|it|them|him|me|channel|page|screen|list|playlist|subscriptions|history|songs?|music|video|videos)\b",
+    re.I,
+)
+_HERE_ALREADY = re.compile(
+    r"\b(?:this|that|the|my|their|his|her) (?:youtube )?(?:page|screen|list|channel|playlist|feed|home ?page|history|subscriptions|results|tab)\b|\bwatch later\b|\bon here\b", re.I
+)
+
+
+def _bare(task: str) -> str:
+    """The request without what says where or how: ums, "on YouTube", the browser, "to watch", "and play it"."""
+    said = " ".join(task.replace("\u2019", "'").split())
+    said = trimmed(_WHERE.sub("", _UMS.sub("", _UMS.sub("", said))))
+    said = re.sub(_ON_YOUTUBE + r"\b", "", said, flags=re.I)
+    said = re.sub(r"[\s,.]+(?:and |then |and then )(?:play|watch|start|open|put on) (?:it|one|that)$", "", said, flags=re.I)
+    return trimmed(re.sub(r"\s+(?:(?:for me )?to watch|for me|please|playing|ready(?: for me)?)$", "", said, flags=re.I))
+
+
+def _a_name(x: str) -> str:
+    """`x` when it can be what a channel is called; else ""."""
+    x = re.sub(r"^(?:(?:the )?(?:you ?tuber|creator|channel)(?: (?:called|named))? )", "", x.strip(" .,\"'"), flags=re.I)
+    x = re.sub(r"(?:\s+(?:the|a|an))+$", "", x)
+    if (
+        not x or len(x) > 40 or len(x.split()) > 5 or x.isdigit() or _SOMEONE.fullmatch(x) or _NO_NAME.search(x)
+        or re.search(r"[,;:?!]|\b\d+[- ]?(?:k|m|min|hour|second)\b", x, re.I)
+        or re.match(r"(?:a|an|some|any|one|of|the(?! (?-i:[A-Z])))\b", x, re.I)
+    ):  # fmt: skip
+        return ""
+    return x
+
+
+def _worded(task: str) -> list[str]:
+    """The ways to read it: as it is, without what it is for ("so I can laugh"), without small talk before it."""
+    out: list[str] = []
+    for said in without_reasons(" ".join(task.replace("\u2019", "'").split()), whole=True):
+        plain = said if re.match(r"like (?:an?|the|this|that|one|his|her|their)\b", said, re.I) else casual(said)  # "like a video": the button
+        for one in (_bare(said), _bare(plain)):
+            if one and one not in out:
+                out.append(one)
+    return out
+
+
+def whose_video(task: str) -> Hunt | None:
+    """The first way to read it that is a video of someone (`_whose`)."""
+    return next(filter(None, (_whose(said, task) for said in _worded(task))), None)
+
+
+def _whose(said: str, task: str) -> Hunt | None:
+    """A video of someone, of no particular age: "a MrBeast video", "a video by MrBeast", "one of MrBeast's videos".
+    `someones`: the words say that it is a person or channel; else that has to be asked (`is_creator`)."""
+    if len(said) > 160 or _NOT_YOUTUBE.search(said) or _NOT_OPENED.search(task) or _HERE_ALREADY.search(said):
+        return None
+    m = _LEAD.fullmatch(said)
+    if m is None or _age(said) or _NEW.search(said) or _TOP.search(said) or _FIRST.search(said):
+        return None  # those of some age are `hunt_for`'s
+    what = m["what"]
+    name, topic, sure, several = "", "", False, False
+    if m := _BY.fullmatch(what):
+        name, tail = _a_name(m["x"]), m["tail"]
+        if m["prep"].lower() == "of" and name == name.lower() and not name.startswith("mr"):
+            return None  # "a video of cats"
+        sure = m["prep"].lower() == "by"  # "from Japan" may be about a place: that is asked
+        several = m["v"].lower().endswith("s") and not re.match(r"(?:one|any) of", what, re.I)
+    elif m := _THEIRS.fullmatch(what):
+        name, tail, topic = _a_name(m["x"]), m["tail"], m["topic"] or ""
+        sure = name != name.lower()
+        several = m["v"].lower().endswith("s") and not m["of"]
+    elif (m := _KIND_OF.fullmatch(what)) and (m["of"] or not m["v"].lower().endswith("s")) or not re.match(r"search\b", said, re.I) and (m := _NO_ARTICLE.fullmatch(what)):  # "some sourdough videos": a search
+        several = m["v"].lower().endswith("s") and not what.lower().startswith(("one of", "any of"))
+        x, tail = _PRAISE.sub("", m["x"]), m["tail"]
+        if tail and tail.split()[0].lower() in ("by", "from"):  # "a Minecraft video by Dream"
+            name, topic, tail, sure = _a_name(tail.strip().split(" ", 1)[1]), x, "", True
+        elif not (set(x.lower().split()) <= _A_KIND or x.lower().split()[-1] in _A_KIND):
+            name = _a_name(x)
+    else:
+        return None
+    if not name:
+        return None
+    if tail:
+        topic = f"{topic} {tail.split(' ', 2)[-1]}"
+    finds = re.search(r"\b(?:find|look(?:ing)? for|search(?! (?:on )?you ?tube))\b", task, re.I) and not _PLAYS.search(task)
+    plays = bool(_PLAYS.search(task)) if several else not finds  # "show me MrBeast's videos": their page
+    return Hunt(name, Age(0, "any"), plays, sure, topic=_clean_topic(topic), channel=True, several=several)
+
+
+def about_a_name(task: str) -> str:
+    """The first way to read it that is a video about someone (`_about_whom`)."""
+    return next(filter(None, (_about_whom(said, task) for said in _worded(_BY_ANOTHER.sub("", task)))), "")
+
+
+def _about_whom(said: str, task: str) -> str:
+    """Whom "a video about ..." names, when it looks like a name; "" for a topic, which is searched as ever. Speech
+    writes "mrbeast" small too: "mr..." counts, and other small letters when they may be a name: whoever asks then lets the model say (`is_creator`)."""
+    said = re.sub(r"[\s,]+(?:like[\s,]+)?(?:maybe[\s,]+)?a documentary(?: \w+| or something)?$", "", said, flags=re.I)
+    if len(said) > 160 or _NOT_YOUTUBE.search(said) or _NOT_OPENED.search(task) or _HERE_ALREADY.search(said):
+        return ""
+    m = _LEAD.fullmatch(said)
+    m = m and _ABOUT_THEM.fullmatch(m["what"])
+    if not m or _age(said) or _NEW.search(said) or _TOP.search(said) or _FIRST.search(said) or views_for(said):
+        return ""
+    x = m["x"].strip(" .,")
+    if re.search(r"\b(?:and|then|by|from|that|which)\b|[,;:?!]", x, re.I):
+        return ""
+    if x.lower().startswith("mr") or all(w[0].isupper() for w in x.split()):
+        return x
+    small = x.lower().split()
+    return x if x == x.lower() and not _NO_NAME.search(x) and not set(small) & _A_KIND and re.fullmatch(r"[a-z .'-]+", x) else ""
+
+
+def made_by(name: str, link: dict, controls: list[dict]) -> bool:
+    """The result is one of theirs: its link says "... by MrBeast 100M views ...", or their name stands under it."""
+
+    def plain(text) -> str:
+        return re.sub(r"[^a-z0-9]", "", str(text or "").casefold())
+
+    want = plain(name)
+    if not want:
+        return False
+    named = str(link.get("title") or link.get("value") or link.get("label") or "")
+    if re.search(r"\bby\s+" + r"[\W_]*".join(want) + r"(?![a-z0-9])", named, re.I):
+        return True
+    return any(
+        plain(el.get("title") or el.get("value")) == want and 0 < el["y"] - link["y"] < 4 * link["h"] and abs(el["x"] - link["x"]) < link["w"] // 2
+        for el in controls
+    )
+
+
 def wants_some_video(task: str) -> bool:
     """A video to play that `pick_for` could not read, with nothing else to do: then only its search words are asked for."""
     said = " ".join(task.replace("\u2019", "'").split())
@@ -502,6 +670,8 @@ async def read_hunt(provider, task: str) -> Hunt | None:
         topic = ""
     if not name or _SOMEONE.fullmatch(name) or len(name.split()) > 5:
         return None  # `words_to_search` finds one about a topic
+    if re.search(rf"\b(?:about|on|regarding)\s+(?:the\s+)?{re.escape(name)}\b", task, re.I):
+        return None  # "a video about MrBeast" is not one of his (26 December)
     if found := _age(task):
         age = found[0]
     else:
@@ -545,6 +715,8 @@ def best_title(name: str, titles: list[str]) -> int:
 def hunts_someone(task: str) -> bool:
     """A creator's newest, first or most viewed video: more than one search."""
     hunt = hunt_for(task)
+    if hunt is None and (theirs := whose_video(task)) is not None and theirs.someones and not theirs.several:
+        return True  # "search YouTube for one of MrBeast's videos": the results are not it
     return (
         hunt is not None
         and bool(hunt.name)

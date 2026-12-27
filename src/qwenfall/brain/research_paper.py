@@ -14,6 +14,7 @@ No key is pressed for the document. Typing 15,000 letters would take the keyboar
 from __future__ import annotations
 
 import asyncio
+import copy
 import html
 import inspect
 import re
@@ -369,12 +370,19 @@ class _Writer:
         if self.progress is not None and inspect.isawaitable(told := self.progress(words)):
             await told
 
-    async def ask(self, prompt: str) -> str:
-        """The reply; "" when none came in time. A stop ends it at once."""
+    async def ask(self, prompt: str, deeper: bool = False) -> str:
+        """The reply; "" when none came in time. A stop ends it at once.
+        `deeper`: medium thinking instead of low. For the outline only (26 December, two subjects, read without
+        knowing the level): plans a little better, 32 s instead of 10. The discussion and the conclusion were hardly
+        better for three times the time, and at high the thinking was cut off at 10,000 tokens each time."""
+        model = self.solver
+        if deeper and getattr(model, "reasoning_effort", "") == "low":
+            model = copy.copy(model)
+            model.reasoning_effort = "medium"
 
         async def reply():
             said = ""
-            async for chunk in self.solver.stream([Message("user", prompt)], max_tokens=TOKENS):
+            async for chunk in model.stream([Message("user", prompt)], max_tokens=TOKENS):
                 said += chunk
             return said
 
@@ -420,7 +428,7 @@ class _Writer:
     async def outline(self) -> None:
         rows = "\n".join(f"[{p.n}] {p.ref.title} ({p.ref.host}): {p.passages[0][:260]}" for p in self.pages)
         about = f"What a search engine's AI says about it, not checked:\n{self.overview[:3000]}\n\n" if self.overview else ""
-        said = await self.ask(OUTLINE.format(subject=self.subject, today=self.today, overview=about, rows=rows)) if self.pages else ""
+        said = await self.ask(OUTLINE.format(subject=self.subject, today=self.today, overview=about, rows=rows), deeper=True) if self.pages else ""
         m = re.search(r"^\W*title\W*:\s*(.+)$", said, re.I | re.M)
         title = " ".join(re.sub(r"[*_\"\u201c\u201d]", "", m[1]).split()).strip(" .") if m else ""
         self.title = title if 2 <= len(title.split()) <= 22 and self._stands(title) else self.subject[:1].upper() + self.subject[1:]

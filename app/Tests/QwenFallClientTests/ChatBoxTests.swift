@@ -104,7 +104,8 @@ import Testing
         m.set(state: .thinking)
         #expect(m.chatBox(at: t) == ChatBoxContent(words: ["open", "the", "mail", "app"], sent: true))
         m.transcript("Open the mail app.")  // the final text, for the record
-        #expect(m.chatBox(at: play(m, from: t, seconds: 1)) == ChatBoxContent(busy: true))
+        m.setLabel("Working", detail: "Opening Mail")  // the words wait for it
+        #expect(m.chatBox(at: play(m, from: t, seconds: 1)) == ChatBoxContent(busy: true, activity: "Opening Mail", tells: true))
         m.setLabel("Listening")  // the task ended
         m.say("Mail is open.")
         #expect(m.chatBox(at: BuddyModel.now) == ChatBoxContent(reply: "Mail is open.", shown: 1))

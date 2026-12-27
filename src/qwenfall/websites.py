@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 from urllib.parse import parse_qs, quote_plus, urlsplit
 
+from .about_page import page_about
 from .open_links import instant_link
 
 _SITES = {
@@ -294,6 +295,8 @@ def site_search(request: str) -> tuple[str, str] | None:
     text = " ".join(request.replace("\u2019", "'").split()).rstrip(" .!?")
     text = re.sub(r",? (?:please|for me)$", "", text, flags=re.I)
     text = _NOT_PLAYED.sub("", text)
+    if page_about(text):
+        return None  # "find an article about X on Wikipedia": one page of it, not its list of results (26 December)
     m = next((m for p in _SITE_SEARCHES if len(text) <= 200 and (m := p.fullmatch(text))), None)
     if m is None:
         return None

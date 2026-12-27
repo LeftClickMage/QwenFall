@@ -16,23 +16,27 @@ from ..types import Frame
 from ..wordings import trimmed
 
 _NEVER = r"(?:have\s*n['o]?t|haven't|have\s+not|have\s+never|haven't\s+ever|did\s*n['o]?t|didn't|did\s+not|never|hadn't|had\s+not)"
-_SEEN = r"(?:watch(?:ed)?|see|seen|saw|view(?:ed)?|play(?:ed)?|click(?:ed)?\s+on|open(?:ed)?|been\s+through|encountered|come\s+upon|(?:come|came)\s+across|looked\s+at|finished|checked\s+out)"
+_SEEN = r"(?:watch(?:ed)?|see|seen|saw|view(?:ed)?|play(?:ed)?|click(?:ed)?\s+on|open(?:ed)?|been\s+through|encountered|come\s+upon|(?:come|came)\s+across|looked\s+at|finished|checked\s+out|experienced|caught)"
 _TAIL = r"(?:\s+(?:it|them|that\s+one))?(?:\s+(?:yet|before|already|so\s+far|until\s+now|ever|on\s+(?:here|you\s?tube)|in\s+the\s+past))*"
 _WISH = re.compile(
     rf"[\s,.;]*(?:\b(?:and|but)[\s,]+)?(?:(?:like|um|uh)[\s,]+)*(?:\b(?:make\s+sure|ensure)\s+(?:that\s+)?)?(?:\b(?:it'?s|it\s+is|it\s+should\s+be|it\s+has\s+to\s+be|must\s+be|find|only|just)\s+)*(?:\b(?:one|ones|something|a\s+video|some)\s+)?"
     rf"(?:\b(?:that|which|what)\s+)?\b(?:(?:i|we)(?:'ve|\s+have)?\s+(?:still\s+|just\s+|also\s+)?(?:{_NEVER}|(?:have\s+)?not|(?:have\s+)?yet\s+to)(?:\s+(?:already|yet|ever|even|actually))*\s+{_SEEN}{_TAIL}"
+    rf"|(?:i|we)(?:'ve|\s+have)?\s+missed|(?:remains?|is|are)\s+(?:still\s+)?un(?:watched|seen|viewed)(?:\s+(?:by|to|for)\s+me)?{_TAIL}"
     rf"|(?:(?:is|are|was|that's|it's)\s+)new\s+to\s+(?:me|my\s+(?:watch\s+)?history)|not\s+(?:in|on|part\s+of)\s+my\s+(?:watch\s+|viewing\s+)?history|(?:has|have)\s*(?:n't|\s+not)\s+been\s+(?:watched|seen|viewed|played)(?:\s+by\s+me)?{_TAIL}"
     rf"|(?:(?:is|are)\s+)?not\s+(?:one\s+)?(?:that\s+)?(?:i(?:'ve|\s+have)?\s+)?(?:already\s+|previously\s+)?(?:watched|seen|viewed|played)(?:\s+by\s+me)?{_TAIL})(?=[\s.,!?]|$)", re.I)  # fmt: skip
 _WORD = re.compile(r"\b(?:unwatched|unseen|unviewed|unplayed|not[\s-]yet[\s-]watched|never[\s-]before[\s-](?:seen|watched)|new[\s-]to[\s-]me)\s+(?=(?:\S+\s+){0,6}?(?:videos?|vids?)\b)", re.I)
 _AGAIN = re.compile(r"[\s,]+(?:but\s+|and\s+)?(?:make\s+sure\s+it's\s+)?(?:not\s+(?:a\s+)?(?:duplicate|repeat|rerun)(?:\s+of\s+(?:what|one|something|anything)(?:\s+(?:that\s+)?i(?:'ve|\s+have)?\s+(?:already\s+)?(?:watched|seen))?)?)(?=[\s.,!?]*$)", re.I)
 _SKIPS = re.compile(r"[\s,.;]+(?:but|and)[\s,]+(?:(?:like|um|uh|please)[\s,]+)*(?:skip|leave\s+out|exclude|ignore|avoid|not|no)\s+(?:the\s+|any\s+)?(?:ones?|videos?|those|anything|something)\s+(?:that\s+)?i(?:'ve|\s+have)?\s+(?:already\s+|previously\s+)?(?:seen|watched)(?:\s+(?:already|before))?(?=[\s.,!?]*$)", re.I)
 _NEW_TO_ME = re.compile(r"[\s,]+(?:new\s+to\s+me|unwatched)(?=[\s.,!?]*$)", re.I)
+_ASKS_FOR = re.compile(r"\b(?:find|show|get|give|play|watch|see|open|start|put\s+on|pull\s+up|bring\s+up|look\s+up|look(?:ing)?\s+for|search(?:\s+(?:up|for))?|want|need|stream|pick|grab|with|for)(?:\s+(?:me|us))?(?:\s+up)?$", re.I)
+_TOPIC = re.compile(r"\s+(?:about|on(?!\s+(?:the\s+)?you\s?tube)|by|from|of|with|where|regarding)\s+\w", re.I)
+_IT = re.compile(r"\b(?:one|ones|something|a\s+video|some)\b", re.I)
 _VIDEO = re.compile(r"\b(?:videos?|vids?|you\s?tube)\b", re.I)
 
 
 def without_the_wish(task: str) -> str:
     """The request for a video without "that I have not watched yet"; "" when that is not asked for."""
-    from .videos import asks_for_a_video, hunt_for, pick_for, wants_some_video  # noqa: PLC0415 (videos is heavy, this is asked early)
+    from .videos import asks_for_a_video, hunt_for, pick_for, wants_some_video, whose_video  # noqa: PLC0415 (videos is heavy, this is asked early)
 
     said = " ".join(task.replace("\u2019", "'").split())
     if len(said) > 300 or not _VIDEO.search(said):
@@ -40,14 +44,18 @@ def without_the_wish(task: str) -> str:
     plain = said
     for wish in (_SKIPS, _AGAIN, _WISH, _WORD, _NEW_TO_ME):
         if (m := wish.search(plain)) and plain[: m.start()].strip(" .,"):  # "I haven't watched a nature video today" says something else
-            plain = plain[: m.start()] + plain[m.end() :]
+            before, after = plain[: m.start()], plain[m.end() :]
+            # "Find me a video I haven't watched about X": that "a video" is what is asked for, not a second mention of it.
+            if _ASKS_FOR.search(before) and _IT.search(m[0]) and _TOPIC.match(after):
+                before += " a video"
+            plain = before + after
     if plain == said:
         return ""
     plain = re.sub(r"\s+([.,!?])", r"\1", " ".join(plain.split())).strip(" ,;")
     plain = re.sub(r"^be\s+able\s+to\s+", "", trimmed(plain), flags=re.I)  # "could you find": "you find" is said of a list, too
     plain = plain[:1].upper() + plain[1:]
     plain = re.sub(r"\b(a|an)\s+(?=you\s?tube|video|vid)", "a ", plain, flags=re.I)
-    return plain if asks_for_a_video(plain) or hunt_for(plain) or pick_for(plain) or wants_some_video(plain) else ""
+    return plain if asks_for_a_video(plain) or hunt_for(plain) or pick_for(plain) or wants_some_video(plain) or whose_video(plain) else ""
 
 
 def _plain(title: str) -> str:

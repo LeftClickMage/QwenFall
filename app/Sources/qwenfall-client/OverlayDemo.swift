@@ -3,7 +3,7 @@ import QwenFallClient
 import QwenFallCore
 import SwiftUI
 
-/// `qwenfall-client overlay-demo [--state listening|sent|thinking|working|waiting|autopilot|activity|asked|answer|ask|paused|error|done|all] [--seconds N] [--sheet] [--no-buddy] [--hover]
+/// `qwenfall-client overlay-demo [--state listening|sent|thinking|working|waiting|autopilot|activity|asked|placeholders|answer|ask|paused|error|done|all] [--seconds N] [--sheet] [--no-buddy] [--hover]
 ///                   [--theme light|dark] [--page] [--frame-file PATH]`
 ///
 /// Shows the real overlay over its own stage window (so screenshots contain
@@ -115,6 +115,13 @@ enum OverlayDemo {
             for (i, words) in ["Working out what to do", "Opening YouTube", "Reading 3 of 8", "Writing the abstract"].enumerated() {
                 at(hover ? 0.4 + 2 * Double(i) : [0.9, 4.2, 5.2, 8.4][i]) { m.autopilot = true; m.setLabel("Working", detail: words) }
             }
+        case "placeholders":  // the words stay over what is only being worked out, then pop into the first thing done
+            at(0.3) { m.setLabel("Listening"); m.transcript("can you play me a video that I have not watched yet", final: false) }
+            at(1.5) { m.microphoneOpen = false; m.set(state: .thinking); m.transcript("Can you play me a video that I have not watched yet?") }
+            at(1.55) { m.setLabel("Working", detail: "Working out what to do") }
+            at(2.6) { m.setLabel("Working", detail: "Working out which video it is") }
+            at(4.3) { m.setLabel("Working", detail: "Searching YouTube") }
+            at(6.6) { m.setLabel("Working", detail: "Clicking “Unwatched”") }
         case "answer":  // a written answer in the corner box
             at(0.4) { m.setLabel("Thinking") }
             at(1.5) {

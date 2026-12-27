@@ -139,6 +139,30 @@ def casual(text: str) -> str:
     return re.sub(r"\bu\b", "you", said)
 
 
+# Why it is wanted, behind a whole request: "... so I can laugh", "... for my break". Not "to send to Sam": more to do.
+_WHY = re.compile(
+    r"[\s,]+(?=(?:so(?: that)? (?:i|we|my|it)|(?:be)?cause|since (?:i|we|it|my|they)|as (?:i|we) (?:am|need|want|have)|while (?:i|we)|during (?:my|our|the)|before (?:i|we|bed|my|the)|if you (?:can|could|want|don't mind))\b"
+    r"|for (?:my (?:break|lunch|commute|own|kids?|evening|night|day|morning|trip|class|project|homework|studies|school|collection)|some|a (?:bit|little|quick|good|laugh|break|while)|fun|entertainment|inspiration|background)\b"
+    r"|to (?:see (?:what|how|if|why|his|her|their|the|some)|pass|kill|fill|learn|lighten|brighten|liven|cheer|keep (?:me|my|us)|help (?:me|my)|study|stay|relax|unwind|enjoy|laugh|entertain|satisfy|witness"
+    r"|start (?:the|my)|end (?:the|my)|change (?:the|my)|get (?:some|me|my|a|inspired)|find out|make (?:me|my)|improve|catch up|understand|have (?:some|a))\b)",
+    re.I,
+)
+
+
+# The same for words that are a whole request before it, so that any "to ..." is a reason, but not what is more to do.
+_WHY_AT_ALL = re.compile(
+    _WHY.pattern + r"|[\s,]+(?=(?:for (?:my|the|this|later|a|an|tonight|today|us)|while|as (?:i|we|a)|to (?!(?:send|e-?mail|text|message|share|post|show|forward|upload|download|print|copy|put|add|give|mail|me|my|this|the|a|an|it|him|her|them)\b)[a-z]+)\b)",
+    re.I,
+)
+
+
+def without_reasons(text: str, whole: bool = False) -> list[str]:
+    """The request as it is, then without what it is for, the longest first. With "and" or "then" in that, more may be asked.
+    `whole`: the rule that reads it takes only a whole request, with no "to" or "for" of its own."""
+    ends = [m.start() for m in (_WHY_AT_ALL if whole else _WHY).finditer(text) if m.start() > 0 and not re.search(r"\b(?:and|then)\b", text[m.end() :], re.I)]
+    return [text, *(text[:at].rstrip(" ,.") for at in reversed(ends))]
+
+
 def trimmed(text: str) -> str:
     """The request without "can you", "for me", "real quick" and the like."""
     said = " ".join(text.replace("\u2019", "'").split()).strip(" .,!?")

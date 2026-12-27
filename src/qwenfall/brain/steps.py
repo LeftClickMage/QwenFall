@@ -15,6 +15,7 @@ from dataclasses import dataclass, field, replace
 from datetime import date
 from difflib import SequenceMatcher
 
+from ..about_page import from_site, front_page, page_about
 from ..activity import place
 from ..commands import NORM1000, Command, format_command, parse_line, quote
 from ..engines import engine
@@ -217,6 +218,8 @@ def researched(task: str) -> str:
 
 
 def asks_the_web(task: str) -> bool:
+    if page_about(task):
+        return True
     if question := then_a_video(task):
         return looks_up(question) and not chat_with(task)
     if researched(task) == "paper":
@@ -240,6 +243,8 @@ def opens_pages(task: str) -> bool:
 def starts_with_search(task: str) -> bool:
     """... and the way there is a search on the web."""
     task = then_a_video(task) or task
+    if page_about(task):
+        return True  # "a website about youtube": the words below are no reason against it
     return asks_the_web(task) and (wants_lookup(task) or bool(sources.wants_several(task)) or researched(task) in ("page", "sites")) and not _ON_THIS_MAC.search(task) and not page_is_here(task)
 
 
@@ -390,7 +395,7 @@ _SAYS = re.compile(
 
 def deletes_comment(task: str) -> bool:
     """ "Can you delete my comment?" """
-    return bool(_DELETES.search(task)) and not re.search(
+    return bool(_DELETES.search(task)) and not page_about(task) and not re.search(
         r"\b(?:files?|folders?|notes?|e-?mails?|all (?:of )?(?:my|the))\b", task, re.I
     )
 
@@ -418,6 +423,7 @@ class Result:
     popups: int = 0  # closed on this page
     escaped: bool = False  # Escape was pressed for one
     closed: list = field(default_factory=list)  # (name, place) clicked to close one
+    about: bool = False  # "a website about X": code opens it and says that it is done
 
 
 @dataclass
@@ -654,6 +660,8 @@ class Steps(SheetSteps, FormSteps, ApplySteps, PaperSteps, Stages):
         ):
             return ""
         r = self._result
+        if r is not None and (about := page_about(self.task)) is not None:
+            return await self._about_is_open(r, about)
         if self._sources is not None and r is not None and r.screens >= 0:
             return await self._several()
         if blank_page(frame, self._on_view(frame)) and (r is None or r.screens == 0):
@@ -665,6 +673,9 @@ class Steps(SheetSteps, FormSteps, ApplySteps, PaperSteps, Stages):
             frame = await self._results_loaded(frame)
             r = self._result = Result(frame)
             r.page = frame
+            if about := page_about(self.task):
+                r.about = True
+                return await self._open_about(r, about)
             kind = researched(self.task) if self.page_text is not None and not then_a_video(self.task) else ""
             if (n := sources.wants_several(self.task) or 3 * (kind == "sites")) and kind != "page" and self.page_text is not None:
                 self._sources = sources.Sources(n)
@@ -749,6 +760,42 @@ class Steps(SheetSteps, FormSteps, ApplySteps, PaperSteps, Stages):
         if r.screens < READ_SCREENS and not end:
             return self._scroll(self._stride(READ_SCROLL))
         return await self._results_answer()
+
+    async def _open_about(self, r: Result, about) -> str:
+        """ "A website about X": one of the results, by its address. No ad, and no site's front page (about_page.py)."""
+        await self._does("Looking through the results")
+        links: list = []
+        for _ in range(4):  # the links come a moment after the picture
+            self._reading = None
+            controls = (await self.whole_page(self.ring.newest()) if self.whole_page is not None else None) or await self._controls_now(self.ring.newest()) or []
+            usable = [el for el in controls if (url := str(el.get("url") or "")) and not front_page(url) and (not about.site or from_site(url, about.site))]
+            if (links := sources.result_links(usable)) or self._stopping():
+                break
+            await asyncio.sleep(0.4)
+        if self._stopping():
+            return ""
+        if not links:
+            r.screens = -1
+            self._log("about_page", results=0)
+            where = f" from {about.site}" if about.site else ""
+            return f"done {quote(f'The results for {about.words} are open; I found no page{where} among them to open')}"
+        links = rank(await sources.in_order(self.provider, self._question(), links), date.today(), about.words)
+        want = stems(about.words)
+        links.sort(key=lambda one: not want & stems(f"{one.title} {one.url}"))  # one that names none of it comes last
+        best = links[0]
+        r.title, r.before = best.title, self.ring.newest() or r.page
+        self._log("about_page", results=len(links), site=best.host)
+        await self._does(f"Opening {place(best.url) or best.host}")
+        self._fresh_step()
+        return f"open {quote(best.url)}"
+
+    async def _about_is_open(self, r: Result, about) -> str:
+        """The page that was asked for, once it shows: that was all."""
+        if r.screens < 0 or not r.title or self._stopping():
+            return ""
+        await self._new_frame(r.before, sources.LOAD_S)
+        r.screens = -1
+        return "" if self._stopping() else f"done {quote(f'Opened a page about {about.words}')}"
 
     async def _several(self) -> str:
         """Several of the results, each on its own page, and what each one says (sources.py)."""
@@ -969,6 +1016,13 @@ class Steps(SheetSteps, FormSteps, ApplySteps, PaperSteps, Stages):
         that it had made up, with somebody else's page behind it."""
         if turn != 1 or not self._leads() or not starts_with_search(self.task):
             return ""
+        if about := page_about(self.task):  # its own words, so no model is asked
+            words = f"{re.sub(r'^(?:the|a|an) ', '', about.words, flags=re.I)} {about.site}".strip()
+            more = better_query(words, date.today()) if re.search(r"\b(?:new|newest|latest)\b", words, re.I) else ""
+            self._searched = words
+            await self._does(f"Searching Google for {words}")
+            self._fresh_step()
+            return f"open {quote(google_search(f'{words} {more}'.strip()))}"
         ask = research_ask(self.task) if researched(self.task) and not then_a_video(self.task) else None
         await self._does("Working out what to search for")
         words = ask.subject if ask and len(ask.subject.split()) <= 14 else await _ask(self.provider, SEARCH_PROMPT.format(task=self._question()), None, 30)

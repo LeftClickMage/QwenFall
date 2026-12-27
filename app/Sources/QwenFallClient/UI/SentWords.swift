@@ -1,9 +1,10 @@
 import SwiftUI
 
 /// What the user just asked, as the AI got it. When the talk keys are let go
-/// the words stay in the box long enough to read; then the box gets a little
-/// bigger and shrinks into the dots, around their middle. The AI starts at
-/// once; nothing waits for this.
+/// the words stay in the box long enough to read, and until the task does its
+/// first thing; then the box gets a little bigger and shrinks into the dots,
+/// around their middle, which come in saying what that is. The AI starts at
+/// once; nothing of its work waits for this.
 struct SentWords: Equatable {
     private(set) var words: [String]
     /// The final text is in: until then it may still change.
@@ -22,7 +23,7 @@ struct SentWords: Equatable {
     static let arrive = swell + shrink - 0.05
     /// The dots are there at least this long, also when the task is done.
     static let dots = 0.45
-    /// The final text comes within a second or so; without it, they go anyway.
+    /// The final text comes within a second or so, and something to do soon after; without them, they go anyway.
     static let longestWait = 5.0
 
     init(words: [String], start: Double, final: Bool) {
@@ -39,13 +40,14 @@ struct SentWords: Equatable {
         self.final = self.final || final
     }
 
-    func stepped(to t: Double) -> SentWords? {
+    /// `hold`: there is nothing yet to say in their place.
+    func stepped(to t: Double, hold: Bool = false) -> SentWords? {
         var now = self
         if let popped {
             now.inside = t - popped > Self.arrive
             return t - popped > Self.arrive + Self.dots ? nil : now
         }
-        if t - start > Self.longestWait || final && t - since > Self.reading(words.count) { now.popped = t }
+        if t - start > Self.longestWait || final && !hold && t - since > Self.reading(words.count) { now.popped = t }
         return now
     }
 }

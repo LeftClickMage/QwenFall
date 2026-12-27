@@ -96,6 +96,13 @@ _RESEARCH = re.compile(
     re.I | re.S,
 )
 
+# "Find the research file", "get me the research email from Sam": a thing of that name. "Research file formats" is an order.
+_ITS_FILE = re.compile(
+    rf"^(?:find|get|give|need|want|i\s+need|i\s+want)\s+(?:me\s+)?(?:(?:my|that|this|our)\s+)?{_AMOUNT}research\s+(?:files?|documents?|docs?|e-?mails?|messages?|pdfs?|spreadsheets?|slides|links?|binder)"
+    r"(?=\s*(?:[.,;:?!]|$)|\s+(?:from|about|in|on|for|that|which|the|because|since|so|as|i|we|he|she|they|with|and|to|named|called|please|again)\b)",
+    re.I,
+)
+
 # ----------------------------------------------------------------- a paper ...
 _KIND_OF = r"(?:(?:a|an|the|my|one|another|full|full-on|on|fully|entire|whole|complete|proper|real|really|very|super|long|short|brief|big|good|great|nice|solid|detailed|thorough|exhaustive|full-length|full-scale|long-form|deep-dive|white|in-depth|extensive|comprehensive|well|well-written|written|well-researched|researched|high|quality|professional|formal|academic|scientific|scholarly|college|university|level|college-level|high-school|new|quick|simple|\d+|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty|page|pages|word|words|hundred|thousand|\d+-page|\w+-page|\d+-word|mla|apa|chicago|style)[\s,]+)*"
 _PAPER_IS = r"(?:research\s+(?:paper|essay|report|study|article|document|overview)|(?:term|academic|scientific|scholarly)\s+paper|paper\s+with\s+(?:(?:some|real|good)\s+)?(?:research|sources))"
@@ -204,7 +211,7 @@ def _asks(text: str) -> Ask | None:
     if ask := _sites(apart, into):
         return ask
     said = _APART.sub("research ", said)
-    if not (m := _RESEARCH.match(said)) or re.match(r"(?:and|or|(?:that|which)\s+(?:my|our|i|he|she|they|we|you|was|is|has))\b", m["what"], re.I):
+    if _ITS_FILE.match(said) or not (m := _RESEARCH.match(said)) or re.match(r"(?:and|or|(?:that|which)\s+(?:my|our|i|he|she|they|we|you|was|is|has))\b", m["what"], re.I):
         return None
     what, tail = m["what"], _REST.search(m["what"])
     if tail:

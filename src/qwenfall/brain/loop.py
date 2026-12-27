@@ -87,6 +87,7 @@ from .look import (
     what_they_want,
     youtube_video,
 )
+from ..about_page import page_about
 from .pages import ends_it, is_channel_videos, on_a_video, on_youtube, page_line, sends_unasked, unasked
 from .prompt import (
     acts_on_it,
@@ -129,6 +130,9 @@ from .videos import (
     read_hunt,
     same_title,
     topic_search,
+    about_a_name,
+    whose_video,
+    made_by,
     videos_on,
     videos_page,
     opens_one_video,
@@ -3885,6 +3889,8 @@ class Brain(Steps):
                 return ""
             self._hunt = hunt_for(self.task) if views_for(self.task) is None else None  # a number of views: pick_for
             here = page_is_here(self.task) or self._hunt is not None and self._hunt.here
+            if self._hunt is None and not here:
+                self._hunt = await self._someones_video() or await self._about_someone()
             if self._hunt is None or not self._hunt.name and not here:
                 self._hunt = pick_for(self.task) or self._hunt
             if (
@@ -3987,11 +3993,19 @@ class Brain(Steps):
                 return f"click {round(spot[0] * 1000 / frame.width)} {round(spot[1] * 1000 / frame.height)}"
             if hunt.views and not hunt.name:
                 hunt.stage = "list"  # one of those on the page
-            elif hunt.age.how == "any" and not hunt.nth:
+            elif hunt.age.how == "any" and not hunt.nth and not hunt.channel:
                 hunt.stage = "page"
                 return "open " + quote(topic_search(hunt.name if " " in hunt.name else f"{hunt.name} video"))  # "funny"
             if hunt.nth:
                 hunt.stage = "list"
+        if hunt.stage == "start" and hunt.channel:
+            hunt.sorted = hunt.known = True
+            hunt.search, hunt.topic = hunt.topic, ""  # their channel's own search shows what is about it
+            if handle := guessed_handle(hunt.name):
+                hunt.stage, hunt.handle = "page", handle
+                return "open " + quote(self._channel_page(hunt))
+            hunt.stage, hunt.searched = "channels", True
+            return "open " + quote(channel_search(hunt.name))
         if hunt.stage == "start":
             if not hunt.topic and not hunt.someones and " " in hunt.name and hunt.name != hunt.name.lower():
                 hunt.name, hunt.topic = await name_and_topic(
@@ -4045,6 +4059,9 @@ class Brain(Steps):
             self._log("hunt_page", kind=kind)
             if self._stopping():
                 return ""
+            if hunt.stage == "page" and kind == "videos" and hunt.several and not hunt.plays and not hunt.by:
+                hunt.stage = "over"
+                return f"done {quote(f'These are the videos of {hunt.name}')}"
             if hunt.stage == "page" and kind == "videos":
                 hunt.stage = "order" if hunt.order and not hunt.ordered and not hunt.inside else "list"
             elif hunt.stage == "channels" and (kind == "channels" or kind in ("videos", "other") and hunt.looks > 0):
@@ -4054,10 +4071,12 @@ class Brain(Steps):
                     # "The latest iPhone 18 video": a topic after all.
                     self._hunt_over("YouTube does not sort by date. Pick the video that fits best.")
                     return "open " + quote(topic_search(f"latest {hunt.name}" if hunt.age.how == "new" else hunt.name))
+                if not handle and hunt.channel:
+                    return self._search_for_theirs(hunt)
                 if not handle or hunt.looks < 0:
                     return self._hunt_over(f"Click the channel {hunt.name} on this page, then its Videos tab.")
                 hunt.stage, hunt.looks, hunt.handle = "page", -1, handle  # one more page: then the model goes on
-                return "open " + quote(videos_page(handle))
+                return "open " + quote(self._channel_page(hunt))
             elif hunt.inside and (kind == "missing" or hunt.looks >= 4):
                 hunt.stage = "over"
                 return f"say {quote(self._none_fits(hunt))}"
@@ -4068,6 +4087,8 @@ class Brain(Steps):
                 hunt.missing = False
                 hunt.stage, hunt.searched, hunt.looks, hunt.before = "channels", True, 0, frame
                 return "open " + quote(channel_search(hunt.name))
+            elif (kind == "missing" or hunt.looks >= 8) and hunt.channel and not hunt.by:
+                return self._search_for_theirs(hunt)
             elif kind == "missing" or hunt.looks >= 8:
                 return self._hunt_over("This page does not show the videos. Find them another way.")
             else:  # still loading
@@ -4106,6 +4127,32 @@ class Brain(Steps):
                 return self._hunt_over(f'Click "{hunt.order}" above the videos, then the first video.')
             hunt.stage, hunt.sorted, hunt.ordered = "list", False, True  # not the newest first any more
         return await self._next_screen(hunt)
+
+    async def _someones_video(self) -> Hunt | None:
+        """ "A MrBeast video": the hunt on their channel. "A Minecraft video" is nobody's, and only what is known of
+        Minecraft tells the two apart; "a video by ..." says it by itself."""
+        if (hunt := whose_video(self.task)) is None or hunt.someones:
+            return hunt
+        await self._does("Working out which video it is")
+        if not hunt.topic and " " in hunt.name and hunt.name != hunt.name.lower():
+            hunt.name, hunt.topic = await name_and_topic(self.provider, hunt.name)  # "a MrBeast Minecraft video"
+        return hunt if await is_creator(self.provider, hunt.name) else None
+
+    async def _about_someone(self) -> Hunt | None:
+        """ "A video about MrBeast": from anyone, so "about" stays in the words, or the search has his own. Of a topic,
+        "a video about cooking" or "about Rome", the words are searched as they are without this."""
+        if not (name := about_a_name(self.task)) or not await is_creator(self.provider, name):
+            return None
+        return Hunt(f"about {name}", Age(0, "any"), True)
+
+    def _channel_page(self, hunt: Hunt) -> str:
+        return channel_videos_about(hunt.handle, hunt.search) if hunt.search else videos_page(hunt.handle)
+
+    def _search_for_theirs(self, hunt: Hunt) -> str:
+        """Their channel was not found: the ordinary search, where one that they made comes before one about them."""
+        hunt.by, hunt.handle, hunt.sorted = hunt.name, "", False
+        hunt.stage, hunt.looks, hunt.before = "page", 0, self.ring.newest()
+        return "open " + quote(topic_search(f"{hunt.name} {hunt.search}".strip()))
 
     async def _on_video_page(self) -> bool:
         """The address says that a video is open; it takes a moment after the click."""
@@ -4296,7 +4343,8 @@ class Brain(Steps):
         hunt.titles = titles
         if self._same_screens > 1 or self._screens >= SEEK_SCREENS or self.clock.now() - self._started > self.cfg.max_seconds - 15:
             hunt.stage = "over"
-            return f"say {quote('I found no video about it that you have not watched.')}"
+            whose = f"of {hunt.name}" if hunt.channel else "about it"
+            return f"say {quote(f'I found no video {whose} that you have not watched.')}"
         self._screens += 1
         return self._mid_scroll(600)
 
@@ -4382,8 +4430,11 @@ class Brain(Steps):
                 links = [(t, el) for t, el in links if " ".join(t.casefold().split()) not in gone]
                 if not links:
                     return self._on_down(hunt, seen)
+            if links and hunt.by:
+                controls = await self._controls_now(frame) or []
+                links = sorted(links, key=lambda row: not made_by(hunt.by, row[1], controls))
             if links:
-                title, el = links[best_title(hunt.name, [t for t, _ in links])]
+                title, el = links[0 if hunt.channel else best_title(hunt.name, [t for t, _ in links])]
                 hunt.stage, self._sought = "clicked", title
                 self._placed = True  # 26 December: what a card holds was offered instead, and the line "6:04 ..." under the title was clicked
                 x, y = el["x"] + min(el["w"] // 2, 200), el["y"] + el["h"] // 2
@@ -4403,7 +4454,7 @@ class Brain(Steps):
         if hunt.age.how == "first" and any(days_old(a) > days_old(listed[0][1]) + 0.01 for _, a in listed):
             return self._hunt_over('Click "Oldest" above the videos, then the first video.')  # not in that order
         if hunt.age.how == "any":
-            at = hunt.nth - 1 if hunt.nth else best_title(hunt.name, [t for t, _ in listed])
+            at = hunt.nth - 1 if hunt.nth else 0 if hunt.channel else best_title(hunt.name, [t for t, _ in listed])
             if at >= len(listed):
                 return self._hunt_over("Click the picture of the video that the user wants.")
             listed = [listed[at], *(listed if self._unwatched else [])]
@@ -4815,6 +4866,7 @@ class Brain(Steps):
                 and self.cfg.early_done_threshold is not None
                 and self.decider is not None
                 and not self.cfg.dry_run
+                and not page_about(self.task)  # the results are not the page; code goes on to one and says so
             ):
                 # Overlap: the planner starts on the same frame while step_done
                 # judges it; the planner's commands wait for the answer.
@@ -4917,9 +4969,11 @@ class Brain(Steps):
                     result.status, result.summary = "unverified", summary
                     result.error = "model said done but its last action changed nothing on screen (no turns left)"
                     break
-                p = await self._verify_done(summary) if self.cfg.verify_done else None
+                # Code's own done after "a website about X": doubted, the model went on by itself (to sony.com).
+                check = self.cfg.verify_done and not (self._result is not None and self._result.about)
+                p = await self._verify_done(summary) if check else None
                 result.verified_p = p
-                if self.cfg.verify_done and not self.cfg.dry_run and p is None:
+                if check and not self.cfg.dry_run and p is None:
                     # The action may have succeeded. A missing verdict is no reason to repeat it.
                     result.status, result.summary = "unverified", summary
                     result.error = "model said done but step_done returned no verdict"

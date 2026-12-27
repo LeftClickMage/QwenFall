@@ -70,6 +70,7 @@ from .open_links import instant_link, link_error
 from .own_name import OWN_NAME
 from .platforms import resolve_platform
 from .volume import asked as volume_asked
+from .about_page import page_about
 from .websites import google_search, known_site, next_sentence, plays_one, site_search, website
 
 REPEAT_WINDOW_S = 15.0
@@ -879,6 +880,8 @@ def match(
     # "open notes now" looked for an app "notes now"; written "Apocalypse Now", it is a name
     if (m := re.match(r"^(\W*(?:\w+[\s,]+){0,3}?(?:open|launch|start|quit|switch to|go to|pull up|bring up)\s+(?:up\s+)?\w[\w .'-]{1,40}?)(?:\s+right)?\s+now[.!]*$", said)) and not types_this(text):
         text = m[1]
+    if page_about(text):
+        return None  # one page about something: a search and a pick, which the brain makes (26 December)
     if not types_this(text) and resolve_platform(platform) == "macos" and (plays := playing.asked(text)) is not None:
         return Intent("playing", text=plays.browser)  # "the tab that has a playing video" was searched for on YouTube (26 December)
     if not types_this(text) and (tab := site_tab.asked(text)) is not None:  # first: "in a new Safari tab" went to Zen, in front

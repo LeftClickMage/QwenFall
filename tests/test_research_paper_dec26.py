@@ -189,6 +189,23 @@ def test_a_plan_that_is_none_and_a_slow_model(monkeypatch):
     assert time.monotonic() - began < 3
 
 
+def test_only_the_outline_is_thought_about_longer():
+    levels = []
+
+    class Thinks(Model):
+        reasoning_effort = "low"
+
+        async def stream(self, messages, **more):
+            levels.append((messages[-1].content.startswith("You plan"), self.reasoning_effort))
+            async for chunk in super().stream(messages, **more):
+                yield chunk
+
+    model = Thinks()
+    assert written(model) is not None
+    assert levels[0] == (True, "medium") and len(levels) > 5
+    assert {level for plans, level in levels if not plans} == {"low"} and model.reasoning_effort == "low"
+
+
 def test_the_same_page_and_empty_ones_count_once():
     src = pages(2)
     got = rp._pages([*src, src[0], ("c.example", "Empty", "https://c.example", None, ["Loading"]), ("d.example", "File", "file:///etc/hosts", None, src[0][4])])

@@ -35,6 +35,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from . import cards, naming
+from .about_page import page_about
 from .floating import asked as floats_a_video
 from .here import known_name, site_here
 from .instant import _PLEASE_SUFFIX, _POLITE, is_browser, to_place
@@ -1179,6 +1180,8 @@ _NAME_WORK = re.compile(r"\b(?:re-?name|name|title|call)\b", re.I)
 
 def about_files(text: str) -> bool:
     """Words about moving or copying files that no rule read: worth asking what they mean."""
+    if isinstance(text, str) and page_about(text):
+        return False  # "a website about moving files" (26 December)
     text = _card_said(plainer(text) if isinstance(text, str) else text)
     if isinstance(text, str):
         text = re.sub(r"\bcard (?:\d+|one|two|three|four|five)\b", "Reel", text, flags=re.I)  # a folder "Card 2"
