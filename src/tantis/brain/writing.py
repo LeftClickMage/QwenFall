@@ -4,13 +4,20 @@ With the screen and the rules for commands in front of it, the 4B refused, or
 wrote two thirds of the length (17 December), in half of the tries. Asked for
 only the text it wrote 9 of 9, from 7% under to 27% over the length. So it
 writes, and the code types.
+
+27 December: what is typed up with no text field to type it into goes into a document (`document_request`).
 """
 
 from __future__ import annotations
 
+import html
 import re
+from dataclasses import dataclass
 
+from .. import documents
 from ..commands import MAX_TYPE_CHARS, quote
+from ..report_asks import _FIRST, _PLACE, _SECOND, _UM, _named
+from ..wordings import casual, plain_ask, trimmed, without_ums
 from .look import _ask
 
 MOST_WORDS = 1200
@@ -112,3 +119,104 @@ def type_lines(text: str) -> list[str]:
         out.append(rest[:cut])
         rest = rest[cut:]
     return ["type " + quote(part) for part in [*out, rest] if part]
+
+
+# -------------------------------------------------------------- into a document
+# "Write an essay about cats", "type up a letter to my landlord": verbs of writing and making. "Type" alone goes where
+# the keyboard is, and "give me" or "tell me" is answered in Tantis.
+_OTHER_KINDS = ("short story", "essay", "story", "speech", "poem", "letter", "article")
+# No part of a name such as "love poem" or "resignation letter"
+_NOT_PART = r"(?:to|for|of|about|on|in|with|and|or|the|a|an|my|your|his|her|their|our|this|that|these|those|it|e-?mail|research|journal|scholarly|scientific|academic|user|code|python|back|down)"
+_PLAIN_PART = {"short", "long", "quick", "little", "brief", "nice", "good", "great", "new", "simple", "full", "whole", "detailed", "second", "different", "formal", "professional"}
+_ORDER = re.compile(
+    r"(?:(?:hey|hi|ok(?:ay)?|so|please|now|just|actually|can|could|would|will|you|i|i'd|need|want|like|love|to|go|ahead|and|let's|help me)[\s,]+)*"
+    r"(?P<verb>write(?: (?:up|out))?|type (?:(?:me|us) )?(?:up|out)|draft|compose|make|create|generate|prepare|produce|put (?:(?:me|us) )?together|whip (?:(?:me|us) )?up)"
+    r"(?: (?:me|us))?(?: (?:up|out|together))? (?:a|an|another|one|some) "
+    rf"(?:(?P<n1>{_NUMBER}|\d|{'|'.join(_ONES)})[\s-]+(?P<unit>words?|pages?|paragraphs?)(?: long)?[\s,]+)?"
+    rf"(?P<mods>(?:(?!{_NOT_PART}\b)[\w'-]+[\s,]+){{0,3}}?)(?P<kind>{'|'.join(_OTHER_KINDS)})(?![\w'-])(?P<rest>.*)",
+    re.I,
+)
+_LEADS_ON = re.compile(r"(?:about|on|of|for|to|where|explaining|describing|saying|arguing|comparing|asking|telling|thanking|inviting|requesting|congratulating|apologi[sz]ing|called|titled|that|why|from) (?!text\b)\S", re.I)
+_SIZED = re.compile(rf"[\s,]*(?:and |that is |make it |it should be |in )*(?:about |around |at least )?(?P<n>\d|{_NUMBER}|{'|'.join(_ONES)})[\s-]+(?P<unit>pages?|paragraphs?)(?: long)?", re.I)
+# Typed into what is open, or about it: as before.
+_RIGHT_THERE = re.compile(
+    r"\bhere\b|\b(?:in|into|on) (?:(?:this|that|the|my) (?:[\w-]+ )?(?:note|document|doc|box|field|page|file|form|chat|e-?mail|window|tab)s?|(?:apple )?notes|mail|gmail|outlook|messages|slack|discord|whats ?app)\b"
+    r"|\bon (?:instagram|snapchat|facebook|twitter|reddit|medium|wikipedia|linkedin|tiktok|youtube)\b|\b(?:a )?new note\b",
+    re.I,
+)
+_POINTS_AT = re.compile(
+    r"\b(?:this|these|screen|above|below|attached|selected|highlighted|clipboard)\b|\b(?:about|on|of) (?:it|that|them)\b|\bthat (?:he|she|they) (?:sent|wrote|posted|shared)\b"
+    r"|\bthe (?:video|article|page|e-?mail|message|document|doc|photo|picture|chat|assignment|prompt|question|post|thread|rubric)\b(?!\s+of\b)|\bquestion \d|\bwhat(?:'s| is) (?:on|open)\b"
+    r"|\bwith (?:photos?|pictures?|images|prices)\b"  # more than a text
+    r"|\bwhat (?:you|we) (?:just )?(?:said|told|found|wrote|did|talked)|\bmy (?:notes?|e-?mails?|messages?|files?|documents?|screen|assignment|resume)\b",
+    re.I,
+)
+# Where the lines say something: a poem and a letter keep theirs.
+_UNITS = {"page": 250, "paragraph": 90}
+
+
+@dataclass
+class Written:
+    """A text that goes into a document: what `research_paper.place` asks of a paper."""
+
+    what: str  # "essay"
+    asked: str  # "an essay about cats"
+    length: int  # words
+    into: str = ""  # "Word", as named; "" for none
+    typed: bool = False  # "type up": with a text field in front, it goes there
+    text: str = ""
+    references = ()
+    form = documents.REPORT
+
+    @property
+    def title(self) -> str:
+        said = self.asked.split(" ", 1)[1]
+        return said[:1].upper() + said[1:]
+
+    @property
+    def words(self) -> int:
+        return len(self.text.split())
+
+    def lines(self) -> list[str]:
+        return [line.strip() for line in self.text.split("\n") if line.strip()]
+
+    def doc(self) -> documents.Doc:
+        return documents.Doc(self.title, "", [documents.Text(line) for line in self.lines()])
+
+    def html(self) -> str:
+        return f"<h1>{html.escape(self.title)}</h1>" + "".join(f"<div>{html.escape(line)}</div><div><br></div>" for line in self.lines())
+
+
+def document_request(task: str) -> Written | None:
+    """An essay, a letter, a story, a speech, a poem or an article that is to be written into a document."""
+    if len(task) > 300:
+        return None
+    said = " ".join(task.replace("\u2019", "'").split())
+    said = trimmed(plain_ask(casual(" ".join(_UM.sub("", without_ums(said)).split())))).strip(" .!?")
+    said = re.sub(r"\b(me|us)\s+like\s+(?=an?\s)", r"\1 ", said, flags=re.I)
+    into = ""
+    if m := _FIRST.match(said):
+        into, said = _named(m), said[m.end() :]
+    if places := list(_PLACE.finditer(said)):
+        into = next((n for p in reversed(places) if (n := _named(p))), into)
+    if into == "Notes" or _RIGHT_THERE.search(said):
+        return None
+    said = _PLACE.sub("", said)
+    if not (m := _ORDER.match(said)):
+        return None
+    rest, n, unit = m["rest"], m["n1"], (m["unit"] or "word").lower().rstrip("s")
+    if hit := _LONG.search(rest):
+        n, unit, rest = hit["n"], "word", rest[: hit.start()] + rest[hit.end() :]
+    elif hit := _SIZED.search(rest):
+        n, unit, rest = hit["n"], hit["unit"].lower().rstrip("s"), rest[: hit.start()] + rest[hit.end() :]
+    rest = re.sub(r"(?:[\s,]+(?:please|for me|thanks|thank you))+$", "", rest.strip(" ,.!?"), flags=re.I).strip(" ,.")
+    mods = [w for w in re.findall(r"[\w'-]+", m["mods"].lower()) if w not in _PLAIN_PART]
+    if not (_LEADS_ON.match(rest) or mods and not rest) or _SECOND.search(rest) or _POINTS_AT.search(rest):
+        return None
+    kind = m["kind"].lower()
+    count = (number(n) if n.lower() not in _ONES else _ONES.index(n.lower()) + 1) if n else 0
+    length = count * _UNITS.get(unit, 1) if n else _LENGTHS[kind]
+    if not 20 <= length <= MOST_WORDS:
+        return None
+    name = " ".join([*m["mods"].replace(",", " ").split(), kind, rest]).strip()
+    return Written(kind.split()[-1], f"{'an' if name[0].lower() in 'aeiou' else 'a'} {name}", length, into, m["verb"].lower().startswith("type"))

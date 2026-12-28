@@ -17,7 +17,7 @@ from tantis.brain.loop import Brain, RunResult
 from tantis.providers.fake import FakeProvider
 
 
-def ask(monkeypatch, tmp_path, said, topic=""):
+def ask(monkeypatch, tmp_path, said, topic="", word=True):
     """Returns the Mac programs that were asked for, the lines sent to the Mac, all events, the paper's work and the released models."""
     as_brain_host(monkeypatch, "macos")
     monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")  # no real key: a task's start checks that one is set
@@ -37,7 +37,7 @@ def ask(monkeypatch, tmp_path, said, topic=""):
 
     monkeypatch.setattr(rp, "subprocess", SimpleNamespace(run=run, TimeoutExpired=subprocess.TimeoutExpired))
     monkeypatch.setattr(rp, "sys", SimpleNamespace(platform="darwin"))
-    monkeypatch.setattr(rp, "installed", lambda: {"microsoft word": "/x", "word": "/x", "notes": "/y"})
+    monkeypatch.setattr("tantis.brain.destination.installed", lambda: {"microsoft word": "/x", "word": "/x", "notes": "/y"} if word else {"notes": "/y"})
     monkeypatch.setattr(rp, "Path", SimpleNamespace(home=lambda: tmp_path))
     (tmp_path / "Documents").mkdir()
 
@@ -92,7 +92,7 @@ def test_a_paper_into_word(monkeypatch, tmp_path):
     ("Generate a research paper on this topic", "the Velora moss lamp"),
 ])  # fmt: skip
 def test_without_a_place_it_is_a_note(monkeypatch, tmp_path, said, topic):
-    ran, lines, events, works, released = ask(monkeypatch, tmp_path, said, topic)
+    ran, lines, events, works, released = ask(monkeypatch, tmp_path, said, topic, word=False)  # and no browser for Google Docs
     told = ended(events)
     assert "velora moss lamp" in works[0].subject.lower()
     [[program, _, script, html]] = ran

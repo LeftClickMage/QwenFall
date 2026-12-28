@@ -12,12 +12,14 @@ little is left, the checked facts stand there themselves, so there is a page als
 from __future__ import annotations
 
 import asyncio
+import html
 import re
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from difflib import get_close_matches
 
+from .. import documents
 from . import noted
 from .cards import stems
 from .look import _ask
@@ -74,6 +76,27 @@ class Page:
     sources: list[str]
     calls: int = 0
     took: float = 0.0
+    what = "page"
+    form = documents.REPORT
+
+    def doc(self) -> documents.Doc:
+        out: list = [documents.Text(self.intro)]
+        for head, body in self.parts:
+            out += [documents.Heading(head), documents.Text(body)]
+        if self.sources:
+            out += [documents.Heading("Sources"), *(documents.Text(x) for x in self.sources)]
+        return documents.Doc(self.title, "", out)
+
+    def html(self) -> str:
+        def tag(name: str, said: str) -> str:
+            return "".join(f"<{name}>{html.escape(row)}</{name}>" for row in said.splitlines() if row.strip())
+
+        out = [tag("h1", self.title), tag("div", self.intro)]
+        for head, body in self.parts:
+            out += [tag("h2", head), tag("div", body)]
+        if self.sources:
+            out += [tag("h2", "Sources"), *(tag("div", x) for x in self.sources)]
+        return "".join(out)
 
     @property
     def text(self) -> str:

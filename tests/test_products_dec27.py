@@ -281,7 +281,8 @@ def test_the_document(monkeypatch, tmp_path):
 def opened(monkeypatch, tmp_path, code=0):
     ran = []
     monkeypatch.setattr(ps, "subprocess", SimpleNamespace(run=lambda args, **_: ran.append(args) or SimpleNamespace(returncode=code), TimeoutExpired=subprocess.TimeoutExpired))
-    monkeypatch.setattr(rp, "installed", lambda: {"microsoft word": "/x", "word": "/x", "notes": "/y"})
+    monkeypatch.setattr("tantis.brain.destination.installed", lambda: {"microsoft word": "/x", "word": "/x", "notes": "/y"})
+    monkeypatch.setattr(rp, "subprocess", ps.subprocess)
     monkeypatch.setattr(ps, "Path", SimpleNamespace(home=lambda: tmp_path))
     (tmp_path / "Documents").mkdir(exist_ok=True)
     return ran
@@ -289,7 +290,7 @@ def opened(monkeypatch, tmp_path, code=0):
 
 def test_where_it_is_put(monkeypatch, tmp_path):
     ran, got = opened(monkeypatch, tmp_path), listing(monkeypatch)
-    said = [ps.place(app, 'Watches: "A/B"', ["x"], got, "today") for app in ("Word", "", "Notes")]
+    said = [ps.place(app, 'Watches: "A/B"', ["x"], got, "today") for app in ("Word", "", "")]
     files = sorted(p.name for p in (tmp_path / "Documents").iterdir())
     assert files == ["Watches A B 2.docx", "Watches A B 3.docx", "Watches A B.docx"]
     assert all(r[:3] == ["/usr/bin/open", "-b", "com.microsoft.Word"] for r in ran)

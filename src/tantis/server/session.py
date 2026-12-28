@@ -29,7 +29,7 @@ from ..audio.local_speech import LocalSpeechError, is_local
 from ..audio.stt import AudioTooLong, MissingSTTKey, make_stt, voice_stays_local
 from ..audio.utterance import clean_transcript, heard_speech, is_stop, only_forbids
 from ..wordings import wants_play, without_ums
-from ..brain import BrainConfig, products, research_paper, solver
+from ..brain import BrainConfig, destination, products, research_paper, solver
 from ..brain.ahead import ScreenAhead
 from ..brain.answers import (
     FOLLOWS_UP,
@@ -46,13 +46,13 @@ from ..brain.exam import exam_request, in_other_words, may_be_questions
 from ..brain.apply import LONGEST_S as APPLY_S
 from ..brain.apply import about_applying, file_key, for_a_job, with_simplify, yes_to
 from ..brain.forms import form_request, just_go_on, may_be_form, to_ask
-from ..brain.loop import PACES
+from ..brain.loop import PACES, RunResult
 from ..brain.prompt import BACKGROUND_HINT, asks_us
 from ..brain.sources import wants_several
 from ..brain.unsure import may_be_unsure, to_look_up, unsure
 from ..brain.pages import asks_for_their_channel, channel_of, on_a_video
 from ..brain.video_asks import points_to_transcript, video_ask
-from ..brain.writing import type_lines
+from ..brain.writing import _TEXT_APPS, Written, document_request, type_lines, write_text
 from ..capture.ring import FrameRing
 from ..clock import SessionClock
 from ..commands import MAX_TYPE_CHARS, PIXELS, quote
@@ -1636,6 +1636,34 @@ class Session:
         b.cfg.max_seconds = max(b.cfg.max_seconds, products.PRODUCTS_S)
         return True
 
+    def check_writing(self, b, text) -> Written | None:
+        """ "Write an essay about cats": into a document (brain/writing.py). Not where it is typed right there: "type up" with a
+        text field or a document in front, or the app that is named is the one in front."""
+        ask = document_request(text)
+        if ask is None or b.cfg.guide or b.cfg.dry_run or not getattr(b.provider, "brief", False) or self.target_app or resolve_platform(self.platform) != "macos":
+            return None
+        front, focus = self.state.get("frontmost_app"), self.state.get("ax_focus")
+        front = front if isinstance(front, str) else ""
+        if ask.typed and (_TEXT_APPS.fullmatch(front) or isinstance(focus, dict) and focus.get("role") in TEXT_ROLES):
+            return None
+        return None if ask.into and front.removeprefix("Microsoft ") == ask.into else ask
+
+    async def write_document(self, b, work: Written) -> RunResult:
+        """Only the text is asked of the model, and it is put into a new document. Nothing is pressed."""
+        await self.hands_free()
+        await self.doing(f"Writing the {work.what}")
+        work.text = await write_text(b.provider, work.asked, work.length)
+        if not work.text:
+            raise research_paper.PaperError(f"I could not write the {work.what}. Ask me again.")
+        if self.stopping:
+            return RunResult("stopped")
+        b.kept_text = work.text  # "put this into a new note" knows it
+        docs = destination.google_docs(b)
+        to = destination.choose(work.into, docs is not None)
+        await self.doing(f"Putting the {work.what} into " + ("a new note" if to.name == destination.NOTES else to.short))
+        said = await research_paper.put(work.into, work, docs, lambda: bool(self.stopping))
+        return RunResult("done", said) if said else RunResult("stopped")
+
     def release_solver(self, spec=""):
         async def release():
             with suppress(Exception):  # Ollama drops it by itself after some minutes
@@ -1776,6 +1804,8 @@ class Session:
             if plain and not for_form and pressed is not None and _SAME_AGAIN.fullmatch(text.strip()):
                 if self.clock.now() - pressed[0] <= instant.REPEAT_WINDOW_S:
                     intent = pressed[1]  # "zoom in", "next tab": the same key
+            if intent is not None and intent.kind == "type" and re.match(r"(?:up|out)\b", intent.text) and (report_asks.report_ask(text) or document_request(text)):
+                intent = None  # "type up a summary of black holes" is not those words
             if intent is not None and intent.kind == "video" and intent.text in likes.KINDS and not intent.browser and plain and (mode or self.mode) == "drive":
                 pressing, intent = intent, None  # the model looks for the button where the page does not name one
             if intent is not None:
@@ -1933,7 +1963,7 @@ class Session:
         front = self.state.get("frontmost_app")
         if not instant.is_browser(self.target_app or (front if isinstance(front, str) else None)):
             return False  # nearly all of these are about a page or a video
-        if self.after_video(text):
+        if self.after_video(text) or document_request(text):
             return False
         return not (b.confirmed or self.history and points_back(text)) and may_reword(text) and not read_by_a_rule(text)
 
@@ -2489,7 +2519,10 @@ class Session:
                     limit.reschedule(asyncio.get_running_loop().time() + b.cfg.max_seconds)
                 if routine is None:
                     task = self.after_sheet(task) or task
-                if routine is None and (await self.check_paper(b, task) or await self.check_products(b, task)):
+                writing = self.check_writing(b, task) if routine is None else None
+                if writing is not None:
+                    pass
+                elif routine is None and (await self.check_paper(b, task) or await self.check_products(b, task)):
                     limit.reschedule(asyncio.get_running_loop().time() + b.cfg.max_seconds)
                 elif routine is None and self.check_form(b, t.title, await self.read_replies(b, t.title) if self.form_left is not None else {}):
                     limit.reschedule(asyncio.get_running_loop().time() + b.cfg.max_seconds)
@@ -2503,7 +2536,10 @@ class Session:
                     limit.reschedule(asyncio.get_running_loop().time() + FORM_S)  # "finish this": should a form be on the screen
                 self.planning = b
                 try:
-                    if routine is None:
+                    if writing is not None:
+                        result = await self.write_document(b, writing)
+                        paper_said = result.summary
+                    elif routine is None:
                         self.tell_windows(b, task)
                         result = await b.run(task)
                     else:

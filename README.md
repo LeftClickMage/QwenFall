@@ -37,6 +37,7 @@ Tantis reads web pages on your topic, writes the document from them, names its s
 | **Outline** | a skeleton with I., A., 1. |
 | **Research paper** | abstract, numbered sections and references, in plain Times New Roman |
 
+- It goes into the app you name, else into Word, else into Google Docs (signed in, in your browser), else into Notes. [More](docs/REFERENCE.md#files-windows-and-questions)
 - To change how a kind looks, change the styles of a document Tantis made and save it in Documents as `Tantis Report Template.docx` (or Summary, Review, Outline, Research Paper). The next ones follow it.
 - They are written by `gpt-oss:20b` on your Mac (`ollama pull gpt-oss:20b`, for 24 GB of memory and more). A long one takes several minutes.
 - The text is checked against its sources, but mistakes still get through. Read a document before you hand it in.
@@ -91,7 +92,7 @@ With git instead: `git clone https://github.com/LeftClickMage/Tantis.git && cd T
 - With a model in Ollama and a speech model on your Mac, your screen and your voice stay on your Mac.
 - With a company's model, your screen, the text of the app you are using, and your voice, unless a speech model on your Mac hears it, go to that company while Tantis works for you. Nothing is sent before you click Allow, and the menu bar shows what goes where.
 - It looks at your screen only from the moment you ask for something until 10 seconds after it is done. Private mode shows it one app only.
-- Documents, searches and product lists open web pages, as you would in a browser.
+- Documents, searches and product lists open web pages, as you would in a browser. A document that goes into Google Docs is in your Google account.
 - No telemetry.
 
 The [full tables](docs/REFERENCE.md#what-leaves-your-computer) list who gets what, and when.

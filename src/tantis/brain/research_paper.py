@@ -3,12 +3,13 @@ research paper inside of whatever the user says ... if the user doesn't say anyt
 
   PaperSteps          on the screen: Google's page, its AI Overview, then up to WANT results, whose text is kept (`paper`)
   write_paper(...)    the paper, part by part, from those texts alone; None when it was stopped
-  place(app, paper)   into a new Word document or a new note, and says so; lines_for(...): the same, typed
+  place(app, paper)   into a Word document or a note, and says so (destination.py); put(...): Google Docs too; lines_for(...): typed
 
 The model writes, and code checks each sentence: a number, a date, a name or a quotation has to stand in the page that is cited
 for it, and the page has to be about what the sentence says. What fails is written once more, and is left out if it fails again.
 The AI Overview helps to plan the paper and is never cited: it has no address, and what it says has to stand on a page as well.
-No key is pressed for the document. Typing 15,000 letters would take the keyboard away for minutes, and the clipboard is the user's.
+No key is pressed for a Word document or a note. Typing 15,000 letters would take the keyboard away for minutes. Google Docs
+gets one Cmd+V, and the user's clipboard is put back.
 """
 
 from __future__ import annotations
@@ -32,9 +33,9 @@ from urllib.parse import urlsplit
 from .. import documents, fronting
 from ..commands import quote
 from ..instant import is_browser
-from ..placing import installed
 from ..providers.base import Message
 from ..websites import google_search, is_results
+from . import destination
 from . import sources as web
 from .stages import Stages
 from .writing import type_lines
@@ -1163,11 +1164,6 @@ async def write_paper(solver, subject: str, overview: str, sources, today, stopp
 
 
 # ------------------------------------------------------------------ into a document
-_APPS = {
-    "word": ("Microsoft Word", "com.microsoft.Word"), "microsoft word": ("Microsoft Word", "com.microsoft.Word"),
-    "pages": ("Pages", "com.apple.iWork.Pages"), "apple pages": ("Pages", "com.apple.iWork.Pages"),
-    "textedit": ("TextEdit", "com.apple.TextEdit"),
-}  # fmt: skip
 IN_FRONT = "show theNote\nactivate\n"  # not while the user is typing somewhere else
 NOTE = """on run argv
 tell application "Notes"
@@ -1176,12 +1172,6 @@ show theNote
 activate
 end tell
 end run"""
-
-
-def _app_for(app: str) -> tuple[str, str]:
-    """(the app that gets it, its bundle id): Notes unless another one is named, known and there."""
-    name, bundle = _APPS.get(" ".join((app or "").lower().split()), ("", ""))
-    return (name, bundle) if name and (name.lower() in installed() or name.lower().removeprefix("microsoft ") in installed()) else ("Notes", "com.apple.Notes")
 
 
 def as_html(paper: Paper) -> str:
@@ -1210,41 +1200,73 @@ def _new_file(paper: Paper, folder: Path) -> Path:
     raise PaperError(f"Documents has too many files called \u201c{name}\u201d.")
 
 
-def place(app: str, paper: Paper, folder: Path | None = None) -> str:
-    """Into a new document or a new note; what to tell the user. It waits for macOS: call it in a thread."""
-    if sys.platform != "darwin":
-        raise PaperError(f"A {paper.what} can only be put into a document on a Mac.")
-    (name, bundle), folder = _app_for(app), folder or Path.home() / "Documents"
-    asked = " ".join((app or "").split())
-    other = f" {asked} is not on this Mac, or cannot be used for it." if asked and asked.lower() not in ("notes", "apple notes") and name == "Notes" else ""
-    size = f"{paper.words:,} words, {len(paper.references)} sources"
-    if name == "Notes":
-        try:
-            done = subprocess.run(["/usr/bin/osascript", "-e", NOTE.replace(IN_FRONT, "") if fronting.in_use() else NOTE, paper.html()], capture_output=True, text=True, timeout=90)
-            if done.returncode == 0:
-                return f"The {paper.what} is in a new note ({size}).{other}"
-        except (OSError, subprocess.TimeoutExpired):
-            pass
-        name, bundle = "", ""  # macOS did not let Notes be asked: the paper is not lost for that
+def new_note(page: str) -> bool:
+    """A web page as a new note. It comes to the front, unless the user is typing somewhere."""
     try:
-        path = _new_file(paper, folder)
+        done = subprocess.run(["/usr/bin/osascript", "-e", NOTE.replace(IN_FRONT, "") if fronting.in_use() else NOTE, page], capture_output=True, text=True, timeout=90)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return done.returncode == 0
+
+
+def _documents(paper: Paper, folder: Path) -> Path:
+    try:
+        return _new_file(paper, folder)
     except OSError:
         raise PaperError(f"The {paper.what} is written, but Tantis may not save it in Documents. Allow it in System Settings > Privacy & Security > Files and Folders.") from None
+
+
+def _size(paper: Paper) -> str:
+    """An essay or a letter has no sources."""
+    return f"{paper.words:,} words" + (f", {len(paper.references)} sources" if paper.references else "")
+
+
+def place(app: str, paper: Paper, folder: Path | None = None, instead: str | None = None, path: Path | None = None) -> str:
+    """Into a new document or a new note (destination.py says which); what to tell the user. Google Docs is `put`'s. `instead`:
+    why it is here and not elsewhere; `path`: the file in Documents, when it is written already. It waits for macOS: call it in
+    a thread."""
+    if sys.platform != "darwin":
+        raise PaperError(f"A {paper.what} can only be put into a document on a Mac.")
+    to, folder = destination.choose(app), folder or Path.home() / "Documents"
+    name, bundle, other = to.name, to.bundle, to.instead if instead is None else instead
+    size = _size(paper)
+    if name == destination.NOTES:
+        if new_note(paper.html()):
+            also = f" It is also in Documents as \u201c{path.name}\u201d." if path else ""
+            return f"The {paper.what} is in a new note ({size}).{other}{also}"
+        name, bundle = "", ""  # macOS did not let Notes be asked: the paper is not lost for that
+    path = path or _documents(paper, folder)
     try:
         opened = subprocess.run(["/usr/bin/open", *(["-g"] if fronting.in_use() else []), *(["-b", bundle] if bundle else []), str(path)], capture_output=True, timeout=30).returncode == 0
     except (OSError, subprocess.TimeoutExpired):
         opened = False
     if not name:
-        return f"Notes did not take the {paper.what}, so it is in Documents: \u201c{path.name}\u201d ({size}). Allow Notes in System Settings > Privacy & Security > Automation."
+        return f"Notes did not take the {paper.what}, so it is in Documents: \u201c{path.name}\u201d ({size}). Allow Notes in System Settings > Privacy & Security > Automation.{other}"
     if not opened:
-        return f"{name} did not open the {paper.what}. It is in Documents: \u201c{path.name}\u201d ({size})."
-    return f"The {paper.what} is open in {name}, and saved in Documents as \u201c{path.name}\u201d ({size})."
+        return f"{name} did not open the {paper.what}. It is in Documents: \u201c{path.name}\u201d ({size}).{other}"
+    return f"The {paper.what} is open in {name}, and saved in Documents as \u201c{path.name}\u201d ({size}).{other}"
+
+
+async def put(app: str, paper: Paper, docs=None, stopping: Callable[[], bool] = lambda: False, folder: Path | None = None) -> str:
+    """`place`, and Google Docs too when there are hands for it (destination.google_docs). "" when it was stopped."""
+    to = destination.choose(app, docs is not None)
+    if to.name != destination.DOCS:
+        return await asyncio.to_thread(place, app, paper, *([folder] if folder else []))
+    folder = folder or Path.home() / "Documents"
+    path = _documents(paper, folder)  # first: whatever happens to the paste, the text is there
+    why = await docs.fill(paper.html().replace("<table>", '<table border="1" style="border-collapse:collapse">'), stopping)
+    if stopping():
+        return ""
+    if not why:
+        size = _size(paper)
+        return f"The {paper.what} is in a new Google Docs document in your Google account, and saved in Documents as \u201c{path.name}\u201d ({size}).{to.instead}"
+    return await asyncio.to_thread(place, app, paper, folder, f"{to.instead} {why}", path)
 
 
 def lines_for(app: str, paper: Paper) -> list[str]:
     """The same by the keyboard, for where `place` cannot be used: a new document, then the plain text. No headings, and slow."""
-    name, _ = _app_for(app)
-    where = "note" if name == "Notes" else f"{name} document"
+    name = destination.choose(app).name
+    where = "note" if name == destination.NOTES else f"{name} document"
     return [f"open {quote(name)}", "press cmd+n", *type_lines(paper.text), f"done {quote(f'The research paper is in a new {where}')}"]
 
 
@@ -1267,6 +1289,7 @@ class PaperWork:
     looking: str = ""  # what the search now is for
     asked: bool = False  # what is missing
     more: int = 0  # pages about that
+    docs: object = None  # fills a Google Docs document (destination.py), where that can be done
 
     @property
     def want(self) -> int:
@@ -1366,6 +1389,7 @@ class PaperSteps(Stages):
         self._log("paper_pages", read=len(w.read), opened=w.opened, overview=len(w.overview))
         if len(w.read) < LEAST:
             return f"say {quote(f'I found too few pages with text about it for a {w.kind}.')}"
+        w.docs = destination.google_docs(self)
         return f"done {quote(f'Read {len(w.read)} pages for the {w.kind.split()[-1]}')}"
 
     def _paper_search(self, w: PaperWork, words: str) -> str:
@@ -1402,7 +1426,7 @@ async def finish(work: PaperWork, solver, today, stopping, progress=None) -> str
         paper = await write_report(solver, work.kind, work.subject, work.overview, work.read, today, stopping, progress)
     if paper is None or stopping():
         return ""
-    app = _app_for(work.app)[0].removeprefix("Microsoft ")
-    if progress is not None and inspect.isawaitable(told := progress(f"Putting the {work.kind.split()[-1]} into " + ("a new note" if app == "Notes" else app))):
+    to = destination.choose(work.app, work.docs is not None)
+    if progress is not None and inspect.isawaitable(told := progress(f"Putting the {work.kind.split()[-1]} into " + ("a new note" if to.name == destination.NOTES else to.short))):
         await told
-    return await asyncio.to_thread(place, work.app, paper)
+    return await put(work.app, paper, work.docs, stopping)

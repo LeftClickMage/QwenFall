@@ -247,6 +247,8 @@ struct PopoverView: View {
         VStack(alignment: .leading, spacing: 7) {
             liveToggle.padding(.bottom, 3)
             ModeSegments(mode: $state.mode, driveAllowed: state.driveConsent)
+                .disabled(state.taskRunning)
+                .help(state.taskRunning ? "A task is running. Stop it or let it finish to switch." : "")
             Text(BrainLaunch.provider(named: state.provider).scripted && state.mode != .guide
                  ? "The Demo model always runs as a dry run (or Guide): it plans and clicks nothing."
                  : state.mode.note).font(T.callout).foregroundStyle(P.ink2)
@@ -275,6 +277,13 @@ struct PopoverView: View {
         .background(RoundedRectangle(cornerRadius: Theme.Radius.card).fill(P.surfaceSunken))
     }
 
+    /// How tall the steps may be: what the main screen leaves beside the rest.
+    var stepsMaxHeight: CGFloat {
+        StepList<EmptyView>.maxHeight(screen: NSScreen.screens.first?.visibleFrame.height, answer: state.answer != nil,
+                                      needs: needs.count,
+                                      notes: [state.talkMovedNote ?? state.shortcutNote, state.updateNote].compactMap { $0 }.count)
+    }
+
     func now(_ t: TaskRecord) -> some View {
         TimelineView(.periodic(from: .now, by: 0.25)) { ctx in
             VStack(alignment: .leading, spacing: 8) {
@@ -297,15 +306,14 @@ struct PopoverView: View {
                         .accessibilityLabel("Stop task")
                     }
                     .padding(.bottom, 8)
-                    ZStack(alignment: .topLeading) {
-                        Rectangle().fill(P.hairlineStrong).frame(width: 1).padding(.leading, 7.5).padding(.vertical, 8)
-                        VStack(alignment: .leading, spacing: 0) {
-                            ForEach(t.steps) { s in
-                                stepRow(s, time: ctx.date.timeIntervalSinceReferenceDate)
-                                    .transition(.move(edge: .top).combined(with: .opacity))
-                            }
+                    StepList(count: t.steps.count, last: t.steps.last?.id, maxHeight: stepsMaxHeight) {
+                        ForEach(t.steps) { s in
+                            stepRow(s, time: ctx.date.timeIntervalSinceReferenceDate)
+                                .id(s.id)
+                                .transition(.move(edge: .top).combined(with: .opacity))
                         }
                     }
+                    .id(t.id)  // another task starts at its own newest step
                 }
                 .padding(10)
                 .background(RoundedRectangle(cornerRadius: Theme.Radius.card).fill(P.surfaceSunken))
@@ -326,7 +334,7 @@ struct PopoverView: View {
                 Text(String(format: "%.1f s", s.totalMs / 1000)).font(T.mono.monospacedDigit()).foregroundStyle(P.ink3)
             }
         }
-        .frame(height: 24)
+        .frame(height: StepList<EmptyView>.row)
         .accessibilityElement(children: .combine)
         .accessibilityValue("\(s.status.rawValue), \(String(format: "%.1f", s.totalMs / 1000)) seconds")
     }

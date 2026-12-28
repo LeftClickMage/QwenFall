@@ -15,6 +15,10 @@ The details behind the [README](../README.md): how single features behave, what 
 
 **Files.** Tantis never replaces a file and never deletes one for good: a delete goes to the Trash. It stays in your home folder and on your cards and drives, and moves and copies can be undone. If a name fits several files, it moves none of them.
 
+**Where a document goes.** A summary, report, review, outline, research paper or product list goes into the app you name (Word, Pages, TextEdit, Notes, Google Docs). Without one, or when that one is missing, it goes into Word; without Word into Google Docs; without that into Notes. Each is also saved in Documents, except a written document that goes to Notes.
+
+Google Docs counts when you are signed in to Google in the browser that is in front (Zen, Safari and others). Tantis opens docs.new, and pastes into that new document with Cmd+V; your clipboard is put back. It does not paste when you are using the Mac, when another page or app is in front, in Private mode or in a dry run. Then it goes into Notes, and the file in Documents has it. A product list in Google Docs takes its photos from the shop, and some may be missing; the file in Documents has them, and a note has the words only.
+
 **Windows behind others.** A window that is covered comes to the front first, and then the task goes on in it. Name it by its app or by words of its title, or say "the window behind this one". A task that takes something to another place finds its way back by itself: "go to github.com, find my GitHub URL, and paste it into the internship application". Return is not pressed in an application then, as it could send it. Windows in the Dock and on other desktops are not found this way. An application with Simplify is read from the window on top only.
 
 **Pages and windows.** A page that goes to another browser stays open in the first one, and your clipboard is not touched. For a window, say "window" or the app's name. An app that is not open stays closed unless you say "open". Pinned Safari tabs cannot be moved.
@@ -32,6 +36,8 @@ Simplify fills in the form first. Tantis waits for it, corrects what differs fro
 ## What leaves your computer
 
 Tantis looks at your screen from the moment you press the talk keys, type in its box or turn on Live, while it works for you, and for 10 seconds after. The rest of the time it takes no pictures. While it looks, it streams your screen to the model you pick, like other screen agents. (Private mode follows its one app the whole time it runs.) Before the first frame goes to a company, a warning sign in Settings > Permissions says: "Tantis sends your screen, your voice and the text of the app you are using to <provider>, while it is running." Nothing is sent until you click Allow. While it is connected, the menu bar shows what goes where: "Screen → OpenAI" while it works for you, "Shared with OpenAI when you ask" while idle, and "OpenRouter (Google model)" when a router passes your request on.
+
+A document that goes into Google Docs is stored in your Google account.
 
 | What | Whole screen (default) | Private mode (one app) |
 |---|---|---|

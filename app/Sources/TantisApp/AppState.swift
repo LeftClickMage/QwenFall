@@ -145,6 +145,7 @@ final class AppState: ObservableObject {
 
     @Published var mode: InputMode {
         didSet {
+            if mode != oldValue, refused({ mode = oldValue }) { return }  // a new mode needs a new session
             defaults.set(mode.rawValue, forKey: "mode")
             if mode != oldValue, let active = session {
                 active.close()
@@ -157,13 +158,50 @@ final class AppState: ObservableObject {
         }
     }
     @Published var brainURL: String { didSet { defaults.set(brainURL, forKey: "brainURL") } }
-    @Published var provider: String { didSet { defaults.set(provider, forKey: "provider") } }
-    @Published var model: String { didSet { defaults.set(model, forKey: "model") } }
-    @Published var driveConsent: Bool { didSet { defaults.set(driveConsent, forKey: "driveConsent"); if !driveConsent && mode == .drive { mode = .background } } }
+    /// Whatever would restart the brain or open a new session is put back
+    /// while a task runs (`taskRunning`): the brain, the setting and what
+    /// Settings shows stay the same, whoever asked for the change.
+    @Published var provider: String {
+        didSet {
+            if provider != oldValue, refused({ provider = oldValue }) { return }
+            defaults.set(provider, forKey: "provider")
+        }
+    }
+    @Published var model: String {
+        didSet {
+            if model != oldValue, refused({ model = oldValue }) { return }
+            defaults.set(model, forKey: "model")
+            typedModel = nil
+        }
+    }
+    private var puttingBack = false
+    /// For the `didSet` of such a setting: true when the change is refused, or
+    /// is the old value on its way back. @Published runs `didSet` again for
+    /// that one, so without the flag it would be refused and put back forever.
+    private func refused(_ putBack: () -> Void) -> Bool {
+        if puttingBack { return true }
+        guard taskRunning else { return false }
+        puttingBack = true
+        putBack()
+        puttingBack = false
+        return true
+    }
+    /// What is typed in a model's name field and not entered with Return yet;
+    /// nil: the field shows `model`.
+    @Published var typedModel: String?
+    @Published var driveConsent: Bool {
+        didSet {
+            // Without it Drive ends, and the task with it: that is what Stop is for.
+            if driveConsent != oldValue, mode == .drive, refused({ driveConsent = oldValue }) { return }
+            defaults.set(driveConsent, forKey: "driveConsent")
+            if !driveConsent && mode == .drive { mode = .background }
+        }
+    }
     /// Ask before sending, deleting, paying or entering credentials (default
     /// on). Off: Tantis never asks. Sent to the brain in session.create.
     @Published var confirmRisky: Bool {
         didSet {
+            if confirmRisky != oldValue, refused({ confirmRisky = oldValue }) { return }
             defaults.set(confirmRisky, forKey: "confirmRisky")
             session?.autopilotDelay = autopilotDelay
             captureChanged(oldValue != confirmRisky)
@@ -190,7 +228,13 @@ final class AppState: ObservableObject {
     @Published var showBuddy: Bool { didSet { defaults.set(showBuddy, forKey: "showBuddy"); overlay.model.visible = showBuddy } }
     @Published var followCursor: Bool { didSet { defaults.set(followCursor, forKey: "followCursor"); overlay.model.followPointer = followCursor } }
     /// Careful (0), normal (0.5) or fast (1). Sent to the brain in session.create.
-    @Published var speed: Double { didSet { defaults.set(speed, forKey: "speed"); captureChanged(oldValue != speed) } }
+    @Published var speed: Double {
+        didSet {
+            if speed != oldValue, refused({ speed = oldValue }) { return }
+            defaults.set(speed, forKey: "speed")
+            captureChanged(oldValue != speed)
+        }
+    }
     @Published var letModelSeeTantis: Bool { didSet { defaults.set(letModelSeeTantis, forKey: "seeTantis") } }
     /// Drawings (Settings > General): the model may draw on screen, sees its
     /// own drawings in the frames (on by default, so it can check them), and
@@ -200,6 +244,7 @@ final class AppState: ObservableObject {
     }
     @Published var drawingsVisible: Bool {
         didSet {
+            if drawingsVisible != oldValue, refused({ drawingsVisible = oldValue }) { return }
             defaults.set(drawingsVisible, forKey: "drawingsVisible")
             overlay.drawing.setVisibleToModel(drawingsVisible)
             captureChanged(oldValue != drawingsVisible)
@@ -221,8 +266,20 @@ final class AppState: ObservableObject {
     var grants: () -> Missing.Grants = { .now }
     /// `screen` (default): the whole display goes to the model. `app`: Private
     /// mode, only `privateApp`'s windows.
-    @Published var captureMode: CaptureMode { didSet { defaults.set(captureMode.rawValue, forKey: "captureMode"); captureChanged(oldValue != captureMode) } }
-    @Published var privateApp: String { didSet { defaults.set(privateApp, forKey: "privateApp"); captureChanged(oldValue != privateApp && captureMode == .app) } }
+    @Published var captureMode: CaptureMode {
+        didSet {
+            if captureMode != oldValue, refused({ captureMode = oldValue }) { return }
+            defaults.set(captureMode.rawValue, forKey: "captureMode")
+            captureChanged(oldValue != captureMode)
+        }
+    }
+    @Published var privateApp: String {
+        didSet {
+            if privateApp != oldValue, refused({ privateApp = oldValue }) { return }
+            defaults.set(privateApp, forKey: "privateApp")
+            captureChanged(oldValue != privateApp && captureMode == .app)
+        }
+    }
     /// The companies the user accepted in the disclosure (what Tantis
     /// sends, and to whom). Stored as a set, so turning Live on or switching
     /// the model to a company not in it asks again before any frame or audio
@@ -255,12 +312,23 @@ final class AppState: ObservableObject {
     /// The popover's "Download…" on the update note (set by the app delegate).
     var openUpdate: () -> Void = {}
     /// "Voice stays on this Mac": speech-to-text on a local Whisper server (docs/REFERENCE.md: Voice that stays on your Mac).
-    @Published var voiceLocal: Bool { didSet { defaults.set(voiceLocal, forKey: "voiceLocal") } }
+    @Published var voiceLocal: Bool {
+        didSet {
+            if voiceLocal != oldValue, refused({ voiceLocal = oldValue }) { return }
+            defaults.set(voiceLocal, forKey: "voiceLocal")
+        }
+    }
     /// Spoken language, ISO 639-1 ("" = detect).
-    @Published var voiceLanguage: String { didSet { defaults.set(voiceLanguage, forKey: "voiceLanguage") } }
+    @Published var voiceLanguage: String {
+        didSet {
+            if voiceLanguage != oldValue, refused({ voiceLanguage = oldValue }) { return }
+            defaults.set(voiceLanguage, forKey: "voiceLanguage")
+        }
+    }
     /// How much pointer motion counts as "you took control" in Drive and Dry-run.
     @Published var pointerTolerance: PointerTolerance {
         didSet {
+            if pointerTolerance != oldValue, refused({ pointerTolerance = oldValue }) { return }
             defaults.set(pointerTolerance.rawValue, forKey: "pointerTolerance")
             if pointerTolerance != oldValue, session != nil { connect() }  // the input tap reads it at session start
         }
@@ -356,17 +424,19 @@ final class AppState: ObservableObject {
     @Published var speechModel: String {
         didSet {
             guard speechModel != oldValue else { return }
+            if refused({ speechModel = oldValue }) { return }
             defaults.set(speechModel, forKey: "speechModel")
             if live { endLive(notify: true) }  // it may now hear through another company: turned on again by hand
-            brainSettingsChanged()
+            applyBrainSettings()
         }
     }
     /// Percent of the GPU a model on this Mac may use (src/tantis/gpu_limit.py).
     @Published var gpuLimit: Int {
         didSet {
             guard oldValue != gpuLimit else { return }
+            if refused({ gpuLimit = oldValue }) { return }
             defaults.set(gpuLimit, forKey: "gpuLimit")
-            if provider == "Local" { brainSettingsChanged() }
+            if provider == "Local" { applyBrainSettings() }
         }
     }
     /// This Mac's chip and memory, read once.
@@ -376,8 +446,9 @@ final class AppState: ObservableObject {
     @Published var modelSet: String {
         didSet {
             guard oldValue != modelSet else { return }
+            if refused({ modelSet = oldValue }) { return }
             defaults.set(modelSet, forKey: "modelSet")
-            if provider == "Local" { brainSettingsChanged() }
+            if provider == "Local" { applyBrainSettings() }
         }
     }
     var chosenSet: ModelSets.ModelSet { ModelSets.chosen(stored: modelSet, memoryGB: mac.memoryGB) }
@@ -385,17 +456,19 @@ final class AppState: ObservableObject {
     @Published var solverOn: Bool {
         didSet {
             guard oldValue != solverOn else { return }
+            if refused({ solverOn = oldValue }) { return }
             defaults.set(solverOn, forKey: "solverOn")
-            if provider == "Local" { brainSettingsChanged() }
+            if provider == "Local" { applyBrainSettings() }
         }
     }
     /// What Live on this Mac acts on. The brain restarts with it, so Live ends.
     @Published var liveHears: BrainLaunch.LiveHears {
         didSet {
             guard oldValue != liveHears else { return }
+            if refused({ liveHears = oldValue }) { return }
             defaults.set(liveHears.rawValue, forKey: "liveHears")
             if live { endLive(notify: true) }
-            brainSettingsChanged()
+            applyBrainSettings()
         }
     }
     @Published var liveProvider: String { didSet { defaults.set(liveProvider, forKey: "liveProvider") } }
@@ -486,7 +559,7 @@ final class AppState: ObservableObject {
         voiceName = d.string(forKey: "voiceName") ?? ""
         voiceRate = d.object(forKey: "voiceRate") as? Double ?? 0.5
         pointerTolerance = PointerTolerance(rawValue: d.string(forKey: "pointerTolerance") ?? "") ?? .standard
-        tasks = HistoryStore.load()
+        tasks = HistoryStore.load(for: defaults)
         // Before the set existed a plain flag was stored. An old `true`
         // counts as accepted for the current recipients (Live off): turning
         // Live on, or a new company, asks again.
@@ -540,9 +613,10 @@ final class AppState: ObservableObject {
     /// "Voice stays on this Mac" turned on or off: who hears the microphone in
     /// Live changes with it, so Live ends; then restart our brain.
     func setVoiceLocal(_ on: Bool) {
+        guard !taskRunning else { return }
         voiceLocal = on
         if live { endLive(notify: true) }
-        brainSettingsChanged()
+        applyBrainSettings()
     }
 
     // MARK: - What leaves the Mac
@@ -661,6 +735,16 @@ final class AppState: ObservableObject {
     var current: TaskRecord? { TaskBook.current(session: brainSession, in: tasks) }
     var recent: [TaskRecord] { Array(tasks.filter { $0.state != "active" }.prefix(3)) }
 
+    /// A task is on, so nothing may restart the brain: it would be lost. This
+    /// is the brain's last label: thinking, waiting for an answer, or working,
+    /// also in the minutes of writing after the last press. Not the task list,
+    /// where a task that nothing runs can stay "active". Never without a
+    /// connected brain (changing the model may be the cure), nor after Stop,
+    /// also when the brain does not answer it.
+    var taskRunning: Bool {
+        status == .connected && session?.stopped != true && [.thinking, .working, .waiting].contains(label)
+    }
+
     // MARK: - Session
 
     private var connectionAttempt = UUID()
@@ -674,6 +758,7 @@ final class AppState: ObservableObject {
         session?.close()
         session = nil
         brainReportsVoiceLocal = nil  // the next brain says for itself
+        label = .idle  // and what it is doing
         // Nothing is captured or sent before the user accepted the disclosure.
         guard disclosureAccepted else {
             status = .off
@@ -742,6 +827,7 @@ final class AppState: ObservableObject {
 
     /// A key or the model changed: restart the brain we started so it picks them up.
     func brainSettingsChanged() {
+        guard !taskRunning else { return }
         switch BrainLaunch.settingsChange(brainRunning: brain.running, sessionOpen: session != nil) {
         case .nothing:
             return
@@ -754,6 +840,24 @@ final class AppState: ObservableObject {
                 DispatchQueue.main.async { self.connect() }
             }
         }
+    }
+
+    /// A model picked in Settings.
+    func pickModel(provider: String, model: String) {
+        guard !taskRunning, self.provider != provider || self.model != model else { return }
+        self.provider = provider
+        self.model = model
+        applyBrainSettings()
+        refreshMissing()
+    }
+
+    /// Return in a model's name field. While a task runs, the name stays typed
+    /// in the field, to be entered afterwards.
+    func enterTypedModel() {
+        guard !taskRunning else { return }
+        if let typed = typedModel { model = typed }
+        typedModel = nil
+        applyBrainSettings()
     }
 
     /// Applies a provider or model change; replaced in tests to count calls.
@@ -910,6 +1014,14 @@ final class AppState: ObservableObject {
         draft = ""
     }
 
+    /// History's "Replay in Dry-run". Not while a task runs: the mode would
+    /// stay as it is, and the replay would act for real.
+    func replayInDryRun(_ title: String) {
+        guard !taskRunning else { return }
+        mode = .dryRun
+        ask(title, replay: true)  // never remembered: the title may be model text
+    }
+
     // MARK: - First-run dry run
 
     var demoSaid = ""
@@ -952,6 +1064,7 @@ final class AppState: ObservableObject {
     func stop() {
         pendingText.removeAll()  // a request still waiting for the brain is dropped too
         session?.userStop()
+        objectWillChange.send()  // `taskRunning` follows at once, also if the brain says nothing
     }
 
     // MARK: - Live
@@ -1236,7 +1349,7 @@ final class AppState: ObservableObject {
            rememberedTaskIDs.insert(t.task_id).inserted {
             remember(task: t.title)
         }
-        HistoryStore.save(tasks, session: brainSession)
+        HistoryStore.save(tasks, session: brainSession, for: defaults)
         demoProgress(t)
     }
 
@@ -1254,7 +1367,7 @@ final class AppState: ObservableObject {
         tasks[i].steps[j].act = c.disp
         tasks[i].steps[j].app = c.app
         tasks[i].steps[j].check = c.fb
-        HistoryStore.save(tasks, session: brainSession)
+        HistoryStore.save(tasks, session: brainSession, for: defaults)
     }
 }
 
@@ -1296,12 +1409,15 @@ enum HistoryStore {
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir.appendingPathComponent("history.json")
     }
-    static func load() -> [TaskRecord] {
-        guard enabled, let d = try? Data(contentsOf: url) else { return [] }
+    /// The history belongs to the user's own settings. A state with settings of
+    /// its own (tests) has none: on 27 December a test's task got into the real one.
+    static func isKept(for store: UserDefaults) -> Bool { enabled && store === UserDefaults.standard }
+    static func load(for store: UserDefaults) -> [TaskRecord] {
+        guard isKept(for: store), let d = try? Data(contentsOf: url) else { return [] }
         return (try? JSONDecoder().decode([TaskRecord].self, from: d)) ?? []
     }
-    static func save(_ t: [TaskRecord], session: String?) {
-        guard enabled else { return }
+    static func save(_ t: [TaskRecord], session: String?, for store: UserDefaults) {
+        guard isKept(for: store) else { return }
         if let d = try? JSONEncoder().encode(TaskBook.retainingHistory(t, session: session)) { try? d.write(to: url, options: .atomic) }
     }
 }

@@ -97,10 +97,9 @@ struct HistoryView: View {
                     }
                 }
                 HStack(spacing: 8) {
-                    Button("Replay in Dry-run") {
-                        state.mode = .dryRun
-                        state.ask(t.title, replay: true)  // never remembered: the title may be model text
-                    }.buttonStyle(SecondaryButton())
+                    Button("Replay in Dry-run") { state.replayInDryRun(t.title) }.buttonStyle(SecondaryButton())
+                        .disabled(state.taskRunning)
+                        .help(state.taskRunning ? "A task is running. Stop it or let it finish first." : "")
                     Button("Copy log") {
                         let log = t.steps.map { "\($0.line)\t\(String(format: "%.2f s", $0.totalMs / 1000))" }.joined(separator: "\n")
                         NSPasteboard.general.clearContents()

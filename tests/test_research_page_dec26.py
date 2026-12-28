@@ -2,6 +2,7 @@
 check but add new information that isn't there. Generate a detailed summary, not just a simple 3 bullet points."""
 
 import asyncio
+from types import SimpleNamespace
 import re
 import time
 from datetime import date
@@ -248,8 +249,9 @@ def test_research_without_a_place_is_shown(monkeypatch):
 
 
 def test_research_for_word_goes_there(monkeypatch):
+    monkeypatch.setattr("tantis.brain.destination.installed", lambda: {"microsoft word": "/x", "word": "/x"})
     end, _ = browser(monkeypatch, "Research the Aldora K2 kettle and put it into a Word document")
-    assert end.startswith('open "Microsoft Word"\nwait ') and "new document" in end.split("\n")[-1]
+    assert end.startswith('open "Microsoft Word"\nwait ') and "new Word document" in end.split("\n")[-1]
 
 
 def test_research_with_confirmations_keeps_its_lines(monkeypatch):
@@ -308,3 +310,28 @@ def test_this_topic_is_the_last_one_or_the_page_in_front():
     for front, app in (("Start Page", "Safari"), ("", ""), ("My diary", "Notes")):
         with pytest.raises(PaperError, match="Research what"):
             session(front, app)[1]("Research this topic")
+
+
+@pytest.mark.parametrize(("there", "why"), [("ok", ""), ("out", "You are not signed in")])
+def test_research_into_google_docs(monkeypatch, tmp_path, there, why):
+    """27 December: without Word it is Google Docs, and without that a note."""
+    from tantis.brain import destination, steps
+
+    put = []
+
+    class Docs:
+        async def fill(self, page, _stopping):
+            put.append(page)
+            return why and f"{why} to Google."
+
+    monkeypatch.setattr(destination, "installed", lambda: {"notes": "/n"})
+    monkeypatch.setattr(destination, "google_docs", lambda _brain: Docs())
+    monkeypatch.setattr(steps, "Path", SimpleNamespace(home=lambda: tmp_path))
+    (tmp_path / "Documents").mkdir()
+    end, _ = browser(monkeypatch, "Research the Aldora K2 kettle and put it into a Word document")
+    [file] = (tmp_path / "Documents").glob("*.docx")
+    assert put[0].startswith("<h1>Aldora K2 kettle</h1>") and "<h2>" in put[0] and "gooseneck" in put[0] and file.name == "Aldora K2 kettle.docx"
+    if why:
+        assert end.startswith('open "Notes"\npress cmd+n\n') and "Word is not on this Mac" in end.split("\n")[-1] and why in end.split("\n")[-1]
+    else:
+        assert end.startswith('done "It is in a new Google Docs document') and "\n" not in end

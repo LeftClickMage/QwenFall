@@ -14,7 +14,7 @@ company", "do some research on YouTube" and "research frogs and send it to Sam" 
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 
 from .doc_orders import restated
 from .wordings import casual, plain_ask, trimmed, without_ums
@@ -29,6 +29,7 @@ class Ask:
     into: str = ""  # Notes, Word, Pages, TextEdit, Google Docs; "" when none is named
     note: bool = False  # it is Notes
     here: bool = False  # "this topic": what is on the screen, or what was spoken of last
+    written: str = field(default="", compare=False)  # "and type it up": it goes into a document of this kind (report_asks.py)
 
 
 # -------------------------------------------------------------- where it goes
@@ -232,6 +233,28 @@ def _other_paper(text: str) -> Ask | None:
     return Ask("paper", subject, into, into == "Notes", here)
 
 
+# ----------------------------------------------------------- ... and typed up
+_TYPED = re.compile(
+    r"(?:\b(?:and|then)\b|[,.;])[\s,]*(?:(?:and|then|also|please|just|can\s+you|could\s+you)\s+)*"
+    r"(?:(?:type|write)\s+(?:(?:it|that|this|them|everything|all\s+of\s+(?:it|that))\s+(?:all\s+)?up|up\s+(?:what\s+you\s+(?:find|found|learn)|(?:the|your)\s+(?:results|findings)|it|that))"
+    r"|(?:(?:write|type)(?:\s+up)?|make|create|generate|put\s+together|draft)(?:\s+(?:me|us))?\s+(?:a|an)\s+(?:(?:short|brief|quick|detailed|full)\s+)?(?P<kind>report|summary|overview|outline|review)(?:\s+(?:of|on|about)\s+(?:it|that|this|them|what\s+you\s+find|the\s+(?:results|findings)))?"
+    r"|put\s+(?:it|that|this|them|everything)\s+(?:all\s+)?in(?:to)?\s+a\s+(?:new\s+)?doc(?:ument)?)"
+    r"(?:\s+(?:for\s+(?:me|us)|please))?[\s.!?]*$",
+    re.I,
+)
+
+
+def _written(text: str, found: Ask) -> Ask:
+    """The same, with the document that it goes into. Not Notes: that note is typed as before."""
+    if found.kind == "paper" or found.note or len(text) > MAX_CHARS:
+        return found
+    said = re.sub(r"([,.;:!?])(?:\s*[,.;:!?])+", r"\1", " ".join(text.replace("\u2019", "'").split()))
+    if not (m := _TYPED.search(_PLACE.sub("", said))):
+        return found
+    kind = (m["kind"] or "report").lower()
+    return replace(found, written="summary" if kind == "overview" else kind)
+
+
 # ------------------------------------------------------------------------ all
 def asks(text: str) -> Ask | None:
     """Which kind of research is asked for; None when none is."""
@@ -239,8 +262,8 @@ def asks(text: str) -> Ask | None:
     found, plain = _as_said(text), restated(text)
     other = (_other_paper(plain) or _papers_only(_asks(plain))) if plain and (not found or found.kind == "paper") else None
     if not found or other and found.subject.lower().startswith(f"{other.subject.lower()} "):
-        return other or found  # its topic is without "because I need it for school"
-    return found
+        found = other or found  # its topic is without "because I need it for school"
+    return _written(text, found) if found else None
 
 
 def _as_said(text: str) -> Ask | None:
@@ -296,4 +319,7 @@ def said_in_full(ask: Ask, topic: str) -> str:
     if ask.kind == "paper":
         return f"Generate a research paper on {topic}" + (f" in {ask.into}" if ask.into else "")
     start = "Research" if ask.kind == "page" else "Use websites to research"
+    if ask.written:
+        then = "type it up" if ask.written == "report" else f"write {'an' if ask.written == 'outline' else 'a'} {ask.written}"
+        return f"{start} {topic} and {then}" + (f" in {ask.into}" if ask.into else "")
     return f"{start} {topic}" + ("" if not ask.into else " and put it into a new note" if ask.note else f" and put it into a new {ask.into} document")

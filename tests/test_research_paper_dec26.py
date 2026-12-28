@@ -240,19 +240,20 @@ def mac(monkeypatch):
 
     monkeypatch.setattr(rp, "subprocess", SimpleNamespace(run=run, TimeoutExpired=subprocess.TimeoutExpired))
     monkeypatch.setattr(rp, "sys", SimpleNamespace(platform="darwin"))
-    monkeypatch.setattr(rp, "installed", lambda: {"microsoft word": "/x", "word": "/x", "notes": "/y"})
+    monkeypatch.setattr("tantis.brain.destination.installed", lambda: {"microsoft word": "/x", "word": "/x", "notes": "/y"})
     return ran, answers
 
 
 def test_where_it_goes(mac, tmp_path):
     ran, answers = mac
     assert "open in Microsoft Word" in rp.place("Word", SMALL, tmp_path) and ran[-1][:3] == ["/usr/bin/open", "-b", "com.microsoft.Word"]
-    said = rp.place("", SMALL, tmp_path)
+    assert "open in Microsoft Word" in rp.place("", SMALL, tmp_path)  # no app named: Word
+    said = rp.place("Notes", SMALL, tmp_path)
     assert "in a new note" in said and "make new note" in ran[-1][2] and ran[-1][3].startswith("<h1>Lamps &amp; &lt;Moss&gt;: A/B</h1>")
-    assert "Pages is not on this Mac" in rp.place("Pages", SMALL, tmp_path)
+    assert "Pages is not on this Mac" in (said := rp.place("Pages", SMALL, tmp_path)) and "open in Microsoft Word" in said
     answers.append(1)  # macOS says no to Notes
     said = rp.place("Notes", SMALL, tmp_path)
-    assert "in Documents" in said and "Automation" in said and len(list(tmp_path.glob("*.docx"))) == 2
+    assert "in Documents" in said and "Automation" in said and len(list(tmp_path.glob("*.docx"))) == 4
 
 
 def test_it_does_not_come_in_front_of_what_the_user_types(mac, tmp_path, monkeypatch):
@@ -269,7 +270,7 @@ def test_it_does_not_come_in_front_of_what_the_user_types(mac, tmp_path, monkeyp
 def test_the_same_by_the_keyboard(mac):
     lines = rp.lines_for("Word", SMALL)
     assert lines[:2] == ['open "Microsoft Word"', "press cmd+n"] and lines[2].startswith('type "Lamps') and lines[-1].startswith("done ")
-    assert rp.lines_for("", SMALL)[0] == 'open "Notes"'
+    assert rp.lines_for("", SMALL)[0] == 'open "Microsoft Word"' and rp.lines_for("Notes", SMALL)[0] == 'open "Notes"'
 
 
 # ------------------------------------------------------------------ on the screen
@@ -344,7 +345,7 @@ def test_a_stop_and_no_pages(quick):
 
 
 def test_from_the_pages_to_the_note(mac):
-    work = rp.PaperWork(SUBJECT, "", read=pages())
+    work = rp.PaperWork(SUBJECT, "Notes", read=pages())
     said = asyncio.run(rp.finish(work, Model(), TODAY, lambda: False))
     assert re.fullmatch(r"The research paper is in a new note \([\d,]+ words, [78] sources\)\.", said), said
 

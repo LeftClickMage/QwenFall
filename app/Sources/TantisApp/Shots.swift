@@ -34,6 +34,10 @@ enum Shots {
             app.appearance = NSAppearance(named: argv[i + 1] == "dark" ? .darkAqua : .aqua)
         }
         let state = sample()
+        // The popover as a picture file, drawn without ever showing a window.
+        let png = argv.firstIndex(of: "--png").flatMap { $0 + 1 < argv.count ? argv[$0 + 1] : nil }
+        if let i = argv.firstIndex(of: "--steps"), i + 1 < argv.count, let n = Int(argv[i + 1]) { setSteps(n, in: state) }
+        if argv.contains("--answer") { state.answer = "Done. The page is open and the form is filled in; check it before you send it." }
         let w: NSWindow
         switch name {
         case "popover", "popover-demo", "popover-missing":
@@ -71,6 +75,24 @@ enum Shots {
         default:
             w = AppWindows.make(name, state: state)
         }
+        if let png, let view = w.contentView {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+                if argv.contains("--scrolled-up"), let list = scrollView(in: view), let rows = list.documentView {
+                    // Halfway back, as if the earlier steps were being read.
+                    list.contentView.scroll(to: NSPoint(x: 0, y: (rows.frame.height - list.contentView.bounds.height) / 2))
+                    list.reflectScrolledClipView(list.contentView)
+                }
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
+                guard let image = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { exit(1) }
+                view.cacheDisplay(in: view.bounds, to: image)
+                try? image.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: png))
+                print("\(png) \(Int(view.bounds.width))x\(Int(view.bounds.height))")
+                exit(0)
+            }
+            keep.append(w)
+            app.run()
+        }
         w.level = .floating
         w.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         w.center()
@@ -88,6 +110,21 @@ enum Shots {
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 4) { exit(0) }
         app.run()
+    }
+
+    static func scrollView(in view: NSView) -> NSScrollView? {
+        (view as? NSScrollView) ?? view.subviews.lazy.compactMap { scrollView(in: $0) }.first
+    }
+
+    /// The current sample task with `n` steps: all done but the last, which runs.
+    static func setSteps(_ n: Int, in s: AppState) {
+        guard let i = s.tasks.firstIndex(where: { $0.state == "active" }) else { return }
+        let lines = ["Opened the browser", "Clicked the search field", "Pressed cmd+t", "Typed the address", "Pressed return", "Clicked a link", "Scrolled down"]
+        s.tasks[i].steps = (0..<n).map { k in
+            var x = Step(id: "s\(k)", line: "wait", text: "\(k + 1). \(lines[k % lines.count])", status: k == n - 1 ? .active : .done)
+            if k < n - 1 { x.act = 400 }
+            return x
+        }
     }
 
     static let nothingGranted = Missing.Grants(screen: false, accessibility: false, input: false, microphone: false)

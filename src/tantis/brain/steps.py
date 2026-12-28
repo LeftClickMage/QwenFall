@@ -14,6 +14,7 @@ from contextlib import suppress
 from dataclasses import dataclass, field, replace
 from datetime import date
 from difflib import SequenceMatcher
+from pathlib import Path
 
 from ..about_page import from_site, front_page, page_about
 from ..activity import place
@@ -27,7 +28,7 @@ from ..research_asks import asks as research_ask
 from ..types import Frame
 from ..websites import google_search, is_results, website
 from . import exam as ex
-from . import comments, from_memory, noted, pages, research_page, sources
+from . import comments, destination, from_memory, noted, pages, research_page, research_paper, sources
 from . import video_asks as va
 from .aim import FIELD_ROLES, TEXT_ROLES, _usable, covers
 from .answers import FOLLOWS_UP, chat_with, is_group, is_their_chat, same_name, wants_lookup
@@ -892,10 +893,27 @@ class Steps(SheetSteps, FormSteps, ApplySteps, PaperSteps, ProductSteps, Stages)
         self._page_answer, self._result.screens = page.text, -1
         if not into:
             return f'answer {quote(va.short(page.text, 3900))}\ndone "answered"'
-        app = {"Word": "Microsoft Word", "Pages": "Pages", "TextEdit": "TextEdit"}.get(into, "Notes")
+        since = " and ".join([*["Google's AI Overview"] * bool(s.overview), *[f"{len(read)} website" + "s" * (len(read) > 1)] * bool(read)])
+        docs = destination.google_docs(self)
+        to = destination.choose(into, docs is not None)
+        other = to.instead
+        if to.name == destination.DOCS:
+            await self._does("Putting it into Google Docs")
+            try:  # first: whatever happens to the paste, the text is there
+                path = research_paper._new_file(page, Path.home() / "Documents")
+            except (OSError, research_paper.PaperError):
+                path = None
+            why = await docs.fill(page.html(), self._stopping)
+            if self._stopping():
+                return ""
+            if not why:
+                also = f", and saved in Documents as \u201c{path.name}\u201d" if path else ""
+                return f"done {quote(f'It is in a new Google Docs document in your Google account{also}: {page.words} words, from {since}.{other}')}"
+            to, other = destination.choose(into), f"{other} {why}" + (f" It is also in Documents as \u201c{path.name}\u201d." if path else "")
+        app, note = to.name, to.name == destination.NOTES
         self._fresh_step()
-        told = f"Saved in a new {'note' if app == 'Notes' else 'document'}: {page.words} words, from " + " and ".join([*["Google's AI Overview"] * bool(s.overview), *[f"{len(read)} website" + "s" * (len(read) > 1)] * bool(read)])
-        return "\n".join([f"open {quote(app)}", *["wait 2500"] * (app != "Notes"), "press cmd+n", *["wait 1000"] * (app != "Notes"), *page.lines(getattr(self.gate, "confirmations", True)), f"done {quote(told)}"])
+        told = f"Saved in a new {'note' if note else to.short + ' document'}: {page.words} words, from {since}" + (f".{other}" if other else "")
+        return "\n".join([f"open {quote(app)}", *["wait 2500"] * (not note), "press cmd+n", *["wait 1000"] * (not note), *page.lines(getattr(self.gate, "confirmations", True)), f"done {quote(told)}"])
 
     async def _text_of_page(self, source: sources.Source) -> list[str]:
         """The text of the page that was just opened, once it is there and has stopped growing; [] when it shows none."""

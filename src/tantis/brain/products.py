@@ -4,7 +4,7 @@
 
   ProductSteps      on the screen: Google's page for it; of the results the maker's own list comes first, and opens
   read_list(...)    that list: name, number, price, photo and details of each, from the data that the page itself carries
-  finish(...)       a Word document: the summary, then all of them with their photos
+  finish(...)       a document: the summary, then all of them with their photos, where destination.py says
 
 Everything about a product is copied from the page by code. A model writes only the summary, from a sheet of facts, and a
 sentence with a number or a name that is not on the sheet is left out. Nothing found: that is said, and nothing is made up.
@@ -40,9 +40,9 @@ from ..instant import is_browser
 from ..product_asks import ProductAsk
 from ..providers.base import Message
 from ..websites import google_search, is_results
+from . import destination, text_lists
 from . import sources as web
-from . import text_lists
-from .research_paper import PaperError, _app_for, _numbers
+from .research_paper import PaperError, _numbers, new_note
 from .stages import Stages
 
 PRODUCTS_S = 420.0  # the whole task
@@ -686,36 +686,83 @@ def title_of(subject: str) -> str:
     return " ".join(w if i and w in small or w != w.lower() else w[:1].upper() + w[1:] for i, w in enumerate(said.split()))
 
 
-def place(app: str, title: str, summary: list[str], got: Listing, read_on: str, folder: Path | None = None, photos_wanted: bool = True) -> str:
-    """Saved in Documents and opened; what to tell the user. It waits for macOS: call it in a thread."""
-    name, bundle = _app_for(app or "word")
-    if name == "Notes":  # no note takes sixty photos from a script; Pages and Word both open the file
-        name, bundle = next(((n, b) for n, b in (_app_for("word"), _app_for("pages")) if n != "Notes"), ("", ""))
-    folder = folder or Path.home() / "Documents"
+def _page(title: str, summary: list[str], got: Listing, read_on: str, photos: bool) -> str:
+    """The list as a web page. `photos`: a table with them, for Google Docs, which fetches each from the shop. Else a list in
+    words, which a note keeps."""
+    esc = html.escape
+    out = [f"<h1>{esc(title)}</h1>", *(f"<div>{esc(x)}</div>" for x in (*summary, got.note) if x)]
+    if photos:
+        rows = "".join(
+            "<tr><td>" + (f'<img src="{esc(p.photo)}" width="120">' if p.photo.startswith("https://") else "") + f"</td><td>{esc(p.name)}</td><td>{esc(p.number)}</td><td>{esc(p.cost)}</td><td>{esc(', '.join(p.details))}</td></tr>"
+            for p in got.products
+        )
+        out.append(f'<table border="1" style="border-collapse:collapse"><tr><td>Photo</td><td>Name</td><td>Number</td><td>Price</td><td>Details</td></tr>{rows}</table>')
+    else:
+        out.append("<ul>" + "".join(f"<li>{esc(', '.join(x for x in (p.name, p.number, p.cost, *p.details) if x))}</li>" for p in got.products) + "</ul>")
+    out.append(f"<div>Source: {esc(got.host)}, read on {esc(read_on)}. {esc(got.url)}</div>")
+    return "".join(out)
+
+
+def _save(title: str, summary: list[str], got: Listing, read_on: str, folder: Path) -> Path:
+    """The document with the photos, in Documents. Never over a file that is there."""
     called = " ".join(re.sub(r"[/\\:*?\"<>|\x00-\x1f]", " ", title).split()).strip(" .")[:80].strip() or "Products"
     for i in range(1, 100):
         path = folder / (f"{called}.docx" if i == 1 else f"{called} {i}.docx")
         try:
             documents.write(layout(title, summary, got, read_on), path, documents.styles_of(folder))
-            break
+            return path
         except FileExistsError:
             continue
         except OSError:
             raise PaperError("The document is ready, but Tantis may not save it in Documents. Allow it in System Settings > Privacy & Security > Files and Folders.") from None
-    else:
-        raise PaperError(f"Documents has too many files called \u201c{called}\u201d.")
+    raise PaperError(f"Documents has too many files called \u201c{called}\u201d.")
+
+
+def _size(got: Listing, photos_wanted: bool) -> str:
+    """ "62 from citizenwatch.com, with names, prices and photos.", and what is missing of it."""
     there, photos = len(got.products), sum(bool(p.picture) for p in got.products)
     short = f" The page has {got.total}; I could read {there}." if got.total > there else ""
     lost = "" if not photos_wanted or photos == there else f" {there - photos} had no photo that I could get." if photos else " I could get no photos."
     has = ["names", *(k if k.endswith("s") else f"{k}s" for k in list(dict.fromkeys(k for p in got.products for k in p.facts))[:2] if photos == 0 or not got.priced), *(["prices"] if any(p.cost for p in got.products) else []), *(["photos"] if photos else [])]
     size = f"{there} from {got.host}, with {', '.join(has[:-1])} and {has[-1]}.{short}{lost}" if len(has) > 1 else f"{there} from {got.host}.{short}{lost}"
+    return size + (f" {got.note}" if got.note else "")
+
+
+def place(app: str, title: str, summary: list[str], got: Listing, read_on: str, folder: Path | None = None, photos_wanted: bool = True, instead: str | None = None, path: Path | None = None) -> str:
+    """Saved in Documents, then opened, or as a note without the photos (destination.py says which); what to tell the user.
+    Google Docs is `put`'s. `instead`, `path`: as in research_paper.place. It waits for macOS: call it in a thread."""
+    to = destination.choose(app)
+    name, bundle, other = to.name, to.bundle, to.instead if instead is None else instead
+    path = path or _save(title, summary, got, read_on, folder or Path.home() / "Documents")
+    size = _size(got, photos_wanted)
+    if name == destination.NOTES:
+        if new_note(_page(title, summary, got, read_on, photos=False)):
+            has = " with them" if any(p.picture for p in got.products) else ""
+            return f"It is in a new note, in words only, and saved in Documents as \u201c{path.name}\u201d{has}: {size}{other}"
+        return f"Notes did not take it, so it is saved in Documents as \u201c{path.name}\u201d: {size}{other}"
     try:
-        opened = subprocess.run(["/usr/bin/open", *(["-g"] if fronting.in_use() else []), *(["-b", bundle] if bundle else []), str(path)], capture_output=True, timeout=30).returncode == 0
+        opened = subprocess.run(["/usr/bin/open", *(["-g"] if fronting.in_use() else []), "-b", bundle, str(path)], capture_output=True, timeout=30).returncode == 0
     except (OSError, subprocess.TimeoutExpired):
         opened = False
-    size += f" {got.note}" if got.note else ""
     said = name.removeprefix("Microsoft ")
-    return f"It is open in {said}, and saved in Documents as \u201c{path.name}\u201d: {size}" if opened and name else f"It is saved in Documents as \u201c{path.name}\u201d: {size}"
+    return f"It is open in {said}, and saved in Documents as \u201c{path.name}\u201d: {size}{other}" if opened else f"It is saved in Documents as \u201c{path.name}\u201d: {size}{other}"
+
+
+async def put(app: str, title: str, summary: list[str], got: Listing, read_on: str, docs=None, stopping: Callable[[], bool] = lambda: False, folder: Path | None = None, photos_wanted: bool = True) -> str:
+    """`place`, and Google Docs too when there are hands for it. The photos there are the shop's own, which Docs may or may not
+    take; the file in Documents has them in any case."""
+    to = destination.choose(app, docs is not None)
+    if to.name != destination.DOCS:
+        return await asyncio.to_thread(place, app, title, summary, got, read_on, folder, photos_wanted)
+    path = _save(title, summary, got, read_on, folder or Path.home() / "Documents")
+    pictured = any(p.picture for p in got.products)
+    why = await docs.fill(_page(title, summary, got, read_on, photos=pictured), stopping)
+    if stopping():
+        return ""
+    if not why:
+        also = " If a photo is missing in Google Docs, the file has it." if pictured else ""
+        return f"It is in a new Google Docs document in your Google account, and saved in Documents as \u201c{path.name}\u201d: {_size(got, photos_wanted)}{also}{to.instead}"
+    return await asyncio.to_thread(place, app, title, summary, got, read_on, folder, photos_wanted, f"{to.instead} {why}", path)
 
 
 # ------------------------------------------------------------------ on the screen
@@ -731,6 +778,7 @@ class ProductWork:
     stage: str = "search"
     got: Listing | None = None
     refused: list[str] = field(default_factory=list)  # sites that had no list that could be read
+    docs: object = None  # fills a Google Docs document (destination.py), where that can be done
 
 
 def in_turn(links: list, subject: str) -> list:
@@ -852,6 +900,7 @@ class ProductSteps(Stages):
             w.stage = "over"
             if not w.document:
                 return f'answer {quote(as_answer(w.ask.subject, w.got))}\ndone "answered"'
+            w.docs = destination.google_docs(self)
             return f"done {quote(f'Read {len(w.got.products)} entries on {w.got.host}')}"
         w.stage = "over"
         if not is_browser(self.frontmost_app()):
@@ -911,5 +960,6 @@ async def finish(work: ProductWork, solver, today: date, stopping: Callable[[], 
     finally:
         writing.cancel()
         await asyncio.gather(writing, return_exceptions=True)
-    await tell("Putting it into the document")
-    return await asyncio.to_thread(place, work.ask.into, title_of(work.ask.subject), summary, got, f"{today:%B} {today.day}, {today.year}", None, work.ask.photo or got.priced)
+    to = destination.choose(work.ask.into, work.docs is not None)
+    await tell("Putting it into " + ("a new note" if to.name == destination.NOTES else to.short))
+    return await put(work.ask.into, title_of(work.ask.subject), summary, got, f"{today:%B} {today.day}, {today.year}", work.docs, stopping, None, work.ask.photo or got.priced)

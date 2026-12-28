@@ -187,7 +187,7 @@ def test_a_paper(quick):  # noqa: F811
 
 def test_a_paper_is_put_into_its_app(mac):  # noqa: F811
     said = []
-    asyncio.run(rp.finish(rp.PaperWork(papers.SUBJECT, "", read=papers.pages()), papers.Model(), papers.TODAY, lambda: False, said.append))
+    asyncio.run(rp.finish(rp.PaperWork(papers.SUBJECT, "Notes", read=papers.pages()), papers.Model(), papers.TODAY, lambda: False, said.append))
     assert said[0] == "Planning the paper" and said[-3:] == ["Writing the abstract", "Reading it through once more", "Putting the paper into a new note"]
     assert "Writing the introduction, 6 of 8" in said and "Writing the conclusion, 8 of 8" in said
 

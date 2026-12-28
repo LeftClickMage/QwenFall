@@ -99,10 +99,12 @@ struct SettingsView: View {
 
     var general: some View {
         Form {
+            taskNote("the grey settings")
             Section(header: FormHeader("Behaviour")) {
                 LabeledContent("Input mode") {
                     ModeSegments(mode: $state.mode, driveAllowed: state.driveConsent).frame(width: 320)
                 }
+                .disabled(state.taskRunning)
                 VStack(alignment: .leading, spacing: 2) {
                     HStack {
                         Text("Speed").accessibilityHidden(true)
@@ -114,6 +116,7 @@ struct SettingsView: View {
                     }
                     Text("Careful waits for the screen to settle after every step. Fast moves on sooner.").font(T.callout).foregroundStyle(P.ink2)
                 }
+                .disabled(state.taskRunning)
                 Toggle(isOn: $state.showBuddy) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Show the buddy")
@@ -138,6 +141,7 @@ struct SettingsView: View {
                             .font(T.callout).foregroundStyle(P.ink2)
                     }
                 }
+                .disabled(state.taskRunning)
                 Picker("Pointer speed", selection: $state.cursorSpeed) {
                     Text("Slow").tag(Theme.Buddy.Speed.slow)
                     Text("Normal").tag(Theme.Buddy.Speed.normal)
@@ -159,6 +163,7 @@ struct SettingsView: View {
                     Text("Everything else runs without asking. Off: Tantis never asks.").font(T.callout).foregroundStyle(P.ink2)
                 }
             }
+            .disabled(state.taskRunning)
             if !state.confirmRisky {
                 Toggle(isOn: $state.waitBeforeAutopilot) {
                     VStack(alignment: .leading, spacing: 2) {
@@ -179,6 +184,7 @@ struct SettingsView: View {
                     Text("Drive uses your mouse and keyboard. While it does, Autopilot is on and the box is navy: press Esc twice or the talk keys to stop.").font(T.callout).foregroundStyle(P.ink2)
                 }
             }
+            .disabled(state.taskRunning && state.mode == .drive)
             LabeledContent("Stop") { Text("Esc twice, or the talk keys").foregroundStyle(P.ink2) }
             VStack(alignment: .leading, spacing: 4) {
                 Picker("Pointer tolerance", selection: $state.pointerTolerance) {
@@ -187,6 +193,7 @@ struct SettingsView: View {
                 .pickerStyle(.segmented)
                 Text(state.pointerTolerance.note + " Used in Dry-run; in Drive your mouse is free until Autopilot starts.").font(T.callout).foregroundStyle(P.ink2)
             }
+            .disabled(state.taskRunning)
         }
     }
 
@@ -229,11 +236,23 @@ struct SettingsView: View {
     }
 
     func pick(provider: String, model: String) {
-        guard state.provider != provider || state.model != model else { return }
-        state.provider = provider
-        state.model = model
-        state.brainSettingsChanged()
-        state.refreshMissing()
+        state.pickModel(provider: provider, model: model)
+    }
+
+    /// A model's name, typed by hand: it counts once Return is pressed.
+    var typedModel: Binding<String> {
+        Binding(get: { state.typedModel ?? state.model },
+                set: { state.typedModel = $0 == state.model ? nil : $0 })
+    }
+
+    /// Why the controls below are off while a task runs.
+    @ViewBuilder func taskNote(_ change: String) -> some View {
+        if state.taskRunning {
+            Section {
+                Text("A task is running. Stop it or let it finish to change \(change).")
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
     }
 
     /// What runs on this Mac: the first thing on the page.
@@ -259,8 +278,8 @@ struct SettingsView: View {
             }
             if usesLocal {
                 LabeledContent("Another Ollama model") {
-                    TextField("", text: $state.model, prompt: Text("name:tag")).font(T.mono).textFieldStyle(.roundedBorder).frame(width: 190)
-                        .onSubmit { state.brainSettingsChanged() }
+                    TextField("", text: typedModel, prompt: Text("name:tag")).font(T.mono).textFieldStyle(.roundedBorder).frame(width: 190)
+                        .onSubmit { state.enterTypedModel() }
                 }
                 LabeledContent {
                     Text("Automatic").foregroundStyle(P.ink2)
@@ -340,8 +359,8 @@ struct SettingsView: View {
             }
             if !usesLocal {
                 LabeledContent("Model") {
-                    TextField("", text: $state.model).font(T.mono).textFieldStyle(.roundedBorder).frame(width: 190)
-                        .onSubmit { state.brainSettingsChanged() }
+                    TextField("", text: typedModel).font(T.mono).textFieldStyle(.roundedBorder).frame(width: 190)
+                        .onSubmit { state.enterTypedModel() }
                 }
             }
             ChatGPTPlanRow(state: state)
@@ -369,8 +388,9 @@ struct SettingsView: View {
     var models: some View {
         Form {
             missingRows(.models)
-            localModels
-            onlineModels
+            taskNote("models")
+            localModels.disabled(state.taskRunning)
+            onlineModels.disabled(state.taskRunning)
             Section(header: FormHeader("Keys for online models")) {
                 Picker("Key", selection: $keyAccount) {
                     ForEach(BrainLaunch.keyAccounts, id: \.self) { Text($0).font(T.mono) }
@@ -380,16 +400,17 @@ struct SettingsView: View {
                 }
                 if KeychainStore.has(account: keyAccount) && !keyDraft.replacing {
                     LabeledContent("Saved in Keychain") {
-                        Button("Replace") { keyDraft.beginReplacement() }
+                        Button("Replace") { keyDraft.beginReplacement() }.disabled(state.taskRunning)
                     }
                 } else {
                     HStack {
                         SecureField("Paste the key", text: $keyDraft.value)
                         Button("Save") {
-                            if keyDraft.save(using: { KeychainStore.save($0, account: keyAccount) }) {
+                            // Not saved either: the brain would not have it.
+                            if !state.taskRunning, keyDraft.save(using: { KeychainStore.save($0, account: keyAccount) }) {
                                 state.keySaved(account: keyAccount)
                             }
-                        }.disabled(!keyDraft.canSave)
+                        }.disabled(!keyDraft.canSave || state.taskRunning)
                     }
                 }
                 if keyDraft.saveFailed { Text("Could not save to Keychain. Try again.").foregroundStyle(.red) }
@@ -399,20 +420,28 @@ struct SettingsView: View {
         }
     }
 
-    var safety: some View { Form { safetySection } }
+    var safety: some View {
+        Form {
+            taskNote("the grey settings")
+            safetySection
+        }
+    }
 
     var privacy: some View {
         Form {
+            taskNote("what is shared")
             Section(header: FormHeader("What leaves your Mac")) {
                 Picker("Share", selection: $state.captureMode) {
                     Text("Whole screen").tag(CaptureMode.screen)
                     Text("Private mode: one app").tag(CaptureMode.app)
                 }
+                .disabled(state.taskRunning)
                 if state.captureMode == .app {
                     Picker("App to share", selection: $state.privateApp) {
                         Text("Pick an app").tag("")
                         ForEach(Self.appChoices(state.privateApp), id: \.self) { Text($0).tag($0) }
                     }
+                    .disabled(state.taskRunning)
                 }
                 Text(state.sendingText + ".").font(T.callout).foregroundStyle(P.ink2)
                 Text(state.captureMode == .screen
@@ -539,6 +568,7 @@ struct SettingsView: View {
     var voice: some View {
         Form {
             missingRows(.voice)
+            taskNote("speech recognition")
             Section(header: FormHeader("Voice")) {
                 Picker("Microphone", selection: Binding(get: { state.companion.microphoneUID ?? "" },
                                                         set: { state.companion.microphoneUID = $0.isEmpty ? nil : $0 })) {
@@ -557,6 +587,7 @@ struct SettingsView: View {
                     Picker("Live responds to", selection: $state.liveHears) {
                         ForEach(BrainLaunch.LiveHears.allCases, id: \.self) { Text($0.title).tag($0) }
                     }
+                    .disabled(state.taskRunning)
                     Text(state.liveHears.note + " Changing this turns Live off; turn it on again in the menu.")
                         .font(T.callout).foregroundStyle(P.ink2)
                 }
@@ -572,13 +603,14 @@ struct SettingsView: View {
                 }
                 Picker("Language", selection: Binding(get: { state.voiceLanguage }, set: { code in
                     state.voiceLanguage = code
-                    state.brainSettingsChanged()
+                    state.applyBrainSettings()
                 })) {
                     ForEach(BrainLaunch.Voice.languages, id: \.code) { Text($0.name).tag($0.code) }
                 }
                 Text("The language you speak. It goes to speech to text and tells the model how to read your request. Applies to the brain Tantis starts.")
                     .font(T.callout).foregroundStyle(P.ink2)
             }
+            .disabled(state.taskRunning)
             Section(header: FormHeader("Spoken replies")) {
                 Toggle(isOn: $state.voiceOn) {
                     VStack(alignment: .leading, spacing: 2) {

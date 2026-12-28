@@ -149,10 +149,10 @@ def test_where_it_goes(monkeypatch, tmp_path):
     ran = []
     monkeypatch.setattr(rp, "subprocess", SimpleNamespace(run=lambda a, **_: ran.append(a) or SimpleNamespace(returncode=0), TimeoutExpired=TimeoutError))
     monkeypatch.setattr(rp, "sys", SimpleNamespace(platform="darwin"))
-    monkeypatch.setattr(rp, "installed", lambda: {"microsoft word": "/x", "word": "/x", "notes": "/y"})
+    monkeypatch.setattr("tantis.brain.destination.installed", lambda: {"microsoft word": "/x", "word": "/x", "notes": "/y"})
     got, _ = made("summary")
     assert rp.place("Word", got, tmp_path).startswith("The summary is open in Microsoft Word") and Path(ran[-1][-1]).exists()
-    assert rp.place("", got, tmp_path).startswith("The summary is in a new note")
+    assert rp.place("Notes", got, tmp_path).startswith("The summary is in a new note")
 
 
 # ------------------------------------------------------------------ when it does not work

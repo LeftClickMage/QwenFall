@@ -9,7 +9,7 @@ extension AppState {
     var useChatGPTPlan: Bool { provider == ChatGPTPlan.providerName }
 
     func setUseChatGPTPlan(_ on: Bool) {
-        guard on != useChatGPTPlan else { return }
+        guard !taskRunning, on != useChatGPTPlan else { return }
         if on {
             defaults.set(provider, forKey: "providerBeforeChatGPT")
             defaults.set(model, forKey: "modelBeforeChatGPT")
@@ -22,7 +22,7 @@ extension AppState {
             model = (provider == before ? defaults.string(forKey: "modelBeforeChatGPT") : nil)
                 ?? BrainLaunch.provider(named: provider).defaultModel
         }
-        brainSettingsChanged()
+        applyBrainSettings()
     }
 
     /// What the popover offers while the selected model cannot do real work
@@ -32,18 +32,18 @@ extension AppState {
         ModelChoice.offer(provider: provider, chatgpt: chatgptSignIn, keySaved: keyIsSaved)
     }
 
-    /// The offer's button. Returns false when there is nothing to switch to
-    /// (the caller opens Settings > Models). A new company gets the
+    /// The offer's button. Returns false when there is nothing to switch to,
+    /// or a task runs (the caller opens Settings > Models, which says so). A new company gets the
     /// disclosure again before any frame goes to it (connect() waits for it).
     @discardableResult
     func acceptModelOffer() -> Bool {
-        guard let name = modelOffer?.provider else { return false }
+        guard !taskRunning, let name = modelOffer?.provider else { return false }
         if name == ChatGPTPlan.providerName {
             setUseChatGPTPlan(true)
         } else {
             provider = name
             model = BrainLaunch.provider(named: name).defaultModel
-            brainSettingsChanged()
+            applyBrainSettings()
         }
         if session == nil { connect() }
         return true
@@ -53,11 +53,12 @@ extension AppState {
     /// key's provider, so Demo never silently stays on; then the brain restarts.
     func keySaved(account: String) {
         AppState.keyPresence.clear()
+        guard !taskRunning else { return }
         if let name = ModelChoice.providerAfterSavingKey(current: provider, account: account) {
             provider = name
             model = BrainLaunch.provider(named: name).defaultModel
         }
-        brainSettingsChanged()
+        applyBrainSettings()
     }
 
     /// Look for the Codex CLI and ask it whether it is signed in. Runs only

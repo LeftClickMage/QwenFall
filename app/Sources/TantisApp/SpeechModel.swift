@@ -126,6 +126,7 @@ struct SpeechRecognitionSection: View {
                 }
                 Text("Online").tag("")
             }
+            .disabled(state.taskRunning)
             Text(note).font(T.callout).foregroundStyle(P.ink2)
         }
         .onAppear { models.refresh() }
@@ -162,9 +163,9 @@ struct SpeechRecognitionSection: View {
                     if state.speechModel == m.id { Text("In use").font(T.caption).foregroundStyle(P.landed) }
                     Button("Remove") {
                         if state.speechModel == m.id { state.speechModel = "" }
-                        models.remove(m.id)
+                        if state.speechModel != m.id { models.remove(m.id) }  // not the files a running task uses
                     }
-                    .disabled(models.working != nil)
+                    .disabled(models.working != nil || state.taskRunning && state.speechModel == m.id)
                 }
             }
             Text(m.note).font(T.callout).foregroundStyle(P.ink2)

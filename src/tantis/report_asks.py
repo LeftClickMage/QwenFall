@@ -5,8 +5,11 @@ with sections, a summary of one page (the short answer, key points, sources), an
 read here, and made from several web pages.
 
 Only an order to make one counts, on a topic that has to be looked up. "Report", "outline" or "critique" is enough by itself.
-An everyday word such as summary or review needs a document too: "give me a summary of black holes" stays an answer. What is there already (this page, the
-meeting, my notes), papers, lists of products and a request with a second task are read as before.
+An everyday word such as summary or review needs a document or a verb of writing: "write a summary of black holes" is a
+document, "give me a summary of black holes" and "summarize black holes" stay answers (the owner: what is typed up goes
+into Word). "Research black holes and type it up" is a document too. What is there already (this page, the meeting, my
+notes), papers, lists of products and a request with a second task are read as before. Essays, letters and the like need
+no web pages: brain/writing.py.
 """
 
 from __future__ import annotations
@@ -111,13 +114,36 @@ _TAIL = re.compile(rf"(?<!\bof)(?<!\bthe)(?:(?<![,.;!?\s])[\s,.;!?]+|(?<=[,.;!?]
 # "A black holes report": the topic before the word. None of these words is a topic there.
 _NO_TOPIC = (
     r"my|your|our|his|her|their|this|that|these|those|the|it|a|an|of|on|about|for|to|in|with|and|or|from|bug|weather|expense|credit|traffic|police|lab|book|research|news|incident|crash|error|progress|sales|daily|weekly|monthly|annual|quarterly|yearly"
-    r"|financial|finance|tax|medical|doctor|damage|accident|inspection|audit|performance|class|homework|project|meeting|trip|end|year|month|week|day|morning|bank|test|exam|game|match|episode|q[1-4]|video|page|pages|article|tab|email|e-mail|message"
+    r"|chapter|lecture|reading|thread|conversation|podcast|transcript|discussion|session|movie|show|book|story|essay|financial|finance|tax|medical|doctor|damage|accident|inspection|audit|performance|class|homework|project|meeting|trip|end|year|month|week|day|morning|bank|test|exam|game|match|episode|q[1-4]|video|page|pages|article|tab|email|e-mail|message"
     r"|file|text|chat|screen|call|audio|word|google|docs?|documents?|textedit|notes?|one|two|three|four|five|report|briefing|summary|overview|case|study|white|paper|literature|review|analysis|card"
 )
 _TOPIC_FIRST = re.compile(
     rf"{_VERB}\s+(?:a|an|another)\s+(?:(?:{_MODIFIER}|(?P<app>{_AN_APP})(?:\s+doc(?:ument)?)?)[\s,]+)*"
     rf"(?P<topic>(?:(?!(?:{_NO_TOPIC}|{_MODIFIER})(?![\w'-]))[\w'-]+\s+){{1,4}}?)"
     r"(?:(?P<plain>report|briefing|(?:one|1)[\s-]?pager)|(?P<everyday>summary|overview))(?![\w'-])(?P<doc>\s+(?:doc(?:ument)?)\b)?",
+    re.I,
+)
+
+# ------------------------------------------------------------ writing or asking
+# The owner's line: a verb of writing or making means a document; giving, telling and summarizing mean an answer. Not
+# "type" alone: that goes where the keyboard is.
+_LEADS = (
+    r"(?:(?:hey|hi|ok(?:ay)?|so|well|alright|please|now|just|actually|kindly|can|could|would|will|you|i|i'd|we|need|want|like|love|to|go|ahead|and|let's|help\s+me)[\s,]+)*"
+)
+_WRITING = r"(?:write|writing|make|making|create|creating|generate|prepare|produce|compose|draft|compile|build|type(?=(?:\s+(?:me|us))?\s+(?:up|out)\b)|put(?=(?:\s+(?:me|us))?\s+together\b)|whip(?=(?:\s+(?:me|us))?\s+up\b))"
+_WRITE_ORDER = re.compile(rf"^(?:(?:{_APP})[\s,]+(?:and\s+)?)?{_LEADS}{_WRITING}\b(?!\s+down\b)", re.I)
+_A_LINE = re.compile(r"\bsentences?\b|\bin\s+(?:a|one)\s+line\b", re.I)  # so short that it is told
+# "Write a document about black holes", "type up something about black holes": no word for a kind, so a report.
+_A_DOCUMENT = re.compile(
+    rf"^{_LEADS}(?:(?:write|make|create|generate|prepare|produce|compose|draft|compile|type\s+up|write\s+up|put\s+together)(?:\s+(?:me|us))?(?:\s+(?:up|out|together))?\s+(?:a|an)\s+(?:(?:new|blank|short|quick|detailed|little|brief|full|whole)\s+)*(?:(?P<app>{_AN_APP})\s+)?(?P<doc>doc(?:ument)?)"
+    r"|(?:type|write)\s+(?:up|out)(?:\s+(?:me|us))?\s+(?:something|a\s+page|a\s+few\s+paragraphs|(?:some\s+)?info(?:rmation)?))\s+about\s+(?P<topic>\S.*)$",
+    re.I,
+)
+# "Look up black holes and type it up" ("research ..." is read by research_asks.py)
+_FOUND_OUT = re.compile(
+    rf"^{_LEADS}(?:look\s+up|look\s+into|read\s+up\s+on|find\s+out\s+about|search\s+(?:up|for)|google)\s+(?P<topic>.+?)(?:[\s,.;]+(?:(?:and|then|also|please)\s+)+|[,.;]\s*)"
+    r"(?:type|write)\s+(?:(?:it|that|this|them|everything|all\s+of\s+(?:it|that))\s+(?:all\s+)?up|up\s+(?:what\s+you\s+(?:find|found)|(?:the|your)\s+(?:results|findings)))"
+    rf"(?:\s+(?:in|into)\s+(?:a\s+)?(?:new\s+)?(?:(?P<app>{_AN_APP})(?:\s+doc(?:ument)?)?|doc(?:ument)?))?(?:\s+(?:for\s+me|please))?[\s.!?]*$",
     re.I,
 )
 
@@ -129,11 +155,13 @@ _SECOND = re.compile(
     rf"|\b(?:and|also)\s+(?:(?:then|also|please|can\s+you|could\s+you)\s+)*{_TASK}\s+(?:it|that|this|them|me|him|her|my|the|a|an|to)\b",
     re.I,
 )
-_HAD = r"(?:report|data|numbers|code|results|chart|graph|image|photo|picture|game|match|episode|movie|show|class|day|project|page|web\s?page|web\s?site|site|video|article|tab|e-?mail|message|file|document|doc|meeting|chat|screen|conversation|call|pdf|notes?|transcript|selection|paragraph|thread|attachment|recording|lecture|slides|spreadsheet|presentation|podcast|post|text|homework|exam|quiz|test|assignment|worksheet|questions?|reading)s?"
+_HAD = r"(?:answer|response|reply|results|findings|discussion|conversation|costs|totals|expenses|budget|schedule|receipt|bill|invoice|poem|story|essay|letter|song|passage|reading|report|data|numbers|code|chart|graph|image|photo|picture|game|match|episode|movie|show|class|day|project|page|web\s?page|web\s?site|site|video|article|tab|e-?mail|message|file|document|doc|meeting|chat|screen|conversation|call|pdf|notes?|transcript|selection|paragraph|thread|attachment|recording|lecture|slides|spreadsheet|presentation|podcast|post|text|homework|exam|quiz|test|assignment|worksheet|questions?|reading)s?"
 _THERE = re.compile(
     # Pointed at, or their own
     r"^(?:it|this|that|these|those|them|him|her|me|us|you|your|our|the\s+(?:same|above|following|attached)|what(?:ever)?(?:'s|\s+is)?\s+(?:on|in|here|open)|everything\s+(?:on|in|here))\b"
     r"|\b(?:my|mine|i'm|i've|we|we're|here)\b|\bi\s+(?:am|was|have|had|just|read|saw|sent|wrote|got|did)\b"
+    r"|\byou\s+(?:just\s+)?(?:said|told|found|wrote|did|gave|saw|read)\b|\b(?:his|her|their)\s+(?:video|e-?mail|message|post|document|notes?|essay|paper|presentation|slides|file)s?\b"
+    r"|\b[\w-]+'s\s+(?:e-?mail|message|text|reply|post|document|doc|notes?|file|slides)\b|^(?:lecture|chapter)\b"
     r"|\b(?:this|these)\b(?!\s+(?:year|month|week|decade|century)\b)"
     # "The video", "the last team meeting", "the email from Sam"; not "the video game industry"
     rf"|\b(?:the|that|today's|yesterday's)\s+(?:(?:current|open|last|latest|whole|entire|team|staff|morning)\s+){{0,3}}{_HAD}(?=\s*(?:$|[,.;!?])|\s+(?:i|we|that|which|from|with|in|on|about|yesterday|today|so\s+far|above|below)\b)"
@@ -165,7 +193,7 @@ def _subject(rest: str) -> str:
 _ALSO_BY = {"quick guide": ("to",), "primer": ("to",), "cheat sheet": ("for",), "in depth look": ("at", "into"), "deep dive": ("into",)}
 # A review of one of these, or one to leave on these sites, is their own opinion.
 _SITE = r"(?:amazon|yelp|google|trip\s?advisor|(?:the\s+)?(?:app|play)\s+store)"
-_THEIR_REVIEW = re.compile(rf"^(?:the\s+(?:restaurant|hotel|app|product|place|store|seller|driver|service|food|order)|{_SITE})$|\bon\s+{_SITE}$|\bperformance\b", re.I)
+_THEIR_REVIEW = re.compile(rf"^(?:the\s+(?:(?:new|local)\s+)?(?:[\w'-]+\s+)?(?:restaurant|hotel|cafe|app|product|place|shop|store|seller|driver|service|food|order)|{_SITE})$|^{_SITE}\s+(?:saying|that|about|for)\b|\b(?:on|for)\s+{_SITE}$|\bperformance\b", re.I)
 # The line round a thing, or a drawing of one.
 _DRAWN = re.compile(r"^(?:(?:a|an)\s+[\w-]+|(?:the\s+)?(?:text|cells?|shape|border|letters?|words?|object|logo|square|circle|box|table))$", re.I)
 
@@ -179,7 +207,7 @@ def _by_fits(noun: str, by: str | None) -> bool:
     return by not in ("to", "for", "at", "into") or by in _ALSO_BY.get(noun, ())
 
 
-def _read(said: str, into: str) -> ReportAsk | None:
+def _read(said: str, into: str, writes: bool) -> ReportAsk | None:
     document = bool(into)
     if m := _FIRST.match(said):
         into, document, said = _named(m), True, said[m.end() :]
@@ -195,29 +223,29 @@ def _read(said: str, into: str) -> ReportAsk | None:
         into = into or _app(holder["app"] or "") or ("Notes" if holder["what"].lower() == "note" else "")
         said = said[: order.end()] + said[holder.end() :]
     if head := _HEAD.match(said):
-        if found := _topic_after(said, head, into, document):
+        if found := _topic_after(said, head, into, document, writes):
             return found
-    return _topic_before(said, into, document)
+    return _topic_before(said, into, document, writes) or (_no_kind_said(said, into) if writes else None)
 
 
 def _noun(head: re.Match) -> str:
     return " ".join((head["plain"] or head["everyday"]).lower().replace("-", " ").split())
 
 
-def _made(head: re.Match, said: str, into: str, document: bool) -> tuple[str, str] | None:
-    """The kind and the app; None when the word needs a document and none is named."""
+def _made(head: re.Match, said: str, into: str, document: bool, writes: bool) -> tuple[str, str] | None:
+    """The kind and the app; None when the word needs a document or a verb of writing and has neither."""
     if head["app"]:
         into, document = into or _app(head["app"]), True
     document = document or bool(head["doc"]) or re.search(r"\bdoc", said[: head.end()], re.I) is not None
-    if head["everyday"] and not document:
+    if head["everyday"] and not document and (not writes or _A_LINE.search(said) or re.match(r"(?:an?\s+)?google\b", head["before"], re.I)):
         return None
     word = head["plain"] or head["everyday"]
     return next((kind for kind, rx in _KINDS if rx.match(word)), "summary"), into
 
 
-def _topic_after(said: str, head: re.Match, into: str, document: bool) -> ReportAsk | None:
+def _topic_after(said: str, head: re.Match, into: str, document: bool, writes: bool) -> ReportAsk | None:
     """ "A report on black holes"."""
-    if not (made := _made(head, said, into, document)):
+    if not (made := _made(head, said, into, document, writes)):
         return None
     noun, about = _noun(head), None
     if noun.startswith("summari") and noun.endswith("ing"):  # "a document summarizing ..."
@@ -234,26 +262,56 @@ def _topic_after(said: str, head: re.Match, into: str, document: bool) -> Report
     return ReportAsk(made[0], subject, made[1])
 
 
-def _topic_before(said: str, into: str, document: bool) -> ReportAsk | None:
+def _topic_before(said: str, into: str, document: bool, writes: bool) -> ReportAsk | None:
     """ "A black holes report": nothing but its form may follow."""
     if not (head := _TOPIC_FIRST.match(said)) or _BETWEEN.match(said, head.end()).end() != len(said.rstrip(" .!?")):
         return None
-    made, subject = _made(head, said, into, document), _subject(head["topic"])
+    made, subject = _made(head, said, into, document, writes), _subject(head["topic"])
     return ReportAsk(made[0], subject, made[1]) if made and subject else None
+
+
+def _no_kind_said(said: str, into: str) -> ReportAsk | None:
+    """ "A Word document about black holes"."""
+    if not (m := _A_DOCUMENT.match(said)) or not (subject := _subject(m["topic"])):
+        return None
+    return ReportAsk("report", subject, into or _app(m["app"] or ""))
+
+
+def _typed_up(text: str, said: str) -> ReportAsk | None:
+    """ "Research black holes and type it up"."""
+    if re.search(r"research", text, re.I) and (found := asks(text)) and found.written:
+        subject = _subject(found.subject)
+        return ReportAsk(found.written, subject, found.into) if subject and not found.here else None
+    if (m := _FOUND_OUT.match(said)) and (subject := _subject(m["topic"])):
+        return ReportAsk("report", subject, _app(m["app"] or ""))
+    return None
+
+
+def _either(said: str, plain: str, writes: bool) -> ReportAsk | None:
+    """The order as it was said, or in doc_orders' plain form."""
+    found, other = _read(said, "", writes), _read(plain, "", writes) if plain else None
+    if not found or other and other.kind == found.kind and found.subject.lower().startswith(f"{other.subject.lower()} "):
+        return other or found  # its topic is without "because I need it for work"
+    return found
 
 
 def report_ask(text: str) -> ReportAsk | None:
     """Which report or summary is to be made, and on what; None when none is asked for."""
-    if len(text) > MAX_CHARS or not re.search(r"report|briefing|write[\s-]?up|summar|overview|pager|synopsis|recap|abstract|digest|run[\s-]?down|brief|outline|sheet|points|guide|primer|paper|case|account|analysis|review|assessment|finding|evaluation|critique|apprais|pros|strengths|skeleton|structure|look|dive|break", text, re.I):
+    if len(text) > MAX_CHARS:
         return None
     # Runs of punctuation would make the searches below slow.
     said = re.sub(r"([,.;:!?])(?:\s*[,.;:!?])+", r"\1", " ".join(text.replace("\u2019", "'").split()))
+    if re.search(r"research|\b(?:type|write)\b.*\bup\b", said, re.I) and (found := _typed_up(said, trimmed(plain_ask(without_ums(said))))):
+        return found
+    if not re.search(r"\bdoc|\b(?:type|write)\s+(?:up|out|me\s+up)\b|report|briefing|write[\s-]?up|summar|overview|pager|synopsis|recap|abstract|digest|run[\s-]?down|brief|outline|sheet|points|guide|primer|paper|case|account|analysis|review|assessment|finding|evaluation|critique|apprais|pros|strengths|skeleton|structure|look|dive|break", text, re.I):
+        return None
     said = " ".join(_UM.sub("", without_ums(said)).split())
     said = trimmed(plain_ask(casual(said)))
     said = re.sub(r"\b(of|on|about|you)\s+like\s+(?=(?:the|a|an|write|make)\s)", r"\1 ", said, flags=re.I)
-    found, other = _read(said, ""), _read(plain, "") if (plain := restated(text)) else None
-    if not found or other and other.kind == found.kind and found.subject.lower().startswith(f"{other.subject.lower()} "):
-        found = other or found  # its topic is without "because I need it for work"
+    plain = restated(text)
+    # A verb of writing counts only where nothing else is found, and as it was said: restated() says "write" for "give me" too.
+    if not (found := _either(said, plain, False)) and _WRITE_ORDER.match(said):
+        found = _either(said, plain, True)
     if not found:
         return None
     # Papers and lists of products have their own forms.

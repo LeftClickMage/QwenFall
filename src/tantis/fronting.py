@@ -426,15 +426,21 @@ def main(window: Window) -> str:
 IN_USE_S = 8.0  # so long after the last key or movement, the user is still at it
 
 
-def in_use() -> bool:
-    """The user has just used the mouse or the keys. A paper is written for minutes while the Mac is theirs (27 December), and
-    a document that comes to the front would take the words they are typing. False when macOS does not say."""
+def idle_s() -> float | None:
+    """Seconds since the last key or movement; None when macOS does not say."""
     try:
         said = subprocess.run(["/usr/sbin/ioreg", "-c", "IOHIDSystem", "-d", "4", "-k", "HIDIdleTime"], capture_output=True, text=True, timeout=5).stdout
     except (OSError, subprocess.TimeoutExpired):
-        return False
+        return None
     idle = re.search(r'"HIDIdleTime" = (\d+)', said)
-    return idle is not None and int(idle[1]) / 1e9 < IN_USE_S
+    return None if idle is None else int(idle[1]) / 1e9
+
+
+def in_use() -> bool:
+    """The user has just used the mouse or the keys. A paper is written for minutes while the Mac is theirs (27 December), and
+    a document that comes to the front would take the words they are typing. False when macOS does not say."""
+    idle = idle_s()
+    return idle is not None and idle < IN_USE_S
 
 
 if __name__ == "__main__":

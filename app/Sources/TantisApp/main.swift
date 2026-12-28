@@ -12,6 +12,7 @@ import SwiftUI
 //   Tantis.app                       normal launch
 //   TantisApp --shot popover|popover-missing|settings|permissions|apply|history [--theme light|dark] [--frame-file PATH]
 //                                     render one window with sample data for screenshots
+//                                     (popover also: --steps N --answer --png PATH --scrolled-up)
 //                                     (no brain connection, no microphone, no prompts)
 //   Tantis --self-test DIR          a dry run of the Demo model with the app's own
 //                                     brain, settings isolated (see SelfTest.swift)

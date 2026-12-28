@@ -98,10 +98,10 @@ YES = [
 ]
 
 NO = [
-    "give me a summary of black holes", "write a summary of the French Revolution", "make an overview of machine learning",
+    "give me a summary of black holes", "tell me the overview of machine learning",
     "summarize black holes in Word", "what is a report", "how do I write a report on sleep",
     "write a research report on sleep", "write a research paper on sleep in Word", "write an essay about sleep",
-    "write a paper on sleep", "do some research on sleep and give me a summary in Word", "research sleep and write a report",
+    "write a paper on sleep", "do some research on sleep and give me a summary in Word",
     "write a report on this page", "write a report about this video", "make a report on this article",
     "write a summary of this page in Word", "make a summary of the video in a document", "give me a summary of this video in Notes",
     "write a summary of the article in Word", "make a summary of this tab in a doc", "write a summary of the email in Word",
@@ -147,7 +147,14 @@ def test_not_read(said):
 
 # The only earlier wordings that are read here: two reports that are not about websites, two outlines that are not papers,
 # and white papers, which are reports now.
+# Since "write a summary of X" is a document (the owner: what is typed up goes into Word), these are read too:
 REPORTS = {
+    "Write a summary of Stoicism", "Write a brief on genetics", "Draft a summary of the latest economic trends",
+    "write a brief overview of the lifecycle of a star", "write a summary of the plot of the great gatsby",
+    "Would you be able to write a brief summary of the current trends in renewable energy?",
+    "could you, uh, like write a little summary about, um, the life of Marie Curie?",
+    "Could you research tennis elbow and type it up in Word?", "I need you to research black holes and type everything up in Word.", "Research inflation and write a summary into a Word document for me.",
+    "Research volcanoes and type it up in Word",
     "create an outline for a presentation on renewable energy", "make an outline for a presentation on artificial intelligence",
     "Produce a detailed white paper on headphone noise isolation for my upcoming presentation.",
     "Write an in-depth white paper about the conservation of coral reefs as a foundational text for my project.",
@@ -201,9 +208,10 @@ def test_plain_words(word, kind):
 
 @pytest.mark.parametrize("word,kind", EVERYDAY)
 def test_everyday_words(word, kind):
-    said = f"make {_a(word)} {'of' if word == 'account' else 'on'} tidal power"
-    assert report_ask(said) is None
-    assert report_ask(said + " in a Google Doc") == ReportAsk(kind, "tidal power", G)
+    on = f"{'of' if word == 'account' else 'on'} tidal power"
+    assert report_ask(f"give me {_a(word)} {on}") is None  # told, not written
+    assert report_ask(f"make {_a(word)} {on}") == ReportAsk(kind, "tidal power")
+    assert report_ask(f"give me {_a(word)} {on} in a Google Doc") == ReportAsk(kind, "tidal power", G)
 
 
 WORDS = [
@@ -251,7 +259,7 @@ WORDS_NOT = [
     "read a journal article about sleep", "find a journal article on sleep", "open the journal article about sleep", "summarize a journal article",
     "write an abstract for my paper", "write an abstract for my paper in Word", "what are the findings of the study", "the findings of the report",
     "read me the findings on sleep", "review my resume in Word", "outline the steps", "what are the key points", "give me the key points of this video",
-    "write the main points of this page in a doc", "give me a rundown", "give me a brief overview of black holes", "make a deep dive on sharks",
+    "write the main points of this page in a doc", "give me a rundown", "give me a brief overview of black holes",
     "make a sales report", "make the report", "make a weather summary in Word", "make a bug report",
     "write an expense summary in Word", "make my black holes report", "make this black holes report longer", "make a video summary in a doc",
     "make a black holes report and send it to Sam", "write a meeting summary in Word", "open the black holes report", "find a black holes summary in Word",
@@ -361,7 +369,7 @@ NOT_OUTLINES_OR_REVIEWS = [
     "make an outline of the text in Word", "make an outline of the cells", "add an outline to the shape", "make the outline thicker",
     "write an outline of this page", "outline of my essay", "make an outline", "what is the skeleton of a talk", "show me the structure of an atom",
     "make a skeleton of a cat", "give me the pros and cons of electric cars", "what are the strengths and weaknesses of solar power",
-    "write a review of Dune", "write a review on Amazon in Word", "write a review on Yelp", "write a review of the blender on Amazon in Word",
+    "write a review on Amazon in Word", "write a review on Yelp", "write a review of the blender on Amazon in Word",
     "write a review on the App Store in Notes", "write a review for this restaurant", "leave a review", "write a performance review",
     "write a performance review for Sam in Word", "write an evaluation of my essay", "write a critique of this", "review that",
     "write a performance evaluation", "do a code review", "write an assessment of my work", "open the review", "read the evaluation of the school",
