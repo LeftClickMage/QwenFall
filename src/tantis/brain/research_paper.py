@@ -1260,6 +1260,8 @@ async def put(app: str, paper: Paper, docs=None, stopping: Callable[[], bool] = 
     if not why:
         size = _size(paper)
         return f"The {paper.what} is in a new Google Docs document in your Google account, and saved in Documents as \u201c{path.name}\u201d ({size}).{to.instead}"
+    if destination.asked_for_docs(app):  # it was asked for by name: why not comes first
+        return f"{why} {await asyncio.to_thread(place, app, paper, folder, '', path)}"
     return await asyncio.to_thread(place, app, paper, folder, f"{to.instead} {why}", path)
 
 
@@ -1282,6 +1284,8 @@ class PaperWork:
     stage: str = "search"
     overview: str = ""
     read: list[tuple] = field(default_factory=list)  # as `write_paper` takes them
+    thin: list[tuple] = field(default_factory=list)  # pages with hardly a fact in them (web.tells_little): only when there are no others
+    poor: int = 0  # ... of the search now
     hosts: set[str] = field(default_factory=set)
     searches: int = 0
     opened: int = 0
@@ -1363,18 +1367,23 @@ class PaperSteps(Stages):
             texts = (await self._page_sentences()).splitlines() if now is not None else []
             if texts:
                 raw = await self.page_text()
-                w.read.append((now.host, now.title, now.url, page_date(raw[0]) if raw else None, texts))
+                page = (now.host, now.title, now.url, page_date(raw[0]) if raw else None, texts)
+                few = web.tells_little(texts)
+                (w.thin if few else w.read).append(page)
+                w.poor += few
         if self._stopping():
             return ""
         late = self.clock.now() - self._started > self.cfg.max_seconds - WRITE_S - 120
         s = self._sources
-        if len(w.read) < w.want and s.left and w.opened < (w.want + SPARE) * w.searches and not late:
+        again = len(w.read) < w.fewest and w.searches < 2 and not late  # shops and forms: other words find other pages
+        if len(w.read) < w.want and s.left and not (again and w.poor >= 2) and w.opened < (w.want + SPARE) * w.searches and not late:
             s.now, w.stage, w.opened = s.left.pop(0), "page", w.opened + 1
             await self._paper_says(w, f"Reading {min(len(w.read) + 1, w.want)} of {w.want}")
             self._fresh_step()
             return f"open {quote(s.now.url)}"
-        if len(w.read) < w.fewest and w.searches < 2 and not late:
+        if again:
             await self._does("Searching Google for more pages")
+            w.hosts = {r[0] for r in w.read}  # a shop may have a guide too
             return self._paper_search(w, f"{w.subject} explained")
         if w.solver is not None and not w.asked and len(w.read) >= LEAST and not late:
             w.asked = True
@@ -1386,14 +1395,15 @@ class PaperSteps(Stages):
             if self._stopping():
                 return ""
         w.stage, self._sources = "over", None
-        self._log("paper_pages", read=len(w.read), opened=w.opened, overview=len(w.overview))
+        w.read += w.thin[: max(0, w.fewest - len(w.read))]  # better than nothing
+        self._log("paper_pages", read=len(w.read), thin=len(w.thin), opened=w.opened, overview=len(w.overview))
         if len(w.read) < LEAST:
             return f"say {quote(f'I found too few pages with text about it for a {w.kind}.')}"
         w.docs = destination.google_docs(self)
         return f"done {quote(f'Read {len(w.read)} pages for the {w.kind.split()[-1]}')}"
 
     def _paper_search(self, w: PaperWork, words: str) -> str:
-        w.stage, w.searches, w.looking = "results", w.searches + 1, words
+        w.stage, w.searches, w.looking, w.poor = "results", w.searches + 1, words, 0
         self._sources, self._searched, self._overview_open = web.Sources(w.want), words, False
         self._fresh_step()
         return f"open {quote(google_search(words))}"
@@ -1404,7 +1414,7 @@ class PaperSteps(Stages):
             self._reading = None
             frame = self.ring.newest()
             controls = (await self.whole_page(frame) if self.whole_page is not None else None) or await self._controls_now(frame) or []
-            s.left = [x for x in web.result_links(controls) if x.host not in w.hosts and not is_results(x.url)]
+            s.left = [x for x in web.result_links(controls) if x.host not in w.hosts and not is_results(x.url) and all(x.url != r[2] for r in w.thin)]
             if len(s.left) >= FEWEST or self._stopping():
                 break
             await asyncio.sleep(0.4)

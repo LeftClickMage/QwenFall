@@ -436,6 +436,17 @@ def idle_s() -> float | None:
     return None if idle is None else int(idle[1]) / 1e9
 
 
+def touched_s() -> float | None:
+    """Seconds since the last key or click. A mouse that only moves, or scrolls, is not in it. None when macOS does not say."""
+    try:
+        import Quartz  # noqa: PLC0415
+
+        kinds = (Quartz.kCGEventKeyDown, Quartz.kCGEventLeftMouseDown, Quartz.kCGEventRightMouseDown, Quartz.kCGEventOtherMouseDown)
+        return min(Quartz.CGEventSourceSecondsSinceLastEventType(Quartz.kCGEventSourceStateHIDSystemState, kind) for kind in kinds)
+    except (ImportError, AttributeError):
+        return None
+
+
 def in_use() -> bool:
     """The user has just used the mouse or the keys. A paper is written for minutes while the Mac is theirs (27 December), and
     a document that comes to the front would take the words they are typing. False when macOS does not say."""

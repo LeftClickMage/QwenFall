@@ -5,6 +5,7 @@ import asyncio
 import json
 import subprocess
 import sys
+import time
 from types import SimpleNamespace
 
 import pytest
@@ -53,7 +54,7 @@ class Browser:
         s = SimpleNamespace(mode="drive", target_app=None, local=False, acted=[], clock=SimpleNamespace(now=lambda: 100.0))
         self.executor = SimpleNamespace(s=s, execute=self._send)
         self.sent, self.pasted, self.timings, self.opened, self.freed, self.log = [], [], [], False, 0, []
-        self.task, self._direct = "the task", False
+        self.task, self._direct, self.told = "the task", False, []
         self.board = Board(self.log)
 
     def frontmost_app(self):
@@ -92,11 +93,14 @@ class Browser:
     async def _hands_off(self):
         self.freed += 1
 
+    async def _does(self, words):
+        self.told.append(words)
+
 
 @pytest.fixture
 def mac(monkeypatch, tmp_path):
     """Returns what was run; `mac.apps` and `mac.idle` can be changed."""
-    out = SimpleNamespace(ran=[], apps={"notes": "/n"}, idle=9999.0, home=tmp_path, docs=tmp_path / "Documents")
+    out = SimpleNamespace(ran=[], apps={"notes": "/n"}, idle=9999.0, touched=9999.0, browser="", home=tmp_path, docs=tmp_path / "Documents")
     out.docs.mkdir()
 
     def run(args, **_):
@@ -111,7 +115,9 @@ def mac(monkeypatch, tmp_path):
     monkeypatch.setattr(dest, "sys", SimpleNamespace(platform="darwin", stderr=sys.stderr))
     monkeypatch.setattr(dest, "installed", lambda: out.apps)
     monkeypatch.setattr(fronting, "idle_s", lambda: out.idle)
-    for name, value in (("SETTLE_S", 0), ("PASTE_S", 0), ("LOAD_S", 0.8), ("SIGNED_OUT_S", 0.1), ("FRONT_S", 0.3)):
+    monkeypatch.setattr(fronting, "touched_s", lambda: out.touched() if callable(out.touched) else out.touched)
+    monkeypatch.setattr(dest, "default_browser", lambda: out.browser)
+    for name, value in (("SETTLE_S", 0), ("PASTE_S", 0), ("LOAD_S", 0.8), ("SIGNED_OUT_S", 0.1), ("FRONT_S", 0.3), ("PAUSE_S", 0.3), ("WAIT_S", 1.0)):
         monkeypatch.setattr(dest, name, value)
     return out
 
@@ -232,40 +238,112 @@ def test_the_diary_that_was_open_is_never_pasted_into(mac):
     assert "I could not put it into Google Docs" in put(brain) and not brain.pasted
 
 
-def test_the_user_is_typing(mac):
-    mac.idle = 1.0
+def test_a_mouse_that_only_moves_does_not_count(mac):
+    """28 December: "generate a summary on Sony cameras in Google Docs" went to Word, because the mouse had moved."""
+    word(mac)
+    mac.idle = 0.0
+    assert put(Browser(["https://docs.new/", DOC]), "Google Docs").startswith("The research paper is in a new Google Docs document")
+
+
+def test_the_user_never_stops_typing(mac):
+    mac.touched = 0.0
     brain = Browser()
     said = put(brain)
-    assert "You were using the Mac" in said and not brain.sent and "Moss Lamps & Us.docx" in said and len(notes(mac)) == 1
+    assert dest.BUSY in said and not brain.sent and "Moss Lamps & Us.docx" in said and len(notes(mac)) == 1
+    assert brain.told == ["Waiting until you pause, for Google Docs"]
+
+
+def test_it_waits_for_a_pause(mac):
+    began = time.monotonic()
+    mac.touched = lambda: 0.0 if time.monotonic() - began < 0.4 else time.monotonic() - began - 0.4
+    brain = Browser()
+    assert put(brain).startswith("The research paper is in a new Google Docs document") and len(brain.pasted) == 1
+    assert brain.told == ["Waiting until you pause, for Google Docs", "Putting it into Google Docs"]
+
+
+def test_named_and_not_possible_says_why_first(mac):
+    word(mac)
+    mac.touched = 0.0
+    assert put(Browser(), "Google Docs").startswith(f"{dest.BUSY} The research paper is open in Microsoft Word")
+
+
+def test_when_macos_does_not_say(mac):
+    mac.touched = None
+    brain = Browser()
+    assert dest.FAILED in put(brain) and not brain.sent
 
 
 def test_keys_that_tantis_pressed_are_not_the_users(mac):
-    mac.idle = 2.0
+    mac.touched = 0.1
     brain = Browser()
-    brain.executor.s.acted.append((98.0, "press", "press return"))
+    brain.executor.s.acted.append((99.9, "press", "press return"))
     assert "Google Docs document" in put(brain)
 
 
-def test_the_user_comes_back_while_the_page_loads(mac):
-    def touch(brain):
-        mac.idle = 0.0
+def test_asked_for_from_another_app(mac):
+    """No browser in front: the one that opens links comes to the front."""
+    word(mac)
+    mac.browser = "Zen"
+    brain = Browser(front="Messages")
+    assert "new Google Docs document" in put(brain, "Google Docs") and brain.sent == ['open "Zen"', 'open "https://docs.new"', "press cmd+v"]
 
-    brain = Browser(["https://docs.new/", DOC], on_read=touch)
-    assert "You were using the Mac" in put(brain) and not brain.pasted
+
+def click_at(mac):
+    """The user clicks now, and not again."""
+    at = time.monotonic()
+    mac.touched = lambda: time.monotonic() - at
+
+
+def test_a_click_while_the_page_loads_starts_it_again(mac):
+    """The page in front may be the user's own document then: nothing goes into that."""
+    clicks = []
+
+    def click(brain):
+        if not clicks:
+            clicks.append(click_at(mac))
+            brain.url = OLD
+            brain.goes = [OLD, DOC]  # still there when it looks again; then the new one
+
+    brain = Browser(["https://docs.new/", DOC], on_read=click)
+    assert "Google Docs document" in put(brain)
+    assert brain.sent.count('open "https://docs.new"') == 2 and len(brain.pasted) == 1 and brain.url == DOC
 
 
 @pytest.mark.parametrize("change", [
-    lambda b, mac: setattr(b, "goes", [OLD]) or setattr(b, "url", OLD),
-    lambda b, mac: setattr(b, "goes", ["https://mail.google.com/mail"]),
-    lambda b, mac: setattr(b, "front", "Messages"),
-    lambda b, mac: setattr(mac, "idle", 0.0),
-    lambda b, mac: setattr(mac, "idle", None),
+    lambda b: setattr(b, "goes", [OLD]) or setattr(b, "url", OLD),
+    lambda b: setattr(b, "goes", ["https://mail.google.com/mail"]),
+    lambda b: setattr(b, "front", "Messages"),
 ])  # fmt: skip
-def test_the_page_changes_just_before_the_paste(mac, change):
-    brain = Browser(on_paste=lambda b: change(b, mac))
+@pytest.mark.parametrize("once", [True, False], ids=["once", "every time"])
+def test_the_page_changes_just_before_the_paste(mac, change, once):
+    """Never into another page. The new document is opened again by its own address, and not a second new one."""
+    turns = []
+
+    def on_paste(b):
+        turns.append(1)
+        if not once or len(turns) == 1:
+            change(b)
+
+    brain = Browser(on_paste=on_paste)
+    send = brain.executor.execute
+
+    async def opens(cmd, frame):
+        if cmd.raw == f'open "{DOC}"':
+            brain.goes = [DOC]
+        return await send(cmd, frame)
+
+    brain.executor.execute = opens
     said = put(brain)
-    assert not brain.pasted and "press cmd+v" not in brain.sent and "in a new note" in said, said
-    assert brain.board.holds == "what the user copied" and brain.executor.execute == brain._send and files(mac)
+    assert brain.sent.count('open "https://docs.new"') == 1 and brain.board.holds == "what the user copied" and brain.executor.execute == opens and files(mac)
+    if once:
+        assert "Google Docs document" in said and len(brain.pasted) == 1 and brain.sent.count(f'open "{DOC}"') == 1
+    else:
+        assert dest.CHANGED in said and "in a new note" in said and not brain.pasted and "press cmd+v" not in brain.sent
+
+
+def test_a_click_that_allows_the_paste(mac):
+    brain = Browser(on_paste=lambda b: click_at(mac))
+    assert "Google Docs document" in put(brain) and brain.sent == ['open "https://docs.new"', "press cmd+v"]
 
 
 @pytest.mark.parametrize("how", ["the app refuses the key", "the clipboard fails"])
@@ -393,7 +471,7 @@ def test_from_the_pages_to_google_docs_in_a_session(mac, monkeypatch, changed):
     asyncio.run(talk())
     told = json.dumps(events, ensure_ascii=False)
     if changed:
-        assert lines == ['open "https://docs.new"'] and "The page changed before I could paste" in told and notes(mac) and events[-1]["data"]["state"] != "failed"
+        assert lines == ['open "https://docs.new"', f'open "{DOC}"'] and dest.FAILED in told and notes(mac) and events[-1]["data"]["state"] != "failed"
         assert board.holds == "what the user copied" and not [e for e in events if e["type"] == "error"]
         return
     assert lines == ['open "https://docs.new"', "press cmd+v"], (lines, events[-1])

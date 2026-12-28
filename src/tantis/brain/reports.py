@@ -25,6 +25,7 @@ from .research_paper import PaperError, Reference, Section
 
 SECONDS = {"report": 720.0, "summary": 360.0, "outline": 360.0, "review": 360.0}  # to write it
 LEAST_WORDS = {"report": 200, "summary": 70, "outline": 50, "review": 90}
+SHORT_WORDS = 35  # of a summary: what the checks left is right, and better than nothing (28 December: eight pages read, and no document)
 CALL_S = 200.0  # one answer that is the whole page
 FORMS = {"report": d.REPORT, "summary": d.SUMMARY, "outline": d.OUTLINE, "review": d.REVIEW}
 EVIDENCE = 13_000  # characters of the pages, for a summary
@@ -391,7 +392,7 @@ class _Reporter(rp._Writer):
         out = await (self.report() if self.kind == "report" else self.one_page())
         if self.stopping():
             return None
-        if out.words < LEAST_WORDS[self.kind]:
+        if out.words < (SHORT_WORDS if self.kind == "summary" else LEAST_WORDS[self.kind]):
             raise PaperError(f"gpt-oss did not answer, so there is no {self.kind}. Try again in a moment." if not self.answers else f"I read {len(self.pages)} pages, but they did not give enough for a {self.kind}.")
         await self.tell("Reading it through once more")
         await self._polished(out)
@@ -420,11 +421,13 @@ class _Reporter(rp._Writer):
 
     # -------------------------------------------------------------- one page
     async def one_page(self) -> Report:
-        """The better of two tries, when the first is thin."""
+        """The better of two tries, when the first is thin; a third for what would be no page yet."""
         await self.tell(f"Writing the {self.kind}")
         read, prompt = {"summary": (self._summary, SUMMARY), "outline": (self._outline, OUTLINE), "review": (self._review, REVIEW)}[self.kind]
         best = Report(self.kind, self._title(""))
-        for _ in range(2):
+        for turn in range(3):
+            if turn == 2 and best.words >= LEAST_WORDS[self.kind]:
+                break
             evidence, there = self.evidence(self.subject, EVIDENCE, begin=5.0), ""
             if self.kind == "summary" and best.points:
                 there = "\nThese points are there already. Write a full ANSWER, and POINT lines on what is missing beside them, the most important first:\n" + "\n".join(f"- {rp._CITE.sub('', x)}" for _, x in best.points)

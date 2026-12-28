@@ -762,6 +762,8 @@ async def put(app: str, title: str, summary: list[str], got: Listing, read_on: s
     if not why:
         also = " If a photo is missing in Google Docs, the file has it." if pictured else ""
         return f"It is in a new Google Docs document in your Google account, and saved in Documents as \u201c{path.name}\u201d: {_size(got, photos_wanted)}{also}{to.instead}"
+    if destination.asked_for_docs(app):  # it was asked for by name: why not comes first
+        return f"{why} {await asyncio.to_thread(place, app, title, summary, got, read_on, folder, photos_wanted, '', path)}"
     return await asyncio.to_thread(place, app, title, summary, got, read_on, folder, photos_wanted, f"{to.instead} {why}", path)
 
 

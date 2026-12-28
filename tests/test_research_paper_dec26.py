@@ -274,13 +274,21 @@ def test_the_same_by_the_keyboard(mac):
 
 
 # ------------------------------------------------------------------ on the screen
+SHOP = "\n".join([
+    "Sort By Relevance $500-$999.99 $1,000-$1,999.99 In stock only, please select all that apply to you.",
+    "Velora Moss Lamp Body Add To Cart $375/mo suggested payments with 12 month special financing.",
+    "The Velora Moss Lamp is a lamp with 33 leaves and a green stem, and it comes with a bag.",
+    "Eligible for FREE 1-3 Day Shipping, and with each lamp a bag and a cable are packed.",
+])  # fmt: skip
+
+
 class Screen(rp.PaperSteps):
-    def __init__(self, found, empty=(), stop=False):
-        self.found, self.empty, self.stop = found, set(empty), stop
+    def __init__(self, found, empty=(), stop=False, shops=(), kind="research paper"):
+        self.found, self.empty, self.stop, self.shops = found, set(empty), stop, shops
         self.cfg, self.clock, self._started = SimpleNamespace(guide=False, dry_run=False, max_seconds=rp.PAPER_S), SimpleNamespace(now=lambda: 0), 0
         self.ring, self.whole_page, self.provider, self._sources = SimpleNamespace(newest=lambda: None), None, None, None
         self.labels, self.unfolded = [], False
-        self.paper = rp.PaperWork(SUBJECT, "Word", self.labels.append)
+        self.paper = rp.PaperWork(SUBJECT, "Word", self.labels.append, kind)
 
     async def page_text(self):
         return ["Published May 3, 2026", "Text"], []
@@ -292,6 +300,8 @@ class Screen(rp.PaperSteps):
         return "", "The lamp is green."
 
     async def _page_sentences(self):
+        if self._sources.now.host in self.shops:
+            return SHOP
         return "" if self._sources.now.host in self.empty else "\n".join(pages(1)[0][4][2:])
 
     async def _controls_now(self, _frame):
@@ -337,6 +347,38 @@ def test_the_pages_are_opened_and_read(quick):
     assert len({r[0] for r in screen.paper.read}) == 8 and screen.paper.read[0][3] == "May 3, 2026" and screen.paper.overview
     assert screen.labels[0] == "Reading 1 of 8" and screen.labels[-1] == "Reading 8 of 8"
     assert screen.go() == []
+
+
+def test_shops_are_no_sources(quick):
+    """28 December: a summary of Sony cameras from three shops, a form and a forum had nothing in it that held."""
+    shops = [f"s{i}.example" for i in range(4)]
+    screen = Screen([f"s{i}.example" for i in range(12)], shops=shops, kind="summary")
+    lines = screen.go()
+    assert [x for x in lines if "google" in x][1] == 'open "https://www.google.com/search?q=the+Velora+moss+lamp+explained"'
+    assert lines.index('open "https://www.google.com/search?q=the+Velora+moss+lamp+explained"') == 4  # after two of them, not after all
+    assert not {r[0] for r in screen.paper.read} & set(shops) and len(screen.paper.read) == 5
+    opened = [x for x in lines if ".example/" in x]
+    assert len(opened) == len(set(opened))  # none a second time
+
+
+def test_shops_are_better_than_nothing(quick):
+    screen = Screen([f"s{i}.example" for i in range(9)], shops=[f"s{i}.example" for i in range(9)], kind="summary")
+    assert screen.go()[-1] == 'done "Read 3 pages for the summary"' and len(screen.paper.read) == 3
+
+
+FACT = "The lamp was built in 1901 by a watchmaker from the coast, and it held for ninety years."
+
+
+@pytest.mark.parametrize(("lines", "little"), [
+    (SHOP.splitlines(), True),
+    ([FACT.replace("1901", str(1901 + i)) for i in range(12)], False),
+    ([FACT.replace("1901", str(1901 + i)) for i in range(5)], True),
+    ([FACT.replace("in 1901", f"for ${i} billion in 1901") for i in range(1, 13)], False),  # sums are no prices
+    ([FACT.replace("1901", str(1901 + i)) for i in range(12)] + ["Add To Cart now, with free shipping on all lamps."] * 4, True),
+    ([f"La l\u00e1mpara fue construida en {1901 + i} por un relojero de la costa y dur\u00f3 noventa a\u00f1os." for i in range(5)], False),  # not judged
+])  # fmt: skip
+def test_pages_that_tell_little(lines, little):
+    assert rp.web.tells_little(lines) is little
 
 
 def test_a_stop_and_no_pages(quick):

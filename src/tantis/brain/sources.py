@@ -151,6 +151,33 @@ def paragraphs(texts: list[str]) -> list[str]:
     return [*out, now] if now else out
 
 
+SHOP_SHARE = 0.12  # of the sentences on a page
+_SHOP = re.compile(
+    r"[$\u20ac\u00a3]\s?\d[\d,.]*+(?!\s?(?:[mb]illion|trillion|bn|[mk]\b))|\b(?:add to (?:cart|bag|wish ?list)|free (?:\S+ )?(?:shipping|delivery)|(?:in|out of) stock|sort by|checkout|your cart|apr|per month|original price|sale price|qualifying purchase|select all"
+    r"|must contain|log ?in|sign ?(?:in|up)|start course|your profile|you agree|\d+ posts|uploaded by|likes this)\b",
+    re.I,
+)
+_TO_YOU = re.compile(r"\W*(?:get|learn|explore|discover|shop|find|see|read|click|join|create|select|choose|filter|browse|buy|save|start|watch|share|thanks|where|what|how|which|do|can|is|are)\b", re.I)
+_SAYS = re.compile(r"\b(?:can|could|will|would|may|might|do|became|began|took|gave|led|grew|won|built|made|is|are|was|were|ha[sd]|have|\w{3,}(?:ed|s))\b")
+
+
+def tells_little(lines: list[str]) -> bool:
+    """A page that has hardly a sentence of fact: a shop's list, a form, a support page, a chat in a forum. 28 December: a summary of
+    Sony cameras was to be written from five of them, and nothing of it held. Every one of 50 good pages of earlier documents
+    has twelve such sentences or more. A page in another language is not judged."""
+    said = [s for line in lines for s in re.split(r"(?<=[.!?])\s+", line) if s.strip()]
+    if sum(bool(_SHOP.search(s)) for s in said) > SHOP_SHARE * len(said):
+        return True
+    words = re.findall(r"[^\W\d_]+", " ".join(said).lower())
+    if len(words) >= 40 and sum(w in ("the", "of", "and", "to", "for", "with") for w in words) < 0.04 * len(words):
+        return False
+    facts = [
+        s for s in said
+        if 8 <= len(s.split()) <= 45 and re.search(r"[.!][\"\u201d')\]]*$", s) and _SAYS.search(s) and not _SHOP.search(s) and not _TO_YOU.match(s) and not re.search(r"\b(?:I|I['\u2019]m|I['\u2019]ve|my|me)\b", s)
+    ]  # fmt: skip
+    return len(facts) < 10
+
+
 def worth_reading(texts: list[str], subject: str) -> str:
     """The parts of a page that are about the subject, in their order, as much as a small model reads."""
     lines, want = paragraphs(texts), stems(subject)

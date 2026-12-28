@@ -166,6 +166,32 @@ def test_stopped_silent_or_thin():
         asyncio.run(rr.write_report(None, "summary", "x", "", papers.pages(), papers.TODAY, lambda: False))
 
 
+class Thin(Model):
+    """Most of what it writes does not hold: from pages that say little. `right`: so many facts in each of the first `turns` tries."""
+
+    def __init__(self, right, turns=3):
+        super().__init__()
+        self.right, self.turns, self.tries = right, turns, []  # a list: the writer asks a copy of the model
+
+    def summary(self, pages, _):
+        self.tries.append(1)
+        turn, f = len(self.tries), self.facts(pages)
+        mine = f[(turn - 1) * self.right : turn * self.right] if turn <= self.turns else []
+        return "\n".join(["TITLE: The Moss Lamp", f"ANSWER: {LIES[0]}", *(f"POINT: Side {turn}{i} | {x}" for i, x in enumerate(mine)), f"POINT: Its origin | {LIES[1]}"])
+
+
+def test_a_thin_summary_gets_a_third_try_and_a_short_one_is_not_lost():
+    """28 December: eight pages were read, and there was no document at all."""
+    model = Thin(1, turns=2)
+    got, _ = made("summary", model)
+    assert len(model.tries) == 3 and rr.SHORT_WORDS <= got.words < rr.LEAST_WORDS["summary"] and "Quillfeather" not in str(got)
+    model = Thin(3)
+    got, _ = made("summary", model)
+    assert len(model.tries) == 2 and got.words >= rr.LEAST_WORDS["summary"]
+    with pytest.raises(rp.PaperError, match="did not give enough for a summary"):
+        made("summary", Thin(0))
+
+
 def test_no_hole_where_a_sentence_was_taken_out():
     w = rr._Reporter("report", Model(), papers.SUBJECT, "", rp._pages(papers.pages()), papers.TODAY, lambda: False, None)
     facts = [f"{s[:-1]} [1]." for s in w.pages[0].passages[0:4]]

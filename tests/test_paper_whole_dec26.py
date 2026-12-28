@@ -100,3 +100,15 @@ def test_without_a_place_it_is_a_note(monkeypatch, tmp_path, said, topic):
     assert html.startswith("<h1>The Moss Lamp in Daily Use</h1>") and "https://site0.example/lamp" in html and len(html.split()) > rp.SHORTEST
     assert "in a new note" in told and (rp.SOLVER,) in released and not list((tmp_path / "Documents").iterdir())
     assert not [x for x in lines if x.startswith(("type", "press", "click"))]
+
+
+def test_why_there_is_no_document_can_be_read(monkeypatch, tmp_path):
+    """28 December: "nothing happened". The bubble has room for four words of an error; what is said stays."""
+    why = "I read 8 pages, but they did not give enough for a summary."
+
+    async def nothing(*_a, **_k):
+        raise rp.PaperError(why)
+
+    monkeypatch.setattr(rp, "finish", nothing)
+    _, _, events, _, _ = ask(monkeypatch, tmp_path, "Generate a research paper on the Velora moss lamp in Word")
+    assert [e["data"]["text"] for e in events if e["type"] == "say"][-1] == why and events[-1]["data"]["state"] == "stopped"

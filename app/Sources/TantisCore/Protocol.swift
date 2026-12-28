@@ -817,7 +817,7 @@ public struct ErrorEvent: Codable, Equatable, Sendable {
 }
 
 public enum Tantis {
-    public static let version = "0.10.0"
+    public static let version = "0.11.0"
     public static let clientName = "Tantis.app/\(version)"
     /// Value put in kCGEventSourceUserData on every event Tantis posts, so the
     /// listen-only tap can tell agent input from user input. Same as the Python core.

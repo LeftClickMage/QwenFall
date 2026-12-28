@@ -2633,7 +2633,9 @@ class Session:
         except research_paper.PaperError as exc:
             self.stopped.add(t.id)
             self.tasks.note(str(exc), t.id)
+            log(f"task {t.id} no document: {type(exc).__name__}")
             await self.emit("error", code="task", message=str(exc))
+            await self.emit("say", text=str(exc))  # the bubble has room for four words of an error, for four seconds: "nothing happened" (28 December)
         except TimeoutError:
             message = "Task exceeded its time limit"
             self.stopped.add(t.id)

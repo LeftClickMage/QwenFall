@@ -896,7 +896,7 @@ class Steps(SheetSteps, FormSteps, ApplySteps, PaperSteps, ProductSteps, Stages)
         since = " and ".join([*["Google's AI Overview"] * bool(s.overview), *[f"{len(read)} website" + "s" * (len(read) > 1)] * bool(read)])
         docs = destination.google_docs(self)
         to = destination.choose(into, docs is not None)
-        other = to.instead
+        other, failed = to.instead, ""
         if to.name == destination.DOCS:
             await self._does("Putting it into Google Docs")
             try:  # first: whatever happens to the paste, the text is there
@@ -909,10 +909,11 @@ class Steps(SheetSteps, FormSteps, ApplySteps, PaperSteps, ProductSteps, Stages)
             if not why:
                 also = f", and saved in Documents as \u201c{path.name}\u201d" if path else ""
                 return f"done {quote(f'It is in a new Google Docs document in your Google account{also}: {page.words} words, from {since}.{other}')}"
-            to, other = destination.choose(into), f"{other} {why}" + (f" It is also in Documents as \u201c{path.name}\u201d." if path else "")
+            failed = why if destination.asked_for_docs(into) else ""  # it was asked for by name: why not comes first
+            to, other = destination.choose(into), (other if failed else f"{other} {why}") + (f" It is also in Documents as \u201c{path.name}\u201d." if path else "")
         app, note = to.name, to.name == destination.NOTES
         self._fresh_step()
-        told = f"Saved in a new {'note' if note else to.short + ' document'}: {page.words} words, from {since}" + (f".{other}" if other else "")
+        told = f"{failed} " * bool(failed) + f"Saved in a new {'note' if note else to.short + ' document'}: {page.words} words, from {since}" + (f".{other}" if other else "")
         return "\n".join([f"open {quote(app)}", *["wait 2500"] * (not note), "press cmd+n", *["wait 1000"] * (not note), *page.lines(getattr(self.gate, "confirmations", True)), f"done {quote(told)}"])
 
     async def _text_of_page(self, source: sources.Source) -> list[str]:

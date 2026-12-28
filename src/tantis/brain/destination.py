@@ -6,8 +6,9 @@ use Notes." The owner, 27 December. Where a finished document goes is decided he
 
 Google Docs is a website, and to have it is to be signed in to Google in the browser that is used: https://docs.new then opens an
 empty document, and else a sign-in page. The document goes onto the clipboard as a web page and is pasted with Cmd+V, through
-the gate like every key; the user's clipboard is put back. It is pasted into that new document only, and not while the user is at
-the Mac: whoever calls has the text in a file or a note besides.
+the gate like every key; the user's clipboard is put back. It is pasted into that new document only. A user who types or clicks is
+waited for, and then it is tried again; a mouse that only moves does not count (28 December: a summary that was asked for "in
+Google Docs" went to Word, because the mouse had moved). Whoever calls has the text in a file or a note besides.
 """
 
 from __future__ import annotations
@@ -34,11 +35,14 @@ _APPS = {
 }  # fmt: skip
 
 NEW_DOCUMENT = "https://docs.new"
-FRONT_S = 5.0  # for the browser to come to the front
+FRONT_S = 12.0  # for the browser to come to the front, maybe to start
 LOAD_S = 20.0  # for the new document to be there
 SIGNED_OUT_S = 4.0  # so long on a sign-in page: Google passes by it on the way to the document of who is signed in
 SETTLE_S = 2.5  # the address is there before the page takes keys
 PASTE_S = 2.0  # the browser reads the clipboard a moment after the keys
+PAUSE_S = 2.0  # so long without a key or a click, and it goes on
+WAIT_S = 120.0  # and so long it waits for that, in all
+TRIES = 3
 
 
 @dataclass(frozen=True)
@@ -141,7 +145,7 @@ class _No(Exception):
     """Why it is not in Google Docs, said to the user as it is."""
 
 
-BUSY = "You were using the Mac, so I did not put it into Google Docs."
+BUSY = "You kept typing or clicking, so it is not in Google Docs."
 CHANGED = "The page changed before I could paste, so it is not in Google Docs."
 FAILED = "I could not put it into Google Docs."
 
@@ -154,15 +158,37 @@ def google_docs(brain) -> GoogleDocs | None:
         return None
     if s.mode != "drive" or s.target_app or s.local:
         return None
-    browser = brain.frontmost_app()
-    return GoogleDocs(brain, browser) if is_browser(browser) else None
+    front = brain.frontmost_app()
+    browser = front if is_browser(front) else default_browser()
+    return GoogleDocs(brain, browser) if browser else None
+
+
+def default_browser() -> str:
+    """The name of the browser that opens links, as macOS says it of a running app; "" when there is none that is known."""
+    try:
+        import AppKit  # noqa: PLC0415
+
+        space = AppKit.NSWorkspace.sharedWorkspace()
+        url = space.URLForApplicationToOpenURL_(AppKit.NSURL.URLWithString_(NEW_DOCUMENT))
+        if url is None:
+            return ""
+        bundle = AppKit.NSBundle.bundleWithURL_(url)
+        runs = AppKit.NSRunningApplication.runningApplicationsWithBundleIdentifier_(bundle.bundleIdentifier()) if bundle else []
+        name = str(runs[0].localizedName() if runs else AppKit.NSFileManager.defaultManager().displayNameAtPath_(url.path())).removesuffix(".app")
+    except (ImportError, AttributeError):
+        return ""
+    return name if is_browser(name) else ""
+
+
+def asked_for_docs(app: str) -> bool:
+    return _APPS.get(" ".join((app or "").lower().split())) == DOCS
 
 
 class GoogleDocs:
     clipboard = Clipboard()
 
     def __init__(self, brain, browser: str):
-        self.brain, self.browser = brain, browser
+        self.brain, self.browser, self.url = brain, browser, ""
 
     async def fill(self, page: str, stopping) -> str:
         """`page`, a web page, into a new document; "" when it is there, else why not."""
@@ -181,46 +207,70 @@ class GoogleDocs:
             await b._hands_off()
 
     async def _fill(self, page: str, stopping) -> None:
+        until, document, why = time.monotonic() + WAIT_S, "", FAILED
+        for _ in range(TRIES):
+            try:
+                await self._pause(until, stopping)
+                await self._to_front(stopping)
+                if document:  # it is there and empty: its own address again, which also puts the keys back into the text
+                    opened = await self._line(f"open {quote(self.url)}", self.browser)
+                    await self._loaded(lambda d, document=document: d == document, opened, stopping)
+                else:
+                    before = _document(await self._address())  # a document that is open already is never the new one
+                    opened = await self._line(f"open {quote(NEW_DOCUMENT)}", self.browser)
+                    document = await self._loaded(lambda d, before=before: d != before, opened, stopping)
+                await asyncio.sleep(SETTLE_S)
+                if self._touched_since(opened):
+                    raise _No(BUSY)
+                await self._paste(page, document, stopping)
+                return
+            except _No as no:
+                why = str(no)
+                if why not in (BUSY, CHANGED) or stopping():
+                    raise
+        raise _No(why)
+
+    async def _pause(self, until: float, stopping) -> None:
+        """Until the user has neither typed nor clicked for a moment."""
+        waited = False
+        while self._at_it(PAUSE_S):
+            if stopping() or fronting.touched_s() is None:
+                raise _No(FAILED)
+            if time.monotonic() >= until:
+                raise _No(BUSY)
+            if not waited:
+                waited = True
+                await self.brain._does("Waiting until you pause, for Google Docs")
+            await asyncio.sleep(0.2)
         if stopping():
             raise _No(FAILED)
-        if self._at_it(fronting.IN_USE_S):  # no tab opens in front of someone who is typing
-            raise _No(BUSY)
-        if self.brain.frontmost_app() != self.browser:
-            await self._line(f"open {quote(self.browser)}")
-            until = time.monotonic() + FRONT_S
-            while self.brain.frontmost_app() != self.browser:
-                if stopping() or time.monotonic() >= until:
-                    raise _No(FAILED)
-                await asyncio.sleep(0.2)
-        before = _document(await self._address())  # a document that is open already is never the new one
-        began = time.monotonic()
-        await self._line(f"open {quote(NEW_DOCUMENT)}", self.browser)
-        document = await self._new_document(before, began, stopping)
-        await asyncio.sleep(SETTLE_S)
-        saved = self.clipboard.save()
-        mine = self.clipboard.put(page)
-        sent = False
-        try:
-            await self._paste(document, began, stopping)
-            sent = True
-        finally:
-            try:
-                if sent:
-                    await asyncio.sleep(PASTE_S)
-            finally:
-                self.clipboard.restore(saved, mine)
+        if waited:
+            await self.brain._does("Putting it into Google Docs")
 
-    async def _new_document(self, before: str, began: float, stopping) -> str:
+    async def _to_front(self, stopping) -> None:
+        if self.brain.frontmost_app() == self.browser:
+            return
+        await self._line(f"open {quote(self.browser)}")
+        until = time.monotonic() + FRONT_S
+        while self.brain.frontmost_app() != self.browser:
+            if stopping() or time.monotonic() >= until:
+                raise _No(FAILED)
+            await asyncio.sleep(0.2)
+
+    async def _loaded(self, wanted, opened: float, stopping) -> str:
+        """The id of the document that has opened. After a key or a click the page in front may be another one, a document of the
+        user's own too: then it is not believed."""
         until, out = time.monotonic() + LOAD_S, None
         while time.monotonic() < until:
             if stopping():
                 raise _No(FAILED)
-            if self._at_it(max(fronting.IN_USE_S, time.monotonic() - began)):
-                raise _No(BUSY)
+            address = await self._address()
             if self.brain.frontmost_app() != self.browser:
                 raise _No(CHANGED)
-            address = await self._address()
-            if (document := _document(address)) and document != before:
+            if self._touched_since(opened):
+                raise _No(BUSY)
+            if (document := _document(address)) and wanted(document):
+                self.url = address
                 return document
             out = (out or time.monotonic()) if _signed_out(address) else None
             if out is not None and time.monotonic() - out >= SIGNED_OUT_S:
@@ -228,49 +278,64 @@ class GoogleDocs:
             await asyncio.sleep(0.3)
         raise _No(FAILED)
 
-    async def _paste(self, document: str, began: float, stopping) -> None:
-        """Cmd+V, and what has to hold is looked at after the gate, right before the keys go."""
+    async def _paste(self, page: str, document: str, stopping) -> None:
+        async def still_there() -> str:
+            """Looked at after the gate, right before the keys go. A click by then may be the user's yes to them."""
+            for _ in range(10):
+                if not self._at_it(0.5):
+                    break
+                await asyncio.sleep(0.2)
+            else:
+                return BUSY
+            there = _document(await self._address()) == document and self.brain.frontmost_app() == self.browser
+            return "" if there and not stopping() else CHANGED
+
+        saved = self.clipboard.save()
+        mine = self.clipboard.put(page)
+        try:
+            await self._line("press cmd+v", check=still_there)
+            await asyncio.sleep(PASTE_S)
+        finally:
+            self.clipboard.restore(saved, mine)
+
+    async def _line(self, line: str, browser: str = "", check=None) -> float:
+        """One line through the gate and the client, like a model's; when it went. `check` says at that moment why it must not."""
         from .loop import STOPPED_BEFORE_SEND  # noqa: PLC0415 (it imports the steps, which import this)
 
-        sink, refused = self.brain.executor, []
-        send = sink.execute
+        sink, refused, went = self.brain.executor, [], [time.monotonic()]
+        send, done = sink.execute, len(self.brain.timings)
 
         async def look_first(cmd, frame):
-            address = await self._address()
-            if stopping() or _document(address) != document or self.brain.frontmost_app() != self.browser:
-                refused.append(CHANGED)
-            elif self._at_it(max(fronting.IN_USE_S, time.monotonic() - began)):
-                refused.append(BUSY)
-            if refused:
+            if check is not None and (why := await check()):
+                refused.append(why)
                 return ExecResult(cmd, error=STOPPED_BEFORE_SEND)
+            went.append(time.monotonic())
             return await send(cmd, frame)
 
         sink.execute = look_first
         try:
-            await self._line("press cmd+v")
-        except _No:
-            raise _No(refused[0] if refused else FAILED) from None
+            await self.brain.raw([line], browser)
         finally:
             sink.execute = send
-
-    async def _line(self, line: str, browser: str = "") -> None:
-        """One line through the gate and the client, like a model's."""
-        done = len(self.brain.timings)
-        await self.brain.raw([line], browser)
         ran = self.brain.timings[done:]
+        if refused:
+            raise _No(refused[0])
         if not ran or any(t.extra.get("error") or t.extra.get("skipped") or t.extra.get("verdict") == "deny" for t in ran):
             raise _No(FAILED)
+        return went[-1]
 
     async def _address(self) -> str | None:
         return await self.brain.page_address()
 
+    def _touched_since(self, then: float) -> bool:
+        return self._at_it(time.monotonic() - then)
+
     def _at_it(self, within: float) -> bool:
-        """The user has used the mouse or the keys in the last `within` seconds. Also when macOS does not say. Keys that Tantis
-        pressed itself are not the user's."""
-        idle = fronting.idle_s()
-        if idle is None:
+        """The user has typed or clicked in the last `within` seconds. Also when macOS does not say. Keys that Tantis pressed
+        itself are not the user's."""
+        ago = fronting.touched_s()
+        if ago is None:
             return True
         s = self.brain.executor.s
         ours = next((s.clock.now() - t for t, verb, _ in reversed(s.acted) if verb != "open"), float("inf"))
-        return idle < min(within, ours - 0.5)
-
+        return ago < min(within, ours - 0.5)
