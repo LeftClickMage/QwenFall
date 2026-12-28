@@ -6,10 +6,10 @@ from pathlib import Path
 
 import pytest
 
-from qwenfall import instant
-from qwenfall.reword import may_reword
-from qwenfall.skips import skip_request
-from qwenfall.wordings import without_ums
+from tantis import instant
+from tantis.reword import may_reword
+from tantis.skips import skip_request
+from tantis.wordings import without_ums
 
 ROWS = [json.loads(x) for x in (Path(__file__).parent / "data/video_wordings.jsonl").read_text().splitlines()]
 

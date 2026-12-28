@@ -10,13 +10,13 @@ import pytest
 from test_background_recovery import ack, client, frame, send, until
 from test_skips_and_ahead import Reader, as_brain_host, picture, planner, prompt_for, reads
 
-from qwenfall.brain import ahead as ahead_mod
-from qwenfall.brain import loop
-from qwenfall.brain.ahead import ScreenAhead
-from qwenfall.brain.videos import opens_one_video
-from qwenfall.capture.ring import FrameRing
-from qwenfall.commands import parse_line
-from qwenfall.server import session as session_mod
+from tantis.brain import ahead as ahead_mod
+from tantis.brain import loop
+from tantis.brain.ahead import ScreenAhead
+from tantis.brain.videos import opens_one_video
+from tantis.capture.ring import FrameRing
+from tantis.commands import parse_line
+from tantis.server import session as session_mod
 
 SAID = "Open the Nora Films video on my screen."
 RESULTS, VIDEO, OTHER = (f"https://www.youtube.com/{x}" for x in ("results?search_query=nora", "watch?v=abc", "watch?v=xyz"))

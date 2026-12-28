@@ -19,20 +19,20 @@ import time
 
 import pytest
 
-from qwenfall.act.executor import Executor, ExecResult
-from qwenfall.act.quartz import DryRunBackend
-from qwenfall.brain import Brain, BrainConfig
-from qwenfall.brain.loop import ANSWER_GRACE_S, RETURN_KEYCODES, ActionTiming
-from qwenfall.capture.ring import FrameRing
-from qwenfall.clock import SessionClock
-from qwenfall.commands import parse_line
-from qwenfall.decide.fake import FakeDecider
-from qwenfall.elements import parse_table
+from tantis.act.executor import Executor, ExecResult
+from tantis.act.quartz import DryRunBackend
+from tantis.brain import Brain, BrainConfig
+from tantis.brain.loop import ANSWER_GRACE_S, RETURN_KEYCODES, ActionTiming
+from tantis.capture.ring import FrameRing
+from tantis.clock import SessionClock
+from tantis.commands import parse_line
+from tantis.decide.fake import FakeDecider
+from tantis.elements import parse_table
 from coarse_clock import as_windows_clock
-from qwenfall.providers.fake import FakeProvider
-from qwenfall.safety.gate import AX_FOCUS_FAILED, SafetyGate
-from qwenfall.safety.killswitch import KillSwitch
-from qwenfall.types import Frame
+from tantis.providers.fake import FakeProvider
+from tantis.safety.gate import AX_FOCUS_FAILED, SafetyGate
+from tantis.safety.killswitch import KillSwitch
+from tantis.types import Frame
 
 from brain_host import as_brain_host
 from test_brain import DISPLAY
@@ -495,7 +495,7 @@ class LabelSession:
 
 @pytest.mark.parametrize("how", [None, "stop", "interrupt"])
 def test_a_stop_while_the_label_goes_out_posts_nothing(how):
-    from qwenfall.server.dispatch import WireSink
+    from tantis.server.dispatch import WireSink
 
     holder = {}
     brain, gate, _, ks = build()
@@ -515,8 +515,8 @@ def test_a_stop_while_the_label_goes_out_posts_nothing(how):
 
 
 def test_the_session_brain_gives_its_sink_the_stop_check():
-    from qwenfall.config import Config
-    from qwenfall.server.session import Session
+    from tantis.config import Config
+    from tantis.server.session import Session
 
     b = Session(Config(provider="fake", decider="fake")).brain()
     assert b.executor.stopping == b._stopping

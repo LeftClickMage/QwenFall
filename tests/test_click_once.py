@@ -191,7 +191,7 @@ def test_searching_for_the_person_by_name_may_be_typed():
     ],
 )
 def test_who_a_message_is_for(task, who):
-    from qwenfall.brain.answers import chat_with
+    from tantis.brain.answers import chat_with
 
     assert chat_with(task) == who
 
@@ -213,7 +213,7 @@ def test_tell_someone_waits_for_their_chat_and_never_types_the_request():
 
 
 def test_who_is_told():
-    from qwenfall.brain.answers import chat_with, same_name
+    from tantis.brain.answers import chat_with, same_name
 
     assert chat_with("Can you tell Taran that I'm testing something?") == "Taran"
     assert chat_with("tell me a joke") == "" and chat_with("Tell me what this means") == ""
@@ -225,7 +225,7 @@ def test_who_is_told():
     [("Can you open youtube.com on Zen?", "Zen"), ("open Arc and go to reddit.com", "Arc"), ("open youtube.com", "")],
 )
 def test_a_named_browser_goes_with_the_address(task, browser):
-    from qwenfall.brain.loop import browser_named
+    from tantis.brain.loop import browser_named
 
     assert browser_named(task) == browser
 
@@ -239,12 +239,12 @@ def test_a_named_browser_goes_with_the_address(task, browser):
     ],
 )
 def test_orion_and_zen_are_named_browsers(task, browser):
-    from qwenfall.brain.loop import browser_named
+    from tantis.brain.loop import browser_named
 
     assert browser_named(task) == browser
 
 
 def test_orion_and_zen_editions_take_browser_shortcuts():
-    from qwenfall.instant import is_browser
+    from tantis.instant import is_browser
 
     assert all(is_browser(a) for a in ["Orion", "Orion RC", "Zen", "Zen Twilight"])

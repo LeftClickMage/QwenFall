@@ -7,8 +7,8 @@ from types import SimpleNamespace
 import pytest
 from test_several_websites_dec25 import Browser
 
-from qwenfall.brain import noted, steps
-from qwenfall.commands import parse_line
+from tantis.brain import noted, steps
+from tantis.commands import parse_line
 
 SAID = "Do some research about the Brimo desk lamp. B-R-Y-M-O desk lamp. And put that research into a new note."
 CHIPS = ["On sale", "12 \u2013 18 inch", "18 \u2013 24 inch", "Reviews", "Clamp", "Over 24 inch", "Under 12 inch", "Nearby", "Dimmable"]

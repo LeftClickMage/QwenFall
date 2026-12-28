@@ -2,7 +2,7 @@
 
 import pytest
 
-from qwenfall import instant
+from tantis import instant
 from test_video_asks import PLAYER, el
 
 NONE = el("Subtitles/closed captions unavailable", 60, 10, "AXCheckBox", value="1")  # read from YouTube, 22 December

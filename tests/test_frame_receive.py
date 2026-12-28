@@ -7,10 +7,10 @@ from unittest.mock import patch
 import pytest
 from PIL import Image
 
-from qwenfall.capture import encode_jpeg
-from qwenfall.config import Config
-from qwenfall.privacy import FrameGuard
-from qwenfall.server.session import HEADER, Session
+from tantis.capture import encode_jpeg
+from tantis.config import Config
+from tantis.privacy import FrameGuard
+from tantis.server.session import HEADER, Session
 
 
 @pytest.fixture

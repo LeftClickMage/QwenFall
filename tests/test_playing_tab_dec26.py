@@ -7,8 +7,8 @@ import types
 
 import pytest
 
-from qwenfall import placing, playing
-from qwenfall.playing import Now, Playing, asked, fits
+from tantis import placing, playing
+from tantis.playing import Now, Playing, asked, fits
 
 ASKS = """Open the tab that has a playing video.
 Open the window that has a playing w video.
@@ -450,7 +450,7 @@ def test_in_a_session_no_model_searches_for_it(monkeypatch, said):
     from test_volume_dec22 import client, send, until
 
     did = []
-    monkeypatch.setattr("qwenfall.server.session.sys.platform", "darwin")
+    monkeypatch.setattr("tantis.server.session.sys.platform", "darwin")
     monkeypatch.setattr(playing, "change", lambda browser: did.append(browser) or "Opened the tab \u201cFrogs\u201d")
 
     async def go():

@@ -11,10 +11,10 @@ use std::collections::{HashMap, HashSet};
 use std::sync::mpsc::Sender;
 use std::time::Instant;
 
-use qwenfall_client_core::backend::{Capture, Frame, Input};
-use qwenfall_client_core::plan::PlannedEvent;
-use qwenfall_client_core::privacy::{CapturePlan, ProcessProbe, TargetBinding, WindowInfo};
-use qwenfall_client_core::protocol::{DisplayInfo, Mode};
+use tantis_client_core::backend::{Capture, Frame, Input};
+use tantis_client_core::plan::PlannedEvent;
+use tantis_client_core::privacy::{CapturePlan, ProcessProbe, TargetBinding, WindowInfo};
+use tantis_client_core::protocol::{DisplayInfo, Mode};
 use x11rb::connection::{Connection, RequestConnection};
 use x11rb::protocol::Event;
 use x11rb::protocol::composite::{self, ConnectionExt as _};
@@ -764,7 +764,7 @@ pub fn start_monitor(tx: Sender<monitor::Signal>) -> Result<(), String> {
         .check()
         .map_err(e)?;
     std::thread::Builder::new()
-        .name("qwenfall-xi2-monitor".into())
+        .name("tantis-xi2-monitor".into())
         .spawn(move || {
             let start = Instant::now();
             loop {

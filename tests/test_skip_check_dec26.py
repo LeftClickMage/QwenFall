@@ -7,9 +7,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from qwenfall.brain import steps
-from qwenfall.skips import Landing, Skip, pressed
-from qwenfall.types import Frame
+from tantis.brain import steps
+from tantis.skips import Landing, Skip, pressed
+from tantis.types import Frame
 
 UNCHECKED = 'say "I pressed the keys for the skip, but I could not check where the video is now."'
 
@@ -57,7 +57,7 @@ class Player(steps.Steps):
 @pytest.fixture(autouse=True)
 def quick(monkeypatch):
     real = asyncio.sleep
-    monkeypatch.setattr("qwenfall.brain.steps.asyncio.sleep", lambda s: real(0))
+    monkeypatch.setattr("tantis.brain.steps.asyncio.sleep", lambda s: real(0))
 
 
 @pytest.mark.parametrize("speed", [1, 2, 0.5])

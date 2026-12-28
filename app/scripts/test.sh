@@ -11,9 +11,9 @@
 # (for example: scripts/test.sh --filter ParserTests).
 #
 # Animations are tested as they are with Reduce Motion off, whatever this Mac is
-# set to (GitHub's have it on). QWENFALL_REDUCE_MOTION=1 runs them the other way.
+# set to (GitHub's have it on). TANTIS_REDUCE_MOTION=1 runs them the other way.
 set -eu
-export QWENFALL_REDUCE_MOTION="${QWENFALL_REDUCE_MOTION:-0}"
+export TANTIS_REDUCE_MOTION="${TANTIS_REDUCE_MOTION:-0}"
 cd "$(dirname "$0")/.."
 CLT_FW=/Library/Developer/CommandLineTools/Library/Developer/Frameworks
 CLT_LIB=/Library/Developer/CommandLineTools/Library/Developer/usr/lib

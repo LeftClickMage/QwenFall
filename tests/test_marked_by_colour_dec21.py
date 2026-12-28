@@ -8,8 +8,8 @@ from io import BytesIO
 import pytest
 from PIL import Image, ImageDraw
 
-from qwenfall.brain import exam as ex
-from qwenfall.types import Frame
+from tantis.brain import exam as ex
+from tantis.types import Frame
 from test_dec20_evening import Page, button
 
 W, H = 1568, 1018

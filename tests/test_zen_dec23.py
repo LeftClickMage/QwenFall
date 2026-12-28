@@ -6,9 +6,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from qwenfall import engines, floating, instant, placing
-from qwenfall.brain import exam as ex
-from qwenfall.brain import steps
+from tantis import engines, floating, instant, placing
+from tantis.brain import exam as ex
+from tantis.brain import steps
 from test_dec20_evening import Page
 
 
@@ -37,8 +37,8 @@ def test_an_address_is_typed_in_zen():
 
 @pytest.mark.parametrize("front, mode, typed", [("Zen", "drive", True), ("Zen", "background", False), ("Notes", "drive", False), ("Safari", "drive", False)])
 def test_gemini_in_this_window(front, mode, typed):
-    """Only where the keys reach that window: it is in front, and QwenFall has the keyboard."""
-    from qwenfall.server.session import Session
+    """Only where the keys reach that window: it is in front, and Tantis has the keyboard."""
+    from tantis.server.session import Session
 
     ran = []
 
@@ -167,7 +167,7 @@ def test_a_scroll_stays_at_the_pointer():
 
 
 def test_pinned_tabs_at_the_top_are_no_sidebar():
-    from qwenfall.brain import sheet
+    from tantis.brain import sheet
 
     def el(role, said, x, y, w=60, h=20, **kw):
         return dict(role=role, x=x, y=y, w=w, h=h, enabled=True, **{"value" if role == "AXStaticText" else "title": said}, **kw)

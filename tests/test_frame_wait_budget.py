@@ -1,8 +1,8 @@
 import asyncio
 from types import SimpleNamespace
 
-from qwenfall.capture import ring as ring_module
-from qwenfall.types import Frame
+from tantis.capture import ring as ring_module
+from tantis.types import Frame
 
 
 def test_frame_wait_uses_the_remaining_deadline_instead_of_a_full_poll(monkeypatch):

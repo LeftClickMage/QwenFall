@@ -5,14 +5,14 @@ from unittest.mock import AsyncMock, patch
 
 import httpx
 
-from qwenfall.decide.base import Question
-from qwenfall.decide.jev import JevDecider
-from qwenfall.decide.nemotron import NemotronDecider
-from qwenfall.decide.openai_decisions import OpenAIDecisions
-from qwenfall.decide.structured import StructuredDecider
-from qwenfall.providers.base import Frame, Message, ProviderError, ToolSpec
-from qwenfall.providers.openai_realtime import OpenAIRealtime
-from qwenfall.providers.openai_responses import OpenAIResponses
+from tantis.decide.base import Question
+from tantis.decide.jev import JevDecider
+from tantis.decide.nemotron import NemotronDecider
+from tantis.decide.openai_decisions import OpenAIDecisions
+from tantis.decide.structured import StructuredDecider
+from tantis.providers.base import Frame, Message, ProviderError, ToolSpec
+from tantis.providers.openai_realtime import OpenAIRealtime
+from tantis.providers.openai_responses import OpenAIResponses
 
 FRAME = Frame(b"abc", 2, 1, 0)
 QUESTIONS = [
@@ -28,8 +28,8 @@ def mock_http(handler):
     # Decisions uses the pooled client from providers._http; Jev opens its own.
     with (
         patch("httpx.AsyncClient", return_value=client),
-        patch("qwenfall.decide.openai_decisions.client", return_value=client),
-        patch("qwenfall.decide.nemotron.client", return_value=client),
+        patch("tantis.decide.openai_decisions.client", return_value=client),
+        patch("tantis.decide.nemotron.client", return_value=client),
     ):
         yield client
 
@@ -118,11 +118,11 @@ class AdapterTests(IsolatedAsyncioTestCase):
             await NemotronDecider().decide(QUESTIONS[:1], images=[FRAME])
 
     def test_nemotron_spec_needs_no_key(self):
-        from qwenfall.cli import _key_vendor
-        from qwenfall.config import Config
-        from qwenfall.decide import get_decider
+        from tantis.cli import _key_vendor
+        from tantis.config import Config
+        from tantis.decide import get_decider
 
-        with patch.dict("os.environ", {"QWENFALL_NEMOTRON_BASE_URL": "http://127.0.0.1:18004/v1"}):
+        with patch.dict("os.environ", {"TANTIS_NEMOTRON_BASE_URL": "http://127.0.0.1:18004/v1"}):
             d = get_decider("nemotron", Config())
         self.assertEqual(
             (d.model, d.base_url), ("nvidia/NVIDIA-Nemotron-3.5-Decision-8B-NVFP4", "http://127.0.0.1:18004/v1")
@@ -162,9 +162,9 @@ class AdapterTests(IsolatedAsyncioTestCase):
         self.assertEqual(result[0].probability, 0.7)
 
     def test_jev_openrouter_spec_is_opt_in(self):
-        from qwenfall.cli import _key_vendor
-        from qwenfall.config import Config
-        from qwenfall.decide import get_decider
+        from tantis.cli import _key_vendor
+        from tantis.config import Config
+        from tantis.decide import get_decider
 
         d = get_decider("jev:openrouter:typesafe/jev-1.14", Config())
         self.assertTrue(d.openrouter)
@@ -237,7 +237,7 @@ class AdapterTests(IsolatedAsyncioTestCase):
             '{"type":"response.output_text.delta","delta":"OK"}',
             '{"type":"response.done","response":{"status":"completed"}}',
         ]
-        with patch("qwenfall.providers.openai_realtime.connect") as connect:
+        with patch("tantis.providers.openai_realtime.connect") as connect:
             connect.return_value.__aenter__.return_value = ws
             stream = OpenAIRealtime(api_key="test").stream([], images=[FRAME], audio=audio())
             self.assertEqual([x async for x in stream], ["OK"])

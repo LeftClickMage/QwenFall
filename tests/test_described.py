@@ -6,10 +6,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from qwenfall.brain import described, exam, solver
-from qwenfall.brain.described import Described, reads_a_plane
-from qwenfall.config import Config
-from qwenfall.types import Frame
+from tantis.brain import described, exam, solver
+from tantis.brain.described import Described, reads_a_plane
+from tantis.config import Config
+from tantis.types import Frame
 
 FRAME = Frame(b"\xff\xd8", 1280, 800, 0.0)
 
@@ -81,7 +81,7 @@ def test_an_exam_question_goes_to_it_as_text():
 
 
 def test_a_screen_in_the_task_loop_is_written_out_for_it():
-    from qwenfall.types import Message
+    from tantis.types import Message
 
     eyes, inner = Eyes("A page with 3x+2=11 on it"), Solver("answer x = 3")
 

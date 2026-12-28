@@ -2,7 +2,7 @@ import struct
 
 import pytest
 
-from qwenfall.bench_live import voiced_span
+from tantis.bench_live import voiced_span
 
 
 @pytest.mark.parametrize(("rate", "samples"), [(1000, 21), (20, 1)])

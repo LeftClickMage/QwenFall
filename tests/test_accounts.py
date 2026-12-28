@@ -12,8 +12,8 @@ from pathlib import Path
 
 import pytest
 
-from qwenfall import accounts
-from qwenfall.cli import agent_accounts_check
+from tantis import accounts
+from tantis.cli import agent_accounts_check
 
 pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="shell-script fakes and POSIX ownership checks")
 

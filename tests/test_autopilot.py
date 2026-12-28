@@ -7,9 +7,9 @@ import json
 
 import pytest
 
-from qwenfall.commands import Command
-from qwenfall.providers.fake import FakeProvider
-from qwenfall.server.dispatch import hands_on
+from tantis.commands import Command
+from tantis.providers.fake import FakeProvider
+from tantis.server.dispatch import hands_on
 from test_server import ack, client, send, until
 
 
@@ -21,7 +21,7 @@ def planner(monkeypatch, *turns):
             Planner.n += 1
             yield turns[min(Planner.n, len(turns)) - 1]
 
-    monkeypatch.setattr("qwenfall.server.session.get_provider", lambda *_: Planner())
+    monkeypatch.setattr("tantis.server.session.get_provider", lambda *_: Planner())
     monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")  # a task's start checks that one is set
 
 

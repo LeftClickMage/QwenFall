@@ -1,4 +1,4 @@
-# Your answers for job applications. QwenFall reads this file and adds what you tell it.
+# Your answers for job applications. Tantis reads this file and adds what you tell it.
 # One answer a line: the question, a colon, your answer. Change anything you like.
 # "LinkedIn | Other" means: LinkedIn, and where that is not offered, Other.
 # This file stays on this Mac. No passwords in here: Simplify fills those in.
@@ -73,5 +73,5 @@ Disability status: No, I do not have a disability
 # ---- Longer answers
 Tell us about one thing you built that other people used. What was it, what did you build it with, what broke, and what did you change because of it?: I built a small timer app in Python, and my robotics club used it for a year.
 
-# ---- What QwenFall may do
+# ---- What Tantis may do
 Send the application when everything is filled in: Yes

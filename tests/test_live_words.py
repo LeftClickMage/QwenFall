@@ -6,9 +6,9 @@ import time
 
 import pytest
 
-from qwenfall.audio import local_speech
-from qwenfall.audio.live_words import MAX_NEW_WORDS, MAX_PASS_S, LiveWords
-from qwenfall.server import session as session_module
+from tantis.audio import local_speech
+from tantis.audio.live_words import MAX_NEW_WORDS, MAX_PASS_S, LiveWords
+from tantis.server import session as session_module
 from test_early_stt import RATE, quiet, voiced
 from test_server import HEADER, client, send, until
 
@@ -98,7 +98,7 @@ def test_a_long_recording_keeps_its_start_and_short_passes():
 
 
 def test_a_slow_speech_model_is_left_alone(monkeypatch):
-    monkeypatch.setattr("qwenfall.audio.live_words.SLOW_S", 0.001)
+    monkeypatch.setattr("tantis.audio.live_words.SLOW_S", 0.001)
     stt = GrowingSTT(took=0.01)
     _, live = run(stt, [(voiced(500), True)] * 6)
     assert live.over and len(stt.sizes) == 3  # the first one may be slow: the model was not in memory
@@ -223,7 +223,7 @@ def test_the_log_has_times_and_no_words(capfd):
 
 
 def test_only_two_slow_passes_in_a_row_end_the_words(monkeypatch):
-    monkeypatch.setattr("qwenfall.audio.live_words.SLOW_S", 0.02)
+    monkeypatch.setattr("tantis.audio.live_words.SLOW_S", 0.02)
 
     async def show(_text):
         pass

@@ -12,10 +12,10 @@ from test_apply_question_buttons_dec24 import session
 from test_apply_work_history_dec25 import Site
 from test_sheet_dec22 import H, W, control, text
 
-from qwenfall import details
-from qwenfall.brain import forms
-from qwenfall.brain.loop import Brain
-from qwenfall.commands import parse_line
+from tantis import details
+from tantis.brain import forms
+from tantis.brain.loop import Brain
+from tantis.commands import parse_line
 
 
 @pytest.mark.parametrize(("script", "says"), [(object(), ""), (None, "company name")])

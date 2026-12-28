@@ -10,12 +10,12 @@ import asyncio
 import pytest
 from test_firstrun import ALL_OK, _clear_keys, _session
 
-from qwenfall.cli import _key_vendor, _vendor_has_key, doctor_fixes, serve_notes
-from qwenfall.config import DEFAULT_KEY_ENVS, Config
-from qwenfall.decide import DECIDERS
-from qwenfall.live import LIVE_VENDORS
-from qwenfall.providers import VENDORS
-from qwenfall.server.dispatch import MissingKey
+from tantis.cli import _key_vendor, _vendor_has_key, doctor_fixes, serve_notes
+from tantis.config import DEFAULT_KEY_ENVS, Config
+from tantis.decide import DECIDERS
+from tantis.live import LIVE_VENDORS
+from tantis.providers import VENDORS
+from tantis.server.dispatch import MissingKey
 
 # STT vendors make_stt accepts (audio/stt.py). groq has no default key env:
 # its endpoint and key both come from config (base_urls, key_envs).
@@ -66,4 +66,4 @@ def test_doctor_compares_the_key_vendor_with_the_app_provider(monkeypatch):
     assert all("only for a brain you start in this terminal" not in f for f in fixes)
     # A different key in the app still gets the note.
     fixes = doctor_fixes(ALL_OK, set(), {"ollama"}, cfg, app=("OpenRouter", False))
-    assert fixes[0].endswith("This is only for a brain you start in this terminal: QwenFall.app uses OpenRouter.")
+    assert fixes[0].endswith("This is only for a brain you start in this terminal: Tantis.app uses OpenRouter.")

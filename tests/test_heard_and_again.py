@@ -4,7 +4,7 @@ import asyncio
 
 import pytest
 
-from qwenfall.audio.utterance import clean_transcript
+from tantis.audio.utterance import clean_transcript
 from brain_host import as_brain_host
 from test_background_recovery import ack, client, frame, send, until
 

@@ -1,6 +1,6 @@
 [package]
-name = "qwenfall-client-core"
-description = "Shared core of the QwenFall Windows and Linux clients: protocol, session, safety, privacy filters, fakes"
+name = "tantis-client-core"
+description = "Shared core of the Tantis Windows and Linux clients: protocol, session, safety, privacy filters, fakes"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -11,4 +11,4 @@ publish.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 tungstenite.workspace = true
-qwenfall-protocol.workspace = true
+tantis-protocol.workspace = true

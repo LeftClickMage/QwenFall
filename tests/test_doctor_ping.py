@@ -4,10 +4,10 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from qwenfall import cli
-from qwenfall.config import Config
-from qwenfall.providers import gemini
-from qwenfall.providers.base import ProviderError
+from tantis import cli
+from tantis.config import Config
+from tantis.providers import gemini
+from tantis.providers.base import ProviderError
 
 
 @pytest.fixture
@@ -22,7 +22,7 @@ def doctor(monkeypatch, capsys):
     for check in ("pointer_check", "voice_check", "chatgpt_plan_check"):
         monkeypatch.setattr(cli, check, lambda cfg: ("ok", None))
 
-    from qwenfall.capture import displays
+    from tantis.capture import displays
 
     monkeypatch.setattr(displays, "list_displays", lambda: [])
     monkeypatch.setattr(displays, "cursor_position", lambda: (0, 0))

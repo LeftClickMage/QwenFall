@@ -14,13 +14,13 @@
 # account can read (mode 600, in Application Support below), so a program
 # running as you can read it too. It is not a Developer ID: builds signed with
 # it run only here. Remove it with:
-#   security delete-keychain ~/Library/Keychains/qwenfall-signing.keychain-db
-#   rm "$HOME/Library/Application Support/QwenFall/signing-keychain.pass"
+#   security delete-keychain ~/Library/Keychains/tantis-signing.keychain-db
+#   rm "$HOME/Library/Application Support/Tantis/signing-keychain.pass"
 set -eu
 
-NAME="QwenFall Local Signing"
-KC="$HOME/Library/Keychains/qwenfall-signing.keychain-db"
-SUPPORT="$HOME/Library/Application Support/QwenFall"
+NAME="Tantis Local Signing"
+KC="$HOME/Library/Keychains/tantis-signing.keychain-db"
+SUPPORT="$HOME/Library/Application Support/Tantis"
 PASSFILE="$SUPPORT/signing-keychain.pass"
 
 # The keychain holds this one identity only, whatever it was called when it was made.

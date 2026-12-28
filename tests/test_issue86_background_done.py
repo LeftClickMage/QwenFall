@@ -4,9 +4,9 @@ side, open "Name" for the macOS app client, is in test_background_recovery.)"""
 
 import asyncio
 
-from qwenfall.brain.loop import global_shortcut, same_app
-from qwenfall.commands import parse_line
-from qwenfall.decide.fake import FakeDecider
+from tantis.brain.loop import global_shortcut, same_app
+from tantis.commands import parse_line
+from tantis.decide.fake import FakeDecider
 
 from brain_host import as_brain_host
 from test_brain import make
@@ -149,8 +149,8 @@ def test_done_check_is_skipped_when_the_front_app_is_unknown_or_dry_run():
 
 
 def test_session_brain_knows_background_mode_and_the_reported_front_app():
-    from qwenfall.config import Config
-    from qwenfall.server.session import Session
+    from tantis.config import Config
+    from tantis.server.session import Session
 
     s = Session(Config(provider="fake:demo", decider="fake"))
     try:

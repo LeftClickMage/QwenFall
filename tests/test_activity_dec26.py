@@ -8,12 +8,12 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from qwenfall import activity, instant
-from qwenfall.commands import parse_line
-from qwenfall.config import Config
-from qwenfall.providers.fake import FakeProvider
-from qwenfall.server.dispatch import WireSink
-from qwenfall.server.session import Session
+from tantis import activity, instant
+from tantis.commands import parse_line
+from tantis.config import Config
+from tantis.providers.fake import FakeProvider
+from tantis.server.dispatch import WireSink
+from tantis.server.session import Session
 from test_server import ack, client, send
 
 SECRET = "hunter2-Correct-Horse"
@@ -134,7 +134,7 @@ def heard(text, monkeypatch, *turns, front="Notes"):
             Planner.n += 1
             yield turns[min(Planner.n, len(turns)) - 1]
 
-    monkeypatch.setattr("qwenfall.server.session.get_provider", lambda *_: Planner())
+    monkeypatch.setattr("tantis.server.session.get_provider", lambda *_: Planner())
     monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
 
     async def go():

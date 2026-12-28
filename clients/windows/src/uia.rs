@@ -3,9 +3,9 @@
 //! a cache request scoped to the target's top-level windows) and hands them
 //! here, so the mapping and the privacy rules are tested on any OS.
 
-use qwenfall_client_core::backend::AxAction;
-use qwenfall_client_core::privacy::{AxNode, TargetBinding};
-use qwenfall_client_core::protocol::AxElement;
+use tantis_client_core::backend::AxAction;
+use tantis_client_core::privacy::{AxNode, TargetBinding};
+use tantis_client_core::protocol::AxElement;
 
 /// UIA_*ControlTypeId values.
 pub mod control {
@@ -283,7 +283,7 @@ pub fn plan_act(e: &UiaElement, action: &AxAction, current: Option<&str>, backgr
 #[cfg(test)]
 mod tests {
     use super::*;
-    use qwenfall_client_core::privacy::element_table;
+    use tantis_client_core::privacy::element_table;
 
     #[test]
     fn a_document_is_not_a_text_field() {

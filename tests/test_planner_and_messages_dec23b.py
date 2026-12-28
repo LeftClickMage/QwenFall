@@ -6,14 +6,14 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from qwenfall.audio.utterance import is_stop
-from qwenfall.brain.answers import chat_with, is_their_chat
-from qwenfall.brain.stream_guard import times_asked
-from qwenfall.brain.video_asks import video_ask
-from qwenfall.brain.videos import Age, hunt_for
-from qwenfall.brain.views import asks_views
-from qwenfall.config import Config
-from qwenfall.server.session import _SAME_AGAIN, Session
+from tantis.audio.utterance import is_stop
+from tantis.brain.answers import chat_with, is_their_chat
+from tantis.brain.stream_guard import times_asked
+from tantis.brain.video_asks import video_ask
+from tantis.brain.videos import Age, hunt_for
+from tantis.brain.views import asks_views
+from tantis.config import Config
+from tantis.server.session import _SAME_AGAIN, Session
 from test_brain import _live
 from test_old_videos_dec23 import page, start
 

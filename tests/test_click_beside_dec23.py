@@ -6,8 +6,8 @@ import asyncio
 import pytest
 
 from brain_host import as_brain_host
-from qwenfall.brain.loop import _ELSEWHERE
-from qwenfall.types import Frame
+from tantis.brain.loop import _ELSEWHERE
+from tantis.types import Frame
 from test_brain import DISPLAY, _live
 from test_click_effect import H, W, shot
 

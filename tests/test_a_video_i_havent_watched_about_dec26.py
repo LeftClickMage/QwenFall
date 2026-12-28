@@ -7,7 +7,7 @@ import itertools
 import pytest
 from test_a_video_by_someone_dec26 import play
 
-from qwenfall.brain.unwatched import without_the_wish
+from tantis.brain.unwatched import without_the_wish
 
 SAID = "Find me a video I haven't watched about the Fly Cam Zest Pro stabilizer."
 

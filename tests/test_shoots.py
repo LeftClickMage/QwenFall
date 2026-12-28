@@ -10,9 +10,9 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from qwenfall import cards, files
-from qwenfall.filejobs import read_jobs
-from qwenfall.files import Files, FilesError, about_a_card, about_files, file_request
+from tantis import cards, files
+from tantis.filejobs import read_jobs
+from tantis.files import Files, FilesError, about_a_card, about_files, file_request
 from brain_host import as_brain_host
 from test_background_recovery import client, planner, send, until
 

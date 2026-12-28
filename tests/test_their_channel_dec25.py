@@ -7,11 +7,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from qwenfall import reword
-from qwenfall.brain import pages, steps, video_asks as va
-from qwenfall.brain.videos import channel_search
-from qwenfall.commands import parse_line
-from qwenfall.server.session import Session
+from tantis import reword
+from tantis.brain import pages, steps, video_asks as va
+from tantis.brain.videos import channel_search
+from tantis.commands import parse_line
+from tantis.server.session import Session
 from test_page_address_dec21 import HOME, ROW, VIDEO, Browser, el
 
 
@@ -134,7 +134,7 @@ def test_the_users_own_words_count_when_the_video_is_open(monkeypatch, address, 
     async def named(provider, earlier, text):
         return "Can you go to Nora Film's YouTube channel?"
 
-    monkeypatch.setattr("qwenfall.server.session.stand_alone", named)
+    monkeypatch.setattr("tantis.server.session.stand_alone", named)
     b = SimpleNamespace(provider=SimpleNamespace(brief=True), revising=False)
     s = SimpleNamespace(history=[("play Nora Film's video", "Playing", True)], page_address=lambda: asyncio.sleep(0, address))
     assert (asyncio.run(Session.in_full(s, b, said)) == said) is kept

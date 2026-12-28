@@ -1,9 +1,9 @@
-//! Shared core of the QwenFall Windows and Linux clients.
+//! Shared core of the Tantis Windows and Linux clients.
 //!
 //! Everything here is OS-neutral and runs on any machine: the wire protocol,
 //! the session, the command grammar and event planning, the safety and
-//! privacy rules, and fake OS backends. The `qwenfall-windows` and
-//! `qwenfall-linux` crates add the real capture, accessibility and input
+//! privacy rules, and fake OS backends. The `tantis-windows` and
+//! `tantis-linux` crates add the real capture, accessibility and input
 //! backends behind the traits in [`backend`].
 
 pub mod backend;
@@ -12,7 +12,7 @@ pub mod lines;
 pub mod media;
 pub mod plan;
 pub mod privacy;
-pub use qwenfall_protocol as protocol;
+pub use tantis_protocol as protocol;
 pub mod runner;
 pub mod safety;
 pub mod session;

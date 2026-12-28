@@ -7,9 +7,9 @@ from io import BytesIO
 
 from PIL import Image
 
-from qwenfall.config import Config
-from qwenfall.server.session import Session
-from qwenfall.types import Frame
+from tantis.config import Config
+from tantis.server.session import Session
+from tantis.types import Frame
 
 FIXTURE = [
     dict(role="AXTextField", placeholder="Search", id="search-field", x=907, y=558, w=259, h=20),

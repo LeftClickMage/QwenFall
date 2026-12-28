@@ -2,16 +2,16 @@
 
 from contextlib import closing
 
-from qwenfall import cli
-from qwenfall.providers.fake import FakeProvider
-from qwenfall.tasks import TaskStore
+from tantis import cli
+from tantis.providers.fake import FakeProvider
+from tantis.tasks import TaskStore
 from test_voice_local import _fake_capture
 
 
 def run_request(monkeypatch, tmp_path, title, script, *, max_turns=3):
     _fake_capture(monkeypatch)
     planner = script if isinstance(script, FakeProvider) else FakeProvider(script=script)
-    monkeypatch.setattr("qwenfall.providers.get_provider", lambda *_: planner)
+    monkeypatch.setattr("tantis.providers.get_provider", lambda *_: planner)
     cfg = cli.Config(
         provider="fake:scripted",
         decider="fake",
@@ -55,7 +55,7 @@ def test_another_cli_process_cannot_redirect_a_pending_note(monkeypatch, tmp_pat
 
 
 def test_a_job_that_runs_during_startup_does_not_duplicate_the_request(monkeypatch, tmp_path):
-    from qwenfall.brain import Brain
+    from tantis.brain import Brain
 
     run = Brain.run
 

@@ -3,7 +3,7 @@
 
 import pytest
 
-from qwenfall.brain.pages import ends_it, sends_unasked
+from tantis.brain.pages import ends_it, sends_unasked
 
 
 def page(*texts, boxes=0):

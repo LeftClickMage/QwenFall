@@ -4,12 +4,12 @@ import asyncio
 
 import pytest
 
-from qwenfall.audio import utterance
-from qwenfall.brain import steps
-from qwenfall.brain.answers import chat_with, is_their_chat
-from qwenfall.brain.video_asks import video_ask
-from qwenfall.live import local
-from qwenfall.server import session
+from tantis.audio import utterance
+from tantis.brain import steps
+from tantis.brain.answers import chat_with, is_their_chat
+from tantis.brain.video_asks import video_ask
+from tantis.live import local
+from tantis.server import session
 from test_message_to_a_friend_dec22 import FIELD, LINE, SEARCH, Messages, results
 from test_video_asks import Model, run
 

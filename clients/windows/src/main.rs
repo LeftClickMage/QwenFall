@@ -1,3 +1,3 @@
 fn main() {
-    std::process::exit(qwenfall_windows::main());
+    std::process::exit(tantis_windows::main());
 }

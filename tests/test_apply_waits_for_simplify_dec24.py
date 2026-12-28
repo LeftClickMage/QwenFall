@@ -10,7 +10,7 @@ import pytest
 from test_apply_whole_page_dec24 import LongForm
 from test_sheet_dec22 import H, control, text
 
-from qwenfall.brain import apply
+from tantis.brain import apply
 
 OWN, THEIRS = "Sam_Rivers_Engineering.pdf", "Sam_Rivers_old.pdf"
 STEPS = ("My Information", "My Experience", "Application Questions", "Voluntary Disclosures", "Review")

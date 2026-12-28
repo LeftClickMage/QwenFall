@@ -5,8 +5,8 @@ import asyncio
 
 import pytest
 
-from qwenfall.brain import steps
-from qwenfall.brain import video_asks as va
+from tantis.brain import steps
+from tantis.brain import video_asks as va
 from test_ask_panel_dec26 import FOOT, reading
 
 ASKED = "Generate a list of the 10 apps this YouTuber talks about and what they do. Answer in a concise way."

@@ -5,7 +5,7 @@ import asyncio
 
 import pytest
 
-from qwenfall.brain import steps
+from tantis.brain import steps
 from test_video_asks import Model, Page, el
 
 

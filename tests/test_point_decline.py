@@ -10,10 +10,10 @@ import asyncio
 
 import pytest
 
-from qwenfall.act.executor import ExecResult
-from qwenfall.config import Config
-from qwenfall.decide import get_decider
-from qwenfall.point.dexter import PointResult
+from tantis.act.executor import ExecResult
+from tantis.config import Config
+from tantis.decide import get_decider
+from tantis.point.dexter import PointResult
 
 from test_brain import make
 

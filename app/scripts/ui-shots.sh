@@ -1,22 +1,22 @@
 #!/bin/sh
-# Capture QwenFall UI screenshots into ../.scratch/ui/, each cropped to a
-# QwenFall-owned window (the demo stage or an app window), never the desktop.
+# Capture Tantis UI screenshots into ../.scratch/ui/, each cropped to a
+# Tantis-owned window (the demo stage or an app window), never the desktop.
 #
 #   scripts/ui-shots.sh [overlay|windows|all]
 #
-# Uses `qwenfall-client overlay-demo` (own backdrop, no input injected) and
-# `QwenFallApp --shot NAME` (renders one window offscreen-safe and exits).
+# Uses `tantis-client overlay-demo` (own backdrop, no input injected) and
+# `TantisApp --shot NAME` (renders one window offscreen-safe and exits).
 set -eu
 cd "$(dirname "$0")/.."
 OUT="../.scratch/ui"
 mkdir -p "$OUT"
-QWENFALL_CLIENT=".build/debug/qwenfall-client"
-APP=".build/debug/QwenFallApp"
+TANTIS_CLIENT=".build/debug/tantis-client"
+APP=".build/debug/TantisApp"
 WHAT="${1:-all}"
 FRAME="$(mktemp -t ffframe)"
 
 shot_overlay() {  # state theme delay
-  "$QWENFALL_CLIENT" overlay-demo --state "$1" --theme "$2" --seconds "$(echo "$3 + 1.5" | bc)" --frame-file "$FRAME" >/dev/null 2>&1 &
+  "$TANTIS_CLIENT" overlay-demo --state "$1" --theme "$2" --seconds "$(echo "$3 + 1.5" | bc)" --frame-file "$FRAME" >/dev/null 2>&1 &
   pid=$!
   sleep "$3"
   screencapture -x -R "$(cat "$FRAME")" "$OUT/overlay-$1-$2.png"
@@ -25,7 +25,7 @@ shot_overlay() {  # state theme delay
 }
 
 shot_sheet() {  # theme
-  "$QWENFALL_CLIENT" overlay-demo --sheet --theme "$1" --seconds 3.5 --frame-file "$FRAME" >/dev/null 2>&1 &
+  "$TANTIS_CLIENT" overlay-demo --sheet --theme "$1" --seconds 3.5 --frame-file "$FRAME" >/dev/null 2>&1 &
   pid=$!
   sleep 2
   screencapture -x -o -l "$(cat "$FRAME")" "$OUT/buddy-states-$1.png"

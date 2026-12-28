@@ -10,9 +10,9 @@ import time
 
 import pytest
 
-from qwenfall import files, folders
-from qwenfall.filejobs import read_jobs
-from qwenfall.files import Files, FilesError, about_files, file_request
+from tantis import files, folders
+from tantis.filejobs import read_jobs
+from tantis.files import Files, FilesError, about_files, file_request
 from brain_host import as_brain_host
 from test_background_recovery import client, send
 

@@ -22,10 +22,10 @@ import asyncio
 
 import pytest
 
-from qwenfall.commands import parse_line
-from qwenfall.decide.base import Answer
-from qwenfall.decide.fake import FakeDecider
-from qwenfall.safety.gate import SafetyGate, normalized_score
+from tantis.commands import parse_line
+from tantis.decide.base import Answer
+from tantis.decide.fake import FakeDecider
+from tantis.safety.gate import SafetyGate, normalized_score
 from brain_host import as_brain_host
 
 

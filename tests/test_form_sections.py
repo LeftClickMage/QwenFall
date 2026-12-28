@@ -6,8 +6,8 @@ import asyncio
 import pytest
 from test_forms_dec22 import SAM, Job, control, text
 
-from qwenfall import details
-from qwenfall.brain import forms
+from tantis import details
+from tantis.brain import forms
 
 ME = {**SAM, "phone": "555 010 0199", "city": "Springfield", "country": "United States", "email": "sam@example.com", "school": "Example State University"}
 

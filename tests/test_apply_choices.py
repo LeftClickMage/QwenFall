@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from qwenfall import details
-from qwenfall.brain import apply, choices, forms
-from qwenfall.brain.choices import by_meaning, by_what_they_are, months
+from tantis import details
+from tantis.brain import apply, choices, forms
+from tantis.brain.choices import by_meaning, by_what_they_are, months
 
 SAM = details.read((Path(__file__).parent / "data" / "sam_rivers_details.txt").read_text())
 

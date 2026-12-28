@@ -14,10 +14,10 @@ from test_apply_dec24 import script
 from test_protocol_spec import DEFS, SPEC
 from test_sheet_dec22 import H, W, control, text
 
-from qwenfall import details
-from qwenfall.brain import apply, forms
-from qwenfall.config import Config
-from qwenfall.server.session import ANSWERED, Session
+from tantis import details
+from tantis.brain import apply, forms
+from tantis.config import Config
+from tantis.server.session import ANSWERED, Session
 
 KNOWN = details.read("""Are you a U.S. citizen?: Yes
 Have you applied to this company before?: No

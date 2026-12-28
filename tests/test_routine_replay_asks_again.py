@@ -11,8 +11,8 @@ import json
 
 import pytest
 
-from qwenfall.providers.fake import FakeProvider
-from qwenfall.tasks.routines import Routine
+from tantis.providers.fake import FakeProvider
+from tantis.tasks.routines import Routine
 from test_routine_steps import BUTTON, FIELD
 from test_routines import app
 
@@ -48,7 +48,7 @@ def test_a_yes_given_while_recording_is_not_saved_and_replay_asks_again(tmp_path
     async def run():
         async with app(tmp_path, monkeypatch, mode="background") as first:
             planner = FakeProvider(script=['press #3\ndone "sent"\n'])
-            monkeypatch.setattr("qwenfall.server.session.get_provider", lambda *_: planner)
+            monkeypatch.setattr("tantis.server.session.get_provider", lambda *_: planner)
             first.approve = True
             done = await first.ask("Send the weekly report")
             assert len(first.data("confirm.request")) == 1
@@ -86,7 +86,7 @@ def test_a_search_field_that_became_secure_is_not_typed_into(tmp_path, monkeypat
     async def run():
         async with app(tmp_path, monkeypatch) as client:
             planner = FakeProvider(script=['done "checked"'])
-            monkeypatch.setattr("qwenfall.server.session.get_provider", lambda *_: planner)
+            monkeypatch.setattr("tantis.server.session.get_provider", lambda *_: planner)
             await client.register()
             client.frame(dict(FIELD, role="AXSecureTextField"), BUTTON)
             await client.ask()

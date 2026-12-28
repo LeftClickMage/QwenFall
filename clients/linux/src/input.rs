@@ -6,11 +6,11 @@
 //! posts system input through XTest (X11) or the RemoteDesktop portal
 //! (Wayland); both use the operations below.
 
-use qwenfall_client_core::backend::Input;
-use qwenfall_client_core::lines::Button;
-use qwenfall_client_core::plan::PlannedEvent;
-use qwenfall_client_core::privacy::TargetBinding;
-use qwenfall_client_core::protocol::Mode;
+use tantis_client_core::backend::Input;
+use tantis_client_core::lines::Button;
+use tantis_client_core::plan::PlannedEvent;
+use tantis_client_core::privacy::TargetBinding;
+use tantis_client_core::protocol::Mode;
 
 use crate::keysyms;
 

@@ -6,9 +6,9 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from qwenfall.config import Config
-from qwenfall.server.session import Session
-from qwenfall.types import Frame
+from tantis.config import Config
+from tantis.server.session import Session
+from tantis.types import Frame
 
 
 @asynccontextmanager

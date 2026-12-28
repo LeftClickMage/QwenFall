@@ -1,17 +1,17 @@
 import asyncio
 from unittest.mock import patch
 
-from qwenfall.act.ax import AXElement
-from qwenfall.act.executor import Executor
-from qwenfall.act.quartz import DryRunBackend
-from qwenfall.brain import Brain, BrainConfig, timing_table
-from qwenfall.capture.ring import FrameRing
-from qwenfall.clock import SessionClock
-from qwenfall.decide.fake import FakeDecider
-from qwenfall.providers.fake import FakeProvider
-from qwenfall.safety.gate import SafetyGate
-from qwenfall.safety.killswitch import KillSwitch
-from qwenfall.types import DisplayGeometry, Frame
+from tantis.act.ax import AXElement
+from tantis.act.executor import Executor
+from tantis.act.quartz import DryRunBackend
+from tantis.brain import Brain, BrainConfig, timing_table
+from tantis.capture.ring import FrameRing
+from tantis.clock import SessionClock
+from tantis.decide.fake import FakeDecider
+from tantis.providers.fake import FakeProvider
+from tantis.safety.gate import SafetyGate
+from tantis.safety.killswitch import KillSwitch
+from tantis.types import DisplayGeometry, Frame
 
 DISPLAY = DisplayGeometry(1, 0, 0, 1512, 982, 2.0)
 
@@ -276,7 +276,7 @@ def test_step_done_timeout_does_not_report_success_or_repeat_an_action():
 
 
 def test_missing_step_done_probability_is_unverified():
-    from qwenfall.decide.base import Answer
+    from tantis.decide.base import Answer
 
     class NoProbability(FakeDecider):
         async def decide(self, questions, **kwargs):

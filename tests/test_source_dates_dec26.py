@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from qwenfall.brain.source_dates import better_query, changes, is_rumour, other_model, out_since, prompt_note, published, rank, stale_words
+from tantis.brain.source_dates import better_query, changes, is_rumour, other_model, out_since, prompt_note, published, rank, stale_words
 
 TODAY = date(2026, 12, 26)
 PHONE = "new iPhone 18 Pro Max"

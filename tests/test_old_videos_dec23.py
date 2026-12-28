@@ -5,8 +5,8 @@ import asyncio
 
 import pytest
 
-from qwenfall.brain.videos import hunt_for
-from qwenfall.brain.views import with_ages
+from tantis.brain.videos import hunt_for
+from tantis.brain.views import with_ages
 from test_youtube_dec21 import hunting
 
 TASK = "Find a MrBeast video that was posted at least one year ago"
@@ -34,7 +34,7 @@ def start(monkeypatch, controls, task=TASK):
     async def no_picture(*_a):
         raise AssertionError("the 4B was asked")
 
-    monkeypatch.setattr("qwenfall.brain.loop.videos_on", no_picture)
+    monkeypatch.setattr("tantis.brain.loop.videos_on", no_picture)
     return brain, hunt
 
 
@@ -89,7 +89,7 @@ def test_a_page_that_lists_nothing_goes_to_the_picture(monkeypatch):
     async def pictures(*_a):
         return [("Old one", "1y ago"), ("Older", "2y ago")]
 
-    monkeypatch.setattr("qwenfall.brain.loop.videos_on", pictures)
+    monkeypatch.setattr("tantis.brain.loop.videos_on", pictures)
     assert asyncio.run(brain._next_screen(hunt)) == 'done "Found it: Old one (1y ago)"' and not hunt.by_page
 
 
@@ -105,7 +105,7 @@ def opened(monkeypatch, addresses, title, seen="Another one"):
         return seen
 
     monkeypatch.setattr(brain, "frontmost_app", lambda: "Safari")
-    monkeypatch.setattr("qwenfall.brain.loop.open_title", reads)
+    monkeypatch.setattr("tantis.brain.loop.open_title", reads)
     brain.page_address, brain.app_title = address, title and (lambda: title)
     return brain, looks
 

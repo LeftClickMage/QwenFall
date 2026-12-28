@@ -5,7 +5,7 @@ import math
 
 import pytest
 
-from qwenfall.brain.exam import exam_request
+from tantis.brain.exam import exam_request
 
 
 @pytest.mark.parametrize(

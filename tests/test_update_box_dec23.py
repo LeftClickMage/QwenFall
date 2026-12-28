@@ -6,8 +6,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from qwenfall.brain.sheet import update_box
-from qwenfall.brain.steps import Steps
+from tantis.brain.sheet import update_box
+from tantis.brain.steps import Steps
 
 
 def el(role, name, x, y, w, h):

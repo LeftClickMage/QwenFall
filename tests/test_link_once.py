@@ -5,9 +5,9 @@ import asyncio
 
 import pytest
 
-from qwenfall.brain.loop import link_key
-from qwenfall.commands import parse_line
-from qwenfall.decide.fake import FakeDecider
+from tantis.brain.loop import link_key
+from tantis.commands import parse_line
+from tantis.decide.fake import FakeDecider
 from brain_host import as_brain_host
 from test_brain import _live, _screen_moves_after_each_action
 

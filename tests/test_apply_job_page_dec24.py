@@ -9,8 +9,8 @@ import pytest
 from test_apply_dec24 import Job, no_waiting  # noqa: F401
 from test_sheet_dec22 import control, text
 
-from qwenfall import details
-from qwenfall.brain import apply
+from tantis import details
+from tantis.brain import apply
 
 
 class Before(Job):

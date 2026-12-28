@@ -4,8 +4,8 @@ import asyncio
 
 import pytest
 
-from qwenfall.brain.writing import type_lines, write_text, writing_request
-from qwenfall.commands import MAX_TYPE_CHARS, parse_line
+from tantis.brain.writing import type_lines, write_text, writing_request
+from tantis.commands import MAX_TYPE_CHARS, parse_line
 
 
 @pytest.mark.parametrize(
@@ -17,7 +17,7 @@ from qwenfall.commands import MAX_TYPE_CHARS, parse_line
         ("Can you type a two hundred word story about a dog?", "a story about a dog", 200),
         ("Write me a paragraph about cats in this note", "a paragraph about cats", 90),
         ("type an essay on climate change that is five hundred words long please", "an essay on climate change", 500),
-        ("Write me an essay about cats", None, 0),  # shown in QwenFall's own box
+        ("Write me an essay about cats", None, 0),  # shown in Tantis's own box
         ("Type me an essay about this page", None, 0),
         ("Type me an essay about cats and then send it to Sarah", None, 0),
         ("Type hello", None, 0),

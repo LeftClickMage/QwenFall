@@ -6,9 +6,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from qwenfall import fronting, instant, site_tab
-from qwenfall.fronting import Window
-from qwenfall.wordings import without_ums
+from tantis import fronting, instant, site_tab
+from tantis.fronting import Window
+from tantis.wordings import without_ums
 
 YOUTUBE, GMAIL, WIKIPEDIA = "https://www.youtube.com", "https://mail.google.com", "https://www.wikipedia.org"
 SAID = {
@@ -237,7 +237,7 @@ def test_the_window_that_shows_it():
 ])  # fmt: skip
 def test_zen_comes_forward_first(front, says):
     """An address from another app opens in a little window there, without tabs."""
-    from qwenfall.server.session import Session
+    from tantis.server.session import Session
 
     ran = []
 

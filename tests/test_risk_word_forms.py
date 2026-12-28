@@ -14,13 +14,13 @@ import re
 
 import pytest
 
-from qwenfall.commands import parse_line
-from qwenfall.decide import base as q
-from qwenfall.decide.fake import FakeDecider
-from qwenfall.decide import local
-from qwenfall.decide.local import LocalDecider, risky
-from qwenfall.elements import parse_table
-from qwenfall.safety.gate import SafetyGate
+from tantis.commands import parse_line
+from tantis.decide import base as q
+from tantis.decide.fake import FakeDecider
+from tantis.decide import local
+from tantis.decide.local import LocalDecider, risky
+from tantis.elements import parse_table
+from tantis.safety.gate import SafetyGate
 
 from test_elements import payload
 from brain_host import as_brain_host
@@ -147,7 +147,7 @@ def test_word_forms_trigger_the_name_floor(name):
 
 
 # Longer words that only start like a risk word, and labels that name a
-# folder or a state rather than an action. A false match here makes QwenFall
+# folder or a state rather than an action. A false match here makes Tantis
 # ask for ordinary clicks.
 @pytest.mark.parametrize(
     "text",

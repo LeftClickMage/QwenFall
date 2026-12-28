@@ -7,9 +7,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from qwenfall.brain import steps
-from qwenfall.brain.cards import name_of
-from qwenfall.types import Frame
+from tantis.brain import steps
+from tantis.brain.cards import name_of
+from tantis.types import Frame
 
 W, H = 1568, 1018
 FULL, SHORT = [0, 37, W, H - 37], [17, 52, 870, 697]
@@ -77,7 +77,7 @@ def test_choices_cut_off_by_the_window_go_on_below(win, below):
 def test_no_scroll_in_the_loop_ignores_the_window():
     from pathlib import Path
 
-    import qwenfall.brain.loop as loop
+    import tantis.brain.loop as loop
 
     assert not re.findall(r'return f?"scroll 500 500', Path(loop.__file__).read_text())
 
@@ -103,7 +103,7 @@ def screen(shift, win=(5, 40, 600, 560), blank=False):
 
 
 def test_a_small_window_that_was_scrolled_is_another_picture():
-    from qwenfall.brain.look import blank_page
+    from tantis.brain.look import blank_page
 
     win = [5, 40, 600, 560]
     a, b = screen(0), screen(50)
@@ -141,7 +141,7 @@ def seen(scroll, top=80, bottom=500):
 
 
 def test_a_question_longer_than_the_window_is_put_together():
-    from qwenfall.brain import exam as ex
+    from tantis.brain import exam as ex
 
     texts = [t for r, t, *_ in PAGE if r == "AXStaticText"]
     whole = ex.joined([seen(0), seen(260)])
@@ -157,7 +157,7 @@ def test_a_question_longer_than_the_window_is_put_together():
 
 
 def test_one_thing_in_common_is_enough_when_nothing_speaks_against_it():
-    from qwenfall.brain import exam as ex
+    from tantis.brain import exam as ex
 
     def radio(name, y):
         return {"role": "AXRadioButton", "title": name, "value": "0", "x": 29, "y": y, "w": 544, "h": 62}
@@ -171,7 +171,7 @@ def test_one_thing_in_common_is_enough_when_nothing_speaks_against_it():
 
 
 def test_the_next_question_starts_with_no_screens():
-    from qwenfall.brain import exam as ex
+    from tantis.brain import exam as ex
 
     e = ex.Exam.__new__(ex.Exam)
     e.pages, e.scrolled = [seen(0)], 0

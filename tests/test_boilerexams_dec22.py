@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from qwenfall.brain import sheet as sh
-from qwenfall.types import Frame
+from tantis.brain import sheet as sh
+from tantis.types import Frame
 from test_dec20_evening import Page
 
 PAGES = json.loads((Path(__file__).parent / "data" / "boilerexams_controls.json").read_text())

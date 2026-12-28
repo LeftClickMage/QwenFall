@@ -11,10 +11,10 @@ import json
 import pytest
 
 from brain_host import as_brain_host
-from qwenfall.brain.loop import RunResult
-from qwenfall.note_followup import wants_note
-from qwenfall.providers.fake import FakeProvider
-from qwenfall.wordings import without_ums
+from tantis.brain.loop import RunResult
+from tantis.note_followup import wants_note
+from tantis.providers.fake import FakeProvider
+from tantis.wordings import without_ums
 from test_server import ack, client, send
 
 YES = """
@@ -266,11 +266,11 @@ def talk(monkeypatch, *asks, first=None, before=None, confirmations=False):
     """Asks one thing after another in Drive mode on a Mac; every command is acknowledged, and all that is asked is allowed.
     `first`: what stands in for Brain.run in the first task; `before(s)`: called right before the last request.
     Returns the lines of the last request, all that the session said in it, and the planner's calls in it."""
-    from qwenfall.brain.loop import Brain
+    from tantis.brain.loop import Brain
 
     as_brain_host(monkeypatch, "macos")
     planner = FakeProvider(script=['done "The planner had it"'])
-    monkeypatch.setattr("qwenfall.server.session.get_provider", lambda *_: planner)
+    monkeypatch.setattr("tantis.server.session.get_provider", lambda *_: planner)
     monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")  # no real key: a task's start checks that one is set
     real, runs = Brain.run, []
 
@@ -400,7 +400,7 @@ def test_a_note_with_its_own_words_does_not_get_the_summary(monkeypatch):
 
 def test_the_text_is_on_no_disk(monkeypatch, tmp_path):
     """In memory only: nothing below the data folder holds a word of it."""
-    monkeypatch.setenv("QWENFALL_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("TANTIS_DATA_DIR", str(tmp_path))
 
     def before(s):
         s.cfg.data_dir = str(tmp_path)

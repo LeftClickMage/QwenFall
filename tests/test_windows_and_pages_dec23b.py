@@ -7,10 +7,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from qwenfall import closing, floating, instant, leading, passing, placing
-from qwenfall.commands import parse_line
-from qwenfall.safety.gate import SafetyGate
-from qwenfall.wordings import without_ums
+from tantis import closing, floating, instant, leading, passing, placing
+from tantis.commands import parse_line
+from tantis.safety.gate import SafetyGate
+from tantis.wordings import without_ums
 from brain_host import as_brain_host
 from routes import route
 
@@ -463,7 +463,7 @@ def test_who_does_a_page_and_a_place(monkeypatch):
     placing.change("page left zen", "Safari")
     placing.change("page left zen from safari", "Zen")
     placing.change("page left zen", "Zen")  # it is there already: only its window goes
-    assert ran == [["qwenfall.passing", "zen", "", "Safari", "left"], ["qwenfall.passing", "zen", "safari", "Zen", "left"], ["qwenfall.placing", "window", "left", "zen", "Zen"]]
+    assert ran == [["tantis.passing", "zen", "", "Safari", "left"], ["tantis.passing", "zen", "safari", "Zen", "left"], ["tantis.placing", "window", "left", "zen", "Zen"]]
 
 
 def safari_and(mac, monkeypatch, shows):

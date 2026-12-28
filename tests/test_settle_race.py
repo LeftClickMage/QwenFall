@@ -17,12 +17,12 @@ from io import BytesIO
 from PIL import Image
 
 from brain_host import as_brain_host
-from qwenfall.act.executor import ExecResult
-from qwenfall.capture.ring import FrameRing, shows_after
-from qwenfall.decide.fake import FakeDecider
-from qwenfall.providers.fake import FakeProvider
-from qwenfall.server.session import HEADER
-from qwenfall.types import Frame
+from tantis.act.executor import ExecResult
+from tantis.capture.ring import FrameRing, shows_after
+from tantis.decide.fake import FakeDecider
+from tantis.providers.fake import FakeProvider
+from tantis.server.session import HEADER
+from tantis.types import Frame
 from test_server import client, send, until
 
 TIMEOUT = 1.5
@@ -46,9 +46,9 @@ def click_then_done(monkeypatch):
             for line in ("click 10 10", 'done "clicked"'):
                 yield line + "\n"
 
-    monkeypatch.setattr("qwenfall.server.session.get_provider", lambda *_: Planner())
+    monkeypatch.setattr("tantis.server.session.get_provider", lambda *_: Planner())
     monkeypatch.setattr(
-        "qwenfall.server.session.get_decider",
+        "tantis.server.session.get_decider",
         lambda *_: FakeDecider({"step_done": 0.95, "risk": 0, "needs_replan": 0.05}),
     )
 

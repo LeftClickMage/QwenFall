@@ -10,7 +10,7 @@ import pytest
 from test_apply_dec24 import Job, no_waiting  # noqa: F401
 from test_sheet_dec22 import H, W, control, text
 
-from qwenfall.brain import apply, forms
+from tantis.brain import apply, forms
 
 ASKS = "Have you previously participated in an internship program with the Harbor Authority?"
 NEVER = "I have never participated in a Harbor Authority internship program"

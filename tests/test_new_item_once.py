@@ -5,7 +5,7 @@ import asyncio
 
 import pytest
 
-from qwenfall.brain.loop import one_item, several_items
+from tantis.brain.loop import one_item, several_items
 from brain_host import as_brain_host
 from test_brain import _live, _screen_moves_after_each_action
 

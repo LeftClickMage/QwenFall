@@ -4,8 +4,8 @@ Unseen when first scored: the command 305 of 307, the questions about 9 of 10 (w
 import json
 from pathlib import Path
 
-from qwenfall import details
-from qwenfall.brain.apply import with_simplify
+from tantis import details
+from tantis.brain.apply import with_simplify
 
 DATA = Path(__file__).parent / "data"
 SAM = details.read((DATA / "sam_rivers_details.txt").read_text())

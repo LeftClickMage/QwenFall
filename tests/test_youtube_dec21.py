@@ -6,12 +6,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from qwenfall import instant
-from qwenfall.brain import video_asks as va
-from qwenfall.brain.videos import pick_for
-from qwenfall.brain.views import Views, asks_views, of_the_open_one, views_for, with_views
-from qwenfall.commands import parse_line
-from qwenfall.server.session import Session
+from tantis import instant
+from tantis.brain import video_asks as va
+from tantis.brain.videos import pick_for
+from tantis.brain.views import Views, asks_views, of_the_open_one, views_for, with_views
+from tantis.commands import parse_line
+from tantis.server.session import Session
 from test_failed_runs_dec19 import _live, as_brain_host
 from test_video_asks import LINES, Model, Page, el, run
 

@@ -5,10 +5,10 @@ import asyncio
 import re
 from pathlib import Path
 
-from qwenfall.capture.ring import FIRST_PICTURE_S, FrameRing
-from qwenfall.types import Frame
+from tantis.capture.ring import FIRST_PICTURE_S, FrameRing
+from tantis.types import Frame
 
-SIGHT = Path(__file__).parents[1] / "app/Sources/QwenFallCore/ScreenSight.swift"
+SIGHT = Path(__file__).parents[1] / "app/Sources/TantisCore/ScreenSight.swift"
 
 
 def test_the_brain_waits_longer_than_three_new_tries_of_the_app():

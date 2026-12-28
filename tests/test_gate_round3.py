@@ -20,12 +20,12 @@ import json
 
 import pytest
 
-from qwenfall.commands import Command, parse_line
-from qwenfall.decide.fake import FakeDecider
-from qwenfall.decide.local import risky
-from qwenfall.elements import parse_table
-from qwenfall.providers.fake import FakeProvider
-from qwenfall.safety.gate import SafetyGate
+from tantis.commands import Command, parse_line
+from tantis.decide.fake import FakeDecider
+from tantis.decide.local import risky
+from tantis.elements import parse_table
+from tantis.providers.fake import FakeProvider
+from tantis.safety.gate import SafetyGate
 
 from brain_host import as_brain_host
 from test_elements import client, payload
@@ -66,9 +66,9 @@ async def replay(
     task. `on_cmd(ws, cmd, ran)` runs after each command is acknowledged.
     Returns (lines run, confirmations); every confirmation is refused. With
     `until_ran`, returns as soon as that line ran."""
-    monkeypatch.setenv("QWENFALL_FAKE_ANSWERS", json.dumps({"risk": LOW, "step_done": step_done}))
+    monkeypatch.setenv("TANTIS_FAKE_ANSWERS", json.dumps({"risk": LOW, "step_done": step_done}))
     planner = FakeProvider(script=script, delay_s=delay_s)
-    monkeypatch.setattr("qwenfall.server.session.get_provider", lambda *_: planner)
+    monkeypatch.setattr("tantis.server.session.get_provider", lambda *_: planner)
     ran, asked = [], []
     as_brain_host(monkeypatch, platform)
     async with client(decider="fake", platform=platform) as (ws, s):
@@ -109,7 +109,7 @@ def run(monkeypatch, *args, **kw):
 def lag(monkeypatch, seconds=0.0):
     """The report lag only hides timing races here; these tests are about
     which report counts, so they set it to 0."""
-    monkeypatch.setattr("qwenfall.server.dispatch.FOCUS_REPORT_LAG_S", seconds)
+    monkeypatch.setattr("tantis.server.dispatch.FOCUS_REPORT_LAG_S", seconds)
 
 
 # ------------------------------------------------ F2: a newer report beats the plan

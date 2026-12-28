@@ -5,10 +5,10 @@ import io
 import pytest
 from PIL import Image
 
-from qwenfall.config import Config, load_config
-from qwenfall.gpu_limit import MAX_PAUSE_S, Pacer, is_model_process
-from qwenfall.providers.openai_compatible import LOOK_PIXELS, create, shrink
-from qwenfall.types import Frame
+from tantis.config import Config, load_config
+from tantis.gpu_limit import MAX_PAUSE_S, Pacer, is_model_process
+from tantis.providers.openai_compatible import LOOK_PIXELS, create, shrink
+from tantis.types import Frame
 
 
 @pytest.mark.parametrize("share", [0.25, 0.5, 0.75])
@@ -97,7 +97,7 @@ def test_the_cpu_clock_counts_this_process():
     import os
     import time
 
-    from qwenfall.gpu_limit import CpuClock
+    from tantis.gpu_limit import CpuClock
 
     c = CpuClock()
     before, started = c.seconds([os.getpid()]), time.process_time()

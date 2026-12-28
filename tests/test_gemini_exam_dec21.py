@@ -8,8 +8,8 @@ import time
 
 import pytest
 
-from qwenfall.brain import exam as ex
-from qwenfall.brain import steps
+from tantis.brain import exam as ex
+from tantis.brain import steps
 from test_dec20_evening import Page, button
 
 FIELD = dict(role="AXTextArea", title="", placeholder="Ask Gemini", x=1000, y=820, w=400, h=40, enabled=True)

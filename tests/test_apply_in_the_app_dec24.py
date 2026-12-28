@@ -12,9 +12,9 @@ from test_brain import _live
 from test_server import as_brain_host
 from test_sheet_dec22 import H, W, control, text
 
-from qwenfall.brain import apply
-from qwenfall.server.session import Session
-from qwenfall.types import Frame
+from tantis.brain import apply
+from tantis.server.session import Session
+from tantis.types import Frame
 
 SAID = "Apply to this application with simplify."
 PATH = "/Users/Shared/Downloads/Sam_Rivers_Mechanical_Engineering - 12"

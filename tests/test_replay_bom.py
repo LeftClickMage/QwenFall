@@ -2,8 +2,8 @@ from codecs import BOM_UTF8
 
 import pytest
 
-from qwenfall.cli import main
-from qwenfall.telemetry import read_run
+from tantis.cli import main
+from tantis.telemetry import read_run
 
 
 def test_replay_accepts_powershell_utf8_without_changing_event_text(tmp_path, capsys):

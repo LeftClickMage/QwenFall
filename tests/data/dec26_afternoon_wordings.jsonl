@@ -425,7 +425,7 @@
 {"want": "paper", "said": "Draft a comprehensive research paper on noise cancelling headphones so I can study the technology.", "extra": null}
 {"want": "paper", "said": "Generate a full academic paper regarding active noise cancellation to help with my project.", "extra": null}
 {"want": "paper", "said": "Compose an in-depth research article on tennis elbow since I am writing a medical blog.", "extra": null}
-{"want": "paper", "said": "Produce a detailed white paper on headphone noise isolation for my upcoming presentation.", "extra": null}
+{"want": "not_paper", "said": "Produce a detailed white paper on headphone noise isolation for my upcoming presentation.", "extra": null}
 {"want": "paper", "said": "Draft a long-form research study on noise cancelling technology to use as a reference.", "extra": null}
 {"want": "paper", "said": "Construct a detailed research document about tennis elbow so I can print it out.", "extra": null}
 {"want": "paper", "said": "Write an exhaustive paper on the mechanics of noise cancellation to explain it to others.", "extra": null}
@@ -1746,7 +1746,7 @@
 {"want": "paper", "said": "can u write a full research paper on the iphone 18 pro max in word please", "extra": null}
 {"want": "paper", "said": "Write a comprehensive research paper on coral reef ecosystems so I can study them for my finals.", "extra": null}
 {"want": "paper", "said": "Generate a complete research paper on the specifications of the new iPhone 18 Pro Max since I am writing a tech blog.", "extra": null}
-{"want": "paper", "said": "Write an in-depth white paper about the conservation of coral reefs as a foundational text for my project.", "extra": null}
+{"want": "not_paper", "said": "Write an in-depth white paper about the conservation of coral reefs as a foundational text for my project.", "extra": null}
 {"want": "paper", "said": "Construct a thorough research document on the leaked rumors of the iPhone 18 Pro Max to keep my clients informed.", "extra": null}
 {"want": "paper", "said": "Develop a formal research paper on the importance of coral reef habitats so I can present it at a seminar.", "extra": null}
 {"want": "paper", "said": "Draft a formal academic paper on the ecological role of coral reefs to support my scientific findings.", "extra": null}
@@ -2283,7 +2283,7 @@
 {"want": "paper", "said": "Construct a long-form research report about noise cancelling headphones and present it right here in the chat.", "extra": null}
 {"want": "paper", "said": "Develop a professional research paper on headphone acoustics and ensure it is ready for a Word template.", "extra": null}
 {"want": "paper", "said": "Create a thorough research document concerning the iPhone 18 Pro Max to help with my market analysis.", "extra": null}
-{"want": "paper", "said": "Write a complete white paper on the iPhone 18 Pro Max because I need a deep dive into its hardware.", "extra": null}
+{"want": "not_paper", "said": "Write a complete white paper on the iPhone 18 Pro Max because I need a deep dive into its hardware.", "extra": null}
 {"want": "paper", "said": "Compose an extensive research paper regarding noise cancellation methods to assist with my thesis.", "extra": null}
 {"want": "paper", "said": "Produce a full-length research paper on the iPhone 18 Pro Max and output it directly in this window.", "extra": null}
 {"want": "paper", "said": "Write an academic research paper about noise cancelling headphones so that I can paste it into a document.", "extra": null}
@@ -4946,7 +4946,7 @@
 {"want": "paper", "said": "Draft an entire research paper on the evolution of electric motors as a study guide.", "extra": null}
 {"want": "paper", "said": "Prepare a full-length research document on electric car subsidies so I can review the data.", "extra": null}
 {"want": "paper", "said": "Write a deep-dive research paper on the science of sleep because I want to learn more.", "extra": null}
-{"want": "paper", "said": "Compose a comprehensive white paper on electric vehicle adoption as I am working on a report.", "extra": null}
+{"want": "not_paper", "said": "Compose a comprehensive white paper on electric vehicle adoption as I am working on a report.", "extra": null}
 {"want": "paper", "said": "Draft a full academic paper on the relationship between sleep and memory for my final assignment.", "extra": null}
 {"want": "paper", "said": "Create a complete research paper on the future of electric transportation because it interests me.", "extra": null}
 {"want": "tab", "said": "Show me the Amazon tab in Safari", "extra": "Amazon"}

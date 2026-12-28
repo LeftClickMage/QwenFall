@@ -6,8 +6,8 @@ import asyncio
 
 import pytest
 
-from qwenfall.brain import loop
-from qwenfall.brain.answers import is_group, is_their_chat
+from tantis.brain import loop
+from tantis.brain.answers import is_group, is_their_chat
 from test_dec20_evening import Page, button
 
 TASK = "Tell Nora on messages that dinner's ready and the soup is hot."

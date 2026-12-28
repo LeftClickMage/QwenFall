@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from qwenfall.brain.videos import (
+from tantis.brain.videos import (
     asks_for_a_video,
     hunt_for,
     name_and_topic,
@@ -123,7 +123,7 @@ SKEPPY = [("Meet My Girlfriend", "2h ago", False), ("CURSED SKINS", "1d ago", Tr
 
 @pytest.fixture
 def eyes(monkeypatch):
-    import qwenfall.brain.loop as loop
+    import tantis.brain.loop as loop
 
     names = []
 
@@ -260,7 +260,7 @@ def test_not_one_video_to_open(said):
 
 def test_a_wording_no_rule_knows_does_not_click_around(monkeypatch, eyes):
     """22:04: with a chat window in front, the 4B clicked on the rows of a table in it."""
-    import qwenfall.brain.loop as loop
+    import tantis.brain.loop as loop
 
     async def read(provider, task):
         return await read_hunt(Model("Skeppy | Minecraft | newest"), task)

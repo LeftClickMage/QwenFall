@@ -3,8 +3,8 @@ import json
 import httpx
 import pytest
 
-from qwenfall import catalog
-from qwenfall.config import Config
+from tantis import catalog
+from tantis.config import Config
 
 
 @pytest.mark.parametrize(

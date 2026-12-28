@@ -7,8 +7,8 @@ import time
 
 import pytest
 
-from qwenfall import spelled
-from qwenfall.spelled import spelled_out, understood
+from tantis import spelled
+from tantis.spelled import spelled_out, understood
 
 SEEN = [
     ("Search up LARC water bottle, L-A-R-Q water bottle", "Search up LARQ water bottle"),
@@ -255,8 +255,8 @@ def test_the_request_itself_is_put_right(monkeypatch, spoken):
     """Where a request comes in, said or typed: the task has the name as it was spelled."""
     from types import SimpleNamespace
 
-    from qwenfall.config import Config
-    from qwenfall.server.session import Session
+    from tantis.config import Config
+    from tantis.server.session import Session
 
     async def run():
         started = []
@@ -268,8 +268,8 @@ def test_the_request_itself_is_put_right(monkeypatch, spoken):
             return None
 
         session = Session(Config(provider="fake", decider="fake", stt="fake"), ws=SimpleNamespace(send=send))
-        monkeypatch.setattr("qwenfall.server.session.make_stt", lambda *_: SimpleNamespace(transcribe=heard))
-        monkeypatch.setattr("qwenfall.server.session.heard_speech", lambda *_: True)
+        monkeypatch.setattr("tantis.server.session.make_stt", lambda *_: SimpleNamespace(transcribe=heard))
+        monkeypatch.setattr("tantis.server.session.heard_speech", lambda *_: True)
         monkeypatch.setattr(type(session), "file_steps", lambda _self, text: started.append(text))
         try:
             if spoken:

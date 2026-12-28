@@ -3,7 +3,7 @@
 import asyncio
 import json
 
-from qwenfall.types import Frame
+from tantis.types import Frame
 from test_autopilot import planner
 from test_server import ack, client, send
 

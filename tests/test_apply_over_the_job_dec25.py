@@ -11,8 +11,8 @@ import pytest
 from test_apply_dec24 import SAM, no_waiting  # noqa: F401
 from test_sheet_dec22 import H, W, Site, control, text
 
-from qwenfall import details
-from qwenfall.brain import apply, forms
+from tantis import details
+from tantis.brain import apply, forms
 
 URL = "https://jobs.example.com/jobs/10203040-summer-intern-data-engineering"
 TITLE = "Summer Intern, Data Engineering in Lakewood, NJ - Clearwater House \u2014 Little Zen"

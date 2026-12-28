@@ -24,10 +24,10 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 
 use fancy_regex::Regex;
-use qwenfall_gate::keys::reported_name;
-use qwenfall_gate::pattern::{Flags, translate};
-use qwenfall_gate::pyclass;
-use qwenfall_gate::{Action, Command, Platform, Rules, Verdict, deny_text, normalize_for_deny, windows_deny_text};
+use tantis_gate::keys::reported_name;
+use tantis_gate::pattern::{Flags, translate};
+use tantis_gate::pyclass;
+use tantis_gate::{Action, Command, Platform, Rules, Verdict, deny_text, normalize_for_deny, windows_deny_text};
 use serde_json::{Value, json};
 
 /// `tests/pending_rust.json`: rule cases (by input) and texts where Python

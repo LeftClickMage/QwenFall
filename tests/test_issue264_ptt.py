@@ -2,7 +2,7 @@
 
 import asyncio
 
-from qwenfall.providers.fake import FakeProvider
+from tantis.providers.fake import FakeProvider
 
 from test_server import HEADER, client, frame, send, until
 
@@ -41,7 +41,7 @@ def test_talking_again_while_transcribing_replaces_the_first_words(monkeypatch):
                 return "open the wrong thing"
             return "search"
 
-    monkeypatch.setattr("qwenfall.server.session.make_stt", lambda *a, **kw: SlowSTT())
+    monkeypatch.setattr("tantis.server.session.make_stt", lambda *a, **kw: SlowSTT())
 
     async def run():
         async with client() as (ws, s):
@@ -86,8 +86,8 @@ def test_talking_again_stops_the_task_and_starts_the_new_one(monkeypatch):
             await asyncio.Future()
             yield ""
 
-    monkeypatch.setattr("qwenfall.server.session.make_stt", lambda *a, **kw: STT())
-    monkeypatch.setattr("qwenfall.server.session.get_provider", lambda *a: Planner())
+    monkeypatch.setattr("tantis.server.session.make_stt", lambda *a, **kw: STT())
+    monkeypatch.setattr("tantis.server.session.get_provider", lambda *a: Planner())
 
     async def run():
         async with client() as (ws, s):

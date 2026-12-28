@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from qwenfall.server.dispatch import FOCUS_QUIET_S, FOCUS_REPORT_LAG_S, SessionBrain
+from tantis.server.dispatch import FOCUS_QUIET_S, FOCUS_REPORT_LAG_S, SessionBrain
 
 BOX = {"role": "AXTextArea", "title": "Add a comment...", "after_cmd": "c_000000000002"}
 SETTLED = FOCUS_REPORT_LAG_S + FOCUS_QUIET_S

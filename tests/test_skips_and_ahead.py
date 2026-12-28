@@ -7,19 +7,19 @@ from types import SimpleNamespace
 import pytest
 from PIL import Image, ImageDraw
 
-from qwenfall.brain import ahead as ahead_mod
-from qwenfall.brain.ahead import ScreenAhead, same_page
-from qwenfall.brain.prompt import brief_prompt
-from qwenfall.brain.steps import Steps
-from qwenfall.brain.videos import best_title, hunt_for, only_plays, pick_for, wants_some_video, words_to_search
-from qwenfall.capture.ring import FrameRing
-from qwenfall.commands import Command, LineParser, Rejected, parse_line
-from qwenfall.providers import openai_compatible as oc
-from qwenfall.providers.base import Message, ProviderError
-from qwenfall.server.dispatch import moving
-from qwenfall.server.session import _NO_REQUEST
-from qwenfall.skips import Skip, first_keys, key_speed, keys_left, pressed, seconds, skip_again, skip_at_the_end, skip_request, skips_somewhere
-from qwenfall.types import Frame
+from tantis.brain import ahead as ahead_mod
+from tantis.brain.ahead import ScreenAhead, same_page
+from tantis.brain.prompt import brief_prompt
+from tantis.brain.steps import Steps
+from tantis.brain.videos import best_title, hunt_for, only_plays, pick_for, wants_some_video, words_to_search
+from tantis.capture.ring import FrameRing
+from tantis.commands import Command, LineParser, Rejected, parse_line
+from tantis.providers import openai_compatible as oc
+from tantis.providers.base import Message, ProviderError
+from tantis.server.dispatch import moving
+from tantis.server.session import _NO_REQUEST
+from tantis.skips import Skip, first_keys, key_speed, keys_left, pressed, seconds, skip_again, skip_at_the_end, skip_request, skips_somewhere
+from tantis.types import Frame
 from brain_host import as_brain_host
 from test_background_recovery import ack, client, frame, planner, send, until
 from test_failed_runs_dec19 import hunt, rows
@@ -331,10 +331,10 @@ def skips(monkeypatch, task, shows, app="Orion", field=False, video=None):
     async def youtube_video(_provider, _frame, _system):
         return looks.pop(0)
 
-    monkeypatch.setattr("qwenfall.brain.loop.youtube_video", youtube_video)
-    monkeypatch.setattr("qwenfall.brain.loop.AD_WAIT_S", 0.5)
+    monkeypatch.setattr("tantis.brain.loop.youtube_video", youtube_video)
+    monkeypatch.setattr("tantis.brain.loop.AD_WAIT_S", 0.5)
     real_sleep = asyncio.sleep
-    monkeypatch.setattr("qwenfall.brain.loop.asyncio.sleep", lambda s: real_sleep(min(s, 0.05)))
+    monkeypatch.setattr("tantis.brain.loop.asyncio.sleep", lambda s: real_sleep(min(s, 0.05)))
     as_brain_host(monkeypatch, "macos")
     planner(monkeypatch, [['done "the model answered"']], asked)
     sent = []
@@ -458,15 +458,15 @@ class Player(Steps):
 def test_an_ad_is_waited_for(monkeypatch, ads, speed):
     """23 December: "This video ends at 0:05", and keys pressed into an ad."""
     real = asyncio.sleep
-    monkeypatch.setattr("qwenfall.brain.steps.asyncio.sleep", lambda s: real(0))
+    monkeypatch.setattr("tantis.brain.steps.asyncio.sleep", lambda s: real(0))
     page = Player(60, 843, speed, ads)
     assert asyncio.run(page.skip(Skip(245))) == 'done "Skipped to 4:05"' and abs(page.at - 245) <= 5, page.sent
 
 
 def test_an_ad_that_goes_on_is_told(monkeypatch):
     real = asyncio.sleep
-    monkeypatch.setattr("qwenfall.brain.steps.asyncio.sleep", lambda s: real(0))
-    monkeypatch.setattr("qwenfall.brain.steps.AD_S", 0.05)
+    monkeypatch.setattr("tantis.brain.steps.asyncio.sleep", lambda s: real(0))
+    monkeypatch.setattr("tantis.brain.steps.AD_S", 0.05)
     page = Player(60, 843, forever=True)
     assert asyncio.run(page.skip(Skip(245))) == 'say "An ad is playing. Ask me again when the video starts."'
     assert not page.sent
@@ -524,7 +524,7 @@ def test_the_newest_about_a_topic_is_the_models(monkeypatch):
 @pytest.mark.parametrize("shows, calls", [("yes", 0), ("ad", 0), ("no", 1)])
 def test_the_video_is_clicked_by_its_title_and_looked_at(monkeypatch, shows, calls):
     """The 4B wrote a click that could not be read, and then doubted the video that played."""
-    import qwenfall.brain.loop as loop
+    import tantis.brain.loop as loop
 
     names = []
 
@@ -611,8 +611,8 @@ def test_a_spoken_yeah_starts_nothing_unless_it_is_an_answer(monkeypatch, asked,
         async def transcribe(self, *_):
             return "Yeah."
 
-    monkeypatch.setattr("qwenfall.server.session.make_stt", lambda *_: STT())
-    monkeypatch.setattr("qwenfall.server.session.heard_speech", lambda *_: True)
+    monkeypatch.setattr("tantis.server.session.make_stt", lambda *_: STT())
+    monkeypatch.setattr("tantis.server.session.heard_speech", lambda *_: True)
 
     async def run():
         async with client("drive", platform="macos", drive_consent=True) as (ws, s):
@@ -647,7 +647,7 @@ def test_a_spoken_yeah_starts_nothing_unless_it_is_an_answer(monkeypatch, asked,
     ],
 )
 def test_first_most_viewed_and_new(said, name, how):
-    from qwenfall import instant
+    from tantis import instant
 
     found = hunt_for(said)
     assert (found.name, found.age.how) == (name, how) and instant.match(said, platform="macos", app="Orion") is None
@@ -668,7 +668,7 @@ def test_the_first_in_a_list_is_not_the_first_ever(said):
 
 @pytest.mark.parametrize("ordered", [True, False])
 def test_oldest_is_pressed_before_the_list_is_read(monkeypatch, ordered):
-    import qwenfall.brain.loop as loop
+    import tantis.brain.loop as loop
 
     names = []
 
@@ -679,7 +679,7 @@ def test_oldest_is_pressed_before_the_list_is_read(monkeypatch, ordered):
     real = loop.Brain.__init__
     monkeypatch.setattr(loop.Brain, "__init__", lambda self, *a, **kw: real(self, *a, **{**kw, "eyes": object()}))
     monkeypatch.setattr(loop, "find", find)
-    monkeypatch.setattr("qwenfall.brain.steps.same_picture", lambda *_: False)
+    monkeypatch.setattr("tantis.brain.steps.same_picture", lambda *_: False)
     ages = ("15y ago", "14y ago", "13y ago") if ordered else ("3d ago", "2w ago", "1mo ago")
     _, ran, calls = hunt(
         monkeypatch, "find the first video by Ryan Trahan", ["videos", "videos"], [rows(*ages)], ['done "x"\n']
@@ -722,7 +722,7 @@ def test_the_result_that_was_named():
     [("play the first video on this page", 1), ("play the third video on this page", 1), ("play a funny cat video", 2)],
 )
 def test_picking_takes_one_click(monkeypatch, said, lines):
-    import qwenfall.brain.loop as loop
+    import tantis.brain.loop as loop
 
     names = []
 

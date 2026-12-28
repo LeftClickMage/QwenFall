@@ -11,12 +11,12 @@ from brain_host import as_brain_host
 from test_gate_bypasses import FIELD, run
 from test_hold_bypass_probes import gate, in_order, wire_check
 
-from qwenfall.commands import parse_line
-from qwenfall.config import Config
-from qwenfall.decide.fake import FakeDecider
-from qwenfall.safety.gate import SafetyGate
-from qwenfall.server.dispatch import WireGate
-from qwenfall.server.session import Session
+from tantis.commands import parse_line
+from tantis.config import Config
+from tantis.decide.fake import FakeDecider
+from tantis.safety.gate import SafetyGate
+from tantis.server.dispatch import WireGate
+from tantis.server.session import Session
 
 MUST_CONFIRM = [
     ("macos", "cmd+q"),

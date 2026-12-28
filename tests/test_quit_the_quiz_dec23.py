@@ -2,7 +2,7 @@
 
 import pytest
 
-from qwenfall.brain.exam import exam_request, may_be_questions
+from tantis.brain.exam import exam_request, may_be_questions
 
 
 @pytest.mark.parametrize("said", ["can you quit the quiz", "close the quiz", "please leave the exam", "exit the test", "get me out of this quiz", "end the exam", "delete the quiz",

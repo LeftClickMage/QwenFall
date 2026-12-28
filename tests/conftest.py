@@ -16,32 +16,33 @@ import pytest
 @pytest.fixture(autouse=True)
 def no_gpu_helper(monkeypatch):
     """No test starts the helper that pauses a real model on this Mac."""
-    monkeypatch.setattr("qwenfall.gpu_limit.GpuLimit._say", lambda self, word: None)
+    monkeypatch.setattr("tantis.gpu_limit.GpuLimit._say", lambda self, word: None)
 
 
 @pytest.fixture(autouse=True)
 def no_own_apps(monkeypatch):
     """What is an app's name does not depend on the Mac that runs the tests."""
-    monkeypatch.setattr("qwenfall.placing.installed", dict)
+    monkeypatch.setattr("tantis.placing.installed", dict)
 
 
 @pytest.fixture(autouse=True)
 def the_wheel_is_measured_anew(monkeypatch):
     """What one test page taught about the wheel says nothing about the next."""
-    monkeypatch.setattr("qwenfall.brain.apply.PULLS", {"Zen": 0.35, "Firefox": 0.35})
+    monkeypatch.setattr("tantis.brain.apply.PULLS", {"Zen": 0.35, "Firefox": 0.35})
 
 
 @pytest.fixture(autouse=True)
 def no_own_windows(monkeypatch):
     """No test sees the windows of the person who runs it, or brings one forward."""
-    monkeypatch.setattr("qwenfall.fronting.windows", list)
+    monkeypatch.setattr("tantis.fronting.windows", list)
+    monkeypatch.setattr("tantis.fronting.in_use", lambda: False)  # nor whether they are typing
 
 
 @pytest.fixture(autouse=True)
 def each_number_once(monkeypatch):
     """The app drops a command whose number it has run already. So did no
     test client, and a click that never ran passed (20 December)."""
-    from qwenfall.server.session import Session
+    from tantis.server.session import Session
 
     emit = Session.emit
 
@@ -66,11 +67,11 @@ def no_real_files(monkeypatch, tmp_path_factory):
     home = tmp_path_factory.mktemp("home")
     for name in ("Desktop", "Documents", "Downloads", "Pictures"):
         (home / name).mkdir()
-    monkeypatch.setattr("qwenfall.files.HOME", home)
-    monkeypatch.setattr("qwenfall.files.show_in_finder", lambda *a, **k: None)
-    monkeypatch.setattr("qwenfall.files.ask_finder", lambda script: [home / "Desktop"])
-    monkeypatch.setattr("qwenfall.files.trash_one", _no_trash)
-    monkeypatch.setattr("qwenfall.cards.disks", lambda: [])
+    monkeypatch.setattr("tantis.files.HOME", home)
+    monkeypatch.setattr("tantis.files.show_in_finder", lambda *a, **k: None)
+    monkeypatch.setattr("tantis.files.ask_finder", lambda script: [home / "Desktop"])
+    monkeypatch.setattr("tantis.files.trash_one", _no_trash)
+    monkeypatch.setattr("tantis.cards.disks", lambda: [])
 
 
 ISSUE = "issue #63"
@@ -153,8 +154,8 @@ GATE_TESTS = ("tests/test_gate_", "tests/test_hold_", "tests/test_safety_tasks_c
 def _tests_do_not_depend_on_the_host(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch):
     import brain_host
 
-    from qwenfall.safety import gate
-    from qwenfall.safety.gate import SafetyGate
+    from tantis.safety import gate
+    from tantis.safety.gate import SafetyGate
 
     gate_test = request.node.nodeid.replace("\\", "/").startswith(GATE_TESTS)
     if gate_test:

@@ -12,10 +12,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from qwenfall import audio
-from qwenfall.audio.stt import make_stt, missing_key
-from qwenfall.cli import _voice_start
-from qwenfall.config import Config
+from tantis import audio
+from tantis.audio.stt import make_stt, missing_key
+from tantis.cli import _voice_start
+from tantis.config import Config
 
 KEY_ENVS = ("GEMINI_API_KEY", "GOOGLE_API_KEY", "OPENAI_API_KEY", "GROQ_API_KEY", "DEEPSEEK_API_KEY")
 

@@ -7,8 +7,8 @@ import pytest
 
 from test_sheet_dec22 import H, W, Site, control, text
 
-from qwenfall import details
-from qwenfall.brain import forms
+from tantis import details
+from tantis.brain import forms
 
 SAM = details.read(
     """# mine
@@ -183,12 +183,12 @@ class Job(Site):
 
 @pytest.fixture(autouse=True)
 def pictures(monkeypatch):
-    monkeypatch.setattr("qwenfall.brain.steps.same_picture", lambda a, b, *_: a.jpeg == b.jpeg)
+    monkeypatch.setattr("tantis.brain.steps.same_picture", lambda a, b, *_: a.jpeg == b.jpeg)
 
 
 def test_an_application_up_to_the_last_step():
     p = Job("Apply to this internship for me", job, None)
-    p.form_details, p.details_file = SAM, "~/.qwenfall/my-details.txt"
+    p.form_details, p.details_file = SAM, "~/.tantis/my-details.txt"
     said = asyncio.run(p.fill())
     assert p.values == {"First Name *": "Sam", "state": "Indiana", "auth": "Yes"} and p.n == 5
     assert "Submit" in said and "is yours" in said and "Middle Name" in said
@@ -268,7 +268,7 @@ def test_more_names_of_fields(label, kind):
 
 
 def test_go_on_in_other_words():
-    from qwenfall.brain.forms import just_go_on
+    from tantis.brain.forms import just_go_on
 
     for said in ("I guess finish up here then", "ok keep going with the rest", "do the rest", "um just continue filling this out"):
         assert just_go_on(said), said
@@ -310,7 +310,7 @@ def test_spoken_answers_about_the_right_to_work():
 def test_a_secret_number_is_typed_by_the_user(star, page):
     """It was said to belong into the file with the details, as the phone number does."""
     p = Job("Apply to this internship for me", job, None)
-    p.form_details, p.details_file = {**SAM, "middle name": "Lee"}, "~/.qwenfall/my-details.txt"
+    p.form_details, p.details_file = {**SAM, "middle name": "Lee"}, "~/.tantis/my-details.txt"
     p.extra = (text(f"Social Security Number{star}", 80, 330), control("AXTextField", f"Social Security Number{star}", 80, 356, 400))
     said = asyncio.run(p.fill())
     assert p.n == page and "Type this in yourself: Social Security Number." in said

@@ -12,9 +12,9 @@ from brain_host import as_brain_host
 from test_research_paper_dec26 import Model, pages
 from test_server import ack, client, send
 
-from qwenfall.brain import research_paper as rp
-from qwenfall.brain.loop import Brain, RunResult
-from qwenfall.providers.fake import FakeProvider
+from tantis.brain import research_paper as rp
+from tantis.brain.loop import Brain, RunResult
+from tantis.providers.fake import FakeProvider
 
 
 def ask(monkeypatch, tmp_path, said, topic=""):
@@ -23,12 +23,12 @@ def ask(monkeypatch, tmp_path, said, topic=""):
     monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")  # no real key: a task's start checks that one is set
     planner = FakeProvider(script=['done "The planner had it"'])
     planner.brief = True
-    monkeypatch.setattr("qwenfall.server.session.get_provider", lambda *_: planner)
+    monkeypatch.setattr("tantis.server.session.get_provider", lambda *_: planner)
 
     async def make(cfg, eyes=None):
         return Model() if cfg.solver == rp.SOLVER else None
 
-    monkeypatch.setattr("qwenfall.server.session.solver.make", make)
+    monkeypatch.setattr("tantis.server.session.solver.make", make)
     ran, lines, events, works, released = [], [], [], [], []
 
     def run(args, **_):

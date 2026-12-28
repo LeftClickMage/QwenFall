@@ -10,11 +10,11 @@ import json
 import httpx
 import pytest
 
-from qwenfall.config import Config
-from qwenfall.providers import _http, get_provider
-from qwenfall.providers.base import Message, ProviderError
-from qwenfall.redact import MARK, redact
-from qwenfall.types import Frame
+from tantis.config import Config
+from tantis.providers import _http, get_provider
+from tantis.providers.base import Message, ProviderError
+from tantis.redact import MARK, redact
+from tantis.types import Frame
 
 OR_KEY = "sk-or-v1-" + "0a" * 16  # synthetic keys, built at runtime
 ODD_KEY = "zz9plural-z-alpha-synthetic-777"  # no known shape: only caught as a configured value
@@ -202,7 +202,7 @@ def test_redact_stays_fast_on_long_text_without_spaces(unit):
 
 
 def test_redact_scans_only_the_first_64_kb():
-    from qwenfall.redact import MAX_SCAN
+    from tantis.redact import MAX_SCAN
 
     out = redact("x" * MAX_SCAN + "tail")
     assert len(out) == MAX_SCAN and "tail" not in out

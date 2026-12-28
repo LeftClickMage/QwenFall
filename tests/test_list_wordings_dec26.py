@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from qwenfall.brain.video_asks import video_ask
+from tantis.brain.video_asks import video_ask
 
 ROWS = [json.loads(line) for line in (Path(__file__).parent / "data" / "list_wordings_dec26.jsonl").read_text().splitlines() if line]
 

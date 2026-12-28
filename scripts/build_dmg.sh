@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build dist/QwenFall.dmg: QwenFall.app with its brain inside, for a Mac with
+# Build dist/Tantis.dmg: Tantis.app with its brain inside, for a Mac with
 # no Command Line Tools, no Python and no clone (macOS 14+, Apple silicon).
 #
 #   scripts/build_dmg.sh             build, sign, and notarize when credentials are set
@@ -10,19 +10,19 @@
 # and the pinned wheels. Signing and notarization are driven by environment
 # variables (names only below, values never printed):
 #
-#   QWENFALL_SIGN_ID          "Developer ID Application: Name (TEAMID)", in the login keychain
-#   QWENFALL_NOTARY_PROFILE   notarytool keychain profile (xcrun notarytool store-credentials NAME)
-#     or QWENFALL_NOTARY_KEY + QWENFALL_NOTARY_KEY_ID + QWENFALL_NOTARY_ISSUER (App Store Connect API key)
+#   TANTIS_SIGN_ID          "Developer ID Application: Name (TEAMID)", in the login keychain
+#   TANTIS_NOTARY_PROFILE   notarytool keychain profile (xcrun notarytool store-credentials NAME)
+#     or TANTIS_NOTARY_KEY + TANTIS_NOTARY_KEY_ID + TANTIS_NOTARY_ISSUER (App Store Connect API key)
 #
-# Without QWENFALL_SIGN_ID the app and DMG are ad-hoc signed and notarization is
-# skipped (said clearly at the end). With QWENFALL_SIGN_ID and only part of the
-# notary key set, the build stops. Output: dist/QwenFall.dmg, dist/SHA256SUMS.
-# Intermediate files: build/dmg/ (QWENFALL_DMG_WORK to move it).
+# Without TANTIS_SIGN_ID the app and DMG are ad-hoc signed and notarization is
+# skipped (said clearly at the end). With TANTIS_SIGN_ID and only part of the
+# notary key set, the build stops. Output: dist/Tantis.dmg, dist/SHA256SUMS.
+# Intermediate files: build/dmg/ (TANTIS_DMG_WORK to move it).
 set -eu
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-WORK="${QWENFALL_DMG_WORK:-$ROOT/build/dmg}"
-DIST="${QWENFALL_DMG_DIST:-$ROOT/dist}"
-DMG="$DIST/QwenFall.dmg"
+WORK="${TANTIS_DMG_WORK:-$ROOT/build/dmg}"
+DIST="${TANTIS_DMG_DIST:-$ROOT/dist}"
+DMG="$DIST/Tantis.dmg"
 CHECK=0
 for arg in "$@"; do
   case "$arg" in
@@ -60,17 +60,17 @@ step "Release plan: $MODE ($WHY)"
 [ "$MODE" != error ] || fail "$WHY"
 
 # ---------------------------------------------------------------- app
-step "QwenFall.app (release build)"
-QWENFALL_CONFIG=release "$ROOT/app/scripts/bundle.sh"
+step "Tantis.app (release build)"
+TANTIS_CONFIG=release "$ROOT/app/scripts/bundle.sh"
 mkdir -p "$WORK" "$DIST"
 STAGE="$WORK/stage"
 rm -rf "$STAGE"
 mkdir -p "$STAGE"
-ditto "$ROOT/app/build/QwenFall.app" "$STAGE/QwenFall.app"
-APP="$STAGE/QwenFall.app"
+ditto "$ROOT/app/build/Tantis.app" "$STAGE/Tantis.app"
+APP="$STAGE/Tantis.app"
 # Debug symbols carry this machine's build paths (object files, home folder):
 # strip them before signing. check_dmg.sh greps the result for the build root.
-strip -S "$APP/Contents/MacOS/QwenFall"
+strip -S "$APP/Contents/MacOS/Tantis"
 
 # ---------------------------------------------------------------- brain
 step "Bundled brain (pinned runtime and dependencies)"
@@ -95,7 +95,7 @@ notarize() (  # file
 
 if [ "$MODE" = notarize ]; then
   step "Notarize and staple the app"
-  ZIP="$WORK/QwenFall-notarize.zip"
+  ZIP="$WORK/Tantis-notarize.zip"
   rm -f "$ZIP"
   ditto -c -k --keepParent "$APP" "$ZIP"
   notarize "$ZIP"
@@ -104,13 +104,13 @@ if [ "$MODE" = notarize ]; then
 fi
 
 # ---------------------------------------------------------------- dmg
-step "QwenFall.dmg"
+step "Tantis.dmg"
 ROOTDIR="$WORK/dmgroot"
 rm -rf "$ROOTDIR" "$DMG"
 mkdir -p "$ROOTDIR"
-ditto "$APP" "$ROOTDIR/QwenFall.app"
+ditto "$APP" "$ROOTDIR/Tantis.app"
 ln -s /Applications "$ROOTDIR/Applications"
-hdiutil create -quiet -volname QwenFall -srcfolder "$ROOTDIR" -fs APFS -format ULMO -ov "$DMG"
+hdiutil create -quiet -volname Tantis -srcfolder "$ROOTDIR" -fs APFS -format ULMO -ov "$DMG"
 rm -rf "$ROOTDIR"
 if [ -n "$IDENTITY" ]; then
   codesign --force --timestamp --sign "$IDENTITY" "$DMG"
@@ -123,7 +123,7 @@ if [ "$MODE" = notarize ]; then
   spctl --assess --type open --context context:primary-signature --verbose "$DMG"
 fi
 hdiutil verify -quiet "$DMG"
-( cd "$DIST" && shasum -a 256 QwenFall.dmg > SHA256SUMS )
+( cd "$DIST" && shasum -a 256 Tantis.dmg > SHA256SUMS )
 
 # ---------------------------------------------------------------- done
 END=$(date +%s)

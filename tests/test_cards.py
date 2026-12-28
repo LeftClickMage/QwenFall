@@ -12,8 +12,8 @@ from pathlib import Path
 
 import pytest
 
-from qwenfall import cards, files
-from qwenfall.files import Files, FilesError, file_request
+from tantis import cards, files
+from tantis.files import Files, FilesError, file_request
 from brain_host import as_brain_host
 from test_background_recovery import client, planner, send, until
 
@@ -123,7 +123,7 @@ def test_the_videos_go_into_a_new_folder(home, card, text, app):
 def test_where_it_goes(home, card, text, there):
     do(home, text)
     assert (home / there).is_file()
-    assert not list(home.rglob("*.qwenfall-part")) and not list(home.rglob(".hidden.mov"))
+    assert not list(home.rglob("*.tantis-part")) and not list(home.rglob(".hidden.mov"))
 
 
 def test_copied_before(home, card):

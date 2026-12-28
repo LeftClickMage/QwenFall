@@ -7,7 +7,7 @@ import subprocess
 import sys
 import time
 
-from qwenfall import accounts
+from tantis import accounts
 
 
 def _sleeper(tmp_path, timeout=0.1):

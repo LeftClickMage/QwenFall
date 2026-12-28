@@ -7,9 +7,9 @@ import json
 
 import pytest
 
-from qwenfall.brain.aim import aim, aim_by_task
-from qwenfall.commands import Command, LineParser, Rejected, parse_line
-from qwenfall.types import Frame
+from tantis.brain.aim import aim, aim_by_task
+from tantis.commands import Command, LineParser, Rejected, parse_line
+from tantis.types import Frame
 from test_autopilot import planner
 from test_brain import DISPLAY, make
 from test_server import client, send
@@ -134,7 +134,7 @@ def test_the_click_that_is_sent_and_checked_is_the_corrected_one():
 
 
 def test_a_client_that_fails_or_is_slow_leaves_the_click_alone(monkeypatch):
-    monkeypatch.setattr("qwenfall.brain.loop.AIM_TIMEOUT_S", 0.02)
+    monkeypatch.setattr("tantis.brain.loop.AIM_TIMEOUT_S", 0.02)
 
     async def fails(frame):
         raise RuntimeError("closed")
@@ -147,7 +147,7 @@ def test_a_client_that_fails_or_is_slow_leaves_the_click_alone(monkeypatch):
 
 
 def test_the_same_click_with_another_name_is_the_same_click():
-    from qwenfall.brain.loop import same_click
+    from tantis.brain.loop import same_click
 
     a, b = parse_line('click 10 20 "Archive"'), parse_line("click 12 20")
     assert isinstance(a, Command) and same_click(a, b)

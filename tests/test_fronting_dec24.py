@@ -1,4 +1,4 @@
-"""24 December: "qwenfall should read windows behind other windows too, that way it can open and modify the other
+"""24 December: "tantis should read windows behind other windows too, that way it can open and modify the other
 windows." What is covered cannot be read or clicked, so its window comes to the front first (fronting.py). The windows,
 the companies and the people here are made up."""
 
@@ -10,16 +10,16 @@ from types import SimpleNamespace
 
 import pytest
 
-from qwenfall.act.executor import ExecResult
-from qwenfall.commands import parse_line
-from qwenfall.brain.loop import RunResult
+from tantis.act.executor import ExecResult
+from tantis.commands import parse_line
+from tantis.brain.loop import RunResult
 from brain_host import as_brain_host
 from routes import route
 from test_server import client, frame, send, until
 
-from qwenfall import fronting
-from qwenfall.fronting import Window
-from qwenfall.wordings import without_ums
+from tantis import fronting
+from tantis.fronting import Window
+from tantis.wordings import without_ums
 
 
 def win(i, pid, app, title, x=0, y=39, w=1800, h=1130):
@@ -108,7 +108,7 @@ def test_the_process_that_does_it(monkeypatch):
         return SimpleNamespace(stdout=json.dumps(says[-1]) if says[-1] else "", returncode=0)
 
     monkeypatch.setattr(fronting.subprocess, "run", run)
-    assert fronting.change(OPEN[1]) == "Brought it" and ran[-1][:2] == ["-m", "qwenfall.fronting"] and Window(**json.loads(ran[-1][2])) == OPEN[1]
+    assert fronting.change(OPEN[1]) == "Brought it" and ran[-1][:2] == ["-m", "tantis.fronting"] and Window(**json.loads(ran[-1][2])) == OPEN[1]
     for bad, words in (({"ok": False, "say": "not there any more"}, "not there"), (None, "did not come")):
         says.append(bad)
         with pytest.raises(fronting.PlacingError, match=words):
@@ -126,7 +126,7 @@ def desk(monkeypatch):
         here.insert(0, w)
         return f"Brought {w.called} to the front"
 
-    monkeypatch.setattr("qwenfall.server.session.sys.platform", "darwin")
+    monkeypatch.setattr("tantis.server.session.sys.platform", "darwin")
     monkeypatch.setattr(fronting, "windows", lambda: list(here))
     monkeypatch.setattr(fronting, "change", change)
     return did
@@ -156,7 +156,7 @@ def test_one_in_front_stays(desk):
 
 def test_in_private_mode_only_the_shared_app(desk):
     s = SimpleNamespace(local=False, platform="macos", target_app="Zen")
-    from qwenfall.server.session import Session
+    from tantis.server.session import Session
 
     assert {w.app for w in Session.windows_open(s)} == {"Zen"}
 
@@ -176,8 +176,8 @@ def test_a_task_begins_in_its_window_and_the_model_can_go_to_another(desk, monke
         seen["went"] = await self.executor.execute(parse_line('open "window Notes: Groceries"', width=128, height=96), picture)
         return RunResult("done", "ok")
 
-    monkeypatch.setattr("qwenfall.brain.loop.Brain.run", run)
-    monkeypatch.setattr("qwenfall.server.session.scripted", lambda *_: False)
+    monkeypatch.setattr("tantis.brain.loop.Brain.run", run)
+    monkeypatch.setattr("tantis.server.session.scripted", lambda *_: False)
 
     async def go():
         async with client("drive", platform="macos", drive_consent=True) as (ws, s):
@@ -231,7 +231,7 @@ def test_in_a_session_return_never_sends_the_application(monkeypatch):
         here.insert(0, w)
         return "Brought it"
 
-    monkeypatch.setattr("qwenfall.server.session.sys.platform", "darwin")
+    monkeypatch.setattr("tantis.server.session.sys.platform", "darwin")
     monkeypatch.setattr(fronting, "windows", lambda: list(here))
     monkeypatch.setattr(fronting, "change", change)
     seen = {}
@@ -249,8 +249,8 @@ def test_in_a_session_return_never_sends_the_application(monkeypatch):
             went.append(res.error is None and s.serial == serial)
         return RunResult("done", "ok")
 
-    monkeypatch.setattr("qwenfall.brain.loop.Brain.run", run)
-    monkeypatch.setattr("qwenfall.server.session.scripted", lambda *_: False)
+    monkeypatch.setattr("tantis.brain.loop.Brain.run", run)
+    monkeypatch.setattr("tantis.server.session.scripted", lambda *_: False)
 
     async def go():
         async with client("drive", platform="macos", drive_consent=True) as (ws, s):

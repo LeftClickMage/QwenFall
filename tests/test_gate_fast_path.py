@@ -14,11 +14,11 @@ import json
 
 import pytest
 
-from qwenfall.commands import parse_line
-from qwenfall.decide.fake import FakeDecider
-from qwenfall.elements import parse_table
-from qwenfall.providers.fake import FakeProvider
-from qwenfall.safety.gate import SafetyGate, fast_name_ok, plain_line
+from tantis.commands import parse_line
+from tantis.decide.fake import FakeDecider
+from tantis.elements import parse_table
+from tantis.providers.fake import FakeProvider
+from tantis.safety.gate import SafetyGate, fast_name_ok, plain_line
 
 from brain_host import as_brain_host
 from test_elements import FIELD, SEARCH, SEND, client, payload
@@ -331,9 +331,9 @@ def test_held_keys_turn_typing_into_chords_and_are_never_fast(monkeypatch):
 def wire_gate_verdicts(reported, lines, gate_held=()):
     """App-client gate (WireGate): the client reports `reported` held, the
     gate itself approved `gate_held`. Verdicts after `finalize`."""
-    from qwenfall.config import Config
-    from qwenfall.server.dispatch import WireGate
-    from qwenfall.server.session import Session
+    from tantis.config import Config
+    from tantis.server.dispatch import WireGate
+    from tantis.server.session import Session
 
     async def go():
         s = Session(Config(decider="fake"))
@@ -410,7 +410,7 @@ def test_fast_path_off_and_risk_check_off():
 
 
 def test_config_default_and_untrusted_cwd_config():
-    from qwenfall.config import CWD_CONFIG_UNTRUSTED, Config
+    from tantis.config import CWD_CONFIG_UNTRUSTED, Config
 
     assert Config().risk_fast_path is True
     assert "risk_fast_path" in CWD_CONFIG_UNTRUSTED
@@ -423,9 +423,9 @@ async def run_task(monkeypatch, script, platform="macos", reply=None, sent=None,
     gives the client's result fields for a command (default ok); `sent`
     collects every command dict the client got."""
     decider = FakeDecider({"risk": risk_score, "step_done": 1.0})
-    monkeypatch.setattr("qwenfall.decide.fake.create", lambda *_: decider)
+    monkeypatch.setattr("tantis.decide.fake.create", lambda *_: decider)
     planner = FakeProvider(script=[script, 'done "stopped"\n'])
-    monkeypatch.setattr("qwenfall.server.session.get_provider", lambda *_: planner)
+    monkeypatch.setattr("tantis.server.session.get_provider", lambda *_: planner)
     ran = []
     as_brain_host(monkeypatch, platform)
     async with client(decider="fake", platform=platform) as (ws, s):

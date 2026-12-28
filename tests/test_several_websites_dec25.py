@@ -7,9 +7,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from qwenfall.brain import sources, steps
-from qwenfall.commands import NORM1000, parse_line
-from qwenfall.types import Frame
+from tantis.brain import sources, steps
+from tantis.commands import NORM1000, parse_line
+from tantis.types import Frame
 
 SAID = "Can you research about camera apertures, open up a few websites, read them, summarize it, and then put that into a new note?"
 QUOTES = "Can you find the definition of an aperture on a few websites? Quote those websites in a summary and then put that information in a new note."
@@ -213,7 +213,7 @@ def test_code_may_open_more_than_two_pages(monkeypatch, several, pages):
 
 def test_a_drawn_formula_is_no_quote():
     """26 December, the real page of Wikipedia."""
-    from qwenfall.brain.sources import really_there
+    from tantis.brain.sources import really_there
 
     formula = "The amount of light is proportional to the area of the entrance pupil, equal to: A r e a = \u03c0 ( D) = \u03c0 ( f N)"
     plain = "The lens aperture is usually specified as an f-number, the ratio of focal length to a - b in f / 2."

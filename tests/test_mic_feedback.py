@@ -6,9 +6,9 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from qwenfall import audio, cli
-from qwenfall.config import Config
-from qwenfall.decide import Answer
+from tantis import audio, cli
+from tantis.config import Config
+from tantis.decide import Answer
 
 SPEECH = "private speech"
 

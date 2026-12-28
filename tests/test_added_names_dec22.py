@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from qwenfall import naming
-from qwenfall.files import Files, FilesError, file_request
-from qwenfall.instant import to_place
+from tantis import naming
+from tantis.files import Files, FilesError, file_request
+from tantis.instant import to_place
 
 mac = pytest.mark.skipif(sys.platform == "win32", reason="Finder is on the Mac only")
 SAID = [json.loads(line) for line in (Path(__file__).parent / "data" / "added_names_wordings.jsonl").read_text().splitlines()]

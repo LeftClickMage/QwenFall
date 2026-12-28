@@ -7,12 +7,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from qwenfall.brain import look, steps, unsure
-from qwenfall.brain.answers import wants_lookup
-from qwenfall.brain.clean import short_answer, tidy
-from qwenfall.commands import NORM1000, parse_line
-from qwenfall.types import Frame
-from qwenfall.websites import google_search
+from tantis.brain import look, steps, unsure
+from tantis.brain.answers import wants_lookup
+from tantis.brain.clean import short_answer, tidy
+from tantis.commands import NORM1000, parse_line
+from tantis.types import Frame
+from tantis.websites import google_search
 
 HORSE = (
     "The Greeks gave the Trojan horse to the Trojans by hiding soldiers inside the hollow wooden horse. "

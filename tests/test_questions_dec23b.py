@@ -13,9 +13,9 @@ from questions_site_dec23b import BANK, TF, World, judge, make, one_form, play, 
 from test_plain_question_dec23 import el, page
 from test_sheet_dec22 import H, W, control, text
 
-from qwenfall.brain import exam as ex
-from qwenfall.brain import forms, loop, steps
-from qwenfall.brain import sheet as sh
+from tantis.brain import exam as ex
+from tantis.brain import forms, loop, steps
+from tantis.brain import sheet as sh
 
 ALL = math.inf
 EACH, NOT_SENT = "Solve every question in this exam, press submit and next", "Do all the questions in this quiz but do not submit anything"

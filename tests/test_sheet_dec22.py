@@ -10,9 +10,9 @@ import pytest
 
 from test_dec20_evening import Page
 
-from qwenfall.brain import exam as ex
-from qwenfall.brain import sheet as sh
-from qwenfall.types import Frame
+from tantis.brain import exam as ex
+from tantis.brain import sheet as sh
+from tantis.types import Frame
 
 W, H = 1440, 900
 
@@ -190,7 +190,7 @@ def solved(monkeypatch):
 
     page = None
     monkeypatch.setattr(sh, "solve", solve)
-    monkeypatch.setattr("qwenfall.brain.steps.same_picture", lambda a, b, *_: a.jpeg == b.jpeg)
+    monkeypatch.setattr("tantis.brain.steps.same_picture", lambda a, b, *_: a.jpeg == b.jpeg)
     monkeypatch.setattr(ex, "moved", lambda a, b, area=None: a.jpeg != b.jpeg)
 
     def use(p):
@@ -505,7 +505,7 @@ def test_what_is_printed_beside_the_blank_is_not_typed_again(said, asked, typed)
 
 def test_an_answer_that_is_called_right_or_left():
     """22 December: "right" (a right triangle) was picked from a list with the right mouse button."""
-    from qwenfall.commands import parse_line, tidy_click
+    from tantis.commands import parse_line, tidy_click
 
     for name in ("right", "Left", "middle", "x2"):
         cmd = parse_line(tidy_click(f'click 740 775 "{name}"'))
@@ -516,7 +516,7 @@ def test_an_answer_that_is_called_right_or_left():
 
 def test_a_chat_beside_the_page_is_no_part_of_the_question():
     """22 December: "Gemini Hello! What can I help with?" became the end of the last question."""
-    from qwenfall.brain.sheet import without_chat
+    from tantis.brain.sheet import without_chat
 
     def el(role, x, y, w, **more):
         return {"role": role, "x": x, "y": y, "w": w, "h": 20, **more}
@@ -530,7 +530,7 @@ def test_a_chat_beside_the_page_is_no_part_of_the_question():
 
 
 def test_submit_each_one_after_it_stopped():
-    from qwenfall.server.session import _SUBMIT_EACH
+    from tantis.server.session import _SUBMIT_EACH
 
     for said in ("submit each one", "ok submit each one", "yes, submit them", "go ahead and submit every answer", "press submit after each one", "check each one as you go", "submit it"):
         assert _SUBMIT_EACH.fullmatch(said), said
@@ -585,7 +585,7 @@ def test_an_answer_is_typed_with_the_keys_of_a_keyboard():
 
 
 def test_a_long_question_of_a_form_is_read_in_full():
-    from qwenfall.brain.steps import CUT_AT
+    from tantis.brain.steps import CUT_AT
 
     whole = "Will you now, or at any time in the future, require sponsorship from the company to work in the United States, for example an H-1B visa?"
     assert len(whole) > CUT_AT

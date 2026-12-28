@@ -8,9 +8,9 @@ import pytest
 from PIL import Image, ImageDraw
 
 from brain_host import as_brain_host
-from qwenfall.brain.effect import changed, only_selects, selected_at
-from qwenfall.brain.loop import ASKS_STEPS
-from qwenfall.types import Frame
+from tantis.brain.effect import changed, only_selects, selected_at
+from tantis.brain.loop import ASKS_STEPS
+from tantis.types import Frame
 from test_brain import DISPLAY, _live
 
 W, H = 1280, 831
@@ -122,7 +122,7 @@ def run(script, task, monkeypatch, selects=True, shows=True):
         return None
 
     brain.executor.execute, brain.controls = then, controls
-    monkeypatch.setattr("qwenfall.brain.loop.look_closer", nothing_better)
+    monkeypatch.setattr("tantis.brain.loop.look_closer", nothing_better)
     result = asyncio.run(brain.run(task))
     return result, [c["messages"][1].content for c in provider.calls], len(clicked)
 
@@ -167,7 +167,7 @@ def test_where_the_user_points_is_said_when_it_matters(task, told):
     """The pictures do not show the pointer."""
     from types import SimpleNamespace
 
-    from qwenfall.server.dispatch import SessionBrain
+    from tantis.server.dispatch import SessionBrain
 
     session = SimpleNamespace(pointer_px=lambda _frame: (640, 415))
     brain = SimpleNamespace(_ran=[], _turn_no=1, task=task, executor=SimpleNamespace(s=session))

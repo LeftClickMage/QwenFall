@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from qwenfall import details
+from tantis import details
 
 YN = ["Yes", "No"]
 ZONE = {"What timezone do you anticipate working in?": ["Eastern", "Central", "Mountain", "Pacific"], "Please email me about future job openings": YN}

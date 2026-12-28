@@ -7,8 +7,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from qwenfall import files, instant, passing, placing
-from qwenfall.wordings import without_ums
+from tantis import files, instant, passing, placing
+from tantis.wordings import without_ums
 from routes import route
 from test_server import client, send, until
 
@@ -125,7 +125,7 @@ def test_the_process_that_does_it(monkeypatch):
         return SimpleNamespace(stdout=json.dumps(says[-1]) if says[-1] else "", returncode=0)
 
     monkeypatch.setattr(passing.subprocess, "run", run)
-    assert passing.change("helium", "Safari").startswith("Opened") and ran[-1] == ["-m", "qwenfall.passing", "helium", "", "Safari"]
+    assert passing.change("helium", "Safari").startswith("Opened") and ran[-1] == ["-m", "tantis.passing", "helium", "", "Safari"]
     passing.change("google chrome from safari", "Helium")
     assert ran[-1][2:] == ["google chrome", "safari", "Helium"]
     for bad, words in (({"ok": False, "say": "Safari is not open."}, "Safari is not open"), (None, "could not be opened")):
@@ -137,7 +137,7 @@ def test_the_process_that_does_it(monkeypatch):
 @pytest.mark.parametrize("mode, opens", [("drive", True), ("dry-run", False)])
 def test_in_a_session(monkeypatch, mode, opens):
     did = []
-    monkeypatch.setattr("qwenfall.server.session.sys.platform", "darwin")
+    monkeypatch.setattr("tantis.server.session.sys.platform", "darwin")
     monkeypatch.setattr(passing, "change", lambda want, front="": did.append(want) or "Opened the page from Safari in Helium")
 
     async def go():

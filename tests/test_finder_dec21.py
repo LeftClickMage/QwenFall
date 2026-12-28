@@ -6,7 +6,7 @@ import sys
 
 import pytest
 
-from qwenfall.files import Files, FilesError, file_request
+from tantis.files import Files, FilesError, file_request
 from test_shoots import card, home  # noqa: F401  (fixtures)
 
 pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="Finder is on the Mac only")

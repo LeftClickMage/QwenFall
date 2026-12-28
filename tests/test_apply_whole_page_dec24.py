@@ -10,10 +10,10 @@ import pytest
 from test_apply_dec24 import SAM, no_waiting, script  # noqa: F401
 from test_sheet_dec22 import H, W, Site, control, text
 
-from qwenfall import details
-from qwenfall.brain import apply, forms
-from qwenfall.brain.choices import offices_in, state_of
-from qwenfall.server.session import Session
+from tantis import details
+from tantis.brain import apply, forms
+from tantis.brain.choices import offices_in, state_of
+from tantis.server.session import Session
 
 STATES = "New York, New Jersey, Indiana"
 OFFICE = "We are an office-first culture. Which office would you like to work in?"

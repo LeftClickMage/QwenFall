@@ -6,7 +6,7 @@
 //! AT-SPI application name, case-insensitively; `pid:N` names one process.
 //! More than one instance is refused: the user must pick one.
 
-use qwenfall_client_core::privacy::TargetBinding;
+use tantis_client_core::privacy::TargetBinding;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Candidate {

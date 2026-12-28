@@ -2,9 +2,9 @@ import json
 
 import pytest
 
-from qwenfall.cli import main
-from qwenfall.clock import ActionTiming
-from qwenfall.telemetry import read_run
+from tantis.cli import main
+from tantis.clock import ActionTiming
+from tantis.telemetry import read_run
 
 
 def log_lines(*events: dict) -> str:

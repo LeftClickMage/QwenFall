@@ -10,10 +10,10 @@ import asyncio
 
 import pytest
 
-from qwenfall import instant
-from qwenfall.commands import Command, Rejected, parse_line, quote
-from qwenfall.safety.gate import SafetyGate
-from qwenfall.types import Frame
+from tantis import instant
+from tantis.commands import Command, Rejected, parse_line, quote
+from tantis.safety.gate import SafetyGate
+from tantis.types import Frame
 from brain_host import as_brain_host
 
 

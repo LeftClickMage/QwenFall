@@ -5,8 +5,8 @@ import asyncio
 import pytest
 from test_firstrun import _session
 
-from qwenfall.config import Config
-from qwenfall.server.dispatch import MissingKey
+from tantis.config import Config
+from tantis.server.dispatch import MissingKey
 
 
 def test_missing_key_is_raised_before_any_work(monkeypatch):

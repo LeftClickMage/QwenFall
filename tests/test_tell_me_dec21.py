@@ -7,8 +7,8 @@ import time
 
 import pytest
 
-from qwenfall.brain import exam as ex
-from qwenfall.brain import steps
+from tantis.brain import exam as ex
+from tantis.brain import steps
 from test_dec20_evening import Page, button
 from test_gemini_exam_dec21 import gemini
 
@@ -134,7 +134,7 @@ def test_the_whole_run(monkeypatch):
     from test_brain import _live
     from test_server import as_brain_host
 
-    from qwenfall.types import Frame
+    from tantis.types import Frame
 
     as_brain_host(monkeypatch, "macos")
 
@@ -289,7 +289,7 @@ def test_the_window_on_the_side_that_was_named(monkeypatch):
 
 
 def test_choosing_among_graphs_needs_no_closer_look():
-    from qwenfall.brain.described import reads_a_plane
+    from tantis.brain.described import reads_a_plane
 
     assert not reads_a_plane("Choose the correct contour map. A) curves over the x-axis")
     assert reads_a_plane("Find the maxima of the function. The graph has an x-axis from -5 to 5")
@@ -313,8 +313,8 @@ def text(words):
     ],
 )
 def test_a_tool_call_is_asked_again(monkeypatch, replies, said, calls):
-    from qwenfall.providers import openai_compatible as oc
-    from qwenfall.types import Message
+    from tantis.providers import openai_compatible as oc
+    from tantis.types import Message
 
     sent = []
 
@@ -334,8 +334,8 @@ def test_a_tool_call_is_asked_again(monkeypatch, replies, said, calls):
 
 
 def test_other_errors_and_a_third_tool_call_are_raised(monkeypatch):
-    from qwenfall.providers import openai_compatible as oc
-    from qwenfall.types import Message
+    from tantis.providers import openai_compatible as oc
+    from tantis.types import Message
 
     calls = []
 
@@ -367,7 +367,7 @@ def test_other_errors_and_a_third_tool_call_are_raised(monkeypatch):
 def test_only_graphs_that_are_read_off_get_a_closer_look_on_every_screen(monkeypatch, first, thought):
     from types import SimpleNamespace
 
-    from qwenfall.brain import described
+    from tantis.brain import described
 
     texts, closer = iter([f"{first} The x-axis goes to 5.", "B) A curve over the x-axis."]), []
 

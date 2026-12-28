@@ -1,5 +1,5 @@
 //! Client <-> brain wire contract, v1, shared by the Rust clients and the
-//! Rust brain. The source of truth is `protocol/qwenfall-protocol.v1.json`;
+//! Rust brain. The source of truth is `protocol/tantis-protocol.v1.json`;
 //! `clients/core/tests/spec.rs` checks the client side of this file against
 //! it and `clients/protocol/tests/spec.rs` the brain side ([`brain`]).
 //!
@@ -142,14 +142,14 @@ impl Mode {
 /// (ctrl shortcuts on Windows and Linux, cmd on macOS).
 pub const PLATFORMS: [&str; 3] = ["macos", "windows", "linux"];
 
-/// The platform a client binary declares, from its name: "qwenfall-windows/…"
-/// is windows, "qwenfall-linux/…" linux. Other names (tests) declare none and
+/// The platform a client binary declares, from its name: "tantis-windows/…"
+/// is windows, "tantis-linux/…" linux. Other names (tests) declare none and
 /// the brain assumes macOS.
 pub fn platform_of(client_name: &str) -> Option<&'static str> {
     let base = client_name.split('/').next().unwrap_or_default();
     match base {
-        "qwenfall-windows" => Some("windows"),
-        "qwenfall-linux" => Some("linux"),
+        "tantis-windows" => Some("windows"),
+        "tantis-linux" => Some("linux"),
         _ => None,
     }
 }
@@ -480,10 +480,10 @@ mod tests {
 
     #[test]
     fn platform_comes_from_the_client_binary() {
-        assert_eq!(platform_of("qwenfall-windows/0.1"), Some("windows"));
-        assert_eq!(platform_of("qwenfall-linux/0.1"), Some("linux"));
-        assert_eq!(platform_of("qwenfall-test/0.1"), None);
-        assert_eq!(platform_of("qwenfall-windows-evil/0.1"), None);
+        assert_eq!(platform_of("tantis-windows/0.1"), Some("windows"));
+        assert_eq!(platform_of("tantis-linux/0.1"), Some("linux"));
+        assert_eq!(platform_of("tantis-test/0.1"), None);
+        assert_eq!(platform_of("tantis-windows-evil/0.1"), None);
         assert!(PLATFORMS.contains(&"windows"));
     }
 

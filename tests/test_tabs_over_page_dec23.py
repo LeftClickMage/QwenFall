@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from qwenfall.audio.utterance import is_stop, only_forbids
-from qwenfall.brain.pages import sends_unasked
-from qwenfall.brain.sheet import browser_tabs, read_items, tabs_over_page
+from tantis.audio.utterance import is_stop, only_forbids
+from tantis.brain.pages import sends_unasked
+from tantis.brain.sheet import browser_tabs, read_items, tabs_over_page
 
 OVER = json.loads((Path(__file__).parent / "data" / "zen_tabs_over_page.json").read_text())
 SIDEBAR = [el for el in OVER if el["x"] + el["w"] <= 214 and (el["y"] > 270 and el["y"] + el["h"] < 300 and el["h"] >= 28 or 170 <= el["y"] <= 275 and el["w"] >= 180 or el["y"] > 900)]
@@ -56,7 +56,7 @@ def test_a_plain_submit_that_is_asked_for(task):
 
 
 def test_a_small_notice_is_not_the_window_of_the_page():
-    from qwenfall.brain.steps import Steps
+    from tantis.brain.steps import Steps
 
     brain = Steps.__new__(Steps)
     notice, page, other = [0, 71, 354, 152], [4, 35, 592, 941], [700, 35, 600, 900]
@@ -69,6 +69,6 @@ def test_the_pointer_can_move_before_the_first_line():
     """`cmd_id` did not exist yet: "Task failed: AttributeError"."""
     import inspect
 
-    from qwenfall.server.session import Session
+    from tantis.server.session import Session
 
     assert "self.cmd_id = None" in inspect.getsource(Session.__init__)

@@ -18,10 +18,10 @@ from test_research_paper_dec26 import mac, quick  # noqa: F401
 from test_sheet_dec22 import HOMEWORK, Homework, homework, solved  # noqa: F401
 from test_video_asks import Model
 
-from qwenfall.brain import exam as ex
-from qwenfall.brain import research_paper as rp
-from qwenfall.brain import steps
-from qwenfall.brain.stages import Stages, say_stage
+from tantis.brain import exam as ex
+from tantis.brain import research_paper as rp
+from tantis.brain import steps
+from tantis.brain.stages import Stages, say_stage
 
 
 def listening(page) -> list[str]:
@@ -188,8 +188,8 @@ def test_a_paper(quick):  # noqa: F811
 def test_a_paper_is_put_into_its_app(mac):  # noqa: F811
     said = []
     asyncio.run(rp.finish(rp.PaperWork(papers.SUBJECT, "", read=papers.pages()), papers.Model(), papers.TODAY, lambda: False, said.append))
-    assert said[0] == "Planning the paper" and said[-2:] == ["Writing the abstract", "Putting the paper into a new note"]
-    assert "Writing the introduction, 1 of 8" in said and "Writing the conclusion, 8 of 8" in said
+    assert said[0] == "Planning the paper" and said[-3:] == ["Writing the abstract", "Reading it through once more", "Putting the paper into a new note"]
+    assert "Writing the introduction, 6 of 8" in said and "Writing the conclusion, 8 of 8" in said
 
 
 def test_a_long_heading_is_left_out():

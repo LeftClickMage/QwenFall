@@ -6,9 +6,9 @@ import asyncio
 
 import pytest
 
-from qwenfall.brain import steps
-from qwenfall.commands import parse_line
-from qwenfall.skips import pressed
+from tantis.brain import steps
+from tantis.commands import parse_line
+from tantis.skips import pressed
 from test_video_asks import LINES, Model, Page, el
 
 

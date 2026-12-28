@@ -10,8 +10,8 @@ from test_apply_dec24 import SAM, no_waiting  # noqa: F401
 from test_apply_whole_page_dec24 import OFFICES, TALL, LongForm
 from test_sheet_dec22 import control, text
 
-from qwenfall import details
-from qwenfall.brain import apply
+from tantis import details
+from tantis.brain import apply
 
 CONSENT = "Receive marketing communication from Clearwater House (including via automated systems) regarding product updates, industry news, and event invitations. You can"
 

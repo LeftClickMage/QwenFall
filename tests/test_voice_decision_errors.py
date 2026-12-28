@@ -6,10 +6,10 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 
-from qwenfall import audio, cli
-from qwenfall.brain import RunResult
-from qwenfall.config import Config
-from qwenfall.decide import Answer
+from tantis import audio, cli
+from tantis.brain import RunResult
+from tantis.config import Config
+from tantis.decide import Answer
 
 from test_voice_local import _fake_capture
 
@@ -27,11 +27,11 @@ def run_file(tmp_path, monkeypatch, *decisions):
     chunks = audio.wav_chunks
     monkeypatch.setattr(audio, "wav_chunks", lambda path, realtime: chunks(path, realtime=False))
     decide = AsyncMock(side_effect=decisions)
-    monkeypatch.setattr("qwenfall.decide.get_decider", lambda *args: SimpleNamespace(decide=decide))
-    monkeypatch.setattr("qwenfall.tasks.TaskStore", Mock())
-    monkeypatch.setattr("qwenfall.telemetry.Telemetry", Mock())
+    monkeypatch.setattr("tantis.decide.get_decider", lambda *args: SimpleNamespace(decide=decide))
+    monkeypatch.setattr("tantis.tasks.TaskStore", Mock())
+    monkeypatch.setattr("tantis.telemetry.Telemetry", Mock())
     run = AsyncMock(return_value=RunResult(status="done"))
-    monkeypatch.setattr("qwenfall.brain.Brain.run", run)
+    monkeypatch.setattr("tantis.brain.Brain.run", run)
     cfg = Config(
         provider="fake:demo",
         decider="fake",

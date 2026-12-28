@@ -5,11 +5,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from qwenfall import instant
-from qwenfall.brain import steps, video_asks as va
-from qwenfall.commands import NORM1000, parse_line
-from qwenfall.skips import pressed
-from qwenfall.types import Frame
+from tantis import instant
+from tantis.brain import steps, video_asks as va
+from tantis.commands import NORM1000, parse_line
+from tantis.skips import pressed
+from tantis.types import Frame
 from test_failed_runs_dec19 import _live, _screen_moves_after_each_action, as_brain_host, hunt
 
 LIVE = "Can you go through this video and summarize everything? And put that summary into a note?"
@@ -459,7 +459,7 @@ def test_keys_only_with_a_player():
 
 def test_an_ad_at_the_top_of_the_results_is_left(monkeypatch):
     """20 December: the first result was an ad, and its page opened instead of a video."""
-    from qwenfall.brain import loop
+    from tantis.brain import loop
 
     sought, shows = [], ["no", "no", "no", "yes"]
 
@@ -486,7 +486,7 @@ def test_an_ad_at_the_top_of_the_results_is_left(monkeypatch):
     assert [r.split()[0] for r in ran[:4]] == ["open", "click", "press", "click"] and ran[2] == "press cmd+["
     assert sought[0] != sought[1] and "Merge sort in C programming" in sought[1]
     assert result.status == "done"
-    from qwenfall.brain import videos
+    from tantis.brain import videos
 
     assert "Leave out ads" in videos.LIST_PROMPT and "Leave out ads" in videos.FITS_PROMPT
 
@@ -505,13 +505,13 @@ def test_an_ad_at_the_top_of_the_results_is_left(monkeypatch):
 )
 def test_a_video_about_something_is_a_youtube_search(said, words):
     """20 December: "Find me a video about the iPhone" names no site, went to the model and ended after 10 turns."""
-    from qwenfall.websites import site_search
+    from tantis.websites import site_search
 
     found = site_search(said)
     assert (found[1] if found else None) == words
     if words:
         assert found[0].startswith("https://www.youtube.com/results?search_query=")
-        from qwenfall.websites import plays_one
+        from tantis.websites import plays_one
 
         # One video: found and played, not only searched. Videos: their results.
         assert (instant.match(said, platform="macos", app="Orion") is None) == plays_one(said)
@@ -533,7 +533,7 @@ def test_a_video_about_something_is_a_youtube_search(said, words):
 )
 def test_one_video_is_played_and_videos_are_not(said, plays):
     """The owner, 20 December: "a video" plays, "videos" do not, nor one the user says not to play."""
-    from qwenfall.websites import plays_one
+    from tantis.websites import plays_one
 
     found = instant.match(said, platform="macos", app="Orion")
     assert plays_one(said) == plays and (found is None) == plays
@@ -559,7 +559,7 @@ def test_one_video_is_played_and_videos_are_not(said, plays):
 )
 def test_pull_up_a_video_plays_the_one_that_fits(monkeypatch, task, words, title):
     """20 December: "Can you pull up a video about the most recent iPhone?" only opened the results."""
-    from qwenfall.brain import loop
+    from tantis.brain import loop
 
     async def find(_eyes, name, _frame):
         return (300, 200)
@@ -588,7 +588,7 @@ def test_pull_up_a_video_plays_the_one_that_fits(monkeypatch, task, words, title
 def test_a_short_and_an_ad_are_never_played(monkeypatch):
     """20 December, 17:46: "Play a YouTube video about the new Tesla" clicked a Short, then an ad.
     The page names an ordinary video with its length; a Short and an ad have none."""
-    from qwenfall.brain import loop
+    from tantis.brain import loop
 
     clicked = []
 

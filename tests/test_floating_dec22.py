@@ -7,8 +7,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from qwenfall import files, floating, instant, placing
-from qwenfall.wordings import without_ums
+from tantis import files, floating, instant, placing
+from tantis.wordings import without_ums
 from routes import route
 from test_server import client, send, until
 
@@ -108,7 +108,7 @@ def test_the_process_that_does_it(monkeypatch):
         return SimpleNamespace(stdout=json.dumps(says[-1]) if says[-1] else "", returncode=0)
 
     monkeypatch.setattr(floating.subprocess, "run", run)
-    assert floating.change("play", "Safari").startswith("Playing") and ran[-1] == ["-m", "qwenfall.floating", "play", "", "Safari"]
+    assert floating.change("play", "Safari").startswith("Playing") and ran[-1] == ["-m", "tantis.floating", "play", "", "Safari"]
     floating.change("on in helium", "Safari")
     assert ran[-1][2:] == ["on", "helium", "Safari"]
     for bad, words in (({"ok": False, "say": "No video is in picture in picture."}, "No video is"), (None, "did not work")):
@@ -120,7 +120,7 @@ def test_the_process_that_does_it(monkeypatch):
 @pytest.mark.parametrize("mode, does", [("drive", True), ("dry-run", False)])
 def test_in_a_session(monkeypatch, mode, does):
     did = []
-    monkeypatch.setattr("qwenfall.server.session.sys.platform", "darwin")
+    monkeypatch.setattr("tantis.server.session.sys.platform", "darwin")
     monkeypatch.setattr(floating, "change", lambda want, front="": did.append(want) or "Playing the video from Safari in picture in picture")
 
     async def go():
@@ -136,7 +136,7 @@ def test_in_a_session(monkeypatch, mode, does):
 
 @pytest.mark.parametrize("shared, want, asks", [("Helium", "play", "play in helium"), ("Google Chrome", "on in chrome", "on in google chrome"), ("Helium", "on in safari", None), ("Notes", "on", None)])
 def test_private_mode_stays_in_the_shared_app(monkeypatch, shared, want, asks):
-    from qwenfall.server.session import Session
+    from tantis.server.session import Session
 
     did = []
     monkeypatch.setattr(floating, "change", lambda want, front="": did.append(want))

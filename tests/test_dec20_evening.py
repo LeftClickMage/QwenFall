@@ -5,12 +5,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from qwenfall import instant
-from qwenfall.brain import exam as ex
-from qwenfall.brain import steps
-from qwenfall.brain.answers import chat_with
-from qwenfall.commands import NORM1000
-from qwenfall.types import Frame
+from tantis import instant
+from tantis.brain import exam as ex
+from tantis.brain import steps
+from tantis.brain.answers import chat_with
+from tantis.commands import NORM1000
+from tantis.types import Frame
 
 
 class Page(steps.Steps):

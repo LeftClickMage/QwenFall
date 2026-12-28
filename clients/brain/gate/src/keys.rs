@@ -1,12 +1,12 @@
 //! Key names as the gate reads a client's report of held keys: port of
-//! `_reported_name` in `qwenfall/server/dispatch.py`. The key tables and
-//! `normalize_key` are the line parser's (`qwenfall_lines::keys`), and
+//! `_reported_name` in `tantis/server/dispatch.py`. The key tables and
+//! `normalize_key` are the line parser's (`tantis_lines::keys`), and
 //! `strip` and `lower` read characters as Python does
-//! (`qwenfall_pycompat::text`). `tests/parity.rs` checks every name, alias
+//! (`tantis_pycompat::text`). `tests/parity.rs` checks every name, alias
 //! and swept code point against Python.
 
-use qwenfall_lines::keys::normalize_key;
-use qwenfall_pycompat::text::{lower, strip};
+use tantis_lines::keys::normalize_key;
+use tantis_pycompat::text::{lower, strip};
 
 /// `_reported_name`: a client's held-key name as the gate names it.
 /// mouse_left is the mouse; the Windows and Linux clients send ctrl, alt

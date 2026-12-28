@@ -4,9 +4,9 @@ that was not watched yet, where the transcript is; and look-alikes ("not_...") t
 import json
 from pathlib import Path
 
-from qwenfall import instant
-from qwenfall.brain import comments, pages, sources, unwatched, video_asks
-from qwenfall.wordings import without_ums
+from tantis import instant
+from tantis.brain import comments, pages, sources, unwatched, video_asks
+from tantis.wordings import without_ums
 
 
 def meant(said: str) -> set[str]:

@@ -10,8 +10,8 @@ import unicodedata
 
 import pytest
 
-from qwenfall import cards, filejobs, files
-from qwenfall.files import Files, FilesError, file_request, likeness
+from tantis import cards, filejobs, files
+from tantis.files import Files, FilesError, file_request, likeness
 
 pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="Finder is on the Mac only")
 

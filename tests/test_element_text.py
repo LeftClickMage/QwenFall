@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from qwenfall import elements
+from tantis import elements
 
 
 @pytest.mark.parametrize(

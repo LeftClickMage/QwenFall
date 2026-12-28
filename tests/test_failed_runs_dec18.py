@@ -8,14 +8,14 @@ import pytest
 from PIL import Image, ImageDraw
 
 from brain_host import as_brain_host
-from qwenfall import instant
-from qwenfall.brain import solver
-from qwenfall.brain.answers import chat_with, from_knowledge, same_name, wants_lookup
-from qwenfall.brain.look import blank_page
-from qwenfall.brain.prompt import ANSWER_AT_ONCE, NOTE_FIRST, asks_us, brief_prompt, copies, looks_up, only_copies
-from qwenfall.config import Config
-from qwenfall.server.session import Session
-from qwenfall.types import Frame
+from tantis import instant
+from tantis.brain import solver
+from tantis.brain.answers import chat_with, from_knowledge, same_name, wants_lookup
+from tantis.brain.look import blank_page
+from tantis.brain.prompt import ANSWER_AT_ONCE, NOTE_FIRST, asks_us, brief_prompt, copies, looks_up, only_copies
+from tantis.config import Config
+from tantis.server.session import Session
+from tantis.types import Frame
 from test_brain import _live, _screen_moves_after_each_action
 
 
@@ -144,7 +144,7 @@ def messages(script, names, monkeypatch, task="Message Sarah that I am home"):
     async def seen(*_):
         return next(looks)
 
-    monkeypatch.setattr("qwenfall.brain.loop.open_chat", seen)
+    monkeypatch.setattr("tantis.brain.loop.open_chat", seen)
     asyncio.run(brain.run(task))
     return [c.raw for c in brain._ran], [c["messages"][1].content for c in provider.calls]
 
@@ -211,10 +211,10 @@ def facts(
 
     monkeypatch.setattr(brain, "frontmost_app", front)
     monkeypatch.setattr(brain, "_page_shows", loaded)
-    monkeypatch.setattr("qwenfall.brain.loop.blank_page", lambda *_: False)
-    monkeypatch.setattr("qwenfall.brain.loop.open_chat", seen)
-    monkeypatch.setattr("qwenfall.brain.loop.what_they_want", wanted)
-    monkeypatch.setattr("qwenfall.brain.loop.reply_from_page", written)
+    monkeypatch.setattr("tantis.brain.loop.blank_page", lambda *_: False)
+    monkeypatch.setattr("tantis.brain.loop.open_chat", seen)
+    monkeypatch.setattr("tantis.brain.loop.what_they_want", wanted)
+    monkeypatch.setattr("tantis.brain.loop.reply_from_page", written)
     asyncio.run(brain.run(WANTS))
     return [c.raw for c in brain._ran], [c["messages"][1].content for c in provider.calls]
 
@@ -256,8 +256,8 @@ def test_a_look_up_is_answered_from_the_page(monkeypatch):
 
     monkeypatch.setattr(brain, "frontmost_app", lambda: "Safari" if brain._links else "Finder")
     monkeypatch.setattr(brain, "_page_shows", loaded)
-    monkeypatch.setattr("qwenfall.brain.loop.blank_page", lambda *_: False)
-    monkeypatch.setattr("qwenfall.brain.loop.answer_from_page", says)
+    monkeypatch.setattr("tantis.brain.loop.blank_page", lambda *_: False)
+    monkeypatch.setattr("tantis.brain.loop.answer_from_page", says)
     assert asyncio.run(brain.run(task)).status == "done"
     assert brain.answer == "CS 25200 and ECE 20002."
     assert "The page answers it" in provider.calls[1]["messages"][1].content
@@ -265,7 +265,7 @@ def test_a_look_up_is_answered_from_the_page(monkeypatch):
 
 def test_the_solver_gets_the_whole_picture(monkeypatch):
     # Shrunk like the planner's, the small print of a problem was read wrong.
-    from qwenfall.providers.openai_compatible import LOOK_PIXELS
+    from tantis.providers.openai_compatible import LOOK_PIXELS
 
     made = asyncio.run(solver._one(Config(), "lmstudio:qwen3.5:9b"))
     assert made.look_pixels == LOOK_PIXELS  # only models in Ollama are sent smaller ones at all
@@ -295,7 +295,7 @@ def test_a_copied_name_ends_the_task(monkeypatch):
     async def shown(*_):
         return "20260329_FX30.MP4"
 
-    monkeypatch.setattr("qwenfall.brain.loop.text_to_copy", shown)
+    monkeypatch.setattr("tantis.brain.loop.text_to_copy", shown)
     result = asyncio.run(brain.run(task))
     assert result.status == "done" and len(provider.calls) == 1
     assert [c.raw.split()[0] for c in brain._ran] == ["open", "press", "type"]

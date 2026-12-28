@@ -2,9 +2,9 @@ import asyncio
 
 import httpx
 
-from qwenfall.providers import _http
-from qwenfall.providers.base import Message
-from qwenfall.providers.openai_compatible import OpenAICompatibleProvider
+from tantis.providers import _http
+from tantis.providers.base import Message
+from tantis.providers.openai_compatible import OpenAICompatibleProvider
 
 
 def collect(monkeypatch, body: str) -> list[str]:

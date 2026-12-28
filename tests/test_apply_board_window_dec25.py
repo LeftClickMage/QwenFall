@@ -9,7 +9,7 @@ import pytest
 from test_apply_dec24 import SAM, no_waiting  # noqa: F401
 from test_sheet_dec22 import H, W, Site, control, text
 
-from qwenfall.brain import apply
+from tantis.brain import apply
 
 BOARD, COMPANY = "https://jobs.northwind-ventures.example/companies/clearwater/jobs/1", "https://clearwater.example.com/apply"
 NO_THANKS, YES = "No thanks, take me to the application form", "Submit and go to application"

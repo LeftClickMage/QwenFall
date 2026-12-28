@@ -17,10 +17,10 @@ import asyncio
 
 import pytest
 
-from qwenfall.brain.loop import ActionTiming
-from qwenfall.commands import parse_line
-from qwenfall.decide.local import risky
-from qwenfall.elements import parse_table
+from tantis.brain.loop import ActionTiming
+from tantis.commands import parse_line
+from tantis.decide.local import risky
+from tantis.elements import parse_table
 
 from test_brain import make
 from test_elements import payload

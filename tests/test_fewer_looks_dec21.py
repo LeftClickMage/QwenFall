@@ -6,7 +6,7 @@ import asyncio
 
 import pytest
 
-from qwenfall.brain import exam as ex
+from tantis.brain import exam as ex
 from test_dec20_evening import Page, button
 
 

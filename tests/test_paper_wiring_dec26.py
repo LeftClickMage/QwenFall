@@ -4,9 +4,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from qwenfall.brain import research_paper as rp
-from qwenfall.brain.loop import Brain
-from qwenfall.server import session as ses
+from tantis.brain import research_paper as rp
+from tantis.brain.loop import Brain
+from tantis.server import session as ses
 
 
 def test_the_step_is_part_of_the_brain():
@@ -18,7 +18,7 @@ def check(monkeypatch, text, model="m", target=None):
         return model if cfg.solver == rp.SOLVER else "wrong"
 
     monkeypatch.setattr(ses.solver, "make", make)
-    from qwenfall.config import Config
+    from tantis.config import Config
 
     b = SimpleNamespace(cfg=SimpleNamespace(guide=False, dry_run=False, max_turns=10, max_seconds=120.0), provider=SimpleNamespace(brief=True))
     s = SimpleNamespace(cfg=Config(), target_app=target, paper_model=None, label=lambda v: None)

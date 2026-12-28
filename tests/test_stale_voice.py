@@ -2,7 +2,7 @@ import asyncio
 
 import pytest
 
-from qwenfall.audio import VoicePipeline
+from tantis.audio import VoicePipeline
 
 RATE = 16_000
 SPEECH = b"\x40\x1f" * (RATE * 90 // 1000)

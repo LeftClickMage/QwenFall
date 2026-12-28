@@ -6,10 +6,10 @@ import time
 
 import pytest
 
-from qwenfall.act.executor import ExecResult
-from qwenfall.config import Config
-from qwenfall.server.session import Session
-from qwenfall.types import Frame
+from tantis.act.executor import ExecResult
+from tantis.config import Config
+from tantis.server.session import Session
+from tantis.types import Frame
 from test_brain import DISPLAY, _live, _screen_moves_after_each_action
 
 ESSAY = 'type "A short essay."\n'
@@ -50,7 +50,7 @@ def test_a_return_after_the_text_is_not_pressed_again():
 
 
 def test_done_after_the_skip_finishes_the_task():
-    from qwenfall.decide.fake import FakeDecider
+    from tantis.decide.fake import FakeDecider
 
     result, _, backend = run([ESSAY, ESSAY, 'done "written"\n'], decider=FakeDecider({"risk": 0, "step_done": 0.9}))
     assert result.status == "done" and len(typed(backend)) == 1

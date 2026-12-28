@@ -7,8 +7,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from qwenfall import files, instant, placing
-from qwenfall.wordings import without_ums
+from tantis import files, instant, placing
+from tantis.wordings import without_ums
 from routes import route
 from test_server import client, send, until
 
@@ -135,7 +135,7 @@ def test_the_process_that_does_it(monkeypatch):
         return SimpleNamespace(stdout=json.dumps(says[-1]) if says[-1] else "", returncode=0)
 
     monkeypatch.setattr(placing.subprocess, "run", run)
-    assert placing.change("tab left", "Safari").startswith("Moved Safari") and ran[-1] == ["-m", "qwenfall.placing", "tab", "left", "", "Safari"]
+    assert placing.change("tab left", "Safari").startswith("Moved Safari") and ran[-1] == ["-m", "tantis.placing", "tab", "left", "", "Safari"]
     placing.change("window right microsoft word", "Safari")
     assert ran[-1][2:] == ["window", "right", "microsoft word", "Safari"]
     for bad, words in (({"ok": False, "say": "Notes is not open."}, "Notes is not open"), (None, "could not be moved")):
@@ -147,7 +147,7 @@ def test_the_process_that_does_it(monkeypatch):
 @pytest.mark.parametrize("mode, moves", [("drive", True), ("dry-run", False)])
 def test_in_a_session(monkeypatch, mode, moves):
     did = []
-    monkeypatch.setattr("qwenfall.server.session.sys.platform", "darwin")
+    monkeypatch.setattr("tantis.server.session.sys.platform", "darwin")
     monkeypatch.setattr(placing, "change", lambda want, front="": did.append(want) or "Moved Safari to the left half of the screen")
 
     async def go():

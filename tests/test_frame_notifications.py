@@ -6,8 +6,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
-from qwenfall.capture.ring import FrameRing
-from qwenfall.types import Frame
+from tantis.capture.ring import FrameRing
+from tantis.types import Frame
 
 
 def test_default_wait_wakes_on_push_without_a_poll_timer(monkeypatch):

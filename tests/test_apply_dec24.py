@@ -1,4 +1,4 @@
-"""Applying with Simplify (brain/apply.py), 24 December: Simplify fills in the page, QwenFall corrects it from the user's
+"""Applying with Simplify (brain/apply.py), 24 December: Simplify fills in the page, Tantis corrects it from the user's
 file, asks for what is in neither, and sends it. The people, the companies and the pages here are made up."""
 
 import asyncio
@@ -10,10 +10,10 @@ import pytest
 
 from test_sheet_dec22 import H, W, Site, control, text
 
-from qwenfall import commands, details
-from qwenfall.brain import apply, choices, forms, sheet
-from qwenfall.brain.forms import Field
-from qwenfall.brain.steps import Steps
+from tantis import commands, details
+from tantis.brain import apply, choices, forms, sheet
+from tantis.brain.forms import Field
+from tantis.brain.steps import Steps
 
 AT = "@otp.workday.com"  # where the mail of every company comes from
 SAM = details.read(
@@ -892,7 +892,7 @@ def test_a_list_waits_until_the_page_has_stopped_taking_the_wheel():
 
 def test_the_wheel_goes_as_far_as_the_script_says():
     """A small model's `scroll` is made a big one in the middle of the screen. A list at the foot of the window, measured by code, was missed by it."""
-    from qwenfall.brain.loop import Brain
+    from tantis.brain.loop import Brain
 
     at_the_foot, frame = commands.parse_line("scroll 242 917 0 71", width=1000, height=1000), SimpleNamespace(width=1000, height=1000)
     b = SimpleNamespace(provider=SimpleNamespace(brief=True), _script=object(), _measured=False, _hunt=None)

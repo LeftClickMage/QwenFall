@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from qwenfall.brain import exam as ex
+from tantis.brain import exam as ex
 
 AREA = (200, 100, 1200, 1100)
 PAGES = json.loads((Path(__file__).parent / "data" / "boilerexams_controls.json").read_text())

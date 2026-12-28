@@ -6,9 +6,9 @@ import asyncio
 import pytest
 
 from brain_host import as_brain_host
-from qwenfall.brain.loop import ActionTiming
-from qwenfall.commands import parse_line
-from qwenfall.types import Frame
+from tantis.brain.loop import ActionTiming
+from tantis.commands import parse_line
+from tantis.types import Frame
 from test_brain import DISPLAY, _live
 from test_click_effect import H, W, shot
 

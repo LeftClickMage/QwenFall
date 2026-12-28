@@ -7,8 +7,8 @@ import pytest
 from test_apply_dec24 import box, script
 from test_apply_question_buttons_dec24 import run, session
 
-from qwenfall import details
-from qwenfall.brain import apply
+from tantis import details
+from tantis.brain import apply
 
 ASKS = [
     "Have you applied to Clearwater House before?",

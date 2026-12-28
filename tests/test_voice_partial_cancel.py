@@ -5,8 +5,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from qwenfall.audio import FakeSTT, VoicePipeline
-from qwenfall.decide.base import Answer
+from tantis.audio import FakeSTT, VoicePipeline
+from tantis.decide.base import Answer
 
 RATE = 16_000
 SPEECH = b"\x40\x1f" * 1440

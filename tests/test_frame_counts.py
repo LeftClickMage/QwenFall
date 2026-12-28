@@ -5,8 +5,8 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from qwenfall import cli
-from qwenfall.config import load_config
+from tantis import cli
+from tantis.config import load_config
 
 
 @pytest.mark.parametrize(
@@ -22,7 +22,7 @@ from qwenfall.config import load_config
 @pytest.mark.parametrize("source", ["toml", "environment"])
 def test_invalid_count_stops_before_run(tmp_path, monkeypatch, capsys, name, value, source):
     config = tmp_path / "config.toml"
-    env = f"QWENFALL_{name.upper()}"
+    env = f"TANTIS_{name.upper()}"
     monkeypatch.delenv(env, raising=False)
     if source == "toml":
         config.write_text(f"{name} = {value}\n", encoding="utf-8")
@@ -40,8 +40,8 @@ def test_invalid_count_stops_before_run(tmp_path, monkeypatch, capsys, name, val
 def test_positive_counts_can_override_lower_priority_values(tmp_path, monkeypatch):
     config = tmp_path / "config.toml"
     config.write_text("ring_size = 0\n", encoding="utf-8")
-    monkeypatch.setenv("QWENFALL_RING_SIZE", "1")
-    monkeypatch.setenv("QWENFALL_FRAMES_PER_TURN", "0")
+    monkeypatch.setenv("TANTIS_RING_SIZE", "1")
+    monkeypatch.setenv("TANTIS_FRAMES_PER_TURN", "0")
 
     # Requesting more frames than the ring holds still uses the available frames.
     cfg = load_config(config, {"frames_per_turn": 2})

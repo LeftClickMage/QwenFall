@@ -9,9 +9,9 @@ import pytest
 from test_apply_dec24 import script
 from test_sheet_dec22 import control, text
 
-from qwenfall import commands
-from qwenfall.brain import apply
-from qwenfall.brain.forms import Field
+from tantis import commands
+from tantis.brain import apply
+from tantis.brain.forms import Field
 
 POPUP = [
     text("Lakewood", 415, 386, 49, 13, layer="menu"), text("14 Harbor Ln", 415, 399, 63, 13, layer="menu"),

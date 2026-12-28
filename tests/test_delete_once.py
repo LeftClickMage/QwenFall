@@ -7,9 +7,9 @@ import sys
 
 import pytest
 
-from qwenfall import files
-from qwenfall.brain.loop import deletes_asked
-from qwenfall.files import FilesError, file_request
+from tantis import files
+from tantis.brain.loop import deletes_asked
+from tantis.files import FilesError, file_request
 from test_background_recovery import send, until
 from test_brain import _live, _screen_moves_after_each_action
 from test_click_once import DONE, mac  # noqa: F401

@@ -17,11 +17,11 @@ from pathlib import Path
 import httpx
 import pytest
 
-from qwenfall.audio import read_wav
-from qwenfall.audio.sources import resample
-from qwenfall.audio.utterance import clean_transcript, heard_speech, is_stop
-from qwenfall.config import Config
-from qwenfall.providers.fake import FakeProvider
+from tantis.audio import read_wav
+from tantis.audio.sources import resample
+from tantis.audio.utterance import clean_transcript, heard_speech, is_stop
+from tantis.config import Config
+from tantis.providers.fake import FakeProvider
 
 from brain_host import as_brain_host
 from test_voice_local import offline, whisper  # noqa: F401  (fixtures)
@@ -76,34 +76,34 @@ def test_noise_tags_are_not_a_request():
 @pytest.mark.parametrize(
     "heard, text",
     [
-        ("Hey QwenFall, open Safari.", "Hey QwenFall, open Safari."),
-        # What Parakeet wrote for twelve voices.
-        ("Hey Quinfall, open safari.", "Hey QwenFall, open safari."),
-        ("Hey Quin Fool, open Safari.", "Hey QwenFall, open Safari."),
-        ("Hey Quinn 4, Open Safari", "Hey QwenFall, Open Safari"),
-        ("Hey Queen Fall, Open Safari!", "Hey QwenFall, Open Safari!"),
-        ("Hey Chuen Fall, what time is it?", "Hey QwenFall, what time is it?"),
-        ("Que full, open notes", "QwenFall, open notes"),
-        ("when fall, open notes", "QwenFall, open notes"),
-        ("Queen 4, open notes", "QwenFall, open notes"),
-        ("Quental, open notes", "QwenFall, open notes"),
-        ("Quit when full", "Quit QwenFall"),
-        ("Quit Queen Fall.", "Quit QwenFall."),
-        ("Open Quinfall settings", "Open QwenFall settings"),
-        ("ask quen fall about it", "ask QwenFall about it"),
-        ("Gwen fall.", "QwenFall."),
-        # Not its name: Qwen alone (the owner, 18 December), and what it was called before.
-        ("Qwen, open Safari.", "Qwen, open Safari."),
-        ("Hey Quinn, open Safari.", "Hey Quinn, open Safari."),
-        ("Hey QwenFall, open Safari.", "Hey QwenFall, open Safari."),
-        ("Pow, open Safari.", "Pow, open Safari."),
-        # The words themselves stay.
-        ("When fall comes, remind me to rake.", "When fall comes, remind me to rake."),
+        ("Hey Tantis, open Safari.", "Hey Tantis, open Safari."),
+        # What Parakeet wrote for sixteen voices.
+        ("Hey Tentis, open my mail.", "Hey Tantis, open my mail."),
+        ("Hey Tontis, open my mail.", "Hey Tantis, open my mail."),
+        ("Tauntis, show me my files.", "Tantis, show me my files."),
+        ("Tantus, find my notes.", "Tantis, find my notes."),
+        ("Hey Chantis, scroll down.", "Hey Tantis, scroll down."),
+        ("Hey Tempest, scroll down.", "Hey Tantis, scroll down."),
+        ("Tempest, what's the weather in Boston?", "Tantis, what's the weather in Boston?"),
+        ("Hey 10 is, open my mail.", "Hey Tantis, open my mail."),
+        ("Tent is, stop.", "Tantis, stop."),
+        ("Quit Tentis.", "Quit Tantis."),
+        ("Quit Tempest.", "Quit Tantis."),
+        ("Quitantes", "Quit Tantis"),
+        ("Open Tentis settings", "Open Tantis settings"),
+        ("Tentis.", "Tantis."),
+        # Other people, and the words themselves.
+        ("Hey Titus, open the door.", "Hey Titus, open the door."),
+        ("Read The Tempest to me.", "Read The Tempest to me."),
+        ("Tempest is a play by Shakespeare.", "Tempest is a play by Shakespeare."),
+        ("What are the chances of rain?", "What are the chances of rain?"),
+        ("Ten is enough.", "Ten is enough."),
+        ("The tent is wet, find a new one.", "The tent is wet, find a new one."),
+        ("Book a dentist, please.", "Book a dentist, please."),
+        ("Open Atlantis.", "Open Atlantis."),
+        ("Show me a mantis.", "Show me a mantis."),
+        ("Play tennis videos", "Play tennis videos"),
         ("What is Qwen 3.5?", "What is Qwen 3.5?"),
-        ("Qwen 4 models under 10 GB", "Qwen 4 models under 10 GB"),
-        ("The queen fell down.", "The queen fell down."),
-        ("Did Quinn fall?", "Did Quinn fall?"),
-        ("Find a powerful laptop.", "Find a powerful laptop."),
     ],
 )
 def test_the_name_as_speech_to_text_writes_it(heard, text):
@@ -111,10 +111,10 @@ def test_the_name_as_speech_to_text_writes_it(heard, text):
 
 
 def test_a_command_after_the_misheard_name_is_instant():
-    from qwenfall import instant
+    from tantis import instant
 
-    assert instant.match(clean_transcript("Queen 4, scroll down.")) == instant.match("scroll down")
-    assert is_stop("Queen 4, stop.")
+    assert instant.match(clean_transcript("Tentis, scroll down.")) == instant.match("scroll down")
+    assert is_stop("Tentis, stop.")
 
 
 @pytest.mark.parametrize(
@@ -125,7 +125,7 @@ def test_a_command_after_the_misheard_name_is_instant():
         "STOP!",
         "Stop, stop.",
         "please stop",
-        "QwenFall, stop.",
+        "Tantis, stop.",
         "stop it",
         "Cancel.",
         "never mind",
@@ -204,7 +204,7 @@ class Client:
             pass
 
     async def speak(self, name):
-        from qwenfall.server.session import HEADER
+        from tantis.server.session import HEADER
 
         pcm = pcm24(name)
         step = int(24000 * 0.04) * 2
@@ -244,11 +244,11 @@ def wire(cfg, body, monkeypatch):
     from websockets.asyncio.client import connect
     from websockets.asyncio.server import serve
 
-    from qwenfall.server import Hub
-    from qwenfall.server.session import HEADER
+    from tantis.server import Hub
+    from tantis.server.session import HEADER
 
     planner = FakeProvider("scripted", SCRIPT)
-    monkeypatch.setattr("qwenfall.server.session.get_provider", lambda *_a, **_k: planner)
+    monkeypatch.setattr("tantis.server.session.get_provider", lambda *_a, **_k: planner)
     buf = io.BytesIO()
     Image.new("RGB", (320, 200), "white").save(buf, "JPEG")
 
@@ -374,7 +374,7 @@ def test_noise_starts_nothing_and_the_session_still_answers(name, offline, whisp
 
 def test_a_very_fast_speaker_does_not_crash_the_session(offline, whisper, monkeypatch):  # noqa: F811
     """Check 5: whisper mishears a 480 wpm request; it is planned like any
-    other request (push to talk is addressed to QwenFall) and nothing breaks."""
+    other request (push to talk is addressed to Tantis) and nothing breaks."""
     as_brain_host(monkeypatch, "macos")
     whisper.text = RECORDED["en_fast"]
 
@@ -393,7 +393,7 @@ def test_cloud_speech_names_openai_and_sends_the_audio_once(offline, monkeypatch
     the audio goes to OpenAI (doctor, before anything is sent), reports
     voice_local false, and transcribes each request with one call."""
     as_brain_host(monkeypatch, "macos")
-    from qwenfall.cli import voice_check
+    from tantis.cli import voice_check
 
     posts = []
 
@@ -402,7 +402,7 @@ def test_cloud_speech_names_openai_and_sends_the_audio_once(offline, monkeypatch
         return httpx.Response(200, json={"text": RECORDED["en_open_type"]})
 
     monkeypatch.setattr(
-        "qwenfall.audio.stt.client", lambda base_url="": httpx.AsyncClient(transport=httpx.MockTransport(handler))
+        "tantis.audio.stt.client", lambda base_url="": httpx.AsyncClient(transport=httpx.MockTransport(handler))
     )
     monkeypatch.setenv("OPENAI_API_KEY", "sk-test-0000000000000000")
     cfg = Config(provider="fake:scripted", decider="local", stt="openai:gpt-4o-mini-transcribe", stt_language="en")

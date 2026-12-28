@@ -3,8 +3,8 @@ this tab" searched for "harbor seals in this tab"."""
 
 import pytest
 
-from qwenfall import instant
-from qwenfall.wordings import without_ums
+from tantis import instant
+from tantis.wordings import without_ums
 
 
 def lines(said, app="Zen"):

@@ -5,7 +5,7 @@ import time
 
 import pytest
 
-from qwenfall.brain.not_in_video import says_absent
+from tantis.brain.not_in_video import says_absent
 
 ABSENT = """
 The video does not mention how much a transistor costs.

@@ -4,9 +4,9 @@ frame and asks a model about a stale plan only when the table changed."""
 
 import asyncio
 
-from qwenfall.decide.fake import FakeDecider
-from qwenfall.elements import ElementStore
-from qwenfall.types import Frame
+from tantis.decide.fake import FakeDecider
+from tantis.elements import ElementStore
+from tantis.types import Frame
 from test_brain import DISPLAY, make
 
 W, H = 1280, 831

@@ -5,7 +5,7 @@ import time
 
 import pytest
 
-from qwenfall.research_asks import Ask, asks
+from tantis.research_asks import Ask, asks
 
 # kind | app | subject, @ for what is on the screen or was spoken of last | what is said
 SAID = """

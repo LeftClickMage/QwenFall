@@ -11,8 +11,8 @@ import asyncio
 
 import pytest
 
-from qwenfall.decide.base import Question
-from qwenfall.decide.structured import StructuredDecider, answers
+from tantis.decide.base import Question
+from tantis.decide.structured import StructuredDecider, answers
 
 Q = Question("done", "predicate", "Is it done?")
 

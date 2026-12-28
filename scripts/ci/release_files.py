@@ -14,8 +14,8 @@ import hashlib
 import sys
 from pathlib import Path
 
-INSTALLERS = ("QwenFall-macOS.dmg", "QwenFall-linux-x86_64.AppImage", "QwenFall-windows-x64.msi")
-ALLOWED = frozenset(INSTALLERS + ("qwenfall.rb", "qwenfall-sbom.spdx.json", "SHA256SUMS"))
+INSTALLERS = ("Tantis-macOS.dmg", "Tantis-linux-x86_64.AppImage", "Tantis-windows-x64.msi")
+ALLOWED = frozenset(INSTALLERS + ("tantis.rb", "tantis-sbom.spdx.json", "SHA256SUMS"))
 
 
 def sha256(path: Path) -> str:

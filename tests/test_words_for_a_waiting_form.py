@@ -6,9 +6,9 @@ from types import SimpleNamespace
 import brain_host
 import pytest
 
-from qwenfall import details
-from qwenfall.config import Config
-from qwenfall.server.session import Session
+from tantis import details
+from tantis.config import Config
+from tantis.server.session import Session
 
 OPEN = {"Are you willing to work in-person?": ["Yes", "No"], "What is your top location preference?": ["Costa Mesa, CA (HQ)", "Ashville, OH"]}
 

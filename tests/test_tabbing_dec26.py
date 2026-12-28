@@ -6,8 +6,8 @@ import types
 
 import pytest
 
-from qwenfall import fronting, instant, placing, tabbing
-from qwenfall.server.session import Session
+from tantis import fronting, instant, placing, tabbing
+from tantis.server.session import Session
 
 
 def zen(monkeypatch, names, compact=False, browser="Zen", stuck=False):

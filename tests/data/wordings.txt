@@ -1,4 +1,4 @@
-# Many ways to say what QwenFall can already do (tests/test_wordings.py, benchmarks/wordings.py).
+# Many ways to say what Tantis can already do (tests/test_wordings.py, benchmarks/wordings.py).
 # "= request" is a wording it has always known; each line under it has to mean the same.
 # Two wordings in that line, with a | between, do nearly the same: either will do.
 # "!" and the line under it are requests that must not be taken for any quick command.

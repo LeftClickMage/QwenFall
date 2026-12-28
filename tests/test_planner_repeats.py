@@ -4,10 +4,10 @@ import asyncio
 
 import pytest
 
-from qwenfall.config import Config
-from qwenfall.providers.fake import FakeProvider
-from qwenfall.server.session import Session
-from qwenfall.types import Frame
+from tantis.config import Config
+from tantis.providers.fake import FakeProvider
+from tantis.server.session import Session
+from tantis.types import Frame
 from test_brain import _clicks, _live, _screen_moves_after_each_action
 
 

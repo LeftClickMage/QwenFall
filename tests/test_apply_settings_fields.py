@@ -6,11 +6,11 @@ from pathlib import Path
 
 import pytest
 
-from qwenfall import details
-from qwenfall.brain import apply
-from qwenfall.brain.forms import Field
+from tantis import details
+from tantis.brain import apply
+from tantis.brain.forms import Field
 
-SWIFT = (Path(__file__).parents[1] / "app/Sources/QwenFallCore/ApplyDetails.swift").read_text(encoding="utf-8")
+SWIFT = (Path(__file__).parents[1] / "app/Sources/TantisCore/ApplyDetails.swift").read_text(encoding="utf-8")
 FIELDS = [(m[1], re.findall(r'"([^"]+)"', m[2] or "")) for m in re.finditer(r'^ {12}Field\("([^"]+)".*?(?:also: \[(.*?)\])?\),$', SWIFT, re.M)]
 
 
@@ -38,7 +38,7 @@ def test_every_line_of_the_first_file_has_a_box():
 
 
 # The menus. Each answer is tried on the lists of real forms, in the order of the menu ("" is a line that a list does not have).
-CHOICES = (Path(__file__).parents[1] / "app/Sources/QwenFallCore/ApplyChoices.swift").read_text(encoding="utf-8")
+CHOICES = (Path(__file__).parents[1] / "app/Sources/TantisCore/ApplyChoices.swift").read_text(encoding="utf-8")
 
 
 def menu(name: str) -> list[str]:

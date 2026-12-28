@@ -5,8 +5,8 @@ import asyncio
 
 import pytest
 
-from qwenfall.brain import exam as ex
-from qwenfall.brain.stream_guard import same_lines_allowed
+from tantis.brain import exam as ex
+from tantis.brain.stream_guard import same_lines_allowed
 from test_brain import _live
 from test_exam_pictures_dec21 import FIELD, Page
 

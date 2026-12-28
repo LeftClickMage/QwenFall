@@ -3,11 +3,11 @@ that no rule read, and look-alikes that must do nothing. No model and no screen.
 
 import pytest
 
-from qwenfall import instant
-from qwenfall.reword import checked, may_reword
-from qwenfall.skips import Skip, skip_request
-from qwenfall.volume import asked
-from qwenfall.wordings import without_ums
+from tantis import instant
+from tantis.reword import checked, may_reword
+from tantis.skips import Skip, skip_request
+from tantis.volume import asked
+from tantis.wordings import without_ums
 
 
 def read(said, app="Safari"):
@@ -211,7 +211,7 @@ APPS = {"photo booth": "/a", "adobe premiere pro 2025": "/b", "premiere pro": "/
     [
         ("quit this page", None), ("quit the quiz", None), ("quit the exam", None), ("quit asking", None), ("quit my homework", None), ("quit the line", None), ("exit the building", None), ("quit running", None),
         ("quit Photo Booth", "Photo Booth"), ("quit Premiere", "Premiere"), ("quit Raycat", "Raycat"), ("quit Homemade Tool", "Homemade Tool"), ("quit the Blorp app", "Blorp"), ("quit VLC", "VLC"),
-        ("quit Fade In", "Fade In"), ("quit Spotify", "Spotify"), ("quit Apple TV", "TV"), ("quit QwenFall", "QwenFall"), ("quit Zen", "Zen"),
+        ("quit Fade In", "Fade In"), ("quit Spotify", "Spotify"), ("quit Apple TV", "TV"), ("quit Tantis", "Tantis"), ("quit Zen", "Zen"),
     ],
 )  # fmt: skip
 def test_only_an_app_is_quit(monkeypatch, said, want):

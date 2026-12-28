@@ -9,7 +9,7 @@ import pytest
 from test_apply_dec24 import SAM, no_waiting  # noqa: F401
 from test_sheet_dec22 import H, W, Site, control, text
 
-from qwenfall.brain import apply
+from tantis.brain import apply
 
 BOARD, COMPANY = "https://www.internships.com/", "https://clearwaterhouse.wd5.myworkdayjobs.com/jobs/data-ai"
 STEPS = ("Resume", "Cover letter", "Apply")

@@ -6,9 +6,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from qwenfall.config import Config
-from qwenfall.providers.fake import FakeProvider
-from qwenfall.server.session import HEADER, Session
+from tantis.config import Config
+from tantis.providers.fake import FakeProvider
+from tantis.server.session import HEADER, Session
 
 from test_server import frame
 
@@ -43,8 +43,8 @@ def test_stop_cancels_the_planner_before_waiting_for_speech_cleanup(monkeypatch,
                 commands.extend(c["line"] for c in event["data"]["cmds"])
                 settled.set()
 
-        monkeypatch.setattr("qwenfall.server.session.get_provider", lambda *_: Planner())
-        monkeypatch.setattr("qwenfall.server.session.make_stt", lambda *_: SimpleNamespace(transcribe=transcribe))
+        monkeypatch.setattr("tantis.server.session.get_provider", lambda *_: Planner())
+        monkeypatch.setattr("tantis.server.session.make_stt", lambda *_: SimpleNamespace(transcribe=transcribe))
         session = Session(Config(provider="fake", decider="fake", stt="fake"), ws=SimpleNamespace(send=send))
         try:
             await session.receive(frame())

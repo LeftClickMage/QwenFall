@@ -8,10 +8,10 @@ import asyncio
 
 import pytest
 
-from qwenfall.brain import BrainConfig
-from qwenfall.brain.loop import Brain
-from qwenfall.brain.prompt import build_context, system_prompt
-from qwenfall.commands import (
+from tantis.brain import BrainConfig
+from tantis.brain.loop import Brain
+from tantis.brain.prompt import build_context, system_prompt
+from tantis.commands import (
     GUIDE_VERBS,
     MUTATING,
     NORM1000,
@@ -21,15 +21,15 @@ from qwenfall.commands import (
     parse_all,
     parse_line,
 )
-from qwenfall.clock import SessionClock
-from qwenfall.act.executor import ExecResult
-from qwenfall.act.events import HeldState
-from qwenfall.capture.ring import FrameRing
-from qwenfall.providers.fake import FakeProvider
-from qwenfall.safety.gate import SafetyGate
-from qwenfall.safety.killswitch import KillSwitch
-from qwenfall.server.dispatch import WireSink
-from qwenfall.types import Frame
+from tantis.clock import SessionClock
+from tantis.act.executor import ExecResult
+from tantis.act.events import HeldState
+from tantis.capture.ring import FrameRing
+from tantis.providers.fake import FakeProvider
+from tantis.safety.gate import SafetyGate
+from tantis.safety.killswitch import KillSwitch
+from tantis.server.dispatch import WireSink
+from tantis.types import Frame
 
 from test_elements import FIELD, RESULT, SEARCH, SEND, W, H, client, payload, table
 from test_server import frame, send, until
@@ -284,7 +284,7 @@ def test_where_do_i_search_points_at_the_search_field(monkeypatch):
             'say "Then press the Search button."\npoint #2\n',
         ]
     )
-    monkeypatch.setattr("qwenfall.server.session.get_provider", lambda *_: planner)
+    monkeypatch.setattr("tantis.server.session.get_provider", lambda *_: planner)
 
     async def run():
         async with client(mode="guide", decider="fake") as (ws, s):
@@ -381,8 +381,8 @@ def test_guide_needs_the_client_to_offer_it():
 
 
 def test_scripted_planner_may_guide():
-    from qwenfall.server.session import Session
-    from qwenfall.config import Config
+    from tantis.server.session import Session
+    from tantis.config import Config
 
     s = Session(Config(provider="fake", decider="local"), ws=None)
     assert s.scripted_ok("guide") and s.scripted_ok("dry-run") and not s.scripted_ok("drive")

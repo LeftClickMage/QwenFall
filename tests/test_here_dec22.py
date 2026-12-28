@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from qwenfall import files, instant
-from qwenfall.wordings import without_ums
+from tantis import files, instant
+from tantis.wordings import without_ums
 from brain_host import as_brain_host
 from routes import route
 from test_server import client, send, until

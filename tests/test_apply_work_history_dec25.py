@@ -9,8 +9,8 @@ from test_apply_dec24 import no_waiting  # noqa: F401
 from test_apply_over_the_job_dec25 import LISTS, Over, resume  # noqa: F401
 from test_sheet_dec22 import control, text
 
-from qwenfall import details, jobs
-from qwenfall.brain import history
+from tantis import details, jobs
+from tantis.brain import history
 
 FILE = """# made up
 Job title: Baker

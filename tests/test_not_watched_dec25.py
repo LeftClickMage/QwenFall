@@ -1,6 +1,6 @@
 """25 December, 20:58: "Find me a YouTube video about the Fly Cam Vista 2 and Fly Cam Zest Pro that I have not watched yet."
 "not" at the end hid what it asks for: the model opened YouTube and typed without a click. Now it is the usual search, and
-what has YouTube's red bar at the foot of its picture, or was played by QwenFall, is passed over."""
+what has YouTube's red bar at the foot of its picture, or was played by Tantis, is passed over."""
 
 import asyncio
 from io import BytesIO
@@ -9,12 +9,12 @@ from types import SimpleNamespace
 import pytest
 from PIL import Image, ImageDraw
 
-from qwenfall import reword
-from qwenfall.brain import unwatched
-from qwenfall.brain.unwatched import told_apart, was_played, without_the_wish
-from qwenfall.brain.videos import hunt_for
-from qwenfall.server.session import Session
-from qwenfall.types import Frame
+from tantis import reword
+from tantis.brain import unwatched
+from tantis.brain.unwatched import told_apart, was_played, without_the_wish
+from tantis.brain.videos import hunt_for
+from tantis.server.session import Session
+from tantis.types import Frame
 from test_youtube_dec21 import hunting
 
 SAID = "Find me a YouTube video about the Fly Cam Vista 2 and Fly Cam Zest Pro that I have not watched yet."
@@ -105,12 +105,12 @@ def hunts(monkeypatch, bars, played=(), task=SAID, **kw):
     async def quick(_s):
         return None
 
-    monkeypatch.setattr("qwenfall.brain.loop.asyncio.sleep", quick)
+    monkeypatch.setattr("tantis.brain.loop.asyncio.sleep", quick)
     return brain, hunt
 
 
 def unwatched_hunt():
-    from qwenfall.brain.videos import Age, Hunt
+    from tantis.brain.videos import Age, Hunt
 
     return Hunt("Fly Cam Vista 2 and Fly Cam Zest Pro", Age(0, "any"), True)
 

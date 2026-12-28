@@ -861,42 +861,42 @@ dependencies = [
 ]
 
 [[package]]
-name = "qwenfall-client-core"
+name = "tantis-client-core"
 version = "0.2.0"
 dependencies = [
- "qwenfall-protocol",
+ "tantis-protocol",
  "serde",
  "serde_json",
  "tungstenite",
 ]
 
 [[package]]
-name = "qwenfall-gate"
+name = "tantis-gate"
 version = "0.2.0"
 dependencies = [
  "fancy-regex",
- "qwenfall-lines",
- "qwenfall-pycompat",
+ "tantis-lines",
+ "tantis-pycompat",
  "regex",
  "serde",
  "serde_json",
 ]
 
 [[package]]
-name = "qwenfall-lines"
+name = "tantis-lines"
 version = "0.2.0"
 dependencies = [
- "qwenfall-pycompat",
+ "tantis-pycompat",
  "serde_json",
 ]
 
 [[package]]
-name = "qwenfall-linux"
+name = "tantis-linux"
 version = "0.2.0"
 dependencies = [
  "jpeg-encoder",
  "pipewire",
- "qwenfall-client-core",
+ "tantis-client-core",
  "serde",
  "serde_json",
  "x11rb",
@@ -904,7 +904,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "qwenfall-protocol"
+name = "tantis-protocol"
 version = "0.2.0"
 dependencies = [
  "serde",
@@ -912,17 +912,17 @@ dependencies = [
 ]
 
 [[package]]
-name = "qwenfall-pycompat"
+name = "tantis-pycompat"
 version = "0.2.0"
 dependencies = [
  "fancy-regex",
 ]
 
 [[package]]
-name = "qwenfall-windows"
+name = "tantis-windows"
 version = "0.2.0"
 dependencies = [
- "qwenfall-client-core",
+ "tantis-client-core",
  "windows",
 ]
 

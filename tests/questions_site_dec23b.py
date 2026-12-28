@@ -8,8 +8,8 @@ from types import SimpleNamespace
 from PIL import Image, ImageDraw
 from test_dec20_evening import Page
 from test_sheet_dec22 import Site, control, text as words
-from qwenfall.brain import exam as ex, forms, sheet as sh, steps
-from qwenfall.types import Frame
+from tantis.brain import exam as ex, forms, sheet as sh, steps
+from tantis.types import Frame
 
 W, H, BAR = 1440, 900, 90
 

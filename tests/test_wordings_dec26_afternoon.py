@@ -10,11 +10,11 @@ from pathlib import Path
 
 import pytest
 
-from qwenfall import site_tab
-from qwenfall.note_followup import wants_note
-from qwenfall.research_asks import asks
-from qwenfall.spelled import spelled_out
-from qwenfall.wordings import without_ums
+from tantis import site_tab
+from tantis.note_followup import wants_note
+from tantis.research_asks import asks
+from tantis.spelled import spelled_out
+from tantis.wordings import without_ums
 
 SAID = defaultdict(list)
 for _line in (Path(__file__).parent / "data" / "dec26_afternoon_wordings.jsonl").read_text(encoding="utf-8").splitlines():

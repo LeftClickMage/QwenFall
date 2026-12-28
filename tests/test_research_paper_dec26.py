@@ -14,7 +14,7 @@ from xml.dom import minidom
 
 import pytest
 
-from qwenfall.brain import research_paper as rp
+from tantis.brain import research_paper as rp
 
 SUBJECT = "the Velora moss lamp"
 TODAY = date(2026, 12, 26)
@@ -97,7 +97,7 @@ def test_a_whole_paper(paper):
     assert [s.heading for s in made.sections][0] == "Introduction" and [s.heading for s in made.sections][-2:] == ["Discussion", "Conclusion"]
     assert len(made.sections) == 8 and rp.SHORTEST <= made.words <= rp.LONGEST, made.words
     assert 40 <= len(made.abstract.split()) <= 200
-    assert said[0] == "Planning the paper" and said[1] == "Writing the introduction, 1 of 8" and any(x.endswith(", 3 of 8") or x == "Writing section 3 of 8" for x in said) and said[-1] == "Writing the abstract"
+    assert said[0] == "Planning the paper" and said[1].endswith("1 of 8") and any(x.endswith(", 3 of 8") or x == "Writing section 3 of 8" for x in said) and "Writing the introduction, 6 of 8" in said and said[-2:] == ["Writing the abstract", "Reading it through once more"]
 
 
 def test_nothing_in_it_that_no_page_says(paper):
@@ -124,7 +124,7 @@ def test_the_references_are_the_pages_that_were_read(paper):
     made, _, _ = paper
     cited = {int(n) for s in made.sections for p in s.paragraphs for n in rp._CITE.findall(p)}
     assert [r.n for r in made.references] == sorted(cited) and {r.url for r in made.references} <= {p[2] for p in pages()}
-    assert re.fullmatch(r"\[1\] \u201cMoss lamps, part \d\.\u201d site\d\.example\. \w+ 5, 2026\. https://site\d\.example/lamp \(read December 26, 2026\)", made.entry(made.references[0]))
+    assert re.fullmatch(r"\[1\] \u201cMoss lamps, part \d\.\u201d site\d\.example\. \w+ 5, 2026\. Accessed December 26, 2026\. https://site\d\.example/lamp", made.entry(made.references[0]))
 
 
 def test_no_sentence_twice(paper):
@@ -222,7 +222,7 @@ def test_the_word_document(tmp_path):
     with zipfile.ZipFile(first) as z:
         parts = {n: minidom.parseString(z.read(n)) for n in z.namelist()}
     styles = [e.getAttribute("w:val") for e in parts["word/document.xml"].getElementsByTagName("w:pStyle")]
-    assert styles == ["Title", "Heading1", "Normal", "Heading1", "Normal", "Heading1", "Reference"]
+    assert styles == ["Title", "Subtitle", "AbstractHead", "Abstract", "Heading1", "Normal", "RefHead", "Reference"]
     links = [e.getAttribute("Target") for e in parts["word/_rels/document.xml.rels"].getElementsByTagName("Relationship")]
     assert "https://a.example/?q=1&b=2" in links
     if sys.platform == "darwin":  # Apple's own reader takes it
@@ -253,6 +253,17 @@ def test_where_it_goes(mac, tmp_path):
     answers.append(1)  # macOS says no to Notes
     said = rp.place("Notes", SMALL, tmp_path)
     assert "in Documents" in said and "Automation" in said and len(list(tmp_path.glob("*.docx"))) == 2
+
+
+def test_it_does_not_come_in_front_of_what_the_user_types(mac, tmp_path, monkeypatch):
+    """27 December: the Mac is the user's while the paper is written, so its window must not take their keys."""
+    ran, _ = mac
+    rp.place("Notes", SMALL, tmp_path)
+    assert "activate" in ran[-1][2] and "show theNote" in ran[-1][2]
+    monkeypatch.setattr("tantis.fronting.in_use", lambda: True)
+    assert "open in Microsoft Word" in rp.place("Word", SMALL, tmp_path) and ran[-1][:4] == ["/usr/bin/open", "-g", "-b", "com.microsoft.Word"]
+    assert "in a new note" in rp.place("Notes", SMALL, tmp_path)
+    assert "make new note" in ran[-1][2] and "activate" not in ran[-1][2] and "show" not in ran[-1][2] and ran[-1][2].endswith("end tell\nend run")
 
 
 def test_the_same_by_the_keyboard(mac):
@@ -335,4 +346,196 @@ def test_a_stop_and_no_pages(quick):
 def test_from_the_pages_to_the_note(mac):
     work = rp.PaperWork(SUBJECT, "", read=pages())
     said = asyncio.run(rp.finish(work, Model(), TODAY, lambda: False))
-    assert re.fullmatch(r"The research paper is in a new note \([\d,]+ words, 8 sources\)\.", said), said
+    assert re.fullmatch(r"The research paper is in a new note \([\d,]+ words, [78] sources\)\.", said), said
+
+
+# ------------------------------------------------------------------ the paper on the Panama Canal, 27 December
+@pytest.mark.parametrize(("said", "want"), [
+    ("Jan 21, 2025", "January 21, 2025"), ("September 20 2017", "September 20, 2017"), ("15 Aug 2014", "August 15, 2014"), ("2026-04-30", "April 30, 2026"), ("Updated in spring", "Updated in spring"),
+])  # fmt: skip
+def test_one_way_to_write_the_day_of_a_page(said, want):
+    assert rp._day(said) == want
+
+
+@pytest.mark.parametrize(("said", "want"), [
+    ("George Washington Goethals, who directed the excavation of a mountain range and the dams [1].", ""),
+    ("The Chagres River, which was dammed, feeds the locks [1].", "The Chagres River, which was dammed, feeds the locks [1]."),
+    ("The dam took 240 million cubic yards of rock, a volume that underpinned the integrity of the walls [1].", "The dam took 240 million cubic yards of rock [1]."),
+])  # fmt: skip
+def test_half_sentences_and_tails_go(said, want):
+    assert rp._lean(said) == want
+
+
+def test_a_rank_ends_no_sentence():
+    assert len(rp.sentences("It was overseen by Lt. Col. George Goethals from 1907. He finished it.")) == 2
+
+
+def test_a_fact_that_no_page_says_does_not_stay_without_a_number():
+    judge = rp._Judge(PAGES, SUBJECT)
+    names = next(s for p in PAGES for s, *_ in p.sentences)
+    assert judge.judge(names)  # it is found on its page
+    assert not judge.judge("The French Navy had laid the housing of the lamp in greenhouses and libraries.")
+
+
+def test_the_discussion_gets_what_the_pages_disagree_on():
+    two = rp._pages([
+        ("a.org", "The canal", "https://a.org/x", None, ["The canal cost the United States $375 million and took ten years to build. " + "Ships wait in the bay until a lock is free for them. " * 12]),
+        ("b.org", "The locks", "https://b.org/x", None, ["To build the canal took ten years and cost the United States $350 million in all. " + "Rain fills the lake above the locks in most months of the year. " * 12]),
+    ])  # fmt: skip
+    w = rp._Writer(Model(), "the Panama Canal", "", two, TODAY, lambda: False, None)
+    assert "$375 million" in w.apart() and "$350 million" in w.apart() and "[1] / " in w.apart()
+    assert w.apart().count("\n- ") == 1
+
+
+def test_a_number_of_something_else_is_not_taken():
+    page = rp._pages([("a.org", "Building the canal", "https://a.org/x", None, [
+        "A lock is a chamber that lifts ships above sea level. In the middle of the isthmus, the mountains are more than 295 feet high and almost 7 miles wide. The builders blasted much rock. "
+        + "Water flows from the lake into the locks and raises ships 85 feet to its surface. " + "Rain fills the lake in most months of the year and the forest keeps it clean. " * 10])])  # fmt: skip
+    judge = rp._Judge(page, "the Panama Canal")
+    assert not judge.judge("The locks lift ships 295 feet to the surface of the lake [1].")
+    assert judge.judge("The locks raise ships 85 feet to the surface of the lake [1].")
+
+
+def test_money_has_one_look():
+    assert rp._plain("It cost 350 million USD, or $11 billion USD today.") == "It cost $350 million, or $11 billion today."
+
+
+# ------------------------------------------------------------------ the sixth round, 27 December, evening
+def test_a_year_in_brackets_is_a_year():
+    assert rp._plain("A second attempt began in [1894] and failed by [1899] [4].") == "A second attempt began in 1894 and failed by 1899 [4]."
+
+
+MONEY = "Transit fees of the Panama Canal generated $4.8 billion for Panama in 2023, 4 percent of its gross domestic product."
+
+
+@pytest.mark.parametrize(("said", "want"), [
+    ("In 2023 the fees of the Panama Canal brought $4.8 billion to Panama, 4 percent of the product of the country.", True),
+    ("In 2024 the fees of the Panama Canal brought $4.9 billion to Panama, 4 percent of the product of the country.", False),
+    ("The fees of the Panama Canal paid for new locks.", False),
+])  # fmt: skip
+def test_the_same_figures_are_told_once(said, want):
+    assert rp._figures_told(said, MONEY, set()) is want
+
+
+@pytest.mark.parametrize(("said", "want"), [
+    ("The American redesign of the canal shifted from a sea-level cut to a lock system, a decision that came from the 295-foot mountains [6].", "The American redesign of the canal shifted from a sea-level cut to a lock system [6]."),
+    ("The deputy chief engineer of the Isthmian Canal Commission, John Stevens, led 40 men [6].", ""),
+    ("Despite the loss of control over the whole canal zone, which ended in 1999, ships were seen [6].", ""),
+    ("It cost $40 million, a sum that was paid in 1902 [6].", ""),
+])  # fmt: skip
+def test_what_comes_before_the_told_figures_stays(said, want):
+    assert rp._head(said) == want
+
+
+def test_the_longer_of_two_sentences_stays():
+    short = "Noriega declared war on the United States on December 15, 1989."
+    assert rp._within(short, "The treaty of 1977 was challenged when Manuel Noriega declared war on the United States on December 15, 1989.")
+    assert not rp._within(short, "The United States invaded Panama on December 20, 1989.")
+
+
+def test_a_discussion_sets_pages_side_by_side():
+    assert rp._weighs("The cost is given as $375 million [7] and as $350 million [1].")
+    assert not rp._weighs("The treaty was signed in 1977 and ratified by the Senate in 1978 [2].")
+
+
+def test_an_agreement_needs_two_pages():
+    assert rp._AGREE.search("The death toll figure is consistent across both accounts.")
+    assert rp._ACCOUNT.search("Another account states that de Lesseps directed the works [4].")
+    assert not rp._AGREE.search("Both oceans are linked by the canal [4].")
+
+
+def test_a_long_paragraph_is_read_to_its_end():
+    long = "Diffraction costs sharpness at small apertures.Lens makers know this well. " + "The light bends at the edge of the blades and spreads out. " * 40 + "The last sentence of the page names the Airy disk."
+    got = rp._passages([long])
+    assert "apertures. Lens" in got[0] and got[-1].endswith("names the Airy disk.")
+    assert all(len(p) <= 1100 and p.endswith(".") for p in got)
+
+
+@pytest.mark.parametrize(("old", "new", "taken"), [
+    ("Too wide opens cause aberrations [3].", "Apertures that are too wide cause aberrations [3].", True),
+    ("Kid Ory born in La Place, Louisiana, led the Woodland Band from 1907 [2].", "Kid Ory, born in La Place, Louisiana, led the Woodland Band from 1907 [2].", True),
+    ("The sensor allows handhold shooting without noticeable shake on long days [4].", "The sensor allows handheld shooting without noticeable shake on long days [4].", True),
+    ("The sensor allows handheld shooting without noticeable shake on long days [4].", "The sensor allows handheld shooting with noticeable shake on long days [4].", False),
+    ("Kid Ory born in La Place led the Woodland Band from 1907 [2].", "Kid Ory, born in La Place, led the Woodland Band from 1908 [2].", False),
+    ("Kid Ory born in La Place led the Woodland Band from 1907 [2].", "Kid Ory, born in La Place, led the Woodland Band from 1907 [3].", False),
+    ("He born in La Place led the Woodland Band from 1907 [2].", "Edward Ory, born in La Place, led the Woodland Band from 1907 [2].", False),
+])  # fmt: skip
+def test_the_copy_editor_changes_only_the_wording(old, new, taken):
+    assert rp._same_facts(old, new) is taken
+
+
+def test_the_copy_editor_puts_it_where_it_stood():
+    class Editor(Model):
+        async def stream(self, messages, *, images=(), tools=(), max_tokens=800):
+            yield "2. Kid Ory, born in La Place, led the Woodland Band from 1907 [2].\n1. Jazz was invented in 1700 [1]."
+
+    w = rp._Writer(Editor(), "the history of jazz", "", PAGES, TODAY, lambda: False, None)
+    text = "Jazz came from New Orleans [1]. Kid Ory born in La Place led the Woodland Band from 1907 [2]. Then came swing [1]."
+    assert asyncio.run(w.polish(["", text])) == ["", "Jazz came from New Orleans [1]. Kid Ory, born in La Place, led the Woodland Band from 1907 [2]. Then came swing [1]."]
+
+
+def test_an_old_page_does_not_say_what_is_so_now():
+    said = "The recorder for the raw output of the camera is currently not sold in any shop."
+    for when, good in (("June 8, 2021", False), (None, False), ("November 2, 2026", True)):
+        judge = rp._Judge(rp._pages([("a.org", "The camera", "https://a.org/x", when, [said + " " + "The grip of the camera is made of rubber and feels firm in the hand. " * 12])]), "the camera")
+        judge.year = 2026
+        assert bool(judge.judge(said[:-1] + " [1].")) is good, when
+
+
+def test_what_two_sentences_said_is_not_told_as_a_third():
+    before = ["Enslaved people gathered in Congo Square, where dances and call-and-response chants were performed.", "The Mardi Gras Indians used drumming and chanting that were reminiscent of West African and Caribbean music.", "Bolden formed a band in 1895."]
+    names = set().union(*map(rp._names, before))
+    assert rp._told_in_two("In Congo Square the chants and drumming were reminiscent of West African and Caribbean music.", before, names)
+    assert not rp._told_in_two("In Congo Square the chants and drumming of 1819 were reminiscent of West African and Caribbean music.", before, names)
+
+
+# ------------------------------------------------- the paper on the Webb telescope, 27 December
+def test_one_galaxy_has_one_date():
+    old, own = "The GLASS-z13 survey identified a galaxy at a redshift of 13, placing it only 300 million years after the Big Bang.", {"webb"}
+    assert rp._clashes("GLASS-z13 survey identified a galaxy at redshift 13, seen 400 million years after the Big Bang.", old, own)
+    assert not rp._clashes("GLASS-z13 survey identified a galaxy at redshift 13, seen 300 million years after the Big Bang.", old, own)
+    assert not rp._clashes("The galaxy UHZ1 has a black hole and dates to 800 million years after the Big Bang.", old, own)
+
+
+@pytest.mark.parametrize(("said", "want"), [
+    ("It imaged a plume of water from Enceladus, demonstrating its capacity to study icy bodies [5].", "It imaged a plume of water from Enceladus [5]."),
+    ("It imaged a ring of water around Saturn, a phenomenon that highlights JWST\u2019s capacity to study active ice in icy bodies [5].", "It imaged a ring of water around Saturn [5]."),
+    ("The dose fell by half, showing that the effect depends on the time [2].", "The dose fell by half, showing that the effect depends on the time [2]."),
+    ("These discoveries collectively extend the observable frontier of the cosmic dawn.", ""),
+    ("The detection of a \u201cCosmic Vine\u201d of twenty connected galaxies formed when the universe was 830 million years old [2].", "A \u201cCosmic Vine\u201d of twenty connected galaxies formed when the universe was 830 million years old [2]."),
+    ("The detection of a chain of twenty connected galaxies spanning a structure formed early [2].", "A chain of twenty connected galaxies spanning a structure formed early [2]."),
+    ("The detection of a chain of galaxies was reported in 2023 [2].", "The detection of a chain of galaxies was reported in 2023 [2]."),
+])  # fmt: skip
+def test_more_that_says_nothing(said, want):
+    assert rp._lean(said) == want
+
+
+@pytest.mark.parametrize(("title", "want"), [
+    ("James Webb Space Telescope: Unveiling the Early Universe, Exoplanets, and Stellar Phenomena", "James Webb Space Telescope: The Early Universe, Exoplanets, and Stellar Phenomena"),
+    ("Caffeine and Sleep: Exploring Dose and Timing", "Caffeine and Sleep: Dose and Timing"), ("Caffeine and Sleep: Dose, Timing, and Sensitivity", "Caffeine and Sleep: Dose, Timing, and Sensitivity"),
+    ("Mapping the Ocean Floor", "Mapping the Ocean Floor"),
+])  # fmt: skip
+def test_a_paper_has_no_advertisement_for_a_title(title, want):
+    assert rp._sober(title) == want
+
+
+def test_a_part_does_not_begin_in_the_middle():
+    assert rp._begun("In the same observing program, the survey found a galaxy [3]. It is old [3].") == "The survey found a galaxy [3]. It is old [3]."
+    assert rp._begun("In 1914 the canal opened [2].") == "In 1914 the canal opened [2]."
+
+
+def test_a_name_keeps_its_capitals():
+    texts = ["The James Webb Space Telescope (JWST) was launched in 2021. The James Webb Space Telescope sees infrared light.", "Air-Source Heat Pumps (ASHPs) are common. Many homes use air-source heat pumps."]
+    pages = [SimpleNamespace(passages=[t]) for t in texts]
+    webb = rp._Spelled(pages, "the webb telescope", ["JWST JWST"])
+    assert webb("JWST\u2019s first image was sharp. In 2022 JWST found a galaxy.") == "JWST\u2019s first image was sharp. In 2022 the James Webb Space Telescope (JWST) found a galaxy."
+    assert rp._Spelled(pages, "", ["ASHPs"])("Some ASHPs are quiet.") == "Some air-source heat pumps are quiet."
+
+
+def test_what_the_reader_has_to_know_of_the_pages():
+    assert rp._reliance(["July 25, 2022", "", "2025", ""], [1] * 9 + [2]) == ["The dated pages are from 2022 to 2025; 2 carry no date.", "Of its 10 statements with a source, 9 stand on a single page and could not be checked against another."]
+    assert rp._reliance(["", ""], [2] * 12) == ["None of them carries a date."]
+
+
+def test_two_billion_is_a_number():
+    assert "2" in rp._numbers("less than two billion years") and "2" not in rp._numbers("the two ships")

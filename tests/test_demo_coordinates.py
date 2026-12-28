@@ -4,10 +4,10 @@ import asyncio
 
 import pytest
 
-from qwenfall.capture.gate import fit_size
-from qwenfall.commands import Command, parse_all
-from qwenfall.providers.fake import DEMO_SCRIPT, FakeProvider, create
-from qwenfall.types import Frame
+from tantis.capture.gate import fit_size
+from tantis.commands import Command, parse_all
+from tantis.providers.fake import DEMO_SCRIPT, FakeProvider, create
+from tantis.types import Frame
 
 
 def reply(provider, *images):
@@ -30,7 +30,7 @@ def reply(provider, *images):
     ],
 )
 def test_demo_fits_latest_frame(monkeypatch, display, target):
-    monkeypatch.delenv("QWENFALL_FAKE_SCRIPT_FILE", raising=False)
+    monkeypatch.delenv("TANTIS_FAKE_SCRIPT_FILE", raising=False)
     provider = create("demo", None)
     w, h = fit_size(*display, 1280)
     normal = Frame(b"", 1280, 720, 0)

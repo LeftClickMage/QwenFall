@@ -13,8 +13,8 @@ import sys
 
 from websockets.asyncio.server import serve
 
-from qwenfall.config import Config
-from qwenfall.server import Hub
+from tantis.config import Config
+from tantis.server import Hub
 
 
 async def main(args) -> None:

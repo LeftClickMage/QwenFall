@@ -7,9 +7,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from qwenfall.brain import steps
-from qwenfall.brain import video_asks as va
-from qwenfall.types import Frame
+from tantis.brain import steps
+from tantis.brain import video_asks as va
+from tantis.types import Frame
 
 ASKED = "At what time in the video is the part where he explains the sigmoid function? Reply with only the timestamp."
 BUBBLE = {"role": "AXStaticText", "value": ASKED, "x": 1175, "y": 647, "w": 315, "h": 33}

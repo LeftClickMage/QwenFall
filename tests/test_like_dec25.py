@@ -8,10 +8,10 @@ from types import SimpleNamespace
 import brain_host
 import pytest
 
-from qwenfall import instant, likes
-from qwenfall.config import Config
-from qwenfall.server.session import Session
-from qwenfall.types import Frame
+from tantis import instant, likes
+from tantis.config import Config
+from tantis.server.session import Session
+from tantis.types import Frame
 
 
 def want(said, app="Zen"):

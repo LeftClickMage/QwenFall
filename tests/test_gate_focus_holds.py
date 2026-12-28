@@ -19,12 +19,12 @@ import json
 
 import pytest
 
-from qwenfall.commands import parse_line
-from qwenfall.decide.fake import FakeDecider
-from qwenfall.decide.local import risky
-from qwenfall.elements import parse_table
-from qwenfall.providers.fake import FakeProvider
-from qwenfall.safety.gate import SafetyGate
+from tantis.commands import parse_line
+from tantis.decide.fake import FakeDecider
+from tantis.decide.local import risky
+from tantis.elements import parse_table
+from tantis.providers.fake import FakeProvider
+from tantis.safety.gate import SafetyGate
 
 from brain_host import as_brain_host
 from test_elements import client, payload
@@ -65,7 +65,7 @@ async def replay(
     `fail_after_refusal`, every line after a refused confirmation comes back
     ok=false. Returns (lines run, confirmations,
     planner); every confirmation is refused."""
-    monkeypatch.setenv("QWENFALL_FAKE_ANSWERS", json.dumps({"risk": LOW, "step_done": 1.0}))
+    monkeypatch.setenv("TANTIS_FAKE_ANSWERS", json.dumps({"risk": LOW, "step_done": 1.0}))
     if decider_fails:
 
         async def broken(self, questions, **kw):
@@ -76,7 +76,7 @@ async def replay(
         original = FakeDecider.decide
         monkeypatch.setattr(FakeDecider, "decide", broken)
     planner = FakeProvider(script=[script])
-    monkeypatch.setattr("qwenfall.server.session.get_provider", lambda *_: planner)
+    monkeypatch.setattr("tantis.server.session.get_provider", lambda *_: planner)
     ran, asked = [], []
     state = dict(held=[], frontmost_app="FixtureApp", pointer=dict(x=1, y=1))
     as_brain_host(monkeypatch, platform)

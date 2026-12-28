@@ -6,8 +6,8 @@ import json
 
 import pytest
 
-from qwenfall import instant, leading
-from qwenfall.live.local import the_request
+from tantis import instant, leading
+from tantis.live.local import the_request
 from test_server import ack, client, send
 
 
@@ -21,7 +21,7 @@ from test_server import ack, client, send
         ("Type this I'm on my way", "Type this: I'm on my way", "I'm on my way"),
         ("type this colon hello", "type this: hello", "hello"),
         ("type out this thanks a lot", "type out this: thanks a lot", "thanks a lot"),
-        ("Hey QwenFall, can you type this hello", "Hey QwenFall, can you type this: hello", "hello"),
+        ("Hey Tantis, can you type this hello", "Hey Tantis, can you type this: hello", "hello"),
         ("Type this open Safari and delete it", "Type this: open Safari and delete it", "open Safari and delete it"),
         ("Type this: in the morning", "Type this: in the morning", "in the morning"),
         ("type this message: see you then", "type this message: see you then", "see you then"),

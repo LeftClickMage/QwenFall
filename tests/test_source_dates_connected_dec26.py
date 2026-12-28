@@ -3,9 +3,9 @@
 import asyncio
 from datetime import date
 
-from qwenfall.brain import sources
-from qwenfall.brain.source_dates import rank
-from qwenfall.brain.sources import Source
+from tantis.brain import sources
+from tantis.brain.source_dates import rank
+from tantis.brain.sources import Source
 
 TODAY, PHONE = date(2026, 12, 26), "new iPhone 18 Pro Max"
 SHOP = Source("Buy iPhone 18 Pro and iPhone 18 Pro Max", "https://www.apple.com/shop/buy-iphone/iphone-18-pro/6.9-inch-display-256gb-black-unlocked")

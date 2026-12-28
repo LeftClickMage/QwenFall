@@ -8,8 +8,8 @@ from types import SimpleNamespace
 import pytest
 from PIL import Image, ImageDraw
 
-from qwenfall.brain.sources import really_there
-from qwenfall.types import Frame
+from tantis.brain.sources import really_there
+from tantis.types import Frame
 from test_not_watched_dec25 import CHIP, hunts, picture
 
 W, H = 1568, 1018
@@ -35,8 +35,8 @@ def timed(monkeypatch, brain):
     async def wait_for(_until, s):
         now[0] += s
 
-    monkeypatch.setattr("qwenfall.brain.loop.asyncio.sleep", sleep)
-    monkeypatch.setattr("qwenfall.brain.loop.time", SimpleNamespace(monotonic=lambda: now[0], time=lambda: now[0]))
+    monkeypatch.setattr("tantis.brain.loop.asyncio.sleep", sleep)
+    monkeypatch.setattr("tantis.brain.loop.time", SimpleNamespace(monotonic=lambda: now[0], time=lambda: now[0]))
     brain.ring.wait_for = wait_for
     return now
 
@@ -122,7 +122,7 @@ def titles(monkeypatch, *said):
 
     brain._controls_now = controls
     brain.app_title = lambda: names[min(len(read), len(names)) - 1]
-    monkeypatch.setattr("qwenfall.brain.loop.open_title", by_picture)
+    monkeypatch.setattr("tantis.brain.loop.open_title", by_picture)
     return brain, hunt, now
 
 

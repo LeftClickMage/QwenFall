@@ -5,15 +5,15 @@ import sys
 
 import pytest
 
-from qwenfall.audio import local_speech
-from qwenfall.cli import main
+from tantis.audio import local_speech
+from tantis.cli import main
 
 SPEC = "whisper:small"
 
 
 @pytest.fixture
 def folder(monkeypatch, tmp_path):
-    monkeypatch.setenv("QWENFALL_MODELS_DIR", str(tmp_path / "models"))
+    monkeypatch.setenv("TANTIS_MODELS_DIR", str(tmp_path / "models"))
     monkeypatch.setattr(local_speech, "python_supported", lambda: True)
     monkeypatch.setattr(local_speech, "runtime_available", lambda: True)
     monkeypatch.setattr(signal, "signal", lambda *_: None)

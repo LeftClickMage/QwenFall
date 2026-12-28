@@ -1,10 +1,10 @@
 //! Hard deny rules on typed text: dangerous shell text (all platforms) and
 //! Windows shell commands (a Windows client). Port of
 //! `normalize_for_deny`, `DENY_TEXT` and `WINDOWS_DENY_TEXT` in
-//! `qwenfall/safety/gate.py`.
+//! `tantis/safety/gate.py`.
 //!
 //! The patterns are Python's own (`pypatterns.rs`), translated by
-//! `qwenfall_pycompat::pattern`
+//! `tantis_pycompat::pattern`
 //! and run on fancy-regex, which backtracks like Python's `re`. fancy-regex
 //! stops after a backtrack limit; a search that hits it, or any other engine
 //! error, denies (fails closed).
@@ -14,8 +14,8 @@ use std::sync::OnceLock;
 use fancy_regex::{Regex as Fancy, RegexBuilder};
 use regex::{Captures, Regex};
 
-use qwenfall_pycompat::pattern::{Flags, translate};
-use qwenfall_pycompat::pyclass::WORD;
+use tantis_pycompat::pattern::{Flags, translate};
+use tantis_pycompat::pyclass::WORD;
 
 use crate::pypatterns;
 

@@ -7,10 +7,10 @@ import time
 
 import pytest
 
-from qwenfall.commands import parse_line
-from qwenfall.brain import exam as ex
-from qwenfall.brain import steps
-from qwenfall.brain.loop import Brain, Typed
+from tantis.commands import parse_line
+from tantis.brain import exam as ex
+from tantis.brain import steps
+from tantis.brain.loop import Brain, Typed
 from test_dec20_evening import Page
 
 ASKED = "Question 1 Compute the following integral using the geometric interpretation. A) 4 B) 2 C) 1"

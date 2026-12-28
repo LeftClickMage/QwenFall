@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from qwenfall import instant, volume
+from tantis import instant, volume
 from test_server import client, send, until
 
 
@@ -23,7 +23,7 @@ from test_server import client, send, until
         ("volume at 30%", "=30"), ("Set the volume to 40 percent", "=40"), ("set my computer's volume to half", "=50"),
         ("turn the volume down to 20", "=20"), ("Turn the volume all the way up", "=100"),
         ("volume between 3 and 5", "=40"), ("Volume between half and full", "=75"),
-        ("Hey QwenFall, volume 30 please.", "=30"), ("Can you turn the volume up?", "+10"),
+        ("Hey Tantis, volume 30 please.", "=30"), ("Can you turn the volume up?", "+10"),
         ("volume up", "+10"), ("Volume down a bit", "-5"), ("volume a little louder", "+5"), ("volume up a lot", "+25"),
         ("turn down the volume", "-10"), ("Turn it up", "+10"), ("turn it down a little", "-5"), ("louder", "+10"),
         ("raise the volume by 20 percent", "+20"), ("volume up by 2", "+20"), ("volume up by 10", "+10"),
@@ -74,7 +74,7 @@ def test_what_macos_is_told(monkeypatch):
 @pytest.mark.parametrize("mode, sets", [("drive", ["=50"]), ("dry-run", [])])
 def test_in_a_session(monkeypatch, mode, sets):
     did = []
-    monkeypatch.setattr("qwenfall.server.session.sys.platform", "darwin")
+    monkeypatch.setattr("tantis.server.session.sys.platform", "darwin")
     monkeypatch.setattr(volume, "change", lambda want: did.append(want) or "Volume 50%")
 
     async def go():

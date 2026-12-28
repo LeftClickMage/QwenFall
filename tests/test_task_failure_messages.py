@@ -7,9 +7,9 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from qwenfall.brain import RunResult
-from qwenfall.config import Config
-from qwenfall.server.session import Session, failure_message
+from tantis.brain import RunResult
+from tantis.config import Config
+from tantis.server.session import Session, failure_message
 
 
 def finish(result=None, raises=None, monkeypatch=None):

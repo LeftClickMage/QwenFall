@@ -2,16 +2,16 @@ import asyncio
 
 import pytest
 
-from qwenfall.act.events import HeldState, plan_events, release_all
-from qwenfall.act.executor import Executor
-from qwenfall.act.interrupt import ESC_KEYCODE, UserInputMonitor
-from qwenfall.act.keys import KEY_CODES, MODIFIER_FLAGS, parse_combo
-from qwenfall.act.mapping import Mapping
-from qwenfall.act.quartz import DryRunBackend
-from qwenfall.clock import SessionClock
-from qwenfall.commands import parse_line
-from qwenfall.safety.killswitch import KillSwitch
-from qwenfall.types import DisplayGeometry, Frame
+from tantis.act.events import HeldState, plan_events, release_all
+from tantis.act.executor import Executor
+from tantis.act.interrupt import ESC_KEYCODE, UserInputMonitor
+from tantis.act.keys import KEY_CODES, MODIFIER_FLAGS, parse_combo
+from tantis.act.mapping import Mapping
+from tantis.act.quartz import DryRunBackend
+from tantis.clock import SessionClock
+from tantis.commands import parse_line
+from tantis.safety.killswitch import KillSwitch
+from tantis.types import DisplayGeometry, Frame
 from brain_host import as_brain_host
 
 
@@ -42,7 +42,7 @@ def test_failed_chord_releases_only_posted_keys():
 
 def test_layout_key_up_uses_original_code():
     from types import SimpleNamespace
-    from qwenfall.act.quartz import QuartzBackend
+    from tantis.act.quartz import QuartzBackend
 
     backend = QuartzBackend.__new__(QuartzBackend)
     backend.source = None
@@ -60,7 +60,7 @@ def test_layout_key_up_uses_original_code():
 
 
 def test_parse_combo_plus_and_safety():
-    from qwenfall.safety.gate import SafetyGate
+    from tantis.safety.gate import SafetyGate
 
     assert parse_combo("+") is None
     assert parse_combo("plus") == ["+"]
@@ -75,7 +75,7 @@ def test_layout_shifted_and_option_punctuation():
     """Italian ISO layout stub: no real keyboard, nothing is posted."""
     from types import SimpleNamespace
 
-    from qwenfall.act.quartz import QuartzBackend
+    from tantis.act.quartz import QuartzBackend
 
     shift = MODIFIER_FLAGS["shift"]
     option = MODIFIER_FLAGS["option"]

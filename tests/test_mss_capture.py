@@ -8,9 +8,9 @@ import pytest
 from mss.screenshot import ScreenShot
 from PIL import Image
 
-from qwenfall.capture.backends import MSSBackend
-from qwenfall.capture.gate import downscale
-from qwenfall.types import DisplayGeometry
+from tantis.capture.backends import MSSBackend
+from tantis.capture.gate import downscale
+from tantis.types import DisplayGeometry
 
 
 @pytest.mark.parametrize("max_edge", [3, 2])

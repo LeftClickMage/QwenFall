@@ -1,6 +1,6 @@
 """25 December: the rest of an application without Simplify, drawn after the owner's pictures of it: schools, five questions,
 disability, the school year, papers that nobody needs, and a last page with lines of dashes in boxes, boxes to tick under long
-declarations, and a name to sign with. "Please make qwenfall be able to do it, no supporting documents". Made up."""
+declarations, and a name to sign with. "Please make tantis be able to do it, no supporting documents". Made up."""
 
 import asyncio
 
@@ -10,9 +10,9 @@ from test_apply_dec24 import no_waiting  # noqa: F401
 from test_apply_over_the_job_dec25 import Over, resume  # noqa: F401
 from test_sheet_dec22 import H, W, control, text
 
-from qwenfall import details
-from qwenfall.brain import apply, choices, declare, forms
-from qwenfall.brain.forms import Field
+from tantis import details
+from tantis.brain import apply, choices, declare, forms
+from tantis.brain.forms import Field
 
 TODAY = {"Year": "2026", "Month": "December", "Day": "25"}
 DASHES = "-" * 104

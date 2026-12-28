@@ -9,8 +9,8 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from qwenfall import cards
-from qwenfall.files import Files, FilesError, about_a_card, about_files, file_request
+from tantis import cards
+from tantis.files import Files, FilesError, about_a_card, about_files, file_request
 
 pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="Finder is on the Mac only")
 
@@ -332,7 +332,7 @@ def test_nothing_is_deleted_from_a_camera():
 def test_reading_the_words_stays_fast():
     import timeit
 
-    files = sys.modules["qwenfall.files"]
+    files = sys.modules["tantis.files"]
     assert (
         timeit.timeit(
             lambda: files._card_said(

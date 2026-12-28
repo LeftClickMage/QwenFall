@@ -17,10 +17,10 @@ from websockets.asyncio.server import unix_serve
 import pytest
 from test_chatgpt_provider import STUB, _ignore_real_codex_install, jpeg_frame, send  # noqa: F401  (autouse fixture)
 
-from qwenfall.config import Config
-from qwenfall.providers import chatgpt
-from qwenfall.server import Hub
-from qwenfall.server import session as session_mod
+from tantis.config import Config
+from tantis.providers import chatgpt
+from tantis.server import Hub
+from tantis.server import session as session_mod
 
 pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="no Codex is trusted on Windows yet")
 

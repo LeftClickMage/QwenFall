@@ -11,9 +11,9 @@
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
-use qwenfall_client_core::backend::{Capture, Frame};
-use qwenfall_client_core::privacy::{CapturePlan, TargetBinding, WindowInfo};
-use qwenfall_client_core::protocol::DisplayInfo;
+use tantis_client_core::backend::{Capture, Frame};
+use tantis_client_core::privacy::{CapturePlan, TargetBinding, WindowInfo};
+use tantis_client_core::protocol::DisplayInfo;
 use windows::Graphics::Capture::{Direct3D11CaptureFramePool, GraphicsCaptureItem, GraphicsCaptureSession};
 use windows::Graphics::DirectX::Direct3D11::IDirect3DDevice;
 use windows::Graphics::DirectX::DirectXPixelFormat;

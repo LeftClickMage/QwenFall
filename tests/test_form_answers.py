@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from qwenfall import details as d
-from qwenfall.wordings import without_ums
+from tantis import details as d
+from tantis.wordings import without_ums
 
 ROWS = [json.loads(line) for line in (Path(__file__).parent / "data" / "form_answers.jsonl").read_text().splitlines()]
 OPEN = {
@@ -134,7 +134,7 @@ def test_what_they_say_about_themselves_goes_to_its_own_question():
 
 
 def test_what_they_say_about_themselves_is_found_in_the_list():
-    from qwenfall.brain.forms import other_words, pick_option
+    from tantis.brain.forms import other_words, pick_option
 
     vets = ["-- Please select --", "I am not a protected veteran", "I am a protected veteran", "I do not wish to answer"]
     ill = ["Yes, I have a disability, or have had one in the past", "No, I do not have a disability and have not had one in the past", "I do not want to answer"]

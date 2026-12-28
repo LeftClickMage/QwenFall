@@ -9,8 +9,8 @@ import time
 
 import pytest
 
-from qwenfall import files
-from qwenfall.files import Files, FilesError, file_request, likeness
+from tantis import files
+from tantis.files import Files, FilesError, file_request, likeness
 from brain_host import as_brain_host
 from test_background_recovery import client, planner, send, until
 
@@ -166,7 +166,7 @@ def test_a_new_folder_with_the_files_that_were_named(home, stills, app, text):
 
 def test_finder_may_refuse_to_say_which_folder_it_shows(home, stills):
     def refused(script):
-        raise FilesError("macOS does not let QwenFall ask Finder.")
+        raise FilesError("macOS does not let Tantis ask Finder.")
 
     work = Files(home, finder=refused)
     act = work.look_up(file_request("move the vibe test JPEGs into a folder", "Finder")[0], True)

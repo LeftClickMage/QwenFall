@@ -4,7 +4,7 @@ import array
 
 import pytest
 
-from qwenfall.audio.sources import resample
+from tantis.audio.sources import resample
 
 
 @pytest.mark.parametrize(

@@ -7,11 +7,11 @@ import brain_host
 import pytest
 from test_brain import FakeDecider, make
 
-from qwenfall import files, instant, leading, reword
-from qwenfall.about_page import PageAbout, front_page, page_about
-from qwenfall.brain import sources, steps
-from qwenfall.commands import parse_line
-from qwenfall.websites import site_search
+from tantis import files, instant, leading, reword
+from tantis.about_page import PageAbout, front_page, page_about
+from tantis.brain import sources, steps
+from tantis.commands import parse_line
+from tantis.websites import site_search
 
 SAID = "Can you open up a website about the new Sony camera?"
 

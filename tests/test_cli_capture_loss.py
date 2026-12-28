@@ -7,14 +7,14 @@ from types import SimpleNamespace
 import pytest
 from PIL import Image
 
-from qwenfall import cli, providers
-from qwenfall.act import backend
-from qwenfall.act.quartz import DryRunBackend
-from qwenfall.capture import backends, displays
-from qwenfall.config import Config
-from qwenfall.providers.fake import FakeProvider
-from qwenfall.telemetry import read_run
-from qwenfall.types import DisplayGeometry
+from tantis import cli, providers
+from tantis.act import backend
+from tantis.act.quartz import DryRunBackend
+from tantis.capture import backends, displays
+from tantis.config import Config
+from tantis.providers.fake import FakeProvider
+from tantis.telemetry import read_run
+from tantis.types import DisplayGeometry
 
 
 @pytest.mark.parametrize("when", ["startup", "between turns", "during turn"])

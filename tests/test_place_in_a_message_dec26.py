@@ -5,7 +5,7 @@ import asyncio
 
 import pytest
 
-from qwenfall.brain import look
+from tantis.brain import look
 
 
 def bubble(text, y, mine=False):

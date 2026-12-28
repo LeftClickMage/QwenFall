@@ -5,15 +5,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from qwenfall import instant
-from qwenfall.act.executor import ExecResult
-from qwenfall.brain.loop import without_placeholder
-from qwenfall.brain.prompt import acts_on_it, page_is_here, scrolls_to_find
-from qwenfall.brain.videos import Age, hunt_for, videos_on
-from qwenfall.commands import parse_line, tidy_scroll
-from qwenfall.server.dispatch import stale
-from qwenfall.server.session import Session
-from qwenfall.websites import results_address, site_search
+from tantis import instant
+from tantis.act.executor import ExecResult
+from tantis.brain.loop import without_placeholder
+from tantis.brain.prompt import acts_on_it, page_is_here, scrolls_to_find
+from tantis.brain.videos import Age, hunt_for, videos_on
+from tantis.commands import parse_line, tidy_scroll
+from tantis.server.dispatch import stale
+from tantis.server.session import Session
+from tantis.websites import results_address, site_search
 from brain_host import as_brain_host
 from test_background_recovery import ack, client, frame, planner, refuse, send, until
 from test_brain import _live, _screen_moves_after_each_action
@@ -28,7 +28,7 @@ def drive(monkeypatch, task, replies, refused, front):
     """Runs `replies` in Drive. `refused`: line -> error for the first time it is sent; `front`: the app in
     front after a line. Returns the lines sent, what the planner was told, and whether the run was stopped."""
     as_brain_host(monkeypatch, "macos")
-    monkeypatch.setattr("qwenfall.brain.loop.FRONT_WAIT_S", 0.2)
+    monkeypatch.setattr("tantis.brain.loop.FRONT_WAIT_S", 0.2)
     seen, sent = [], []
     planner(monkeypatch, replies, seen)
     refused = dict(refused)
@@ -310,7 +310,7 @@ def seek(monkeypatch, task, found, script="", moves=True, **cfg):
         looks.append(frame.seq)
         return found[min(len(looks), len(found)) - 1]
 
-    monkeypatch.setattr("qwenfall.brain.loop.find_on_page", find_on_page)
+    monkeypatch.setattr("tantis.brain.loop.find_on_page", find_on_page)
     brain, provider, _, _ = _live(
         script, early_done_threshold=None, verify_done=False, platform="macos", coordinate_space="norm1000", **cfg
     )
@@ -424,7 +424,7 @@ def hunt(monkeypatch, task, kinds, screens, script="", creator=True, handle="rya
         async def said(*a):
             return answer()
 
-        monkeypatch.setattr(f"qwenfall.brain.loop.{name}", said)
+        monkeypatch.setattr(f"tantis.brain.loop.{name}", said)
 
     says("is_creator", lambda: creator)
     says("first_handle", lambda: handle)
@@ -436,8 +436,8 @@ def hunt(monkeypatch, task, kinds, screens, script="", creator=True, handle="rya
     async def split(_provider, name):
         return name, ""
 
-    monkeypatch.setattr("qwenfall.brain.loop.name_and_topic", split)
-    monkeypatch.setattr("qwenfall.brain.steps.same_picture", lambda *a: False)
+    monkeypatch.setattr("tantis.brain.loop.name_and_topic", split)
+    monkeypatch.setattr("tantis.brain.steps.same_picture", lambda *a: False)
     brain, provider, _, _ = _live(
         script, early_done_threshold=None, verify_done=False, platform="macos", coordinate_space="norm1000", **cfg
     )

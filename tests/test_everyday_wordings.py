@@ -8,10 +8,10 @@ import pytest
 
 from routes import route
 
-from qwenfall import instant
-from qwenfall import reword as rw
-from qwenfall.brain import answers
-from qwenfall.wordings import without_ums
+from tantis import instant
+from tantis import reword as rw
+from tantis.brain import answers
+from tantis.wordings import without_ums
 
 ROWS = [json.loads(line) for line in (Path(__file__).parent / "data" / "everyday_wordings.jsonl").read_text().splitlines()]
 
@@ -112,7 +112,7 @@ def test_wordings_of_the_second_night_batch():
     """22 December, 06:00: a batch nobody had seen, 214 wordings."""
     from routes import route
 
-    from qwenfall.wordings import without_ums
+    from tantis.wordings import without_ums
 
     def go(text, app="Safari"):
         r = route(without_ums(text), app)
@@ -172,7 +172,7 @@ def test_the_downloads_folder_in_other_words():
 
 
 def test_news_is_no_question_about_the_video_and_thanks_stay_in_a_message():
-    from qwenfall.brain.video_asks import video_ask
+    from tantis.brain.video_asks import video_ask
 
     assert video_ask("Did the Blue Jays win their game last night?") is None
     assert video_ask("did the guy fix the engine?") is not None

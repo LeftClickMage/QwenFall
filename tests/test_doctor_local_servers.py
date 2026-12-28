@@ -2,8 +2,8 @@ import asyncio
 
 import httpx
 
-from qwenfall.cli import _local_servers
-from qwenfall.config import Config
+from tantis.cli import _local_servers
+from tantis.config import Config
 
 
 def test_local_servers_requires_200_openai_json_and_skips_loopback_proxy(monkeypatch):

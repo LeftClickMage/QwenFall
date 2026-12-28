@@ -10,12 +10,12 @@ import asyncio
 
 import pytest
 
-from qwenfall.brain import Brain, BrainConfig, system_prompt
-from qwenfall.capture.ring import FrameRing
-from qwenfall.clock import SessionClock
-from qwenfall.act.executor import Executor
-from qwenfall.act.quartz import DryRunBackend
-from qwenfall.commands import (
+from tantis.brain import Brain, BrainConfig, system_prompt
+from tantis.capture.ring import FrameRing
+from tantis.clock import SessionClock
+from tantis.act.executor import Executor
+from tantis.act.quartz import DryRunBackend
+from tantis.commands import (
     NORM1000,
     PIXELS,
     Command,
@@ -25,13 +25,13 @@ from qwenfall.commands import (
     parse_all,
     parse_line,
 )
-from qwenfall.config import Config
-from qwenfall.decide.fake import FakeDecider
-from qwenfall.providers import get_provider
-from qwenfall.providers.fake import FakeProvider
-from qwenfall.safety.gate import SafetyGate
-from qwenfall.safety.killswitch import KillSwitch
-from qwenfall.types import Frame
+from tantis.config import Config
+from tantis.decide.fake import FakeDecider
+from tantis.providers import get_provider
+from tantis.providers.fake import FakeProvider
+from tantis.safety.gate import SafetyGate
+from tantis.safety.killswitch import KillSwitch
+from tantis.types import Frame
 from brain_host import as_brain_host
 
 
@@ -212,7 +212,7 @@ def test_prompt_names_the_grid_only_for_grid_models():
 
 def test_prompt_uses_menus_by_keyboard_and_its_keys_parse(monkeypatch):
     from types import SimpleNamespace
-    from qwenfall import platforms
+    from tantis import platforms
 
     monkeypatch.setattr(platforms, "sys", SimpleNamespace(platform="darwin"))
     for space in (PIXELS, NORM1000):

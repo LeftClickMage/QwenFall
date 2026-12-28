@@ -12,13 +12,13 @@ from pathlib import Path
 
 import pytest
 
-from qwenfall.about_page import page_about
-from qwenfall.brain.unwatched import without_the_wish
-from qwenfall.brain.videos import about_a_name, hunt_for, whose_video
-from qwenfall.note_followup import wants_note
-from qwenfall.research_asks import asks
-from qwenfall.spelled import spelled_out
-from qwenfall.wordings import without_ums
+from tantis.about_page import page_about
+from tantis.brain.unwatched import without_the_wish
+from tantis.brain.videos import about_a_name, hunt_for, whose_video
+from tantis.note_followup import wants_note
+from tantis.research_asks import asks
+from tantis.spelled import spelled_out
+from tantis.wordings import without_ums
 
 SAID = defaultdict(list)
 for _line in (Path(__file__).parent / "data" / "dec26_evening_wordings.jsonl").read_text(encoding="utf-8").splitlines():

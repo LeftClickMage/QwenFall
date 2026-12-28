@@ -17,7 +17,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = (ROOT / "clients/windows/packaging/build-msi.ps1").read_text(encoding="utf-8")
-LAUNCHER = (ROOT / "clients/windows/packaging/qwenfall-brain.cmd").read_text(encoding="utf-8")
+LAUNCHER = (ROOT / "clients/windows/packaging/tantis-brain.cmd").read_text(encoding="utf-8")
 RELEASE = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
 
 
@@ -102,12 +102,12 @@ def test_site_packages_is_on_the_embeddable_path_and_pip_runs_on_a_matching_host
 
 
 def test_the_brain_starts_isolated():
-    assert '"%~dp0brain\\python\\python.exe" -I -B -m qwenfall.cli serve %*' in LAUNCHER
+    assert '"%~dp0brain\\python\\python.exe" -I -B -m tantis.cli serve %*' in LAUNCHER
 
 
 def test_the_release_builds_the_msi_with_a_host_python_of_the_same_minor():
     minor = ".".join(default("PythonVersion").split(".")[:2])
-    assert "QWENFALL_PY_URL" not in RELEASE and "QWENFALL_PY_SHA256" not in RELEASE
+    assert "TANTIS_PY_URL" not in RELEASE and "TANTIS_PY_SHA256" not in RELEASE
     job = msi_job(RELEASE)
     assert "actions/setup-python@" in job
     assert f'python-version: "{minor}"' in job

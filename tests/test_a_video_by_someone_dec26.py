@@ -5,7 +5,7 @@ import asyncio
 
 import pytest
 
-from qwenfall.brain.videos import about_a_name, guessed_handle, hunt_for, hunts_someone, made_by, whose_video
+from tantis.brain.videos import about_a_name, guessed_handle, hunt_for, hunts_someone, made_by, whose_video
 from test_brain import _live, _screen_moves_after_each_action
 from test_failed_runs_dec19 import as_brain_host
 
@@ -167,7 +167,7 @@ def play(monkeypatch, task, *, creator=True, kinds=("videos",), results=RESULTS,
             asked.append(name)
             return answer()
 
-        monkeypatch.setattr(f"qwenfall.brain.loop.{name}", said)
+        monkeypatch.setattr(f"tantis.brain.loop.{name}", said)
 
     says("is_creator", lambda: creator)
     says("page_kind", lambda: kinds.pop(0) if len(kinds) > 1 else kinds[0])
@@ -178,10 +178,10 @@ def play(monkeypatch, task, *, creator=True, kinds=("videos",), results=RESULTS,
     async def split(_provider, name):
         return name, ""
 
-    monkeypatch.setattr("qwenfall.brain.loop.name_and_topic", split)
-    monkeypatch.setattr("qwenfall.brain.steps.same_picture", lambda *a: False)
-    monkeypatch.setattr("qwenfall.brain.loop.still_empty", lambda *a: set())
-    monkeypatch.setattr("qwenfall.brain.loop.told_apart", lambda _f, links: {i: t in watched for i, (t, _) in enumerate(links)})
+    monkeypatch.setattr("tantis.brain.loop.name_and_topic", split)
+    monkeypatch.setattr("tantis.brain.steps.same_picture", lambda *a: False)
+    monkeypatch.setattr("tantis.brain.loop.still_empty", lambda *a: set())
+    monkeypatch.setattr("tantis.brain.loop.told_apart", lambda _f, links: {i: t in watched for i, (t, _) in enumerate(links)})
     brain, provider, _, _ = _live("", early_done_threshold=None, verify_done=False, platform="macos", coordinate_space="norm1000")
     provider.brief = True
 
@@ -279,6 +279,6 @@ def test_find_shows_it_and_does_not_start_it(monkeypatch):
     async def listed(*a):
         return [("I Survived 100 Days", "3d ago")]
 
-    monkeypatch.setattr("qwenfall.brain.loop.videos_on", listed)
+    monkeypatch.setattr("tantis.brain.loop.videos_on", listed)
     result, ran, _, _ = play(monkeypatch, "find a video by MrBeast")
     assert ran == ['open "https://www.youtube.com/@MrBeast/videos"'] and result.summary.startswith("Found it: I Survived 100 Days")

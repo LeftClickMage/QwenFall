@@ -9,9 +9,9 @@ import pytest
 from brain_host import as_brain_host
 from test_instant import NoNetwork, ack, client, send, until
 
-from qwenfall import instant
-from qwenfall.commands import parse_line
-from qwenfall.safety.gate import SafetyGate, Verdict
+from tantis import instant
+from tantis.commands import parse_line
+from tantis.safety.gate import SafetyGate, Verdict
 
 MAC = {
     "find": ("cmd", "f"),

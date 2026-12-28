@@ -9,10 +9,10 @@ import pytest
 from test_apply_dec24 import script
 from test_sheet_dec22 import H, W, control, text
 
-from qwenfall import details
-from qwenfall.brain import apply
-from qwenfall.brain.apply import agrees, pick
-from qwenfall.brain.forms import Field
+from tantis import details
+from tantis.brain import apply
+from tantis.brain.apply import agrees, pick
+from tantis.brain.forms import Field
 
 OLD, MINE = "Sam_Rivers_resume.pdf", "Sam_Rivers_Engineering.pdf"
 

@@ -4,12 +4,12 @@ control with the same name behind it."""
 
 import asyncio
 
-from qwenfall.brain.prompt import system_prompt
-from qwenfall.commands import parse_line
-from qwenfall.decide.fake import FakeDecider
-from qwenfall.elements import parse_table
-from qwenfall.live.resolve import match_ax
-from qwenfall.safety.gate import SafetyGate
+from tantis.brain.prompt import system_prompt
+from tantis.commands import parse_line
+from tantis.decide.fake import FakeDecider
+from tantis.elements import parse_table
+from tantis.live.resolve import match_ax
+from tantis.safety.gate import SafetyGate
 
 from brain_host import as_brain_host
 

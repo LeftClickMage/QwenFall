@@ -21,11 +21,11 @@ decider returning the same low scores. No real model is called.
 import asyncio
 import json
 
-from qwenfall.commands import parse_line
-from qwenfall.decide.fake import FakeDecider
-from qwenfall.elements import parse_table
-from qwenfall.providers.fake import FakeProvider
-from qwenfall.safety.gate import SafetyGate
+from tantis.commands import parse_line
+from tantis.decide.fake import FakeDecider
+from tantis.elements import parse_table
+from tantis.providers.fake import FakeProvider
+from tantis.safety.gate import SafetyGate
 
 from test_brain import make
 from brain_host import as_brain_host
@@ -70,9 +70,9 @@ async def replay(monkeypatch, elements, script, task, risk, platform="macos"):
     """Run `task` with the fake planner writing `script`; every risk question
     scores `risk`. Returns (lines the client ran, confirm requests), refusing
     every confirmation."""
-    monkeypatch.setenv("QWENFALL_FAKE_ANSWERS", f'{{"risk": {score(risk)}, "step_done": 1.0}}')
+    monkeypatch.setenv("TANTIS_FAKE_ANSWERS", f'{{"risk": {score(risk)}, "step_done": 1.0}}')
     planner = FakeProvider(script=[script])
-    monkeypatch.setattr("qwenfall.server.session.get_provider", lambda *_: planner)
+    monkeypatch.setattr("tantis.server.session.get_provider", lambda *_: planner)
     ran, asked = [], []
     as_brain_host(monkeypatch, platform)
     async with client(decider="fake", platform=platform) as (ws, s):

@@ -8,9 +8,9 @@ from io import BytesIO
 import pytest
 from PIL import Image, ImageDraw
 
-from qwenfall.brain import exam as ex
-from qwenfall.brain import steps
-from qwenfall.types import Frame
+from tantis.brain import exam as ex
+from tantis.brain import steps
+from tantis.types import Frame
 from test_dec20_evening import Page, button
 
 BALLOON = (

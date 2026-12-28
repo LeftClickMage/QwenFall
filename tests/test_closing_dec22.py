@@ -7,8 +7,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from qwenfall import closing, instant
-from qwenfall.wordings import without_ums
+from tantis import closing, instant
+from tantis.wordings import without_ums
 from routes import route
 from test_server import client, send, until
 
@@ -73,7 +73,7 @@ def test_the_process_that_does_it(monkeypatch):
         return SimpleNamespace(stdout=json.dumps(says[-1]) if says[-1] else "", returncode=0)
 
     monkeypatch.setattr(closing.subprocess, "run", run)
-    assert closing.change("close", "Notes") == "Closed the Notes window" and ran[-1] == ["-m", "qwenfall.closing", "", "Notes"]
+    assert closing.change("close", "Notes") == "Closed the Notes window" and ran[-1] == ["-m", "tantis.closing", "", "Notes"]
     closing.change("close microsoft word", "Safari")
     assert ran[-1][2:] == ["microsoft word", "Safari"]
     for bad, words in (({"ok": False, "say": "Notes is not open."}, "Notes is not open"), (None, "could not be closed")):
@@ -85,7 +85,7 @@ def test_the_process_that_does_it(monkeypatch):
 @pytest.mark.parametrize("mode, closes", [("drive", True), ("dry-run", False)])
 def test_in_a_session(monkeypatch, mode, closes):
     did = []
-    monkeypatch.setattr("qwenfall.server.session.sys.platform", "darwin")
+    monkeypatch.setattr("tantis.server.session.sys.platform", "darwin")
     monkeypatch.setattr(closing, "change", lambda want, front="": did.append(want) or "Closed the Safari window")
 
     async def go():

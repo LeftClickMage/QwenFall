@@ -7,9 +7,9 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from qwenfall.config import Config
-from qwenfall.live.agent import LiveAgent
-from qwenfall.server.session import Session
+from tantis.config import Config
+from tantis.live.agent import LiveAgent
+from tantis.server.session import Session
 
 
 @asynccontextmanager

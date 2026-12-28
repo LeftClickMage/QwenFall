@@ -6,8 +6,8 @@ from io import BytesIO, TextIOWrapper
 
 import pytest
 
-from qwenfall.cli import main
-from qwenfall.telemetry import read_run
+from tantis.cli import main
+from tantis.telemetry import read_run
 from test_routines import app
 
 

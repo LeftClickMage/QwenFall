@@ -3,7 +3,7 @@ video in the browser is meant."""
 
 import pytest
 
-from qwenfall import instant
+from tantis import instant
 
 
 @pytest.mark.parametrize("app", ["Notes", "Visual Studio Code", "Terminal", "Messages"])

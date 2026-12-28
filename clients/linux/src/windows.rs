@@ -5,7 +5,7 @@
 
 use std::collections::HashMap;
 
-use qwenfall_client_core::privacy::{ProcessProbe, TargetBinding, WindowInfo};
+use tantis_client_core::privacy::{ProcessProbe, TargetBinding, WindowInfo};
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct X11Window {
@@ -287,10 +287,10 @@ mod tests {
 
     #[test]
     fn no_frame_is_sent_after_a_resize_right_after_tracking() {
-        use qwenfall_client_core::fakes::{self, FakeCapture};
-        use qwenfall_client_core::privacy::CaptureScope;
-        use qwenfall_client_core::transport::{Transport, mem_pair};
-        use qwenfall_client_core::{Client, ClientConfig};
+        use tantis_client_core::fakes::{self, FakeCapture};
+        use tantis_client_core::privacy::CaptureScope;
+        use tantis_client_core::transport::{Transport, mem_pair};
+        use tantis_client_core::{Client, ClientConfig};
         use std::time::Duration;
 
         let target = TargetBinding {
@@ -312,9 +312,9 @@ mod tests {
         let grabs = capture.grabs.clone();
         backends.capture = Box::new(capture);
         let (client_end, mut brain) = mem_pair();
-        let created = r#"{"type":"session.created","id":"e","session":"s_1","ts":1.0,"data":{"session":"s_1","brain":"qwenfall/0.2"}}"#;
+        let created = r#"{"type":"session.created","id":"e","session":"s_1","ts":1.0,"data":{"session":"s_1","brain":"tantis/0.2"}}"#;
         brain.send_text(created.into()).unwrap();
-        let mut cfg = ClientConfig::new("qwenfall-linux");
+        let mut cfg = ClientConfig::new("tantis-linux");
         cfg.scope = CaptureScope::Private {
             display: 1,
             binding: target,

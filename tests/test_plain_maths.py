@@ -2,8 +2,8 @@
 
 import pytest
 
-from qwenfall.commands import parse_line, tidy_answer
-from qwenfall.plain_maths import plain_maths
+from tantis.commands import parse_line, tidy_answer
+from tantis.plain_maths import plain_maths
 
 
 @pytest.mark.parametrize(

@@ -8,12 +8,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from qwenfall import instant
-from qwenfall.brain import solver
-from qwenfall.brain import video_asks as va
-from qwenfall.brain.videos import pick_for, wants_some_video
-from qwenfall.server.session import Session
-from qwenfall.wordings import not_playing, wants_play, without_ums
+from tantis import instant
+from tantis.brain import solver
+from tantis.brain import video_asks as va
+from tantis.brain.videos import pick_for, wants_some_video
+from tantis.server.session import Session
+from tantis.wordings import not_playing, wants_play, without_ums
 
 THINGS = {
     "Skip to the secret code at the end of the video.": "the secret code at the end",

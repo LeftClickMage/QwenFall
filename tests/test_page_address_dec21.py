@@ -6,11 +6,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from qwenfall.brain import pages, steps
-from qwenfall.brain.prompt import build_context
-from qwenfall.commands import NORM1000, parse_line
-from qwenfall.server.session import Session
-from qwenfall.types import Frame
+from tantis.brain import pages, steps
+from tantis.brain.prompt import build_context
+from tantis.commands import NORM1000, parse_line
+from tantis.server.session import Session
+from tantis.types import Frame
 
 VIDEO = "https://www.youtube.com/watch?v=abc"
 HOME = "https://www.youtube.com/@RickAstleyYT"

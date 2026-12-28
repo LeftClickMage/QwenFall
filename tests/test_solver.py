@@ -6,9 +6,9 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from qwenfall.brain import RunResult, solver
-from qwenfall.config import Config
-from qwenfall.server.session import Session
+from tantis.brain import RunResult, solver
+from tantis.config import Config
+from tantis.server.session import Session
 
 SPEC = "ollama:qwen3.5:9b"
 
@@ -142,8 +142,8 @@ def test_only_the_solver_is_dropped_from_memory(monkeypatch):
 
 @pytest.mark.parametrize("thinks, requests, said", [(3, 1, "a"), (9, 2, "b")])
 def test_thinking_that_does_not_end_is_cut_short(monkeypatch, thinks, requests, said):
-    from qwenfall.providers import openai_compatible
-    from qwenfall.providers.base import Message
+    from tantis.providers import openai_compatible
+    from tantis.providers.base import Message
 
     sent = []
 
@@ -179,7 +179,7 @@ def test_thinking_that_does_not_end_is_cut_short(monkeypatch, thinks, requests, 
     ],
 )
 def test_a_request_in_a_hurry_stays_with_the_small_model(task, hurry):
-    from qwenfall.brain.solver import in_a_hurry
+    from tantis.brain.solver import in_a_hurry
 
     assert in_a_hurry(task) is hurry
 

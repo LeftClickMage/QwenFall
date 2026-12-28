@@ -10,7 +10,7 @@ import pytest
 from test_apply_waits_for_simplify_dec24 import THEIRS, Experience, fill, script
 from test_sheet_dec22 import H, W, control, text
 
-from qwenfall.brain import apply
+from tantis.brain import apply
 
 MINE = "Sam_Rivers_Engineering.pdf"
 

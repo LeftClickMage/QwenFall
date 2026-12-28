@@ -6,10 +6,10 @@ import asyncio
 
 import pytest
 
-from qwenfall.brain.stream_guard import StreamGuard
-from qwenfall.live.base import LiveEvent
-from qwenfall.providers.base import Delta
-from qwenfall.providers.fake import FakeProvider, unreliable
+from tantis.brain.stream_guard import StreamGuard
+from tantis.live.base import LiveEvent
+from tantis.providers.base import Delta
+from tantis.providers.fake import FakeProvider, unreliable
 from test_brain import _clicks, _live
 
 PLAN = 'click 100 200\ntype "cats"\nclick 300 400\npress return\ndone "searched"\n'
@@ -139,7 +139,7 @@ def test_lines_after_a_lost_chunk_never_run():
 
 
 def test_a_live_tool_call_delivered_again_runs_once():
-    from qwenfall.live.agent import LiveAgent
+    from tantis.live.agent import LiveAgent
 
     ran, replies = [], []
 
@@ -197,7 +197,7 @@ def _codex(turn):
 def _call(rid, call, lines):
     from test_chatgpt_provider import note
 
-    return {"id": rid, **note("item/tool/call", callId=call, tool="qwenfall_commands", arguments={"lines": lines})}
+    return {"id": rid, **note("item/tool/call", callId=call, tool="tantis_commands", arguments={"lines": lines})}
 
 
 def test_a_codex_tool_call_delivered_again_runs_once():

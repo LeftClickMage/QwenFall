@@ -9,16 +9,16 @@ from types import SimpleNamespace
 import pytest
 from PIL import Image, ImageDraw
 
-from qwenfall import instant, leading
-from qwenfall.audio.utterance import clean_transcript
-from qwenfall.brain import cards, clean, exam, loop, steps, videos
-from qwenfall.brain.answers import asks_for_new, points_back, stand_alone, wants_answer
-from qwenfall.brain.prompt import page_is_here, scrolls_to_find, words_on_page
-from qwenfall.commands import parse_line
-from qwenfall.live import local
-from qwenfall.server.dispatch import WireSink
-from qwenfall.types import Frame
-from qwenfall.live.local import LocalLive, unfinished
+from tantis import instant, leading
+from tantis.audio.utterance import clean_transcript
+from tantis.brain import cards, clean, exam, loop, steps, videos
+from tantis.brain.answers import asks_for_new, points_back, stand_alone, wants_answer
+from tantis.brain.prompt import page_is_here, scrolls_to_find, words_on_page
+from tantis.commands import parse_line
+from tantis.live import local
+from tantis.server.dispatch import WireSink
+from tantis.types import Frame
+from tantis.live.local import LocalLive, unfinished
 from test_autopilot import planner
 from test_live_local import STT, Session
 from test_server import ack, client, send
@@ -217,12 +217,12 @@ def test_a_whole_one(said):
 
 @pytest.fixture
 def meant(monkeypatch):
-    async def for_qwenfall(_provider, text):
+    async def for_tantis(_provider, text):
         return "talk" not in text
 
-    monkeypatch.setattr(local, "for_qwenfall", for_qwenfall)
+    monkeypatch.setattr(local, "for_tantis", for_tantis)
     monkeypatch.setattr(local, "heard_speech", lambda _pcm, _rate: True)
-    monkeypatch.setattr("qwenfall.providers.get_provider", lambda *_: None)
+    monkeypatch.setattr("tantis.providers.get_provider", lambda *_: None)
     monkeypatch.setattr(local, "JOIN_S", 0.15)
 
 
@@ -664,7 +664,7 @@ class Site:
 def run_exam(monkeypatch, site, task="solve every problem, press submit and go to the next problem until you're done"):
     from test_server import as_brain_host
     from test_brain import _live, _screen_moves_after_each_action
-    from qwenfall.types import Frame
+    from tantis.types import Frame
 
     as_brain_host(monkeypatch, "macos")
 

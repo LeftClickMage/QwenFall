@@ -10,7 +10,7 @@ from test_apply_dec24 import no_waiting  # noqa: F401
 from test_apply_whole_page_dec24 import TALL, LongForm
 from test_sheet_dec22 import H, W, control, text
 
-from qwenfall.brain import apply
+from tantis.brain import apply
 
 
 @pytest.fixture(autouse=True)

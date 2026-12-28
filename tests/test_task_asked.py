@@ -4,9 +4,9 @@ import asyncio
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
-from qwenfall.brain import RunResult
-from qwenfall.config import Config
-from qwenfall.server.session import Session
+from tantis.brain import RunResult
+from tantis.config import Config
+from tantis.server.session import Session
 
 
 def test_asked_is_noted_not_an_error():

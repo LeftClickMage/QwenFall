@@ -10,9 +10,9 @@ import pytest
 
 import test_shoots as ts
 
-from qwenfall import cards, files
-from qwenfall import filejobs as fj
-from qwenfall.files import Files, about_files, file_request
+from tantis import cards, files
+from tantis import filejobs as fj
+from tantis.files import Files, about_files, file_request
 
 ROWS = [json.loads(line) for line in (Path(__file__).parent / "data" / "file_wordings.jsonl").read_text().splitlines()]
 PLAIN = list(dict.fromkeys(r["plain"] for r in ROWS))
@@ -118,20 +118,20 @@ def test_the_order_of_the_folders_is_the_one_that_was_said(said, model, path):
     ],
 )
 def test_folders_said_as_a_path(said, plain):
-    from qwenfall.files import plainer
+    from tantis.files import plainer
 
     assert plain in plainer(said)
 
 
 def test_one_name_is_not_taken_apart():
-    from qwenfall.files import plainer
+    from tantis.files import plainer
 
     for said in ("copy my card to Snow Day", "copy the clips from 12/22 to Documents", "copy the XQD card to a folder called Raw Footage Day 2", "copy the XQD card to Movies", "copy the XQD card to Kettle Test Day 2", "move the lab report to Week 3"):
         assert plainer(said) == said
 
 
 def test_folders_made_one_after_the_other_for_the_same_files_are_in_each_other():
-    from qwenfall.files import file_request
+    from tantis.files import file_request
 
     made = file_request("In Snow Day, make a new folder called Ingest, then a new folder called Card 2, and put all the XQD card footage there.")
     assert made[0].paths == (("Ingest",), ("Ingest", "Card 2"))

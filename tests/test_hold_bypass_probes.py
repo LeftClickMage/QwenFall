@@ -15,12 +15,12 @@ import pytest
 
 from brain_host import as_brain_host
 
-from qwenfall.commands import parse_line
-from qwenfall.config import Config
-from qwenfall.decide.fake import FakeDecider
-from qwenfall.safety.gate import SafetyGate
-from qwenfall.server.dispatch import WireGate
-from qwenfall.server.session import Session
+from tantis.commands import parse_line
+from tantis.config import Config
+from tantis.decide.fake import FakeDecider
+from tantis.safety.gate import SafetyGate
+from tantis.server.dispatch import WireGate
+from tantis.server.session import Session
 
 MAC_SPLITS = [
     # public #332's own cases

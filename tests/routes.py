@@ -1,14 +1,14 @@
 """Where a request goes, without running it: for test_wordings.py and the
 benchmark that scores wordings a model made up (benchmarks/wordings.py)."""
 
-from qwenfall import files, instant
-from qwenfall.brain import pages
-from qwenfall.brain.prompt import page_is_here
-from qwenfall.brain.video_asks import video_ask
-from qwenfall.brain.videos import hunt_for, pick_for
-from qwenfall.brain.views import views_for
-from qwenfall.skips import skip_request
-from qwenfall.websites import website
+from tantis import files, instant
+from tantis.brain import pages
+from tantis.brain.prompt import page_is_here
+from tantis.brain.video_asks import video_ask
+from tantis.brain.videos import hunt_for, pick_for
+from tantis.brain.views import views_for
+from tantis.skips import skip_request
+from tantis.websites import website
 
 
 def route(text, app="Safari"):

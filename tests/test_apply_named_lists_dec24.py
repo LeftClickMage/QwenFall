@@ -8,7 +8,7 @@ import pytest
 from test_apply_dec24 import no_waiting  # noqa: F401
 from test_sheet_dec22 import H, W, control, text
 
-from qwenfall.brain import apply, forms
+from tantis.brain import apply, forms
 
 
 def button(asked, named, y=400, w=299, inside="", key="label"):

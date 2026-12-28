@@ -1,5 +1,5 @@
 // swift-tools-version: 6.0
-// QwenFall macOS client. Builds with Command Line Tools only (no Xcode):
+// Tantis macOS client. Builds with Command Line Tools only (no Xcode):
 //   swift build && swift test
 import Foundation
 import PackageDescription
@@ -37,22 +37,22 @@ let testSwift: [SwiftSetting] = v5 + (hasCLTTesting
 let testLink: [LinkerSetting] = hasCLTTesting ? [.unsafeFlags(["-F", cltFrameworks, "-Xlinker", "-rpath", "-Xlinker", cltFrameworks])] : []
 
 let package = Package(
-    name: "QwenFall",
+    name: "Tantis",
     platforms: [.macOS(.v14)],
     products: [
-        .library(name: "QwenFallCore", targets: ["QwenFallCore"]),
-        .library(name: "QwenFallClient", targets: ["QwenFallClient"]),
-        .executable(name: "QwenFallApp", targets: ["QwenFallApp"]),
-        .executable(name: "qwenfall-client", targets: ["qwenfall-client"]),
+        .library(name: "TantisCore", targets: ["TantisCore"]),
+        .library(name: "TantisClient", targets: ["TantisClient"]),
+        .executable(name: "TantisApp", targets: ["TantisApp"]),
+        .executable(name: "tantis-client", targets: ["tantis-client"]),
         .executable(name: "FixtureApp", targets: ["FixtureApp"]),
     ],
     targets: [
         // Pure Foundation: protocol, parser, mapping, event planning, kill switch.
-        .target(name: "QwenFallCore", swiftSettings: v5),
+        .target(name: "TantisCore", swiftSettings: v5),
         // macOS frameworks: capture, audio, executor, input tap, overlay, session.
         .target(
-            name: "QwenFallClient",
-            dependencies: ["QwenFallCore"],
+            name: "TantisClient",
+            dependencies: ["TantisCore"],
             swiftSettings: v5,
             linkerSettings: [
                 .linkedFramework("ScreenCaptureKit"),
@@ -66,17 +66,17 @@ let package = Package(
             ]
         ),
         .executableTarget(
-            name: "QwenFallApp",
-            dependencies: ["QwenFallCore", "QwenFallClient"],
+            name: "TantisApp",
+            dependencies: ["TantisCore", "TantisClient"],
             swiftSettings: v5,
             linkerSettings: [.linkedFramework("Carbon"), .linkedFramework("Security")]
         ),
-        .executableTarget(name: "qwenfall-client", dependencies: ["QwenFallCore", "QwenFallClient"], swiftSettings: v5),
+        .executableTarget(name: "tantis-client", dependencies: ["TantisCore", "TantisClient"], swiftSettings: v5),
         .executableTarget(name: "FixtureApp", swiftSettings: v5),
-        .testTarget(name: "QwenFallAppTests", dependencies: ["QwenFallApp"], swiftSettings: testSwift, linkerSettings: testLink),
-        .testTarget(name: "QwenFallCoreTests", dependencies: ["QwenFallCore"], swiftSettings: testSwift, linkerSettings: testLink),
+        .testTarget(name: "TantisAppTests", dependencies: ["TantisApp"], swiftSettings: testSwift, linkerSettings: testLink),
+        .testTarget(name: "TantisCoreTests", dependencies: ["TantisCore"], swiftSettings: testSwift, linkerSettings: testLink),
         .testTarget(
-            name: "QwenFallClientTests", dependencies: ["QwenFallCore", "QwenFallClient"],
+            name: "TantisClientTests", dependencies: ["TantisCore", "TantisClient"],
             swiftSettings: testSwift, linkerSettings: testLink),
     ]
 )

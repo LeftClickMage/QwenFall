@@ -20,10 +20,10 @@ from pathlib import Path
 
 from brain_host import as_brain_host
 
-from qwenfall import commands as c
-from qwenfall import draw
-from qwenfall.act import keys
-from qwenfall.elements import ElementTable
+from tantis import commands as c
+from tantis import draw
+from tantis.act import keys
+from tantis.elements import ElementTable
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "clients/brain/lines/tests/fixtures/lines_cases.json"

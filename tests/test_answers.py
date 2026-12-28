@@ -1,10 +1,10 @@
-"""Answers go in QwenFall's box; only what the user says to type is typed."""
+"""Answers go in Tantis's box; only what the user says to type is typed."""
 
 import asyncio
 
 import pytest
 
-from qwenfall.brain.answers import asks_to_act, revises_answer, wants_answer
+from tantis.brain.answers import asks_to_act, revises_answer, wants_answer
 from test_brain import _live, _screen_moves_after_each_action
 
 ESSAY = ("The sea is wide and deep, and nobody has seen all of it. " * 3).strip()
@@ -152,7 +152,7 @@ void reverse(int *a, int n) {
 
 
 def test_a_c_helper_below_its_caller_is_declared_first():
-    from qwenfall.commands import declare_first
+    from tantis.commands import declare_first
 
     fixed = declare_first(HELPER_BELOW)
     assert fixed == HELPER_BELOW.replace("void rotate", "void reverse(int *a, int n);\n\nvoid rotate")

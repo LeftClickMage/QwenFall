@@ -1,12 +1,12 @@
 #!/bin/sh
-# Build QwenFall.app and FixtureApp.app into app/build/.
+# Build Tantis.app and FixtureApp.app into app/build/.
 #
 #   scripts/bundle.sh                  release build, ad-hoc signature
-#   QWENFALL_CONFIG=debug scripts/bundle.sh debug build (faster, smaller disk use)
-#   QWENFALL_SIGN_ID="Developer ID Application: Name (TEAMID)" scripts/bundle.sh
+#   TANTIS_CONFIG=debug scripts/bundle.sh debug build (faster, smaller disk use)
+#   TANTIS_SIGN_ID="Developer ID Application: Name (TEAMID)" scripts/bundle.sh
 #                                      Developer ID signature with hardened runtime
 #                                      and a secure timestamp (ready to notarize)
-#   QWENFALL_LOCAL_SIGN=1 scripts/bundle.sh
+#   TANTIS_LOCAL_SIGN=1 scripts/bundle.sh
 #                                      stable self-signed identity from
 #                                      local-identity.sh, so macOS keeps the app's
 #                                      privacy permissions across rebuilds (this Mac only)
@@ -16,8 +16,8 @@
 set -eu
 cd "$(dirname "$0")/.."
 
-CONFIG="${QWENFALL_CONFIG:-release}"
-SIGN_ID="${QWENFALL_SIGN_ID:-}"
+CONFIG="${TANTIS_CONFIG:-release}"
+SIGN_ID="${TANTIS_SIGN_ID:-}"
 OUT="build"
 # A secure timestamp needs a certificate Apple's timestamp server accepts; a local one has none.
 TIMESTAMP="--timestamp"
@@ -33,13 +33,13 @@ set_keychains() {
   done
   security list-keychains -d user -s "$@"
 }
-if [ -z "$SIGN_ID" ] && [ "${QWENFALL_LOCAL_SIGN:-0}" = 1 ]; then
+if [ -z "$SIGN_ID" ] && [ "${TANTIS_LOCAL_SIGN:-0}" = 1 ]; then
   # Read before local-identity.sh: creating its keychain adds it to the list.
   OLD_KCS="$(keychains)"
   trap 'printf "%s\n" "$OLD_KCS" | set_keychains' EXIT
   SIGN_ID="$(scripts/local-identity.sh)"
   TIMESTAMP="--timestamp=none"
-  SIGN_KC="$HOME/Library/Keychains/qwenfall-signing.keychain-db"
+  SIGN_KC="$HOME/Library/Keychains/tantis-signing.keychain-db"
   # codesign only finds identities on the user's keychain search list, so add
   # the signing keychain while this script runs; the trap puts the list back.
   printf '%s\n%s\n' "$OLD_KCS" "$SIGN_KC" | set_keychains
@@ -49,10 +49,10 @@ sign() {
   if [ -n "$SIGN_KC" ]; then codesign --keychain "$SIGN_KC" "$@"; else codesign "$@"; fi
 }
 
-echo "==> swift build -c $CONFIG (QwenFallApp, FixtureApp, qwenfall-client)"
-swift build -c "$CONFIG" --product QwenFallApp
+echo "==> swift build -c $CONFIG (TantisApp, FixtureApp, tantis-client)"
+swift build -c "$CONFIG" --product TantisApp
 swift build -c "$CONFIG" --product FixtureApp
-swift build -c "$CONFIG" --product qwenfall-client
+swift build -c "$CONFIG" --product tantis-client
 BIN="$(swift build -c "$CONFIG" --show-bin-path)"
 
 make_app() {
@@ -76,19 +76,19 @@ make_app() {
 }
 
 mkdir -p "$OUT"
-make_app "QwenFall" QwenFallApp Resources/QwenFall-Info.plist Resources/QwenFall.entitlements Resources/AppIcon.icns
+make_app "Tantis" TantisApp Resources/Tantis-Info.plist Resources/Tantis.entitlements Resources/AppIcon.icns
 make_app "FixtureApp" FixtureApp Resources/FixtureApp-Info.plist Resources/FixtureApp.entitlements
 # Headless client next to the apps, same signature.
-cp "$BIN/qwenfall-client" "$OUT/qwenfall-client"
+cp "$BIN/tantis-client" "$OUT/tantis-client"
 if [ -n "$SIGN_ID" ]; then
-  sign --force --options runtime "$TIMESTAMP" --sign "$SIGN_ID" "$OUT/qwenfall-client"
+  sign --force --options runtime "$TIMESTAMP" --sign "$SIGN_ID" "$OUT/tantis-client"
 else
-  codesign --force --options runtime --sign - "$OUT/qwenfall-client"
+  codesign --force --options runtime --sign - "$OUT/tantis-client"
 fi
 
-plutil -lint "$OUT/QwenFall.app/Contents/Info.plist" "$OUT/FixtureApp.app/Contents/Info.plist" >/dev/null
-echo "==> done: $OUT/QwenFall.app $OUT/FixtureApp.app $OUT/qwenfall-client"
+plutil -lint "$OUT/Tantis.app/Contents/Info.plist" "$OUT/FixtureApp.app/Contents/Info.plist" >/dev/null
+echo "==> done: $OUT/Tantis.app $OUT/FixtureApp.app $OUT/tantis-client"
 if [ -z "$SIGN_ID" ]; then
-  echo "    ad-hoc signed; set QWENFALL_SIGN_ID to sign with a Developer ID (then notarize with xcrun notarytool)"
-  echo "    rebuilding drops macOS permissions; QWENFALL_LOCAL_SIGN=1 (make build) keeps them"
+  echo "    ad-hoc signed; set TANTIS_SIGN_ID to sign with a Developer ID (then notarize with xcrun notarytool)"
+  echo "    rebuilding drops macOS permissions; TANTIS_LOCAL_SIGN=1 (make build) keeps them"
 fi

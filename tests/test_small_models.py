@@ -8,12 +8,12 @@ import pytest
 from PIL import Image
 
 from brain_host import as_brain_host
-from qwenfall.brain.eyes import find
-from qwenfall.brain.forbidden import forbidden
-from qwenfall.brain.prompt import brief_prompt
-from qwenfall.commands import NORM1000, model_space, parse_all, points_as_json
-from qwenfall.providers.openai_compatible import is_qwen35
-from qwenfall.types import Frame
+from tantis.brain.eyes import find
+from tantis.brain.forbidden import forbidden
+from tantis.brain.prompt import brief_prompt
+from tantis.commands import NORM1000, model_space, parse_all, points_as_json
+from tantis.providers.openai_compatible import is_qwen35
+from tantis.types import Frame
 from test_brain import _live, _screen_moves_after_each_action
 
 DONE = 'done "ok"\n'
@@ -236,7 +236,7 @@ def test_text_without_a_field_is_reported_and_may_go_in_again(role, told):
 
 # ------------------------------------------------- answers with code and maths
 def answers(reply):
-    from qwenfall.commands import parse_all, parse_line
+    from tantis.commands import parse_all, parse_line
 
     got = parse_all(reply, width=1000, height=1000)
     shown = [c for c in got if getattr(c, "verb", "") == "answer"]
@@ -250,7 +250,7 @@ CODE = 'Like this:\n```python\ndef hi(s):\n    if s:\n        print("hi", s)\n``
 
 def test_an_answer_keeps_code_with_quotes():
     """The 4B's right function was rejected for the print("...") in its example (17 December)."""
-    from qwenfall.commands import quote
+    from tantis.commands import quote
 
     one_line = 'answer "' + CODE.replace("\n", "\\n") + '"\ndone "answered"'
     assert answers(one_line) == ([CODE], ["answer", "done"])
@@ -307,7 +307,7 @@ def test_a_reply_that_repeats_itself_is_stopped(task, stops):
 
 
 def test_what_counts_as_repeating():
-    from qwenfall.brain.stream_guard import looping
+    from tantis.brain.stream_guard import looping
 
     assert looping("x = f(1)\\nprint(x)\\n" * 20) > 200
     assert not looping("a, b and c. " * 3) and not looping("-" * 600)
@@ -364,7 +364,7 @@ def test_a_problem_to_solve_and_then_pick_on_the_page_may_be_clicked():
 
 
 def test_a_small_planner_on_this_mac_gets_the_pointing_model(monkeypatch):
-    from qwenfall.brain import eyes
+    from tantis.brain import eyes
 
     class Planner:
         brief, base_url = True, "http://localhost:11434/v1"
@@ -380,7 +380,7 @@ def test_a_small_planner_on_this_mac_gets_the_pointing_model(monkeypatch):
 
 
 def test_a_numbered_problem_wants_an_answer():
-    from qwenfall.brain.answers import wants_answer
+    from tantis.brain.answers import wants_answer
 
     for task in ("Solve problem 7 on my screen", "Do number 12 for me", "Can you solve problem 3", "Question 4"):
         assert wants_answer(task)
@@ -432,7 +432,7 @@ def test_a_new_search_replaces_the_old_one(name, brief, count):
     ],
 )
 def test_the_words_of_a_search(task, words):
-    from qwenfall.websites import search_words
+    from tantis.websites import search_words
 
     assert search_words(task) == words
 
@@ -463,7 +463,7 @@ def test_a_task_that_was_one_search_ends_when_it_went_in(task, first, finished):
 
 
 def test_search_words_wait_for_a_click_into_the_field():
-    from qwenfall.brain.answers import FOLLOWS_UP
+    from tantis.brain.answers import FOLLOWS_UP
 
     script = ['type "skeppy"\npress return\n', SEARCH.replace("mrbeast", "skeppy")]
     brain, provider, _, _ = _live(script, early_done_threshold=None, verify_done=False, platform="macos")
@@ -504,7 +504,7 @@ YT = "https://www.youtube.com/results?search_query="
         ),
         ("Open youtube, look up mrbeast", YT + "mrbeast"),
         ("Look up Skeppy on YouTube.", YT + "Skeppy"),
-        ("Hey QwenFall, search YouTube for funny cats please", YT + "funny+cats"),
+        ("Hey Tantis, search YouTube for funny cats please", YT + "funny+cats"),
         ("Find me a phone case on Amazon", "https://www.amazon.com/s?k=phone+case"),
         ("Pull up YouTube.", "https://www.youtube.com"),
         ("Can you open YouTube?", "YouTube"),
@@ -519,14 +519,14 @@ YT = "https://www.youtube.com/results?search_query="
     ],
 )
 def test_one_search_on_a_site_needs_no_model(said, address):
-    from qwenfall import instant
+    from tantis import instant
 
     found = instant.match(said, platform="macos")
     assert (found and (found.kind, found.text)) == (address and ("open", address))
 
 
 def test_a_request_that_refers_to_nothing_is_never_a_follow_up():
-    from qwenfall.brain.answers import may_follow_up
+    from tantis.brain.answers import may_follow_up
 
     for new in (
         "I have YouTube opened up on my main page. Can you find me NickDio Giovanni's new video?",
@@ -539,8 +539,8 @@ def test_a_request_that_refers_to_nothing_is_never_a_follow_up():
 
 
 def test_a_small_model_does_not_see_the_list_of_recent_tasks():
-    from qwenfall.config import Config
-    from qwenfall.server.session import Session
+    from tantis.config import Config
+    from tantis.server.session import Session
 
     async def hints(provider):
         s = Session(Config(provider=provider, decider="local"))
@@ -579,7 +579,7 @@ def test_search_addresses_are_shown_only_for_a_search():
     ],
 )
 def test_one_search_on_a_site_opens_its_results(address, task, page):
-    from qwenfall.websites import results_address
+    from tantis.websites import results_address
 
     assert results_address(address, task) == page
 
@@ -648,7 +648,7 @@ def test_a_solution_written_without_the_answer_command_is_shown(first, end):
     ],
 )
 def test_reading_one_place_and_writing_in_a_note_gets_its_own_rule(task, carried):
-    from qwenfall.brain.prompt import CARRYING, brief_prompt, carries
+    from tantis.brain.prompt import CARRYING, brief_prompt, carries
 
     assert carries(task) is carried
     assert (CARRYING in brief_prompt(task)) is carried
@@ -690,7 +690,7 @@ def test_working_that_never_becomes_an_answer_is_asked_for_once_and_then_shown(n
 
 
 def test_a_short_note_and_a_task_that_acts_are_left_alone():
-    from qwenfall.commands import LineParser
+    from tantis.commands import LineParser
 
     parser = LineParser(1000, 800)
     parser.feed('note "The problem asks for the length.')
@@ -704,14 +704,14 @@ def test_a_short_note_and_a_task_that_acts_are_left_alone():
     [
         ("This is a test.", True),
         ("Testing, testing, 1 2 3", True),
-        ("hey QwenFall", True),
-        ("QwenFall", True),
-        ("QwenFall, thanks!", True),
-        ("QwenFall, open Notes", False),
+        ("hey Tantis", True),
+        ("Tantis", True),
+        ("Tantis, thanks!", True),
+        ("Tantis, open Notes", False),
         ("Thanks!", True),
         ("How are you?", True),
         ("Can you hear me?", True),
-        ("Qwenfall, this is a test", True),
+        ("Tantis, this is a test", True),
         ("test the login page", False),
         ("hi, open youtube", False),
         ("thanks, now open youtube", False),
@@ -721,8 +721,8 @@ def test_a_short_note_and_a_task_that_acts_are_left_alone():
     ],
 )
 def test_small_talk_is_told_from_requests(task, chat):
-    from qwenfall.brain.answers import is_chat
-    from qwenfall.brain.prompt import CHAT, brief_prompt
+    from tantis.brain.answers import is_chat
+    from tantis.brain.prompt import CHAT, brief_prompt
 
     assert is_chat(task) is chat
     assert (CHAT in brief_prompt(task)) is chat
@@ -758,7 +758,7 @@ def test_later_qwen3_releases_are_one_family():
 
 def test_a_model_that_thinks_first_writes_a_short_answer():
     # 18 December: the 27B solver at xhigh, 16/16 either way; 43 words instead of 107, 14 s instead of 19 s.
-    from qwenfall.brain.prompt import FULL_WORKING, THOUGHT_WORKING, brief_prompt
+    from tantis.brain.prompt import FULL_WORKING, THOUGHT_WORKING, brief_prompt
 
     task = "Solve problem 3 on my screen"
     assert FULL_WORKING in brief_prompt(task) and THOUGHT_WORKING not in brief_prompt(task)

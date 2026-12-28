@@ -6,9 +6,9 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from qwenfall.audio import local_speech
-from qwenfall.audio.stt import make_stt
-from qwenfall.config import Config
+from tantis.audio import local_speech
+from tantis.audio.stt import make_stt
+from tantis.config import Config
 
 CANARY = "canary:180m-flash"
 PCM = bytes(6400)
@@ -27,7 +27,7 @@ def runtime(monkeypatch):
     monkeypatch.setitem(sys.modules, "onnxruntime", MagicMock())
     monkeypatch.setattr(local_speech, "_model", None)
     monkeypatch.setattr(local_speech, "problem", lambda _: None)
-    monkeypatch.setenv("QWENFALL_SPEECH_LANGUAGE", "en")
+    monkeypatch.setenv("TANTIS_SPEECH_LANGUAGE", "en")
     return asr
 
 

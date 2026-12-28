@@ -3,7 +3,7 @@ import wave
 
 import pytest
 
-from qwenfall.audio.sources import read_wav
+from tantis.audio.sources import read_wav
 
 
 def write_pcm(path, channels, pcm):

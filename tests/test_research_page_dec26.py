@@ -8,7 +8,7 @@ from datetime import date
 
 import pytest
 
-from qwenfall.brain import research_page as rp
+from tantis.brain import research_page as rp
 
 TODAY = date(2026, 12, 26)
 SUBJECT = "Aldora K2 kettle"
@@ -195,8 +195,8 @@ def test_the_number_in_a_name_is_no_number():
 # ------------------------------------------------------------------ from the screen: Google's page, then the websites
 def browser(monkeypatch, task, overview=True, confirmations=False, mute=False):
     import test_several_websites_dec25 as sw
-    from qwenfall.brain import sources as web
-    from qwenfall.brain import steps
+    from tantis.brain import sources as web
+    from tantis.brain import steps
 
     pages = {"https://beanpost.example/k2": BEANPOST, "https://kitchenlab.example/kettles": KITCHENLAB}
     google = ["Images", "Shopping", *(["AI Overview", *OVERVIEW.split("\n"), "AI can make mistakes, so double-check responses"] if overview else []), "Aldora K2 kettles in the shops of this town, with prices and all that people say of them. " * 4]
@@ -229,7 +229,7 @@ def browser(monkeypatch, task, overview=True, confirmations=False, mute=False):
 
 
 def typed(end):
-    from qwenfall.commands import parse_line
+    from tantis.commands import parse_line
 
     return "".join("\n" if line == "press return" else parse_line(line).args["text"] for line in end.split("\n") if line.startswith("type") or line == "press return")
 
@@ -274,7 +274,7 @@ def test_the_name_as_the_pages_have_it():
 
 def test_a_shop_that_sells_it_says_that_it_is_out():
     """The real cause of "upcoming": the shop's own page was opened, and counted for nothing."""
-    from qwenfall.brain.sources import Source
+    from tantis.brain.sources import Source
 
     shop = Source("Buy Orvo 18 Pro Max", "https://orvo.example/shop/buy-phone/orvo-18-pro-max")
     said = ["The upcoming Orvo 18 Pro Max is expected to get a larger battery of 5,200 units.", "The Orvo 18e gets a screen of 6.1 inches and only one camera on its back.",
@@ -289,7 +289,7 @@ def test_a_shop_that_sells_it_says_that_it_is_out():
 def session(front="", app="Zen", last=None):
     from types import SimpleNamespace
 
-    from qwenfall.server.session import Session
+    from tantis.server.session import Session
 
     s = SimpleNamespace(last_topic=last, clock=SimpleNamespace(now=lambda: 100.0), target_app=None, windows_open=lambda: [SimpleNamespace(app=app, called=front)] if front else [])
     s.topic_now = lambda: Session.topic_now(s)
@@ -297,7 +297,7 @@ def session(front="", app="Zen", last=None):
 
 
 def test_this_topic_is_the_last_one_or_the_page_in_front():
-    from qwenfall.brain.research_paper import PaperError
+    from tantis.brain.research_paper import PaperError
 
     s, on_topic = session("(3) Frogs of the Amazon - YouTube")
     assert on_topic("Research this topic and put it into a new note") == "Research Frogs of the Amazon and put it into a new note"

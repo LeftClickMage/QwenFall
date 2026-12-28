@@ -3,8 +3,8 @@ Made on 22 December 2026 from made-up pages; no real application."""
 
 import pytest
 
-from qwenfall import details as d
-from qwenfall.brain.forms import read_fields
+from tantis import details as d
+from tantis.brain.forms import read_fields
 
 KNOWN = {"graduation date": "05/2028", "start date": "May 18, 2027", "school": "Example State University"}
 

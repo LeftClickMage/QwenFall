@@ -8,9 +8,9 @@ import pytest
 from PIL import Image
 
 from brain_host import as_brain_host
-from qwenfall.brain.zoom import look_closer, part_of, read_point
-from qwenfall.commands import NORM1000, parse_line, tidy_click
-from qwenfall.types import Frame
+from tantis.brain.zoom import look_closer, part_of, read_point
+from tantis.commands import NORM1000, parse_line, tidy_click
+from tantis.types import Frame
 from test_brain import _live, _screen_moves_after_each_action
 
 A = "click 687 109\n"
@@ -48,7 +48,7 @@ def run(script, spot, monkeypatch, task="click the Archive button", moves=False,
         looked.append((x, y))
         return spot
 
-    monkeypatch.setattr("qwenfall.brain.loop.look_closer", closer)
+    monkeypatch.setattr("tantis.brain.loop.look_closer", closer)
     if moves:
         _screen_moves_after_each_action(brain)
     if setup:

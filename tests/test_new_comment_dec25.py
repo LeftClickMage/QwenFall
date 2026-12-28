@@ -6,10 +6,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from qwenfall.brain import comments, steps
-from qwenfall.brain.loop import Brain
-from qwenfall.commands import NORM1000, parse_line
-from qwenfall.types import Frame
+from tantis.brain import comments, steps
+from tantis.brain.loop import Brain
+from tantis.commands import NORM1000, parse_line
+from tantis.types import Frame
 
 SAID = "Write me a comment that says this is a very cool experience, but do not press send."
 COOL = "This is a very cool experience"
@@ -191,7 +191,7 @@ def test_a_draft_of_the_user_stays():
     end, page = go(there="My own words about it")
     assert "I left it as it is" in end and page.box == "My own words about it"
     page = Page(there="My own words about it")
-    page.last_posted = "My own words about it"  # what QwenFall typed the time before
+    page.last_posted = "My own words about it"  # what Tantis typed the time before
     assert asyncio.run(page.go()).startswith('done "It is in the box') and page.box == COOL
     assert go(there=COOL)[1].box == COOL
 

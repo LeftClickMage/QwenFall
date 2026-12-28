@@ -13,12 +13,12 @@ from io import BytesIO
 import pytest
 from PIL import Image
 
-from qwenfall import instant
-from qwenfall.commands import Command, Rejected, parse_line
-from qwenfall.config import Config
-from qwenfall.safety.gate import SafetyGate
-from qwenfall.server import Hub
-from qwenfall.server.session import HEADER
+from tantis import instant
+from tantis.commands import Command, Rejected, parse_line
+from tantis.config import Config
+from tantis.safety.gate import SafetyGate
+from tantis.server import Hub
+from tantis.server.session import HEADER
 from brain_host import as_brain_host
 from ws_test_server import socket_dir, ws_connection
 
@@ -277,7 +277,7 @@ def test_open_is_a_gated_command(monkeypatch, platform):
         ("Type exactly this, open Safari and delete it!", "open Safari and delete it!"),
         ("type exactly this hello world", "hello world"),
         ("Type exactly this colon hello", "hello"),
-        ("Hey QwenFall, type exactly this: scroll down please.", "scroll down please."),
+        ("Hey Tantis, type exactly this: scroll down please.", "scroll down please."),
         ('type exactly this: "a" \\ b', '"a" \\ b'),
         ("type exactly this: one\ntwo", "one two"),
         ("type exactly this: a new colon: 5", "a new colon: 5"),
@@ -407,7 +407,7 @@ class NoNetwork:
         monkeypatch.setattr(socket.socket, "connect", connect)
         monkeypatch.setattr(socket.socket, "connect_ex", connect_ex)
         monkeypatch.setattr(socket, "getaddrinfo", getaddrinfo)
-        monkeypatch.setattr("qwenfall.server.session.get_provider", no_model)
+        monkeypatch.setattr("tantis.server.session.get_provider", no_model)
 
 
 @asynccontextmanager
@@ -592,7 +592,7 @@ def test_unmatched_text_still_goes_to_the_model(monkeypatch):
         built.append(args[0])
         return Planner()
 
-    monkeypatch.setattr("qwenfall.server.session.get_provider", provider)
+    monkeypatch.setattr("tantis.server.session.get_provider", provider)
     monkeypatch.setenv(
         "OPENAI_API_KEY", "test-key"
     )  # stand-in planner: no real key, but a task's start checks that one is set (missing_key)

@@ -7,12 +7,12 @@ import sys
 
 import pytest
 
-from qwenfall.app_notes import MAX_APPS, MAX_CHARS, MAX_LINES, AppNotes, AppNotesError, app_key
-from qwenfall.brain.prompt import build_context
-from qwenfall.cli import main
-from qwenfall.config import Config
-from qwenfall.server.session import Session
-from qwenfall.types import Frame
+from tantis.app_notes import MAX_APPS, MAX_CHARS, MAX_LINES, AppNotes, AppNotesError, app_key
+from tantis.brain.prompt import build_context
+from tantis.cli import main
+from tantis.config import Config
+from tantis.server.session import Session
+from tantis.types import Frame
 
 from test_brain import make
 
@@ -306,18 +306,18 @@ def test_cli_json_for_the_app(cli):
 
 
 def test_a_working_folder_config_cannot_turn_notes_back_on(tmp_path, monkeypatch, capsys):
-    import qwenfall.config as config
+    import tantis.config as config
 
     user = tmp_path / "user.toml"
     user.write_text("app_notes = false\n", encoding="utf-8")
     monkeypatch.setattr(config, "CONFIG_PATHS", [user, config.CWD_CONFIG])
     monkeypatch.chdir(tmp_path)
-    (tmp_path / "qwenfall.toml").write_text("max_turns = 3\napp_notes = true\n", encoding="utf-8")
+    (tmp_path / "tantis.toml").write_text("max_turns = 3\napp_notes = true\n", encoding="utf-8")
     cfg = config.load_config()
     assert cfg.max_turns == 3 and cfg.app_notes is False
     assert "ignoring app_notes" in capsys.readouterr().err
     # An explicit --config path keeps full trust.
-    assert config.load_config(tmp_path / "qwenfall.toml").app_notes is True
+    assert config.load_config(tmp_path / "tantis.toml").app_notes is True
 
 
 # ------------------------------------------------------- review hardening (#110)
@@ -358,7 +358,7 @@ def test_cli_json_is_ascii_and_works_under_a_latin1_locale(tmp_path):
     cmd = [
         sys.executable,
         "-m",
-        "qwenfall.cli",
+        "tantis.cli",
         "notes",
         "--config",
         str(cfg),
@@ -403,18 +403,18 @@ def test_cli_json_says_plainly_when_the_config_is_broken(tmp_path, capsys):
 
 
 def test_cli_hints_when_macos_shows_the_app_under_another_name(cli, monkeypatch):
-    import qwenfall.cli as cli_module
+    import tantis.cli as cli_module
 
     monkeypatch.setattr(cli_module, "_running_apps", lambda: [("Mail.app", "Courrier"), ("Safari.app", "Safari")])
     code, out, err = cli("add", "Mail", MAIL_NOTE)
     assert code == 0 and out == "Mail: 1 of 5 notes\n"
-    assert 'macOS shows this app as "Courrier"' in err and 'qwenfall notes add "Courrier"' in err
+    assert 'macOS shows this app as "Courrier"' in err and 'tantis notes add "Courrier"' in err
     assert cli("add", "Safari", "Use private windows")[2] == ""  # shown as typed: no hint
     assert cli("add", "Courrier", MAIL_NOTE)[2] == ""
 
 
 def test_shown_name_hint_matches_the_bundle_name_only():
-    from qwenfall.app_notes import shown_name_hint
+    from tantis.app_notes import shown_name_hint
 
     running = [("Mail.app", "Courrier"), ("Notes.app", "Notes")]
     assert shown_name_hint("mail", running) == "Courrier"
@@ -450,7 +450,7 @@ class FakeMsvcrt:
 
 
 def test_parallel_writers_on_windows_wait_for_the_lock(tmp_path, monkeypatch):
-    import qwenfall.app_notes as module
+    import tantis.app_notes as module
     from concurrent.futures import ThreadPoolExecutor
 
     fake = FakeMsvcrt()
@@ -471,7 +471,7 @@ def test_parallel_writers_on_windows_wait_for_the_lock(tmp_path, monkeypatch):
 
 
 def test_a_windows_lock_held_too_long_is_a_plain_error(tmp_path, monkeypatch):
-    import qwenfall.app_notes as module
+    import tantis.app_notes as module
 
     fake = FakeMsvcrt()
     fake.owner = -1  # another program holds it and never lets go
@@ -490,7 +490,7 @@ def _sharing_error(code):
 
 @pytest.mark.parametrize("code", [5, 32])
 def test_a_notes_file_another_program_has_open_is_replaced_after_a_retry(tmp_path, monkeypatch, code):
-    import qwenfall.app_notes as module
+    import tantis.app_notes as module
 
     real, failures = module.os.replace, [_sharing_error(code), _sharing_error(code)]
 
@@ -507,7 +507,7 @@ def test_a_notes_file_another_program_has_open_is_replaced_after_a_retry(tmp_pat
 
 
 def test_other_permission_errors_are_not_retried(tmp_path, monkeypatch):
-    import qwenfall.app_notes as module
+    import tantis.app_notes as module
 
     calls = []
 

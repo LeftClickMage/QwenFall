@@ -9,9 +9,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from qwenfall.brain import solver
-from qwenfall.brain import steps as st
-from qwenfall.brain.exam import exam_request, on_screen, only_tells
+from tantis.brain import solver
+from tantis.brain import steps as st
+from tantis.brain.exam import exam_request, on_screen, only_tells
 
 PAGE = [el for el in json.loads((Path(__file__).parent / "data" / "zen_tabs_over_page.json").read_text())[28:] if el["y"] > 60]
 
@@ -36,7 +36,7 @@ def told(monkeypatch, task, answers, controls=PAGE, app="Zen"):
         return {i: answers[it.number] for i, it in enumerate(items) if it.number in answers}
 
     async def items_now(frame, fresh=False):
-        from qwenfall.brain.sheet import read_items
+        from tantis.brain.sheet import read_items
 
         return read_items(controls, 1568, 1018), controls
 

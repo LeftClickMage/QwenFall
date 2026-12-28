@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from qwenfall import files
-from qwenfall.brain import exam as ex
+from tantis import files
+from tantis.brain import exam as ex
 
 ROWS = [json.loads(line) for line in (Path(__file__).parent / "data" / "exam_wordings.jsonl").read_text().splitlines()]
 

@@ -1,6 +1,6 @@
 [package]
-name = "qwenfall-windows"
-description = "QwenFall client for Windows"
+name = "tantis-windows"
+description = "Tantis client for Windows"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -8,17 +8,17 @@ license.workspace = true
 publish.workspace = true
 
 [[bin]]
-name = "qwenfall-windows"
+name = "tantis-windows"
 path = "src/main.rs"
 
 # Win32 test target for the end-to-end test on windows-latest: a window with
 # a text field, a password field and a button. On other OSes it only says so.
 [[bin]]
-name = "qwenfall-fixture"
+name = "tantis-fixture"
 path = "src/bin/fixture.rs"
 
 [dependencies]
-qwenfall-client-core.workspace = true
+tantis-client-core.workspace = true
 
 # Microsoft's own projection of the Windows API, pinned exactly (Cargo.lock
 # holds every transitive crate with its checksum). Only the features used.

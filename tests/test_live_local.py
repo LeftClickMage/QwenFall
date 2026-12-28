@@ -1,4 +1,4 @@
-"""Live on this computer (live/local.py): only while it is on, and only for words meant for QwenFall."""
+"""Live on this computer (live/local.py): only while it is on, and only for words meant for Tantis."""
 
 import asyncio
 import time
@@ -6,9 +6,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from qwenfall import leading
-from qwenfall.live import local
-from qwenfall.live.local import LocalLive
+from tantis import leading
+from tantis.live import local
+from tantis.live.local import LocalLive
 
 
 class Session:
@@ -76,13 +76,13 @@ class STT:
 def model(monkeypatch):
     asked = []
 
-    async def for_qwenfall(_provider, text):
+    async def for_tantis(_provider, text):
         asked.append(text)
         return text.startswith("please")
 
-    monkeypatch.setattr(local, "for_qwenfall", for_qwenfall)
+    monkeypatch.setattr(local, "for_tantis", for_tantis)
     monkeypatch.setattr(local, "heard_speech", lambda _pcm, _rate: True)
-    monkeypatch.setattr("qwenfall.providers.get_provider", lambda *_: None)
+    monkeypatch.setattr("tantis.providers.get_provider", lambda *_: None)
     return asked
 
 
@@ -112,21 +112,21 @@ def test_a_request_runs_and_talk_does_not(model):
 
 @pytest.mark.parametrize(
     "heard",
-    ["Hey QwenFall, find my notes", "QwenFall find my notes", "Queenfall, find my notes", "Quinfall. Find my notes"]
-    + ["When fall, find my notes", "Hey Chwenfall, find my notes", "Que full, find my notes", "Queen 4, find my notes"],
+    ["Hey Tantis, find my notes", "Tantis find my notes", "Tentis, find my notes", "Tantus. Find my notes"]
+    + ["Tempest, find my notes", "Hey Tauntis, find my notes", "Hey Tontis, find my notes", "Tent is, find my notes"],
 )
 def test_its_name_needs_no_check_however_it_was_heard(heard, model):
     assert hear(heard).started == [("Find my notes", True)] and model == []
 
 
-@pytest.mark.parametrize("talk", ["How full is my disk?", "Queens like cats", "Quinn, find my notes"])
+@pytest.mark.parametrize("talk", ["What are the chances of that?", "The tent is wet", "Titus, find my notes", "Dentists, find some"])
 def test_words_like_its_name_are_checked(talk, model):
     assert hear(talk).started == [] and model == [talk]
 
 
 def test_its_name_alone_starts_nothing_and_with_stop_stops(model):
-    assert hear("QwenFall.").started == []
-    assert hear("Queen 4, stop").stops >= 1
+    assert hear("Tantis.").started == []
+    assert hear("Tentis, stop").stops >= 1
 
 
 def test_stop_stops(model):
@@ -172,11 +172,11 @@ def test_only_its_name_counts_when_set_so(model):
     s = hear(
         "please find my notes",
         "scroll down",
-        "Hey QwenFall, open Safari",
-        "Hey QwenFall, quit Mail",
-        "Qwenfall what time is it",
-        "Quinfall, scroll down",
-        "Hey Qwen, open Notes",  # only the full name counts
+        "Hey Tantis, open Safari",
+        "Hey Tantis, quit Mail",
+        "Tantis what time is it",
+        "Tentis, scroll down",
+        "Hey Tan, open Notes",  # only the full name counts
         before=set_to("name"),
     )
     assert [t for t, _ in s.started] == ["Open Safari", "Quit Mail", "What time is it", "Scroll down"] and model == []
@@ -185,7 +185,7 @@ def test_only_its_name_counts_when_set_so(model):
 
 @pytest.mark.parametrize("choice", ["name", "meant"])
 def test_a_pause_after_its_name_is_fine_once(choice, model):
-    s = hear("Hey QwenFall.", "find my notes", "she said it was fine", before=set_to(choice))
+    s = hear("Hey Tantis.", "find my notes", "she said it was fine", before=set_to(choice))
     assert [t for t, _ in s.started] == ["find my notes"]
 
 
@@ -196,7 +196,7 @@ def test_everything_counts_when_set_so(model):
 
 # 17 December: with a shorter name, sounds and half sentences
 # started tasks ("Uh uh", "And", "Make me an uh", "Cold down.").
-@pytest.mark.parametrize("bit", ["Uh uh", "Yeah.", "And", "Make me an uh", "QwenFall, um.", "QwenFall and"])
+@pytest.mark.parametrize("bit", ["Uh uh", "Yeah.", "And", "Make me an uh", "Tantis, um.", "Tantis and"])
 def test_filler_and_half_sentences_start_nothing(bit, model):
     assert hear(bit).started == [] and model == []
 
@@ -214,4 +214,4 @@ def test_talk_before_a_request_is_left_out():
 
 
 def test_its_name_then_talk_then_a_request_runs_only_the_request(model):
-    assert hear("QwenFall, that was fast. Open Safari.").started == [("Open Safari.", True)]
+    assert hear("Tantis, that was fast. Open Safari.").started == [("Open Safari.", True)]

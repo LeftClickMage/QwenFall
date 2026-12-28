@@ -8,13 +8,13 @@ import json
 import httpx
 import pytest
 
-from qwenfall.brain import RunResult
-from qwenfall.config import Config
-from qwenfall.providers import get_provider
-from qwenfall.providers.base import Message, ProviderError
-from qwenfall.redact import error_text
-from qwenfall.server.session import failure_message
-from qwenfall.types import Frame
+from tantis.brain import RunResult
+from tantis.config import Config
+from tantis.providers import get_provider
+from tantis.providers.base import Message, ProviderError
+from tantis.redact import error_text
+from tantis.server.session import failure_message
+from tantis.types import Frame
 
 import test_brain
 

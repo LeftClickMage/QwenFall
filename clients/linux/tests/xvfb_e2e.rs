@@ -1,7 +1,7 @@
 //! The real Linux backends against Xvfb, at-spi2-core and two GTK fixture
 //! windows (one the target, one another app stacked over it). Run by
 //! `clients/linux/scripts/e2e.sh`, which starts all of that on a Linux
-//! machine (CI: ubuntu-latest). Skipped unless QWENFALL_LINUX_E2E=1, and
+//! machine (CI: ubuntu-latest). Skipped unless TANTIS_LINUX_E2E=1, and
 //! compiled only on Linux.
 //!
 //! Everything happens on the virtual X server: nothing on a real screen is
@@ -14,24 +14,24 @@ use std::path::PathBuf;
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
-use qwenfall_client_core::backend::{Accessibility, AxAction, Capture, Input};
-use qwenfall_client_core::plan::PlannedEvent;
-use qwenfall_client_core::privacy::{CaptureScope, ProcessProbe, TargetBinding, element_table, plan_capture};
-use qwenfall_client_core::protocol::Mode;
-use qwenfall_client_core::runner::{self, Args, FAKE_TARGET, RunHooks};
-use qwenfall_client_core::safety::{EVENT_TAG, UserEventKind};
-use qwenfall_linux::atspi_dbus::DbusSource;
-use qwenfall_linux::ax::AtspiAx;
-use qwenfall_linux::monitor::ChannelMonitor;
-use qwenfall_linux::proc::ProcProbe;
-use qwenfall_linux::x11::{X11, X11Capture, XTestInput, start_monitor};
+use tantis_client_core::backend::{Accessibility, AxAction, Capture, Input};
+use tantis_client_core::plan::PlannedEvent;
+use tantis_client_core::privacy::{CaptureScope, ProcessProbe, TargetBinding, element_table, plan_capture};
+use tantis_client_core::protocol::Mode;
+use tantis_client_core::runner::{self, Args, FAKE_TARGET, RunHooks};
+use tantis_client_core::safety::{EVENT_TAG, UserEventKind};
+use tantis_linux::atspi_dbus::DbusSource;
+use tantis_linux::ax::AtspiAx;
+use tantis_linux::monitor::ChannelMonitor;
+use tantis_linux::proc::ProcProbe;
+use tantis_linux::x11::{X11, X11Capture, XTestInput, start_monitor};
 use serde_json::Value;
 
 fn enabled() -> bool {
-    if std::env::var("QWENFALL_LINUX_E2E").as_deref() == Ok("1") {
+    if std::env::var("TANTIS_LINUX_E2E").as_deref() == Ok("1") {
         return true;
     }
-    eprintln!("skipped: run clients/linux/scripts/e2e.sh (sets QWENFALL_LINUX_E2E=1)");
+    eprintln!("skipped: run clients/linux/scripts/e2e.sh (sets TANTIS_LINUX_E2E=1)");
     false
 }
 
@@ -68,8 +68,8 @@ fn xvfb_end_to_end() {
     if !enabled() {
         return;
     }
-    let target = binding("QWENFALL_FIXTURE_STATUS");
-    let other = binding("QWENFALL_OTHER_STATUS");
+    let target = binding("TANTIS_FIXTURE_STATUS");
+    let other = binding("TANTIS_OTHER_STATUS");
 
     // 1. Window list: both fixtures, owned by pid plus start time.
     let x = X11::connect().unwrap();
@@ -105,7 +105,7 @@ fn xvfb_end_to_end() {
     let scope = CaptureScope::Private {
         display: 1,
         binding: target,
-        name: "qwenfall-fixture".into(),
+        name: "tantis-fixture".into(),
     };
     let mut private = X11Capture::new(X11::connect().unwrap(), Some(target)).unwrap();
     // The target's window counts only once Damage reports the app redrew it
@@ -151,20 +151,20 @@ fn xvfb_end_to_end() {
     // 5. Background mode acts through AT-SPI without the pointer.
     let el = |t: &str| table.iter().find(|e| e.title.as_deref() == Some(t)).unwrap().clone();
     assert_eq!(ax.act(target, &el("Press me"), &AxAction::Press), Ok("ax-press"));
-    wait_for("the press", || status("QWENFALL_FIXTURE_STATUS")["pressed"] == 1);
+    wait_for("the press", || status("TANTIS_FIXTURE_STATUS")["pressed"] == 1);
     assert_eq!(ax.act(target, &el("Name"), &AxAction::Focus), Ok("ax-focus"));
     assert_eq!(
         ax.act(target, &el("Name"), &AxAction::Insert("Ada".into())),
         Ok("ax-insert")
     );
     wait_for("the text", || {
-        status("QWENFALL_FIXTURE_STATUS")["name"]
+        status("TANTIS_FIXTURE_STATUS")["name"]
             .as_str()
             .unwrap_or("")
             .contains("Ada")
     });
     assert_eq!(
-        status("QWENFALL_OTHER_STATUS")["pressed"],
+        status("TANTIS_OTHER_STATUS")["pressed"],
         0,
         "the other app was not touched"
     );
@@ -192,9 +192,9 @@ fn xvfb_end_to_end() {
     );
 
     // 7. The whole client against the real brain (fake model), Private mode.
-    if let Ok(python) = std::env::var("QWENFALL_PYTHON") {
+    if let Ok(python) = std::env::var("TANTIS_PYTHON") {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("..");
-        let fixture = PathBuf::from(std::env::var_os("QWENFALL_FIXTURE_STATUS").unwrap());
+        let fixture = PathBuf::from(std::env::var_os("TANTIS_FIXTURE_STATUS").unwrap());
         let data = fixture.parent().unwrap().join("brain");
         std::fs::create_dir_all(&data).unwrap();
         let mut brain = Command::new(python)
@@ -210,7 +210,7 @@ fn xvfb_end_to_end() {
             .read_line(&mut line)
             .unwrap();
         let port = line.trim().strip_prefix("PORT ").unwrap().to_string();
-        let real = qwenfall_linux::real_backends(Mode::DryRun, Some("qwenfall-fixture")).unwrap_or_else(|err| {
+        let real = tantis_linux::real_backends(Mode::DryRun, Some("tantis-fixture")).unwrap_or_else(|err| {
             let x11 = X11::connect().unwrap().candidates(&ProcProbe);
             let atspi = DbusSource::connect().map(|mut d| d.app_names()).unwrap_or_default();
             panic!("{err}\nX11 candidates: {x11:?}\nAT-SPI apps: {atspi:?}")
@@ -220,17 +220,17 @@ fn xvfb_end_to_end() {
             brain: format!("ws://127.0.0.1:{port}/v1/session"),
             text: Some("show me a dry run".into()),
             mode: Mode::DryRun,
-            private: Some("qwenfall-fixture".into()),
+            private: Some("tantis-fixture".into()),
             fake: false,
             seconds: 20,
         };
         assert!(real.monitor.is_some(), "the XInput2 monitor started");
-        let monitor = qwenfall_linux::require_monitor(Mode::DryRun, real.monitor).unwrap();
+        let monitor = tantis_linux::require_monitor(Mode::DryRun, real.monitor).unwrap();
         let hooks = RunHooks {
             target: real.target.unwrap_or(FAKE_TARGET),
-            user_events: qwenfall_linux::user_monitor(monitor),
+            user_events: tantis_linux::user_monitor(monitor),
         };
-        let out = runner::run_with(qwenfall_linux::CLIENT_NAME, &args, real.backends, hooks).unwrap();
+        let out = runner::run_with(tantis_linux::CLIENT_NAME, &args, real.backends, hooks).unwrap();
         drop(brain.stdin.take());
         let _ = brain.wait();
         assert!(out[0].starts_with("session "), "{out:?}");

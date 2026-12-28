@@ -1,4 +1,4 @@
-"""Other words for what QwenFall can do (wordings.py, reword.py). The owner, 22 December: "generate a ton of different
+"""Other words for what Tantis can do (wordings.py, reword.py). The owner, 22 December: "generate a ton of different
 wordings for the things it can already do": 'a video on this YouTuber's page that was posted three months ago or later'
 had scrolled about for a minute, as only "this channel" was known."""
 
@@ -10,9 +10,9 @@ import pytest
 from routes import route, sets
 from test_failed_runs_dec19 import hunt, rows
 
-from qwenfall import reword as rw
-from qwenfall import wordings
-from qwenfall.brain.videos import hunt_for
+from tantis import reword as rw
+from tantis import wordings
+from tantis.brain.videos import hunt_for
 
 ASKED = "Find me a video on this YouTuber's page that was posted three months ago or later."
 SETS = list(sets(Path(__file__).parent / "data" / "wordings.txt"))
@@ -54,7 +54,7 @@ def test_the_videos_of_the_channel_that_is_open(monkeypatch, page, ran):
     async def address(self):
         return page
 
-    monkeypatch.setattr("qwenfall.brain.steps.Steps._read_page", address)
+    monkeypatch.setattr("tantis.brain.steps.Steps._read_page", address)
     screens = [rows("2mo ago", "4mo ago", "5mo ago")]
     result, did, calls = hunt(monkeypatch, ASKED, ["videos"], screens, max_turns=4)
     assert (result.status, result.summary) == ("done", "Found it: Video 2mo ago (2mo ago)") and not calls
@@ -119,7 +119,7 @@ def test_whole_requests_only():
 
 
 def test_an_address_they_give_is_not_opened():
-    from qwenfall.reword import checked
+    from tantis.reword import checked
 
     for text in ("use samrivers.example.com for the website", "my website is samrivers.example.com", "put samrivers.example.com under portfolio"):
         assert checked(text, "open samrivers.example.com") == ""

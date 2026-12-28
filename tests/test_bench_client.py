@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from qwenfall.bench_live import Bench
-from qwenfall.config import Config
+from tantis.bench_live import Bench
+from tantis.config import Config
 
 
 class _Hub:
@@ -16,13 +16,13 @@ class _Hub:
 
 def test_client_up_closes_the_log_and_reaps_the_child_when_it_never_connects(tmp_path, monkeypatch):
     if sys.platform == "win32":
-        fake = tmp_path / "qwenfall.cmd"
+        fake = tmp_path / "tantis.cmd"
         fake.write_text("@exit /b 3\r\n", encoding="utf-8")
     else:
-        fake = tmp_path / "qwenfall"
+        fake = tmp_path / "tantis"
         fake.write_text("#!/bin/sh\nexit 3\n", encoding="utf-8")
         fake.chmod(0o755)
-    bench = Bench(Config(), qwenfall=fake, fixture=tmp_path, out_dir=tmp_path)
+    bench = Bench(Config(), tantis=fake, fixture=tmp_path, out_dir=tmp_path)
     bench.hub = _Hub()
 
     opened = []

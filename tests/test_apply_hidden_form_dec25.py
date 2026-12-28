@@ -15,9 +15,9 @@ from PIL import Image, ImageDraw
 from test_apply_dec24 import SAM
 from test_sheet_dec22 import H, W, Site, control, text
 
-from qwenfall import details
-from qwenfall.brain import apply, forms, sight
-from qwenfall.types import Frame
+from tantis import details
+from tantis.brain import apply, forms, sight
+from tantis.types import Frame
 
 ASKS = ["Do you consent to receiving text communications related to your job", "application via SMS from CLEARWATER HOUSE, which may include", "automated messages, at the mobile number provided? See Terms of Use", "and Privacy Policy for more details.*"]
 JOB, FORM = "https://www.jobs.example.net/portal/A1/jobs/7", "https://www.jobs.example.net/portal/A1/applications/9"

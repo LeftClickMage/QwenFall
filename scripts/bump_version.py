@@ -16,10 +16,10 @@ from pathlib import Path
 
 BIG = 300  # new lines
 SPOTS = {  # the file, and what stands before the number in it
-    "src/qwenfall/__init__.py": r'^__version__ = "',
+    "src/tantis/__init__.py": r'^__version__ = "',
     "pyproject.toml": r'^version = "',
-    "app/Resources/QwenFall-Info.plist": r"<key>CFBundleShortVersionString</key>\s*<string>",
-    "app/Sources/QwenFallCore/Protocol.swift": r'public static let version = "',
+    "app/Resources/Tantis-Info.plist": r"<key>CFBundleShortVersionString</key>\s*<string>",
+    "app/Sources/TantisCore/Protocol.swift": r'public static let version = "',
 }
 
 
@@ -55,7 +55,7 @@ def main():
     by = os.environ.get("VERSION_BUMP", "")
     if by not in ("", "middle", "right", "none"):
         raise SystemExit("bump_version: VERSION_BUMP is middle, right or none")
-    first = next(iter(SPOTS))
+    first = "pyproject.toml"  # its path stays when the package gets another name
     old = number(git("show", f"HEAD:{first}").decode(), first)[1]
     now = number(git("show", f":{first}").decode(), first)[1]
     if by == "none" or now != old:

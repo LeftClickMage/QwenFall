@@ -6,8 +6,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from qwenfall.brain import steps
-from qwenfall.brain import video_asks as va
+from tantis.brain import steps
+from tantis.brain import video_asks as va
 from test_ask_panel_dec26 import Panel
 
 EARLIER = "At what time in the video is the part where he talks about the case?"

@@ -1,5 +1,5 @@
-// Generate QwenFall's macOS AppIcon.icns: the logo.
-// The drawing is Sources/QwenFallApp/Logo.swift. Usage: app/scripts/make_icon.sh [output.icns]
+// Generate Tantis's macOS AppIcon.icns: the logo.
+// The drawing is Sources/TantisApp/Logo.swift. Usage: app/scripts/make_icon.sh [output.icns]
 import AppKit
 import Foundation
 
@@ -23,7 +23,7 @@ func drawIcon(size px: Int) -> NSBitmapImageRep {
 }
 
 let fm = FileManager.default
-let tmpDir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("QwenFall-\(ProcessInfo.processInfo.processIdentifier).iconset")
+let tmpDir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("Tantis-\(ProcessInfo.processInfo.processIdentifier).iconset")
 try? fm.removeItem(at: tmpDir)
 try fm.createDirectory(at: tmpDir, withIntermediateDirectories: true)
 
@@ -51,8 +51,8 @@ guard proc.terminationStatus == 0 else {
     exit(1)
 }
 
-// Keep a 512px preview copy only if QWENFALL_ICON_PREVIEW is set.
-if let preview = ProcessInfo.processInfo.environment["QWENFALL_ICON_PREVIEW"], !preview.isEmpty {
+// Keep a 512px preview copy only if TANTIS_ICON_PREVIEW is set.
+if let preview = ProcessInfo.processInfo.environment["TANTIS_ICON_PREVIEW"], !preview.isEmpty {
     try? fm.removeItem(atPath: preview)
     try fm.copyItem(at: tmpDir.appendingPathComponent("icon_512x512.png"), to: URL(fileURLWithPath: preview))
 }
