@@ -40,6 +40,7 @@ from .stages import Stages
 from .writing import type_lines
 
 SOLVER = "ollama:gpt-oss:20b"
+MORE, MISSING_S = 3, 60.0  # pages about a part that the others leave out, and how long the question may take
 WANT, FEWEST, SPARE = 8, 6, 5  # pages to read; with fewer than FEWEST a second search is made; more are opened when some are empty
 LEAST = 2  # a paper from one page is that page
 PAPER_S = 1860.0  # the whole task: a few minutes to read, the rest to write at half of the GPU
@@ -1262,14 +1263,39 @@ class PaperWork:
     hosts: set[str] = field(default_factory=set)
     searches: int = 0
     opened: int = 0
+    solver: object = None  # the model that writes it: it also says what the pages leave out
+    looking: str = ""  # what the search now is for
+    asked: bool = False  # what is missing
+    more: int = 0  # pages about that
 
     @property
     def want(self) -> int:
-        return 5 if self.kind in ("summary", "outline") else WANT
+        return (5 if self.kind in ("summary", "outline") else WANT) + self.more
 
     @property
     def fewest(self) -> int:
         return 3 if self.kind in ("summary", "outline") else FEWEST
+
+
+MISSING = """A reader asked for a {kind} about {subject}. These web pages were read for it:
+{rows}
+
+Which main part of {subject} would the reader miss, because none of these pages treats it? Think of its periods, kinds and sides. A detail is no main part. Most often nothing is missing.
+Answer with one line only, either
+SEARCH: <three to seven words to search the web for that part, with the name of the subject>
+or
+NOTHING"""
+
+
+async def missing(work: PaperWork, today, stopping) -> str:
+    """What to search for once more; "" when the pages treat the main parts. One search gives pages that are alike: all five
+    about jazz were about New Orleans, and the history of jazz ended in 1927 (27 December). The planner's 4B cannot tell."""
+    rows = "\n".join(f"[{i}] {title}: " + " / ".join(" ".join(t.split())[:90] for t in texts[:14:2]) for i, (_, title, _, _, texts) in enumerate(work.read, 1))
+    asks = _Writer(work.solver, work.subject, "", [], today, stopping, None)
+    said = await asks.ask(MISSING.format(kind=work.kind, subject=work.subject, rows=rows), seconds=MISSING_S)
+    m = re.search(r"^\W*SEARCH\W*:\s*(.+)$", said, re.M)
+    words = " ".join(re.sub(r"[^\w\s'\u2019&.,+-]|https?\S*", " ", m[1].replace("\u2011", "-").replace("\u2013", "-")).split()).strip(" .,") if m else ""
+    return words if 2 <= len(words.split()) <= 12 and len(words) <= 100 else ""
 
 
 _DATED = re.compile(rf"\b(?:(?:{_MONTH}|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\.? \d{{1,2}},? (?:19|20)\d\d|\d{{1,2}} (?:{_MONTH}) (?:19|20)\d\d|(?:19|20)\d\d-\d\d-\d\d)\b")
@@ -1327,6 +1353,15 @@ class PaperSteps(Stages):
         if len(w.read) < w.fewest and w.searches < 2 and not late:
             await self._does("Searching Google for more pages")
             return self._paper_search(w, f"{w.subject} explained")
+        if w.solver is not None and not w.asked and len(w.read) >= LEAST and not late:
+            w.asked = True
+            await self._does("Checking what the pages leave out")
+            if part := await missing(w, date.today(), self._stopping):
+                await self._does(f"Searching Google for {part}")
+                w.more, w.hosts = MORE, {r[0] for r in w.read}  # a page that was found before but not read may be the one
+                return self._paper_search(w, part)
+            if self._stopping():
+                return ""
         w.stage, self._sources = "over", None
         self._log("paper_pages", read=len(w.read), opened=w.opened, overview=len(w.overview))
         if len(w.read) < LEAST:
@@ -1334,7 +1369,7 @@ class PaperSteps(Stages):
         return f"done {quote(f'Read {len(w.read)} pages for the {w.kind.split()[-1]}')}"
 
     def _paper_search(self, w: PaperWork, words: str) -> str:
-        w.stage, w.searches = "results", w.searches + 1
+        w.stage, w.searches, w.looking = "results", w.searches + 1, words
         self._sources, self._searched, self._overview_open = web.Sources(w.want), words, False
         self._fresh_step()
         return f"open {quote(google_search(words))}"
@@ -1349,7 +1384,7 @@ class PaperSteps(Stages):
             if len(s.left) >= FEWEST or self._stopping():
                 break
             await asyncio.sleep(0.4)
-        s.left = await web.in_order(self.provider, w.subject, s.left)
+        s.left = await web.in_order(self.provider, w.looking or w.subject, s.left)
         w.hosts |= {x.host for x in s.left}
 
     async def _paper_says(self, w: PaperWork, words: str) -> None:

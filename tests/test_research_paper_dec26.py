@@ -325,7 +325,7 @@ def quick(monkeypatch):
         return None
 
     monkeypatch.setattr(rp.web, "in_order", same)
-    monkeypatch.setattr(rp, "asyncio", SimpleNamespace(sleep=nothing))
+    monkeypatch.setattr(rp, "asyncio", SimpleNamespace(**{**vars(asyncio), "sleep": nothing}))
 
 
 def test_the_pages_are_opened_and_read(quick):
@@ -539,3 +539,50 @@ def test_what_the_reader_has_to_know_of_the_pages():
 
 def test_two_billion_is_a_number():
     assert "2" in rp._numbers("less than two billion years") and "2" not in rp._numbers("the two ships")
+
+
+# ------------------------------------------------------------------ what the pages leave out (27 December: jazz ended in 1927)
+class Asked:
+    def __init__(self, said):
+        self.said, self.prompts = said, []
+
+    async def stream(self, messages, **_):
+        self.prompts.append(messages[0].content)
+        yield self.said
+
+
+@pytest.mark.parametrize(
+    "said, words",
+    [
+        ("SEARCH: Jazz history Chicago swing era 1930s\u20111940s", "Jazz history Chicago swing era 1930s-1940s"),
+        ("**SEARCH:** \u201cPanama Canal expansion 2016\u201d", "Panama Canal expansion 2016"),
+        ("NOTHING", ""),
+        ("", ""),
+        ("I would search for swing.", ""),
+        ("SEARCH: swing", ""),
+        ("SEARCH: " + "a very long wish " * 20, ""),
+    ],
+)
+def test_what_to_search_for_once_more(said, words):
+    model = Asked(said)
+    work = rp.PaperWork("the history of jazz", kind="report", read=pages(3), solver=model)
+    assert asyncio.run(rp.missing(work, TODAY, lambda: False)) == words
+    assert "a report about the history of jazz" in model.prompts[0] and "[3] " in model.prompts[0]
+
+
+def test_a_missing_part_gets_a_search_of_its_own(quick):
+    screen = Screen([f"s{i}.example" for i in range(20)])
+    screen.found = screen.found[:12]
+    screen.paper.solver = model = Asked("SEARCH: moss lamp repair and safety")
+    lines = screen.go()
+    searches = [x for x in lines if "google" in x]
+    assert searches[-1] == 'open "https://www.google.com/search?q=moss+lamp+repair+and+safety"' and len(model.prompts) == 1
+    assert len(screen.paper.read) == 8 + rp.MORE and len({r[0] for r in screen.paper.read}) == 8 + rp.MORE
+    assert lines[-1] == 'done "Read 11 pages for the paper"'
+
+
+def test_nothing_missing_no_search(quick):
+    screen = Screen([f"s{i}.example" for i in range(20)])
+    screen.paper.solver = Asked("NOTHING")
+    lines = screen.go()
+    assert lines[-1] == 'done "Read 8 pages for the paper"' and sum("google" in x for x in lines) == 2

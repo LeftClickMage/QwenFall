@@ -1615,7 +1615,7 @@ class Session:
         self.paper_model = await solver.make(replace(self.cfg, solver=research_paper.SOLVER), eyes=b.provider)
         if self.paper_model is None:  # said before eight pages are opened for nothing
             raise research_paper.PaperError(research_paper.NOT_THERE.replace("research paper", kind))
-        b.paper = research_paper.PaperWork(asked.subject, asked.into, self.label, kind)
+        b.paper = research_paper.PaperWork(asked.subject, asked.into, self.label, kind, solver=self.paper_model)
         b.cfg.max_turns += VIDEO_TURNS
         b.cfg.max_seconds = max(b.cfg.max_seconds, research_paper.PAPER_S)
         return True

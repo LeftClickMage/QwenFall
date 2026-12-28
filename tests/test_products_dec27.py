@@ -166,7 +166,7 @@ def test_never_the_network_at_home(monkeypatch, at):
 def test_which_addresses(monkeypatch):
     monkeypatch.setattr(ps.socket, "getaddrinfo", lambda *a, **k: [(0, 0, 0, "", ("8.8.8.8", 443))])
     assert ps.public("https://shop.example/x")
-    assert not any(map(ps.public, ("http://shop.example/", "https://me:pw@shop.example/", "https://shop.example:8443/", "file:///etc/passwd", "https://")))
+    assert not any(map(ps.public, ("http://shop.example/", "https://me:pw@example.com/", "https://shop.example:8443/", "file:///etc/passwd", "https://")))
 
 
 def test_who_asks_says_nothing_of_the_owner():
