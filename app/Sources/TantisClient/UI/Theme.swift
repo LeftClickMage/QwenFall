@@ -23,6 +23,10 @@ public enum Theme {
         public static let mark = Color.white
         /// The glass in Autopilot.
         public static let navy = Color(nsColor: NSColor(hex: 0x0F2460))
+        /// The glass in a Hidden Lookup, the light in it and its glints.
+        public static let violet = Color(nsColor: NSColor(hex: 0x35174A))
+        public static let glow = Color(nsColor: NSColor(hex: 0x9D63C9))
+        public static let lavender = Color(nsColor: NSColor(hex: 0xD9BCFF))
         public static let sky = dynamic(0x5E9BFF, 0x7EAFFF)
         public static let hold = dynamic(0x7C8496, 0xB9C0CF)
         public static let holdDeep = dynamic(0x626A7B, 0x98A0B1)

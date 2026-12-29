@@ -9,17 +9,27 @@ import SwiftUI
 struct SoftBlur: NSViewRepresentable {
     /// In points.
     static let radius = 4.0
+    /// Under an answer to read: lines of a page behind it become an even tone (28 December: on a light page their smeared
+    /// letters stood between the answer's own).
+    static let calm = 16.0
+    var radius = Self.radius
 
     func makeNSView(context: Context) -> NSVisualEffectView {
         let v = Soft()
+        v.radius = radius
         v.blendingMode = .behindWindow
         v.state = .active
         v.material = .underWindowBackground
         return v
     }
-    func updateNSView(_ v: NSVisualEffectView, context: Context) {}
+    func updateNSView(_ v: NSVisualEffectView, context: Context) {
+        guard let v = v as? Soft, v.radius != radius else { return }
+        v.radius = radius
+        v.soften()
+    }
 
     final class Soft: NSVisualEffectView {
+        var radius = SoftBlur.radius
         override func updateLayer() {
             super.updateLayer()
             soften()
@@ -39,7 +49,7 @@ struct SoftBlur: NSViewRepresentable {
                   let soft = blur.copy() as? NSObject else { return }
             CATransaction.begin()
             CATransaction.setDisableActions(true)
-            soft.setValue(SoftBlur.radius, forKey: "inputRadius")
+            soft.setValue(radius, forKey: "inputRadius")
             backdrop.filters = [soft]
             backdrop.setValue(1, forKey: "scale")  // a light blur shows a coarse picture
             for tint in parts where tint !== backdrop { tint.isHidden = true }
@@ -361,10 +371,13 @@ struct Breath: GeometryEffect {
 /// What the words of the chat box float in.
 struct BubbleSkin: ViewModifier {
     var water: Water
+    var liquid = Liquid.navy
     /// What is under the box; nil when that is not known.
     var under: Under?
     /// A short label: its words change colour where the screen under it does.
     var short = false
+    /// A written answer: calmer glass, to read on.
+    var reading = false
     /// 0 at rest, 1 while something goes on, up to 2 with a loud voice.
     var stir: CGFloat
     var edge: EdgeOffset?
@@ -373,7 +386,7 @@ struct BubbleSkin: ViewModifier {
 
     func body(content: Content) -> some View {
         if Theme.Accessibility.reduceTransparency || Theme.Accessibility.increaseContrast {
-            content.background(navy(1)).floatingSurface(ChatBox.shape, material: .regularMaterial)
+            content.background(filled(1)).floatingSurface(ChatBox.shape, material: .regularMaterial)
         } else {
             let dark = Under.lightWords(under, short: short, scheme: scheme)
             let tinted = !short && under?.mixed == true
@@ -406,9 +419,10 @@ struct BubbleSkin: ViewModifier {
     /// edge is left out then: drawn again for every step it costs the most.
     func skin(tinted: Bool, shape: EdgeWater, moving: Bool) -> some View {
         ZStack {
-            SoftBlur()
+            SoftBlur(radius: reading ? SoftBlur.calm : SoftBlur.radius)
+            BubbleTint(dark: scheme == .dark, depth: 0.3).opacity(reading && !tinted ? 1 : 0)
             BubbleTint(dark: scheme == .dark).opacity(tinted ? 1 : 0)
-            navy(Water.depth).padding(shape.room)
+            filled(liquid.depth, magic: true).padding(shape.room)
             Film(shape: shape, glow: !moving)
         }
         .clipShape(shape)
@@ -417,11 +431,20 @@ struct BubbleSkin: ViewModifier {
         .animation(.easeOut(duration: 0.15), value: moving)
     }
 
-    func navy(_ opacity: Double) -> some View {
+    /// The liquid in the box. `magic`: its glints too, once it is in, on clear glass only.
+    func filled(_ opacity: Double, magic: Bool = false) -> some View {
         let still = Theme.Motion.reduce  // then it only fades
+        let glints = magic && liquid.magic > 0 && water.level >= 1
         return ZStack {
-            Water(level: still ? 1 : water.level).fill(Theme.Palette.navy.opacity(opacity))
-            WaterLight(water: water).stroke(.white.opacity(still ? 0 : 0.45), lineWidth: 1.5).blur(radius: 0.6)
+            Water(level: still ? 1 : water.level).fill(liquid.color.opacity(opacity))
+            ZStack {
+                if glints {
+                    Magic(still: still)
+                        .transition(.asymmetric(insertion: .opacity.animation(.easeIn(duration: 0.5).delay(still ? 0 : 0.7 * Water.seconds)),
+                                                removal: .opacity.animation(.easeOut(duration: 0.15))))
+                }
+            }
+            WaterLight(water: water).stroke(liquid.light.opacity(still ? 0 : 0.45), lineWidth: 1.5).blur(radius: 0.6)
         }
         .opacity(still ? water.level : 1)
         .clipShape(ChatBox.shape)

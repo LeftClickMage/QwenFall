@@ -1,7 +1,7 @@
 """Where a request goes, without running it: for test_wordings.py and the
 benchmark that scores wordings a model made up (benchmarks/wordings.py)."""
 
-from tantis import files, instant
+from tantis import chores, files, instant
 from tantis.brain import pages
 from tantis.brain.prompt import page_is_here
 from tantis.brain.video_asks import video_ask
@@ -17,6 +17,8 @@ def route(text, app="Safari"):
         if s.seconds == 0 and not s.by and not s.middle:
             return ("instant", "video", "restart", (), 0, 0.0)  # the same key
         return ("skip", s)
+    if chore := chores.asked(text):
+        return ("chore", chore.kind, chore.value)
     steps = files.file_request(text, app, False)
     if steps and steps[0].do != "undo":
         return ("files", str(steps))

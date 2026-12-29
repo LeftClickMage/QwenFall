@@ -1,0 +1,231 @@
+{"said": "Used local AI. What is the speed of light?", "want": "question", "rest": "What is the speed of light?", "half": "tune"}
+{"said": "What's the newest iPhone, use local AI", "want": "question", "rest": "What's the newest iPhone", "half": "held"}
+{"said": "Without looking it up, who is the CEO of Apple?", "want": "question", "rest": "who is the CEO of Apple?", "half": "tune"}
+{"said": "How do vaccines work, using local AI?", "want": "question", "rest": "How do vaccines work", "half": "held"}
+{"said": "use local ai who wrote hamlet", "want": "question", "rest": "who wrote hamlet", "half": "tune"}
+{"said": "Can you answer this with local AI? What is a synonym for happy?", "want": "question", "rest": "What is a synonym for happy?", "half": "held"}
+{"said": "Use local AI to translate good morning into Spanish.", "want": "question", "rest": "translate good morning into Spanish", "half": "tune"}
+{"said": "Off the top of your head, how many ounces are in a pound?", "want": "question", "rest": "how many ounces are in a pound?", "half": "held"}
+{"said": "Answer this offline: who discovered penicillin?", "want": "question", "rest": "who discovered penicillin?", "half": "tune"}
+{"said": "Can you use local AI and tell me how many bones are in the human body?", "want": "question", "rest": "how many bones are in the human body?", "half": "held"}
+{"said": "um use local AI uh what's the difference between a crocodile and an alligator", "want": "question", "rest": "what's the difference between a crocodile and an alligator", "half": "tune"}
+{"said": "No look up. Who sang Thriller?", "want": "question", "rest": "Who sang Thriller?", "half": "held"}
+{"said": "Use local AI: write a haiku about rain.", "want": "question", "rest": "write a haiku about rain", "half": "tune"}
+{"said": "Use local AI, how do I put out a grease fire?", "want": "question", "rest": "how do I put out a grease fire?", "half": "held"}
+{"said": "use local AI what's 15 percent of 80", "want": "question", "rest": "what's 15 percent of 80", "half": "tune"}
+{"said": "Use the AI on this Mac. When did World War Two end?", "want": "question", "rest": "When did World War Two end?", "half": "held"}
+{"said": "How many planets are there? Don't use the internet.", "want": "question", "rest": "How many planets are there?", "half": "tune"}
+{"said": "What's the weather today? Use local AI.", "want": "question", "rest": "What's the weather today?", "half": "held"}
+{"said": "Without Googling it, what is the GDP of Germany?", "want": "question", "rest": "what is the GDP of Germany?", "half": "tune"}
+{"said": "Offline, what is the capital of Australia?", "want": "question", "rest": "what is the capital of Australia?", "half": "held"}
+{"said": "Local AI, who is the president?", "want": "question", "rest": "who is the president?", "half": "tune"}
+{"said": "What's the longest river in Africa, no internet please.", "want": "question", "rest": "What's the longest river in Africa", "half": "held"}
+{"said": "What is the GDP of Germany? Don't Google it.", "want": "question", "rest": "What is the GDP of Germany?", "half": "tune"}
+{"said": "What's the population of Japan? Don't look it up.", "want": "question", "rest": "What's the population of Japan?", "half": "held"}
+{"said": "Who's the mayor of New York, don't search for it.", "want": "question", "rest": "Who's the mayor of New York", "half": "tune"}
+{"said": "Please only use local AI. What year did the Titanic sink?", "want": "question", "rest": "What year did the Titanic sink?", "half": "held"}
+{"said": "Use local AI and tell me a joke.", "want": "question", "rest": "tell me a joke", "half": "tune"}
+{"said": "Explain how a jet engine works using the local model.", "want": "question", "rest": "Explain how a jet engine works", "half": "held"}
+{"said": "Use local AI to look up who built the pyramids.", "want": "question", "rest": "who built the pyramids", "half": "tune"}
+{"said": "Hey, use local AI for this one. Who invented the telephone?", "want": "question", "rest": "Who invented the telephone?", "half": "held"}
+{"said": "Use local AI to tell me who the president is.", "want": "question", "rest": "who the president is", "half": "tune"}
+{"said": "Using local AI, what is the capital of Peru?", "want": "question", "rest": "what is the capital of Peru?", "half": "held"}
+{"said": "Use the offline model. What is the chemical symbol for gold?", "want": "question", "rest": "What is the chemical symbol for gold?", "half": "tune"}
+{"said": "Without using the internet, what is the longest river in Africa?", "want": "question", "rest": "what is the longest river in Africa?", "half": "held"}
+{"said": "Ask the AI on this Mac who painted the Mona Lisa.", "want": "question", "rest": "who painted the Mona Lisa", "half": "tune"}
+{"said": "Use local AI. How do I freeze the top row in Excel?", "want": "question", "rest": "How do I freeze the top row in Excel?", "half": "held"}
+{"said": "How much does a Tesla cost? Just use the AI on my Mac.", "want": "question", "rest": "How much does a Tesla cost?", "half": "tune"}
+{"said": "Could you use the local model to explain photosynthesis?", "want": "question", "rest": "explain photosynthesis?", "half": "held"}
+{"said": "Use what you already know, what is the best way to boil eggs?", "want": "question", "rest": "what is the best way to boil eggs?", "half": "tune"}
+{"said": "Tell me about the French Revolution with local AI", "want": "question", "rest": "about the French Revolution", "half": "held"}
+{"said": "Answer locally. What causes earthquakes?", "want": "question", "rest": "What causes earthquakes?", "half": "tune"}
+{"said": "With local AI, why is the sky blue?", "want": "question", "rest": "why is the sky blue?", "half": "held"}
+{"said": "Use your own knowledge. Who is the king of England?", "want": "question", "rest": "Who is the king of England?", "half": "tune"}
+{"said": "Use local AI for this. What is the stock price of Nvidia?", "want": "question", "rest": "What is the stock price of Nvidia?", "half": "held"}
+{"said": "Who is the king of England? Use your own knowledge, don't look it up.", "want": "question", "rest": "Who is the king of England?", "half": "tune"}
+{"said": "Local AI only. When was Google founded?", "want": "question", "rest": "When was Google founded?", "half": "held"}
+{"said": "Use local AI. Who is the president of the United States?", "want": "question", "rest": "Who is the president of the United States?", "half": "tune"}
+{"said": "Can you tell me without going online what a haiku is?", "want": "question", "rest": "what a haiku is?", "half": "held"}
+{"said": "I want you to use local AI and answer this question: what is dark matter?", "want": "question", "rest": "what is dark matter?", "half": "tune"}
+{"said": "Use only the local AI, what's a good name for a cat?", "want": "question", "rest": "what's a good name for a cat?", "half": "held"}
+{"said": "Tell me who founded Microsoft without searching the internet.", "want": "question", "rest": "who founded Microsoft", "half": "tune"}
+{"said": "Use the AI that's on my Mac, what's the newest MacBook?", "want": "question", "rest": "what's the newest MacBook?", "half": "held"}
+{"said": "Who is the CEO of Apple without looking it up", "want": "question", "rest": "Who is the CEO of Apple", "half": "tune"}
+{"said": "Use local eye. Who is the president of France?", "want": "question", "rest": "Who is the president of France?", "half": "held"}
+{"said": "From memory, who won the 1998 World Cup?", "want": "question", "rest": "who won the 1998 World Cup?", "half": "tune"}
+{"said": "Without searching the web, tell me who founded Microsoft.", "want": "question", "rest": "who founded Microsoft", "half": "held"}
+{"said": "Do not search for it, just tell me what a mortgage is.", "want": "question", "rest": "what a mortgage is", "half": "tune"}
+{"said": "Don't use the internet. How do I tie a bowline knot?", "want": "question", "rest": "How do I tie a bowline knot?", "half": "held"}
+{"said": "Who wrote Pride and Prejudice? Local AI only.", "want": "question", "rest": "Who wrote Pride and Prejudice?", "half": "tune"}
+{"said": "Tell me the capital of Mongolia using local AI.", "want": "question", "rest": "the capital of Mongolia", "half": "held"}
+{"said": "What's the capital of Brazil? Use local eye.", "want": "question", "rest": "What's the capital of Brazil?", "half": "tune"}
+{"said": "Who discovered penicillin? Answer offline.", "want": "question", "rest": "Who discovered penicillin?", "half": "held"}
+{"said": "Ask the local AI how rainbows form.", "want": "question", "rest": "how rainbows form", "half": "tune"}
+{"said": "Use local AI to find out how deep the ocean is.", "want": "question", "rest": "how deep the ocean is", "half": "held"}
+{"said": "Don't look it up. What's the population of Japan?", "want": "question", "rest": "What's the population of Japan?", "half": "tune"}
+{"said": "Use local, who is the vice president?", "want": "question", "rest": "who is the vice president?", "half": "held"}
+{"said": "Ask local AI, what's the boiling point of water in Celsius?", "want": "question", "rest": "what's the boiling point of water in Celsius?", "half": "tune"}
+{"said": "Use a local model. What does ephemeral mean?", "want": "question", "rest": "What does ephemeral mean?", "half": "held"}
+{"said": "What is the tallest building in the world? Use the local model please.", "want": "question", "rest": "What is the tallest building in the world?", "half": "tune"}
+{"said": "Answer from memory: what is the Pythagorean theorem?", "want": "question", "rest": "what is the Pythagorean theorem?", "half": "held"}
+{"said": "Use the local AI: how tall is Mount Everest?", "want": "question", "rest": "how tall is Mount Everest?", "half": "tune"}
+{"said": "Run this on the local model: name three noble gases.", "want": "question", "rest": "name three noble gases", "half": "held"}
+{"said": "Use the model on this computer to answer this: how far is the moon?", "want": "question", "rest": "how far is the moon?", "half": "tune"}
+{"said": "Please answer without the internet: how old is the universe?", "want": "question", "rest": "how old is the universe?", "half": "held"}
+{"said": "You use local AI. Who was the first man on the moon?", "want": "question", "rest": "Who was the first man on the moon?", "half": "tune"}
+{"said": "Who sang Thriller? No lookup.", "want": "question", "rest": "Who sang Thriller?", "half": "held"}
+{"said": "Use local A.I. What's the largest ocean?", "want": "question", "rest": "What's the largest ocean?", "half": "tune"}
+{"said": "Have the local AI explain inflation to me.", "want": "question", "rest": "explain inflation to me", "half": "held"}
+{"said": "Let the local AI answer. Why do cats purr?", "want": "question", "rest": "Why do cats purr?", "half": "tune"}
+{"said": "What is the Pythagorean theorem, from memory.", "want": "question", "rest": "What is the Pythagorean theorem", "half": "held"}
+{"said": "What causes earthquakes? Answer locally.", "want": "question", "rest": "What causes earthquakes?", "half": "tune"}
+{"said": "Stay offline and tell me how gravity works.", "want": "question", "rest": "how gravity works", "half": "held"}
+{"said": "Who is the president of the United States? Use local AI.", "want": "question", "rest": "Who is the president of the United States?", "half": "tune"}
+{"said": "Use the on-device model: what is the square root of 144?", "want": "question", "rest": "what is the square root of 144?", "half": "held"}
+{"said": "Use local AI, what are the scores of last night's games?", "want": "question", "rest": "what are the scores of last night's games?", "half": "tune"}
+{"said": "Use local AI to give me five ideas for dinner.", "want": "question", "rest": "give me five ideas for dinner", "half": "held"}
+{"said": "Use local a i, who is the prime minister of Canada?", "want": "question", "rest": "who is the prime minister of Canada?", "half": "tune"}
+{"said": "Just use local AI, what is a black hole?", "want": "question", "rest": "what is a black hole?", "half": "held"}
+{"said": "Don't use the internet, tell me what's on my screen.", "want": "work", "rest": "what's on my screen", "half": "tune"}
+{"said": "Scroll down, and don't look it up.", "want": "work", "rest": "Scroll down", "half": "held"}
+{"said": "Use local AI to summarize this page.", "want": "work", "rest": "summarize this page", "half": "tune"}
+{"said": "Use local AI to explain the error on my screen.", "want": "work", "rest": "explain the error on my screen", "half": "held"}
+{"said": "Without looking it up, what does this error mean?", "want": "work", "rest": "what does this error mean?", "half": "tune"}
+{"said": "Use local AI and set a timer for ten minutes.", "want": "work", "rest": "set a timer for ten minutes", "half": "held"}
+{"said": "Use the local model to rewrite this paragraph.", "want": "work", "rest": "rewrite this paragraph", "half": "tune"}
+{"said": "Use local AI. What is this page about?", "want": "work", "rest": "What is this page about?", "half": "held"}
+{"said": "Open Notes. Use local AI.", "want": "work", "rest": "Open Notes", "half": "tune"}
+{"said": "Use local AI to write a report on black holes in Word.", "want": "work", "rest": "write a report on black holes in Word", "half": "held"}
+{"said": "Summarize this article using local AI.", "want": "work", "rest": "Summarize this article", "half": "tune"}
+{"said": "Use local AI to draft a reply to this email.", "want": "work", "rest": "draft a reply to this email", "half": "held"}
+{"said": "Use local AI and open Safari.", "want": "work", "rest": "open Safari", "half": "tune"}
+{"said": "From memory.", "want": "again", "half": "tune"}
+{"said": "Use local AI instead.", "want": "again", "half": "held"}
+{"said": "Use the AI on this Mac instead.", "want": "again", "half": "tune"}
+{"said": "Without looking it up.", "want": "again", "half": "held"}
+{"said": "Answer that with local AI.", "want": "again", "half": "tune"}
+{"said": "Use local AI.", "want": "again", "half": "held"}
+{"said": "use local AI please", "want": "again", "half": "tune"}
+{"said": "use local eye", "want": "again", "half": "held"}
+{"said": "Don't look it up, just tell me.", "want": "again", "half": "tune"}
+{"said": "Use the local model for that.", "want": "again", "half": "held"}
+{"said": "Try it with local AI.", "want": "again", "half": "tune"}
+{"said": "No, use local AI.", "want": "again", "half": "held"}
+{"said": "How do I run Docker locally?", "want": "not", "half": "tune"}
+{"said": "Text Nora, don't look up the address.", "want": "not", "half": "held"}
+{"said": "Don't use local AI, look it up.", "want": "not", "half": "tune"}
+{"said": "How do I use local AI on my Mac?", "want": "not", "half": "held"}
+{"said": "Ask Nora who is coming.", "want": "not", "half": "tune"}
+{"said": "Open the local AI website.", "want": "not", "half": "held"}
+{"said": "Use Safari.", "want": "not", "half": "tune"}
+{"said": "Find the video from memory lane.", "want": "not", "half": "held"}
+{"said": "Search for laptops with a local model.", "want": "not", "half": "tune"}
+{"said": "Write an email about using local AI at work.", "want": "not", "half": "held"}
+{"said": "Type use local AI in the box.", "want": "not", "half": "tune"}
+{"said": "Show me videos about running a local model.", "want": "not", "half": "held"}
+{"said": "look up local AI", "want": "not", "half": "tune"}
+{"said": "How do I delete photos from memory?", "want": "not", "half": "held"}
+{"said": "Use the local time in the email.", "want": "not", "half": "tune"}
+{"said": "What's on the local news?", "want": "not", "half": "held"}
+{"said": "How did people live without the internet?", "want": "not", "half": "tune"}
+{"said": "How do I summarize a PDF with local AI?", "want": "not", "half": "held"}
+{"said": "Which laptops work best with local AI?", "want": "not", "half": "tune"}
+{"said": "Don't open the browser.", "want": "not", "half": "held"}
+{"said": "Play the video about using local AI.", "want": "not", "half": "tune"}
+{"said": "What is the difference between local AI and cloud AI?", "want": "not", "half": "held"}
+{"said": "Play the song Memory.", "want": "not", "half": "tune"}
+{"said": "How do I run a local model on this computer?", "want": "not", "half": "held"}
+{"said": "Use the local network printer.", "want": "not", "half": "tune"}
+{"said": "Use look up to find the cheapest camera.", "want": "not", "half": "held"}
+{"said": "What is local AI?", "want": "not", "half": "tune"}
+{"said": "Who makes the best local AI?", "want": "not", "half": "held"}
+{"said": "Which apps don't use the internet?", "want": "not", "half": "tune"}
+{"said": "Save this file locally.", "want": "not", "half": "held"}
+{"said": "Can I play Minecraft offline?", "want": "not", "half": "tune"}
+{"said": "My internet doesn't work.", "want": "not", "half": "held"}
+{"said": "Is the printer offline?", "want": "not", "half": "tune"}
+{"said": "How do I recover a file from a memory card?", "want": "not", "half": "held"}
+{"said": "Who is the local mayor?", "want": "not", "half": "tune"}
+{"said": "What can I do with a local model?", "want": "not", "half": "held"}
+{"said": "Use local storage in this script.", "want": "not", "half": "tune"}
+{"said": "What time do the local shops open?", "want": "not", "half": "held"}
+{"said": "Don't look at the time.", "want": "not", "half": "tune"}
+{"said": "Turn off the wifi.", "want": "not", "half": "held"}
+{"said": "Can I use local AI on an iPhone?", "want": "not", "half": "tune"}
+{"said": "Remember this from now on.", "want": "not", "half": "held"}
+{"said": "Should I use local AI?", "want": "not", "half": "tune"}
+{"said": "local restaurants", "want": "not", "half": "held"}
+{"said": "How do I download a playlist to listen offline?", "want": "not", "half": "tune"}
+{"said": "Open the page about local AI models.", "want": "not", "half": "held"}
+{"said": "What foods are grown locally?", "want": "not", "half": "tune"}
+{"said": "How do I turn off the internet?", "want": "not", "half": "held"}
+{"said": "Is local AI as good as ChatGPT?", "want": "not", "half": "tune"}
+{"said": "Use look up, not local AI. Who is the president?", "want": "not", "half": "held"}
+{"said": "Tell me the news without politics.", "want": "not", "half": "tune"}
+{"said": "What are the benefits of using local AI?", "want": "not", "half": "held"}
+{"said": "Is it safe to use local AI for work?", "want": "not", "half": "tune"}
+{"said": "Where can I buy honey locally?", "want": "not", "half": "held"}
+{"said": "the best local LLM for coding", "want": "not", "half": "tune"}
+{"said": "Why is my internet so slow?", "want": "not", "half": "held"}
+{"said": "What phones come with on-device AI?", "want": "not", "half": "tune"}
+{"said": "What games can I play without the internet?", "want": "not", "half": "held"}
+{"said": "Search Google for local AI.", "want": "not", "half": "tune"}
+{"said": "Find a local AI meetup.", "want": "not", "half": "held"}
+{"said": "How do pilots navigate without the internet?", "want": "not", "half": "tune"}
+{"said": "Look up who the president is.", "want": "not", "half": "held"}
+{"said": "How do I use Google Maps offline?", "want": "not", "half": "tune"}
+{"said": "Without music, how long is the video?", "want": "not", "half": "held"}
+{"said": "Write a report on the best local AI models.", "want": "not", "half": "tune"}
+{"said": "What is AI?", "want": "not", "half": "held"}
+{"said": "What is the best local model for writing?", "want": "not", "half": "tune"}
+{"said": "What does offline mean?", "want": "not", "half": "held"}
+{"said": "okay use local AI, what was the first movie ever made", "want": "question", "rest": "what was the first movie ever made", "half": "fresh"}
+{"said": "So can you use the local AI to tell me why leaves turn red?", "want": "question", "rest": "why leaves turn red?", "half": "fresh"}
+{"said": "Use local AI for that question. Who runs OpenAI?", "want": "question", "rest": "Who runs OpenAI?", "half": "fresh"}
+{"said": "Who runs OpenAI? Ask the local model.", "want": "question", "rest": "Who runs OpenAI?", "half": "fresh"}
+{"said": "Let the AI on my computer handle this. What is a prime number?", "want": "question", "rest": "What is a prime number?", "half": "fresh"}
+{"said": "What is a prime number without googling", "want": "question", "rest": "What is a prime number", "half": "fresh"}
+{"said": "Hey Tantis, use local AI. How old is the Earth?", "want": "question", "rest": "How old is the Earth?", "half": "fresh"}
+{"said": "Use the local AI model, when is Thanksgiving?", "want": "question", "rest": "when is Thanksgiving?", "half": "fresh"}
+{"said": "No internet. Who wrote Dune?", "want": "question", "rest": "Who wrote Dune?", "half": "fresh"}
+{"said": "Who wrote Dune? Stay offline.", "want": "question", "rest": "Who wrote Dune?", "half": "fresh"}
+{"said": "Don't search anything, how long do cats live?", "want": "question", "rest": "how long do cats live?", "half": "fresh"}
+{"said": "How long do cats live? No searching.", "want": "question", "rest": "How long do cats live?", "half": "fresh"}
+{"said": "Do it with local AI: what's the plural of octopus?", "want": "question", "rest": "what's the plural of octopus?", "half": "fresh"}
+{"said": "Use your memory, who was Napoleon?", "want": "question", "rest": "who was Napoleon?", "half": "fresh"}
+{"said": "I need you to use local AI. What's the tallest mountain in Africa?", "want": "question", "rest": "What's the tallest mountain in Africa?", "half": "fresh"}
+{"said": "What's the price of a PS5? Use local AI, please.", "want": "question", "rest": "What's the price of a PS5?", "half": "fresh"}
+{"said": "use local ai to explain what a black hole is please", "want": "question", "rest": "explain what a black hole is please", "half": "fresh"}
+{"said": "Which is bigger, Texas or France, using local AI?", "want": "question", "rest": "Which is bigger, Texas or France", "half": "fresh"}
+{"said": "Use local AI, not the internet. Who is the pope?", "want": "question", "rest": "Who is the pope?", "half": "fresh"}
+{"said": "Who is the pope? And don't go online.", "want": "question", "rest": "Who is the pope?", "half": "fresh"}
+{"said": "Use local AI to suggest a movie for tonight.", "want": "question", "rest": "suggest a movie for tonight", "half": "fresh"}
+{"said": "Can you use local AI? What is tofu made of?", "want": "question", "rest": "What is tofu made of?", "half": "fresh"}
+{"said": "With the local model, what does carpe diem mean?", "want": "question", "rest": "what does carpe diem mean?", "half": "fresh"}
+{"said": "Give me a synonym for quick, use local AI.", "want": "question", "rest": "Give me a synonym for quick", "half": "fresh"}
+{"said": "Just from memory, what's the tallest animal?", "want": "question", "rest": "what's the tallest animal?", "half": "fresh"}
+{"said": "Is there a local AI that can make videos?", "want": "not", "half": "fresh"}
+{"said": "How good is local AI at math?", "want": "not", "half": "fresh"}
+{"said": "What does it mean to run AI locally?", "want": "not", "half": "fresh"}
+{"said": "Why does my Mac get hot when I use local AI?", "want": "not", "half": "fresh"}
+{"said": "Tell me about local AI.", "want": "not", "half": "fresh"}
+{"said": "Explain local AI models to me.", "want": "not", "half": "fresh"}
+{"said": "Download a local AI model.", "want": "not", "half": "fresh"}
+{"said": "Which local model is the smartest?", "want": "not", "half": "fresh"}
+{"said": "What is offline mode in Spotify?", "want": "not", "half": "fresh"}
+{"said": "How do I turn on offline mode?", "want": "not", "half": "fresh"}
+{"said": "Watch it offline.", "want": "not", "half": "fresh"}
+{"said": "My memory is full, how do I clear it?", "want": "not", "half": "fresh"}
+{"said": "What is virtual memory?", "want": "not", "half": "fresh"}
+{"said": "Do I need the internet to use local AI?", "want": "not", "half": "fresh"}
+{"said": "There's no internet, how do I fix it?", "want": "not", "half": "fresh"}
+{"said": "No internet, what do I do?", "want": "not", "half": "fresh"}
+{"said": "Which cars don't need internet?", "want": "not", "half": "fresh"}
+{"said": "Can Tantis work without the internet?", "want": "not", "half": "fresh"}
+{"said": "Set the location to local.", "want": "not", "half": "fresh"}
+{"said": "Open the local folder.", "want": "not", "half": "fresh"}
+{"said": "How do I use a map without looking at my phone?", "want": "not", "half": "fresh"}
+{"said": "Make a presentation about local AI.", "want": "not", "half": "fresh"}
+{"said": "Send Nora the link to the local AI page.", "want": "not", "half": "fresh"}
+{"said": "Look up which local AI is best.", "want": "not", "half": "fresh"}
+{"said": "Use the camera on my Mac.", "want": "not", "half": "fresh"}

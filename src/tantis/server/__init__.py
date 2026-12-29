@@ -20,6 +20,8 @@ from pathlib import Path
 from websockets.asyncio.server import serve as listen
 from websockets.exceptions import ConnectionClosed, InvalidMessage, InvalidUpgrade
 
+from ..brain import chore
+from ..providers.openai_compatible import load
 from .dispatch import DryRunOnly, MissingKey
 from .session import Session
 
@@ -63,6 +65,7 @@ class Hub:
                 raise ValueError
             await s.create(first["data"])
             self.sessions.add(s)
+            chore.arrived(s)  # timers that were set ring here
             async for msg in ws:
                 try:
                     await s.receive(msg)
@@ -193,4 +196,9 @@ async def serve(host, port, cfg):
         else:
             control = await asyncio.start_unix_server(hub.control, path)
         async with control:
-            await asyncio.Future()
+            # The app has just started the brain: the model on this Mac is loaded before the first request wants it.
+            warming = asyncio.create_task(load(cfg, cfg.provider))
+            try:
+                await asyncio.Future()
+            finally:
+                warming.cancel()

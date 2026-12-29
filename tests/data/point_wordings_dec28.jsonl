@@ -1,0 +1,750 @@
+{"said": "can u point out the margins button for me?", "front": "Microsoft Word", "want": "point"}
+{"said": "Can you show me where to find the filter button?", "front": "Microsoft Excel", "want": "point"}
+{"said": "where is the font color tool", "front": "Microsoft Word", "want": "point"}
+{"said": "Refresh the workspace", "front": "DaVinci Resolve", "want": "none"}
+{"said": "how do i link my bluetooth headset using system settings", "front": "Finder", "want": "how"}
+{"said": "how do i find dark mode", "front": "System Settings", "want": "how"}
+{"said": "Show me the move tool so I can grab and move this vertex.", "front": "Blender", "want": "point"}
+{"said": "How do I render in Blender?", "front": "Finder", "want": "how"}
+{"said": "Can you please draft a memo for the staff?", "front": "Microsoft Word", "want": "none"}
+{"said": "Export this project as a PDF", "front": "DaVinci Resolve", "want": "none"}
+{"said": "can you show me where the rotate tool is?", "front": "Blender", "want": "point"}
+{"said": "how to render an image", "front": "Blender", "want": "how"}
+{"said": "Point out the sketch tool.", "front": "Fusion 360", "want": "point"}
+{"said": "Can you show me how to change the fps?", "front": "DaVinci Resolve", "want": "how"}
+{"said": "Open my Gmail inbox", "front": "Safari", "want": "none"}
+{"said": "Would you mind pointing out the reload button for me?", "front": "Safari", "want": "point"}
+{"said": "circle the names mentioned in the text", "front": "Microsoft Word", "want": "none"}
+{"said": "How do I lock the top row in Excel?", "front": "Finder", "want": "how"}
+{"said": "so, like, how do I make a folder in Finder?", "front": "Finder", "want": "how"}
+{"said": "Summarize what I'm looking at.", "front": "Finder", "want": "none"}
+{"said": "so, like, is it gonna rain, uh, today", "front": "Finder", "want": "none"}
+{"said": "Can you find the inspector on my screen?", "front": "DaVinci Resolve", "want": "point"}
+{"said": "wait, um, how do I find the share button in Word?", "front": "Finder", "want": "point"}
+{"said": "can u show me how to compress things in finder?", "front": "Finder", "want": "how"}
+{"said": "Please explain the steps to produce a chart so I can follow along.", "front": "Microsoft Excel", "want": "how"}
+{"said": "Could you please indicate where the add menu can be found in Blender?", "front": "Finder", "want": "point"}
+{"said": "Can you show me where the add menu is located in Blender?", "front": "Finder", "want": "point"}
+{"said": "how to insert a table", "front": "Microsoft Word", "want": "how"}
+{"said": "where is the share button in finder", "front": "Finder", "want": "point"}
+{"said": "uh, where is the view menu, like, right now?", "front": "Finder", "want": "point"}
+{"said": "point to the view menu", "front": "Finder", "want": "point"}
+{"said": "Walk me through rendering in Blender.", "front": "Finder", "want": "how"}
+{"said": "Give me a weather update", "front": "Finder", "want": "none"}
+{"said": "Where is the margins button in Microsoft Word?", "front": "Finder", "want": "point"}
+{"said": "Like, point out the address bar for me in Safari, please.", "front": "Finder", "want": "point"}
+{"said": "Would you mind pointing out the filter button for me?", "front": "Microsoft Excel", "want": "point"}
+{"said": "show me how to do page numbers", "front": "Microsoft Word", "want": "how"}
+{"said": "Could you please point out the reload icon in Safari?", "front": "Finder", "want": "point"}
+{"said": "Can you select the right integer for each equation because I am stuck on this math problem?", "front": "Safari", "want": "none"}
+{"said": "Can you point out where the reload button is located in Safari?", "front": "Finder", "want": "point"}
+{"said": "um, how do I go about changing the margins in Word?", "front": "Finder", "want": "how"}
+{"said": "wait, uh, how do I, like, bring files into the program?", "front": "DaVinci Resolve", "want": "how"}
+{"said": "where can i find the share button", "front": "Finder", "want": "point"}
+{"said": "uh, how do I like, make a new folder in Finder?", "front": "Finder", "want": "how"}
+{"said": "Help me find the material properties so I can change the metalness.", "front": "Blender", "want": "point"}
+{"said": "so, uh, like, where is the share button located?", "front": "Microsoft Word", "want": "point"}
+{"said": "where's the bluetooth thingy in system settings?", "front": "Finder", "want": "point"}
+{"said": "Apply a blur effect", "front": "DaVinci Resolve", "want": "none"}
+{"said": "so, uh, can you point to the inspector?", "front": "DaVinci Resolve", "want": "point"}
+{"said": "so, like, how do I change the margins?", "front": "Microsoft Word", "want": "how"}
+{"said": "find the view menu for me", "front": "Finder", "want": "point"}
+{"said": "Could you please indicate where the filter button is in Excel?", "front": "Finder", "want": "point"}
+{"said": "Is it going to rain today", "front": "Finder", "want": "none"}
+{"said": "Move the mouse to the start menu and click it.", "front": "Finder", "want": "none"}
+{"said": "Can you walk me through how to create a chart so I can grasp the logic?", "front": "Microsoft Excel", "want": "how"}
+{"said": "Guide me on how to pair my headphones via the settings menu to avoid using speakers.", "front": "System Settings", "want": "how"}
+{"said": "Add a cube to the scene", "front": "DaVinci Resolve", "want": "none"}
+{"said": "Explain this content in simple terms.", "front": "Finder", "want": "none"}
+{"said": "Could you guide me through adding a transition in PowerPoint?", "front": "Finder", "want": "how"}
+{"said": "where is the view menu located", "front": "Finder", "want": "point"}
+{"said": "Would you please show me where to find the wallpaper settings?", "front": "System Settings", "want": "point"}
+{"said": "Press the spacebar.", "front": "Finder", "want": "none"}
+{"said": "how do i archive files using finder?", "front": "Finder", "want": "how"}
+{"said": "yo can u show me how to zip stuff in finder?", "front": "Finder", "want": "how"}
+{"said": "Would you mind showing me how to freeze the top row?", "front": "Microsoft Excel", "want": "how"}
+{"said": "i lost that doc i was editing earlier", "front": "Finder", "want": "none"}
+{"said": "where did all my stuff go in the downloads", "front": "Finder", "want": "none"}
+{"said": "where'd i put that essay i was working on yesterday", "front": "Finder", "want": "none"}
+{"said": "Move to the brush settings", "front": "DaVinci Resolve", "want": "none"}
+{"said": "Go to the color settings", "front": "DaVinci Resolve", "want": "none"}
+{"said": "how do i pack a carry-on so i don't get charged extra", "front": "Finder", "want": "none"}
+{"said": "where is the address bar located?", "front": "Safari", "want": "point"}
+{"said": "How do I link my wireless headset through System Settings so I can listen to music?", "front": "Finder", "want": "how"}
+{"said": "I need to know how to navigate to dark mode in System Settings for a better viewing experience.", "front": "Finder", "want": "how"}
+{"said": "Can you please point to the bookmarks menu on my screen?", "front": "Safari", "want": "point"}
+{"said": "how to connect bluetooth headphones in system settings", "front": "Finder", "want": "how"}
+{"said": "Can you please point out the data tab in Excel for me?", "front": "Finder", "want": "point"}
+{"said": "Where is the big shopping mall?", "front": "Finder", "want": "none"}
+{"said": "What are the current stock prices", "front": "Finder", "want": "none"}
+{"said": "How do I pack a carry-on bag efficiently because I am going on a long trip.", "front": "Finder", "want": "none"}
+{"said": "Where is the render tab?", "front": "DaVinci Resolve", "want": "point"}
+{"said": "Can you show me how to import footage in DaVinci Resolve?", "front": "Finder", "want": "how"}
+{"said": "Teach me how to put in a new slide because I want to do it myself next time.", "front": "Microsoft PowerPoint", "want": "how"}
+{"said": "where did my downloads folder go", "front": "Finder", "want": "none"}
+{"said": "find the move tool for me", "front": "Blender", "want": "point"}
+{"said": "Can you show me where the fillet option is in Fusion 360 because I can't find it?", "front": "Finder", "want": "point"}
+{"said": "search for that email about the group project", "front": "Finder", "want": "none"}
+{"said": "yo, where do i find the rotate tool?", "front": "Blender", "want": "point"}
+{"said": "Where is the UV editing tab?", "front": "Blender", "want": "point"}
+{"said": "Direct me to the move tool so I can finish this edit.", "front": "Blender", "want": "point"}
+{"said": "Would you be able to type out a formal invitation?", "front": "Microsoft Word", "want": "none"}
+{"said": "Summarize this for me real quick.", "front": "Finder", "want": "none"}
+{"said": "show me the font color icon", "front": "Microsoft Word", "want": "point"}
+{"said": "so, like, point out the extrude icon in Fusion?", "front": "Fusion 360", "want": "point"}
+{"said": "Point to the color tab so I can begin the color correction.", "front": "DaVinci Resolve", "want": "point"}
+{"said": "where is the nearest taco bell", "front": "Finder", "want": "none"}
+{"said": "Show me how to add a slide since I want to organize my ideas better.", "front": "Microsoft PowerPoint", "want": "how"}
+{"said": "Could you please show me where the reload button is on my screen?", "front": "Safari", "want": "point"}
+{"said": "I want to learn how to change to dark mode in System Settings to help with my headaches.", "front": "Finder", "want": "how"}
+{"said": "Show me where to find bookmarks.", "front": "Safari", "want": "point"}
+{"said": "Locate the sketch tool in Fusion.", "front": "Fusion 360", "want": "point"}
+{"said": "Can you show me where the filter button is on the screen?", "front": "Microsoft Excel", "want": "point"}
+{"said": "show me where the rotate tool is in blender", "front": "Finder", "want": "point"}
+{"said": "I need to know how to add transitions.", "front": "Microsoft PowerPoint", "want": "how"}
+{"said": "Point to the color button.", "front": "Microsoft Word", "want": "point"}
+{"said": "Can you point out where I can find the freeze panes option?", "front": "Microsoft Excel", "want": "point"}
+{"said": "teach me how to compress files in finder", "front": "Finder", "want": "how"}
+{"said": "Where is the move tool in Blender because I want to change the layout?", "front": "Finder", "want": "point"}
+{"said": "where is the rotate tool in blender?", "front": "Finder", "want": "point"}
+{"said": "Would you be able to show me how to add a transition?", "front": "Microsoft PowerPoint", "want": "how"}
+{"said": "Show me how to add media to a project.", "front": "DaVinci Resolve", "want": "how"}
+{"said": "Where is the Great Barrier Reef located for scuba diving?", "front": "Finder", "want": "none"}
+{"said": "help me find that one email from my professor", "front": "Finder", "want": "none"}
+{"said": "How to change the frame rate?", "front": "DaVinci Resolve", "want": "how"}
+{"said": "Show me where I can search in Finder.", "front": "Finder", "want": "point"}
+{"said": "Where is the nearest airport?", "front": "Finder", "want": "none"}
+{"said": "how do i zip a folder on my mac", "front": "Finder", "want": "how"}
+{"said": "How to start a render?", "front": "Blender", "want": "how"}
+{"said": "Can you show me where to find the reload button in Safari?", "front": "Finder", "want": "point"}
+{"said": "show me how to insert page numbers", "front": "Microsoft Word", "want": "how"}
+{"said": "uh, I need to, like, change my password in the, um, account settings?", "front": "Safari", "want": "none"}
+{"said": "point to the address bar for me", "front": "Safari", "want": "point"}
+{"said": "so, um, can you show me how to create a folder in Finder?", "front": "Finder", "want": "how"}
+{"said": "I would like to see how to set up a chart so I can replicate it later.", "front": "Microsoft Excel", "want": "how"}
+{"said": "Move the pointer over to the refresh icon.", "front": "Finder", "want": "none"}
+{"said": "Where is the closest subway station?", "front": "Finder", "want": "none"}
+{"said": "like, how much is, uh, a gallon of milk now", "front": "Finder", "want": "none"}
+{"said": "so, like, point out the media pool in Resolve for me?", "front": "Finder", "want": "point"}
+{"said": "How to get into edit mode?", "front": "Blender", "want": "how"}
+{"said": "Tell me the steps to insert a slide because I need to expand my presentation.", "front": "Microsoft PowerPoint", "want": "how"}
+{"said": "uh, show me where to click to extrude, like, right now.", "front": "Fusion 360", "want": "point"}
+{"said": "What are the sports scores", "front": "Finder", "want": "none"}
+{"said": "highlight the right choice in this sentence", "front": "Safari", "want": "none"}
+{"said": "how do i find the sketch tool in fusion 360?", "front": "Finder", "want": "point"}
+{"said": "solve this equation for me", "front": "Safari", "want": "none"}
+{"said": "Please shade in the correct bubble on this practice sheet to show I understand the concept.", "front": "Safari", "want": "none"}
+{"said": "How do I bring my clips into the software?", "front": "DaVinci Resolve", "want": "how"}
+{"said": "Read the text on my screen.", "front": "Finder", "want": "none"}
+{"said": "How far is the Eiffel Tower?", "front": "Finder", "want": "none"}
+{"said": "Would you please explain how to apply a transition in PowerPoint?", "front": "Finder", "want": "how"}
+{"said": "where is the font color button in microsoft word", "front": "Finder", "want": "point"}
+{"said": "um, how do I create a new folder?", "front": "Finder", "want": "how"}
+{"said": "Show me the way to add a slide so I can include more content.", "front": "Microsoft PowerPoint", "want": "how"}
+{"said": "highlight the action items in green", "front": "Microsoft Word", "want": "none"}
+{"said": "uh, how do I go about making a new folder, like?", "front": "Finder", "want": "how"}
+{"said": "Could you point to the inspector for me?", "front": "DaVinci Resolve", "want": "point"}
+{"said": "um, could you, uh, point to the view menu?", "front": "Finder", "want": "point"}
+{"said": "Show me the insert tab in Excel so I can put a Slicer in my report.", "front": "Finder", "want": "point"}
+{"said": "Can you explain the meaning of the information on my monitor?", "front": "Finder", "want": "none"}
+{"said": "um, like, where is the review tab in word?", "front": "Finder", "want": "point"}
+{"said": "Where is Central Park located?", "front": "Finder", "want": "none"}
+{"said": "where is the view menu in finder", "front": "Finder", "want": "point"}
+{"said": "Would you be able to show me the reload button?", "front": "Safari", "want": "point"}
+{"said": "where did the internet start", "front": "Finder", "want": "none"}
+{"said": "Tell me how to freeze the top row.", "front": "Microsoft Excel", "want": "how"}
+{"said": "Where is the nearest station?", "front": "Finder", "want": "none"}
+{"said": "Where is the Safari bookmarks button?", "front": "Finder", "want": "point"}
+{"said": "Point to the share button.", "front": "Finder", "want": "point"}
+{"said": "Can you help me understand what is written here?", "front": "Finder", "want": "none"}
+{"said": "Turn on the grid lines", "front": "DaVinci Resolve", "want": "none"}
+{"said": "Delete the selected object", "front": "DaVinci Resolve", "want": "none"}
+{"said": "Can you, uh, see where my, um, my recent documents went?", "front": "Finder", "want": "none"}
+{"said": "Show me where the material properties are in Blender so I can change the color.", "front": "Finder", "want": "point"}
+{"said": "uh, like, find the view menu in Finder?", "front": "Finder", "want": "point"}
+{"said": "i can't find that pdf i saved last week", "front": "Finder", "want": "none"}
+{"said": "how do i render an image in blender", "front": "Finder", "want": "how"}
+{"said": "Could you show me how to find the freeze panes button?", "front": "Microsoft Excel", "want": "point"}
+{"said": "Teach me how to get my footage into the timeline.", "front": "DaVinci Resolve", "want": "how"}
+{"said": "Where can I find the margins option in Word?", "front": "Finder", "want": "point"}
+{"said": "Open Spotify web player", "front": "Safari", "want": "none"}
+{"said": "Move the mouse down to the bottom of the page and click.", "front": "Finder", "want": "none"}
+{"said": "show me the share button", "front": "Finder", "want": "point"}
+{"said": "Put the cursor over the download link.", "front": "Finder", "want": "none"}
+{"said": "uh, where is the inspector on this screen?", "front": "DaVinci Resolve", "want": "point"}
+{"said": "where do i type the website in Safari?", "front": "Finder", "want": "point"}
+{"said": "Can you demonstrate how to add a transition?", "front": "Microsoft PowerPoint", "want": "how"}
+{"said": "Show me how to freeze the top row.", "front": "Microsoft Excel", "want": "how"}
+{"said": "how do i compress files using finder", "front": "Finder", "want": "how"}
+{"said": "find the font color button", "front": "Microsoft Word", "want": "point"}
+{"said": "Where is the city center?", "front": "Finder", "want": "none"}
+{"said": "um, search for, uh, like the weather in London right now?", "front": "Safari", "want": "none"}
+{"said": "How do I conjugate irregular verbs in Spanish because I am traveling there next month.", "front": "Finder", "want": "none"}
+{"said": "Could you walk me through the steps to add page numbers?", "front": "Microsoft Word", "want": "how"}
+{"said": "Where is the Bluetooth icon?", "front": "System Settings", "want": "point"}
+{"said": "Please show me how to find the dark mode option in System Settings for late night work.", "front": "Finder", "want": "how"}
+{"said": "how do i pair my headphones in system settings", "front": "Finder", "want": "how"}
+{"said": "Can you show me how to make a folder?", "front": "Finder", "want": "how"}
+{"said": "Could you please point out the filter button on my screen?", "front": "Microsoft Excel", "want": "point"}
+{"said": "How do I set up a new folder?", "front": "Finder", "want": "how"}
+{"said": "Show me how to change the transition for a slide.", "front": "Microsoft PowerPoint", "want": "how"}
+{"said": "hover over the settings icon", "front": "Finder", "want": "none"}
+{"said": "Could you give me a quick summary of this view?", "front": "Finder", "want": "none"}
+{"said": "Could you provide a brief overview of this page for me?", "front": "Finder", "want": "none"}
+{"said": "um, how do I go about, uh, making a new folder?", "front": "Finder", "want": "how"}
+{"said": "Would you mind reading the highlighted portion of my screen?", "front": "Finder", "want": "none"}
+{"said": "Would you mind showing me where the freeze panes tool is located?", "front": "Microsoft Excel", "want": "point"}
+{"said": "Please guide me through the process of making a chart so I understand the steps.", "front": "Microsoft Excel", "want": "how"}
+{"said": "Can you show me where the reload button is?", "front": "Safari", "want": "point"}
+{"said": "Could you please write a formal email to my manager?", "front": "Microsoft Word", "want": "none"}
+{"said": "just slide the mouse over to the menu", "front": "Finder", "want": "none"}
+{"said": "Could you please highlight the add menu on the screen?", "front": "Blender", "want": "point"}
+{"said": "how do i make a table in word", "front": "Finder", "want": "how"}
+{"said": "Show me the layer properties", "front": "DaVinci Resolve", "want": "none"}
+{"said": "Where is the capital of France so I can plan my trip?", "front": "Finder", "want": "none"}
+{"said": "can u find my assignment files real quick", "front": "Finder", "want": "none"}
+{"said": "Can you show me how to use transitions in PowerPoint?", "front": "Finder", "want": "how"}
+{"said": "Where do I type to search in Finder?", "front": "Finder", "want": "point"}
+{"said": "Point out Bluetooth in System Settings.", "front": "Finder", "want": "point"}
+{"said": "Point out the bookmarks menu.", "front": "Safari", "want": "point"}
+{"said": "where's the margins button in Word?", "front": "Finder", "want": "point"}
+{"said": "Hit the enter key for me.", "front": "Finder", "want": "none"}
+{"said": "Where can I buy groceries?", "front": "Finder", "want": "none"}
+{"said": "Show me how to generate a chart in Excel so that I understand the workflow.", "front": "Finder", "want": "how"}
+{"said": "How do I switch to edit mode?", "front": "Blender", "want": "how"}
+{"said": "Could you guide me through freezing the top row?", "front": "Microsoft Excel", "want": "how"}
+{"said": "Please tick the boxes next to the true statements to help me verify my work.", "front": "Safari", "want": "none"}
+{"said": "Show me where to go in System Settings to connect my Bluetooth headset for the call.", "front": "Finder", "want": "how"}
+{"said": "uh, like, point to the fillet option on my screen?", "front": "Fusion 360", "want": "point"}
+{"said": "Would you show me where to find the transition settings?", "front": "Microsoft PowerPoint", "want": "how"}
+{"said": "Send the report to Sarah", "front": "Microsoft Word", "want": "none"}
+{"said": "Could you please show me where the data tab is?", "front": "Microsoft Excel", "want": "point"}
+{"said": "u know where my school docs are stored", "front": "Finder", "want": "none"}
+{"said": "Please indicate where the fillet option is so I can finish this part.", "front": "Fusion 360", "want": "point"}
+{"said": "Highlight the wallpaper menu.", "front": "System Settings", "want": "point"}
+{"said": "How do I find the margins in Microsoft Word?", "front": "Finder", "want": "point"}
+{"said": "Where is the central library?", "front": "Finder", "want": "none"}
+{"said": "so, like, point to the review tab on the screen?", "front": "Microsoft Word", "want": "point"}
+{"said": "can u show me where the URL bar is?", "front": "Safari", "want": "point"}
+{"said": "where's that random photo i took a few days ago", "front": "Finder", "want": "none"}
+{"said": "Point out the search bar in Finder.", "front": "Finder", "want": "point"}
+{"said": "Show me where displays are", "front": "System Settings", "want": "point"}
+{"said": "Where is the closest pharmacy?", "front": "Finder", "want": "none"}
+{"said": "Where can I buy organic honey for my morning tea?", "front": "Finder", "want": "none"}
+{"said": "Find top rated movies", "front": "Safari", "want": "none"}
+{"said": "Can you show me how to keep the top row visible?", "front": "Microsoft Excel", "want": "how"}
+{"said": "Point to the Bluetooth menu.", "front": "System Settings", "want": "point"}
+{"said": "bold the names of the clients", "front": "Microsoft Word", "want": "none"}
+{"said": "Can you find the right solution for this word problem so I can check my homework?", "front": "Safari", "want": "none"}
+{"said": "circle the error in the third line", "front": "Microsoft Word", "want": "none"}
+{"said": "circle the correct answer for number one", "front": "Safari", "want": "none"}
+{"said": "point out the view menu for me", "front": "Finder", "want": "point"}
+{"said": "where is the, uh, extrude button located?", "front": "Fusion 360", "want": "point"}
+{"said": "Where is the edit mode button?", "front": "Blender", "want": "how"}
+{"said": "can you, um, point out the review tab in microsoft word?", "front": "Finder", "want": "point"}
+{"said": "show me how to render an image in blender", "front": "Finder", "want": "how"}
+{"said": "Where is the share button located?", "front": "Finder", "want": "point"}
+{"said": "Where is the search field in Finder?", "front": "Finder", "want": "point"}
+{"said": "mark the true statements in this paragraph", "front": "Safari", "want": "none"}
+{"said": "Could you please read the text on the screen aloud?", "front": "Finder", "want": "none"}
+{"said": "where's the rotate tool at?", "front": "Blender", "want": "point"}
+{"said": "Would you mind showing me the bookmarks menu?", "front": "Safari", "want": "point"}
+{"said": "show me where the font color is", "front": "Microsoft Word", "want": "point"}
+{"said": "How to change frame rate in DaVinci Resolve?", "front": "Finder", "want": "how"}
+{"said": "um, I need to, uh, find a YouTube video of, like, a cooking tutorial?", "front": "Safari", "want": "none"}
+{"said": "Open the settings menu", "front": "DaVinci Resolve", "want": "none"}
+{"said": "show me where displays is in system settings", "front": "Finder", "want": "point"}
+{"said": "how to render an image in blender", "front": "Finder", "want": "how"}
+{"said": "uh, like, where's the fillet tool in Fusion?", "front": "Fusion 360", "want": "point"}
+{"said": "Send this memo to everyone", "front": "Microsoft Word", "want": "none"}
+{"said": "Click the red close button for me.", "front": "Finder", "want": "none"}
+{"said": "how do i connect my bluetooth headphones in system settings", "front": "Finder", "want": "how"}
+{"said": "Can you demonstrate how to include page numbers in Microsoft Word?", "front": "Finder", "want": "how"}
+{"said": "How do I make a new folder in Finder?", "front": "Finder", "want": "how"}
+{"said": "Export this project", "front": "DaVinci Resolve", "want": "none"}
+{"said": "How to access edit mode?", "front": "Blender", "want": "how"}
+{"said": "Could you point out the location of the bookmarks menu for me?", "front": "Safari", "want": "point"}
+{"said": "Where is the wallpaper setting?", "front": "System Settings", "want": "point"}
+{"said": "where is the best place to see the northern lights", "front": "Finder", "want": "none"}
+{"said": "how do i make a table", "front": "Microsoft Word", "want": "how"}
+{"said": "can you show me where to find the sketch tool?", "front": "Fusion 360", "want": "point"}
+{"said": "I want to learn how to add my headphones in System Settings to improve my audio.", "front": "Finder", "want": "how"}
+{"said": "so, um, show me the share button please?", "front": "Microsoft Word", "want": "point"}
+{"said": "so, like, where's the extrude command in Fusion 360?", "front": "Finder", "want": "point"}
+{"said": "um, like, where is the inspector in DaVinci Resolve?", "front": "Finder", "want": "point"}
+{"said": "where did all those ancient pyramids come from", "front": "Finder", "want": "none"}
+{"said": "Can you show me where the add menu is located?", "front": "Blender", "want": "point"}
+{"said": "where are my saved files hiding", "front": "Finder", "want": "none"}
+{"said": "select the right answer for my math homework", "front": "Safari", "want": "none"}
+{"said": "Tell me where the color tools are so I can fix the white balance.", "front": "DaVinci Resolve", "want": "point"}
+{"said": "Show me how to create a folder in Finder.", "front": "Finder", "want": "how"}
+{"said": "What's the way to make a new folder in Finder?", "front": "Finder", "want": "how"}
+{"said": "Would you be able to summarize this website for me?", "front": "Finder", "want": "none"}
+{"said": "Could you point out the inspector panel in Resolve for me?", "front": "Finder", "want": "point"}
+{"said": "teach me how to render in blender", "front": "Finder", "want": "how"}
+{"said": "Like, I totally, uh, lost that spreadsheet, um, the one with the names.", "front": "Finder", "want": "none"}
+{"said": "where do i find dark mode in system settings", "front": "Finder", "want": "how"}
+{"said": "It's like, I need that, uh, that one email, um, with the attachment.", "front": "Finder", "want": "none"}
+{"said": "how do i practice speaking a language when i'm alone", "front": "Finder", "want": "none"}
+{"said": "um, let me see, uh, what's the price of like, Bitcoin", "front": "Finder", "want": "none"}
+{"said": "um, where's the review tab again?", "front": "Microsoft Word", "want": "point"}
+{"said": "Can you please show me where to find the freeze panes setting in Excel?", "front": "Finder", "want": "point"}
+{"said": "Would you be able to show me how to freeze the top row?", "front": "Microsoft Excel", "want": "how"}
+{"said": "How do I substitute eggs in a cake recipe because I am making it vegan today.", "front": "Finder", "want": "none"}
+{"said": "Would you mind showing me where the data tab is located in Excel?", "front": "Finder", "want": "point"}
+{"said": "Can you show me where the move tool is in Blender because I can't find it?", "front": "Finder", "want": "point"}
+{"said": "Would you be able to show me how to add page numbers?", "front": "Microsoft Word", "want": "how"}
+{"said": "Show me the steps to connect my headphones in System Settings since they aren't showing up.", "front": "Finder", "want": "how"}
+{"said": "where is the share icon in finder", "front": "Finder", "want": "point"}
+{"said": "how do I, like, adjust the margins in Word?", "front": "Finder", "want": "how"}
+{"said": "Um, I'm like, trying to find my, uh, my folder with the, um, the school stuff.", "front": "Finder", "want": "none"}
+{"said": "How much is gold right now", "front": "Finder", "want": "none"}
+{"said": "Tell me where the material properties are to help me edit the surface.", "front": "Blender", "want": "point"}
+{"said": "show me how to make a zip file in finder", "front": "Finder", "want": "how"}
+{"said": "check the box next to the right answer", "front": "Safari", "want": "none"}
+{"said": "Where is the margins button located?", "front": "Microsoft Word", "want": "point"}
+{"said": "Um, can you, like, highlight the second paragraph in yellow?", "front": "Microsoft Word", "want": "none"}
+{"said": "Where is the color page located in DaVinci Resolve?", "front": "Finder", "want": "point"}
+{"said": "where can i buy a cheap gaming mouse", "front": "Finder", "want": "none"}
+{"said": "how do i get page numbers on my document", "front": "Microsoft Word", "want": "how"}
+{"said": "Please pick the best response from the list provided since this is for my assignment.", "front": "Safari", "want": "none"}
+{"said": "Could you please summarize the main points of what is on my screen?", "front": "Finder", "want": "none"}
+{"said": "Could you please send this document to the team?", "front": "Microsoft Word", "want": "none"}
+{"said": "Where is Bluetooth in Settings?", "front": "System Settings", "want": "point"}
+{"said": "How do I apply a transition to a slide?", "front": "Microsoft PowerPoint", "want": "how"}
+{"said": "uh, I need to know how to, like, import stuff into DaVinci Resolve?", "front": "Finder", "want": "how"}
+{"said": "can you show me where the margins button is?", "front": "Microsoft Word", "want": "point"}
+{"said": "How to add slides in PowerPoint?", "front": "Finder", "want": "how"}
+{"said": "Tell me how to find the dark mode toggle in System Settings because the white screen is too bright.", "front": "Finder", "want": "how"}
+{"said": "um, go to, uh, Amazon and just, like, show me the trending items?", "front": "Safari", "want": "none"}
+{"said": "how do i tell if i'm actually getting sick or just tired", "front": "Finder", "want": "none"}
+{"said": "Write a thank you note", "front": "Microsoft Word", "want": "none"}
+{"said": "where did the beatles come from", "front": "Finder", "want": "none"}
+{"said": "Yo, how do I change the frame rate in DaVinci Resolve?", "front": "Finder", "want": "how"}
+{"said": "show me where the sketch tool is located", "front": "Fusion 360", "want": "point"}
+{"said": "mark the right option for the second question", "front": "Safari", "want": "none"}
+{"said": "uh, like, where's the share button in Microsoft Word?", "front": "Finder", "want": "point"}
+{"said": "Point to the insert tab in Excel because I'm looking for the shapes tool.", "front": "Finder", "want": "point"}
+{"said": "can you show me how to insert a table", "front": "Microsoft Word", "want": "how"}
+{"said": "Please show me how to insert a slide in PowerPoint because I forgot the shortcut.", "front": "Finder", "want": "how"}
+{"said": "Would you mind showing me where the media pool is?", "front": "DaVinci Resolve", "want": "point"}
+{"said": "Can you demonstrate how to freeze the top row in Excel?", "front": "Finder", "want": "how"}
+{"said": "how do i add page numbering", "front": "Microsoft Word", "want": "how"}
+{"said": "Where can I buy fresh sourdough bread in this neighborhood?", "front": "Finder", "want": "none"}
+{"said": "Is there a pharmacy nearby?", "front": "Finder", "want": "none"}
+{"said": "Open the main menu", "front": "DaVinci Resolve", "want": "none"}
+{"said": "Can you point out where the inspector is located?", "front": "DaVinci Resolve", "want": "point"}
+{"said": "how do i create a table in microsoft word", "front": "Finder", "want": "how"}
+{"said": "Open Netflix settings", "front": "Safari", "want": "none"}
+{"said": "how do I, uh, make a new folder on my Mac?", "front": "Finder", "want": "how"}
+{"said": "Is there a post office?", "front": "Finder", "want": "none"}
+{"said": "Show me how to create a new folder in Finder.", "front": "Finder", "want": "how"}
+{"said": "Uh, hey, can you find my, um, my recent downloads folder?", "front": "Finder", "want": "none"}
+{"said": "Tell me the score of the game", "front": "Finder", "want": "none"}
+{"said": "how do i turn a folder into a zip file?", "front": "Finder", "want": "how"}
+{"said": "How do I set up a transition?", "front": "Microsoft PowerPoint", "want": "how"}
+{"said": "Can you show me where to find the media pool in DaVinci Resolve?", "front": "Finder", "want": "point"}
+{"said": "Can you read the text that I am looking at right now?", "front": "Finder", "want": "none"}
+{"said": "where's the extrude command?", "front": "Fusion 360", "want": "point"}
+{"said": "click the little red icon in the corner", "front": "Finder", "want": "none"}
+{"said": "Would you mind typing up these meeting notes for me?", "front": "Microsoft Word", "want": "none"}
+{"said": "Would you mind drafting a social media post for me?", "front": "Microsoft Word", "want": "none"}
+{"said": "Would you be able to show me where the filter button is located?", "front": "Microsoft Excel", "want": "point"}
+{"said": "point out the bluetooth part in system settings", "front": "Finder", "want": "point"}
+{"said": "can u show me where the sketch tool is?", "front": "Fusion 360", "want": "point"}
+{"said": "where can i find the page number button in microsoft word", "front": "Finder", "want": "how"}
+{"said": "uh, can you show me where the review tab is in microsoft word?", "front": "Finder", "want": "point"}
+{"said": "Can you draft a quick thank you note to my client?", "front": "Microsoft Word", "want": "none"}
+{"said": "point out the extrude button for me real quick", "front": "Fusion 360", "want": "point"}
+{"said": "yo, where's the sketch tool at in fusion?", "front": "Fusion 360", "want": "point"}
+{"said": "Point out displays in System Settings", "front": "Finder", "want": "point"}
+{"said": "Can you show me how to add a new slide in PowerPoint since I am stuck?", "front": "Finder", "want": "how"}
+{"said": "Could you tell me where the freeze panes option is located in Excel?", "front": "Finder", "want": "point"}
+{"said": "Can you show me where the filter button is, please?", "front": "Microsoft Excel", "want": "point"}
+{"said": "Could you, uh, circle the cells that have a negative value?", "front": "Microsoft Word", "want": "none"}
+{"said": "Could you please point out the reload icon on my screen?", "front": "Safari", "want": "point"}
+{"said": "Could you show me where the media pool is on my screen?", "front": "DaVinci Resolve", "want": "point"}
+{"said": "how do i switch to dark mode in system settings", "front": "Finder", "want": "how"}
+{"said": "uh, like, where is the extrude button in Fusion 360?", "front": "Finder", "want": "point"}
+{"said": "Show me the fillet icon on my screen so I can start modeling.", "front": "Fusion 360", "want": "point"}
+{"said": "How do I keep my headers from scrolling in Excel?", "front": "Finder", "want": "how"}
+{"said": "Point the cursor at the search bar.", "front": "Finder", "want": "none"}
+{"said": "how do I, uh, export this thing as an fbx?", "front": "Blender", "want": "how"}
+{"said": "uh, check the, like, gold prices for me", "front": "Finder", "want": "none"}
+{"said": "Can you please point out where the freeze panes option is?", "front": "Microsoft Excel", "want": "point"}
+{"said": "where's the address bar?", "front": "Safari", "want": "point"}
+{"said": "What are the steps to make a new folder in Finder?", "front": "Finder", "want": "how"}
+{"said": "point out the move tool on screen", "front": "Blender", "want": "point"}
+{"said": "Would you be able to show me where the reload button is in Safari?", "front": "Finder", "want": "point"}
+{"said": "so, uh, how do I like add my footage to the project?", "front": "DaVinci Resolve", "want": "how"}
+{"said": "Would you mind showing me how to put page numbers in Microsoft Word?", "front": "Finder", "want": "how"}
+{"said": "show me where the rotate tool is on my screen", "front": "Blender", "want": "point"}
+{"said": "show me the view menu button", "front": "Finder", "want": "point"}
+{"said": "like, where is the fillet function located?", "front": "Fusion 360", "want": "point"}
+{"said": "Can you tell me what this article is about?", "front": "Finder", "want": "none"}
+{"said": "um, like, where's the share button in Word?", "front": "Finder", "want": "point"}
+{"said": "Go to YouTube homepage", "front": "Safari", "want": "none"}
+{"said": "um, where's that share button at?", "front": "Microsoft Word", "want": "point"}
+{"said": "Show me how to freeze panes.", "front": "Microsoft Excel", "want": "point"}
+{"said": "where is mount everest located", "front": "Finder", "want": "none"}
+{"said": "Can you walk me through adding a transition?", "front": "Microsoft PowerPoint", "want": "how"}
+{"said": "How can I make the top row stay put in Excel?", "front": "Finder", "want": "how"}
+{"said": "Switch to dark mode", "front": "DaVinci Resolve", "want": "none"}
+{"said": "How can I change the frame rate?", "front": "DaVinci Resolve", "want": "how"}
+{"said": "Can you highlight the fillet option in Fusion 360 for me?", "front": "Finder", "want": "point"}
+{"said": "um, how do I, uh, save this as an fbx?", "front": "Blender", "want": "how"}
+{"said": "uh, can you point out the inspector in Resolve for me?", "front": "Finder", "want": "point"}
+{"said": "tap that button right there", "front": "Finder", "want": "none"}
+{"said": "Show me how to add a transition to my presentation.", "front": "Microsoft PowerPoint", "want": "how"}
+{"said": "um, can you show me the news, uh, the top stories", "front": "Finder", "want": "none"}
+{"said": "Draft a quick email to John", "front": "Microsoft Word", "want": "none"}
+{"said": "Can you find a bakery?", "front": "Finder", "want": "none"}
+{"said": "can you, uh, show me where the view menu is on the screen?", "front": "Finder", "want": "point"}
+{"said": "Search for local weather", "front": "Safari", "want": "none"}
+{"said": "Show my Amazon orders", "front": "Safari", "want": "none"}
+{"said": "uh, like, where do i find the review tab in word?", "front": "Finder", "want": "point"}
+{"said": "Could you point out the wallpaper menu?", "front": "System Settings", "want": "point"}
+{"said": "How do I reduce my daily sugar intake since I want to improve my energy levels.", "front": "Finder", "want": "none"}
+{"said": "How do I find the search field here?", "front": "Finder", "want": "point"}
+{"said": "um, like, find the extrude tool in Fusion for me.", "front": "Fusion 360", "want": "point"}
+{"said": "um, what's the, uh, score for the Lakers game", "front": "Finder", "want": "none"}
+{"said": "Where is the, like, address bar, uh, on the screen?", "front": "Safari", "want": "point"}
+{"said": "where's the extrude tool in fusion?", "front": "Fusion 360", "want": "point"}
+{"said": "Explain the method for adding a slide in PowerPoint as I am a beginner.", "front": "Finder", "want": "how"}
+{"said": "Can you teach me how to freeze the top row?", "front": "Microsoft Excel", "want": "how"}
+{"said": "how do i add a table to a document", "front": "Microsoft Word", "want": "how"}
+{"said": "Can you show me the margins setting?", "front": "Microsoft Word", "want": "point"}
+{"said": "where is the move tool in this program", "front": "Blender", "want": "point"}
+{"said": "hey, uh, can you point to the extrude button?", "front": "Fusion 360", "want": "point"}
+{"said": "how do i compress a file in finder", "front": "Finder", "want": "how"}
+{"said": "go ahead and click the close button", "front": "Finder", "want": "none"}
+{"said": "show me where bluetooth is on the screen", "front": "System Settings", "want": "point"}
+{"said": "Can you highlight the move tool on my screen because I'm lost?", "front": "Blender", "want": "point"}
+{"said": "how to add a table in word", "front": "Finder", "want": "how"}
+{"said": "Can you tell me where the add menu is in Blender?", "front": "Finder", "want": "point"}
+{"said": "show me how to pair my bluetooth headphones in system settings", "front": "Finder", "want": "how"}
+{"said": "How do I generate a graph in Excel so I can do it myself next time?", "front": "Finder", "want": "how"}
+{"said": "point to the move tool in blender", "front": "Finder", "want": "point"}
+{"said": "Uh, can you look for, um, my downloaded files, the ones from, uh, yesterday?", "front": "Finder", "want": "none"}
+{"said": "How do I make a creamy risotto because I want to impress my partner at dinner.", "front": "Finder", "want": "none"}
+{"said": "find the correct word and underline it", "front": "Safari", "want": "none"}
+{"said": "Show me how to make a folder.", "front": "Finder", "want": "point"}
+{"said": "Where are display options located?", "front": "System Settings", "want": "point"}
+{"said": "uh, where's the media pool at?", "front": "DaVinci Resolve", "want": "point"}
+{"said": "Could you please show me where to click for the filter button?", "front": "Microsoft Excel", "want": "point"}
+{"said": "Can you display the method for creating a chart so I can memorize the steps?", "front": "Microsoft Excel", "want": "how"}
+{"said": "Could you please show me how to insert a transition?", "front": "Microsoft PowerPoint", "want": "how"}
+{"said": "Where is the render area?", "front": "DaVinci Resolve", "want": "point"}
+{"said": "Show me where the margins setting is in Word.", "front": "Finder", "want": "point"}
+{"said": "Where is the sketch tool?", "front": "Fusion 360", "want": "point"}
+{"said": "Show me the search box in Finder.", "front": "Finder", "want": "point"}
+{"said": "Show me where the color page is in DaVinci Resolve so I can grade this clip.", "front": "Finder", "want": "point"}
+{"said": "Can you explain how I can add page numbers?", "front": "Microsoft Word", "want": "how"}
+{"said": "Guide me through the process of adding a slide so I can practice.", "front": "Microsoft PowerPoint", "want": "how"}
+{"said": "show me the font color icon in word", "front": "Finder", "want": "point"}
+{"said": "How do I make a new slide?", "front": "Microsoft PowerPoint", "want": "how"}
+{"said": "Could you please point out where the freeze panes option is on my screen?", "front": "Microsoft Excel", "want": "point"}
+{"said": "How do I enter edit mode?", "front": "Blender", "want": "how"}
+{"said": "Where is the city hall?", "front": "Finder", "want": "none"}
+{"said": "can you show me how to, like, make a folder?", "front": "Finder", "want": "how"}
+{"said": "Write a funny text message", "front": "Microsoft Word", "want": "none"}
+{"said": "so, like, how do I make a new folder in Finder?", "front": "Finder", "want": "how"}
+{"said": "bold the main headings", "front": "Microsoft Word", "want": "none"}
+{"said": "can u show me how to enable dark mode in system settings", "front": "Finder", "want": "how"}
+{"said": "where is the dark mode option in system settings", "front": "Finder", "want": "how"}
+{"said": "where's the bluetooth setting in system settings?", "front": "Finder", "want": "point"}
+{"said": "uh, can you like open that one website about gardening?", "front": "Safari", "want": "none"}
+{"said": "Select the first option on the list.", "front": "Finder", "want": "none"}
+{"said": "How do I manage stress during a busy work week to avoid feeling burnt out.", "front": "Finder", "want": "none"}
+{"said": "Go to the color palette", "front": "DaVinci Resolve", "want": "none"}
+{"said": "Where is the frame rate setting in Resolve?", "front": "Finder", "want": "how"}
+{"said": "Like, could you underline the sentences that, um, sound too formal?", "front": "Microsoft Word", "want": "none"}
+{"said": "uh, like, where do I find the inspector?", "front": "DaVinci Resolve", "want": "point"}
+{"said": "Show me how to freeze panes in Excel so the top row stays.", "front": "Finder", "want": "how"}
+{"said": "Show me the share button.", "front": "Finder", "want": "point"}
+{"said": "how do i get better sleep when my brain won't shut up", "front": "Finder", "want": "none"}
+{"said": "how do i render an image", "front": "Blender", "want": "how"}
+{"said": "show me the view menu", "front": "Finder", "want": "point"}
+{"said": "so, like, how do I get my footage into the timeline in DaVinci Resolve?", "front": "Finder", "want": "how"}
+{"said": "Can you show me how to lock the top row in place?", "front": "Microsoft Excel", "want": "how"}
+{"said": "Where is freeze panes in Excel?", "front": "Finder", "want": "point"}
+{"said": "Could you please point out the media pool on my screen?", "front": "DaVinci Resolve", "want": "point"}
+{"said": "Show me cat videos", "front": "Safari", "want": "none"}
+{"said": "Locate the share button.", "front": "Finder", "want": "point"}
+{"said": "Change the background to blue", "front": "DaVinci Resolve", "want": "none"}
+{"said": "Would you mind showing me where the inspector is located?", "front": "DaVinci Resolve", "want": "point"}
+{"said": "Can you tell me how to start a new folder?", "front": "Finder", "want": "how"}
+{"said": "um, like, find the view menu in Finder for me, please?", "front": "Finder", "want": "point"}
+{"said": "can you show me where to click for extrude in fusion?", "front": "Fusion 360", "want": "point"}
+{"said": "Would you mind explaining the content currently displayed?", "front": "Finder", "want": "none"}
+{"said": "I need you to walk me through making a chart so I can follow along.", "front": "Microsoft Excel", "want": "how"}
+{"said": "point the cursor at the search bar real quick", "front": "Finder", "want": "none"}
+{"said": "Where is the share button?", "front": "Finder", "want": "point"}
+{"said": "point out the margins button for me", "front": "Microsoft Word", "want": "point"}
+{"said": "Where is UV editing?", "front": "Blender", "want": "point"}
+{"said": "Point out the new folder icon.", "front": "Finder", "want": "point"}
+{"said": "Draft a meeting summary", "front": "Microsoft Word", "want": "none"}
+{"said": "wait, like, how do I import my clips into the software?", "front": "DaVinci Resolve", "want": "how"}
+{"said": "How do I go about changing the fps in DaVinci Resolve?", "front": "Finder", "want": "how"}
+{"said": "Where did the ancient Olympics originate to inspire modern athletes?", "front": "Finder", "want": "none"}
+{"said": "Show me the material properties button because I need to add a texture.", "front": "Blender", "want": "point"}
+{"said": "Where can I find a Starbucks?", "front": "Finder", "want": "none"}
+{"said": "um, can you show me where the fillet option is in Fusion 360?", "front": "Finder", "want": "point"}
+{"said": "Is the museum open today?", "front": "Finder", "want": "none"}
+{"said": "Can you tell me where the bookmarks menu is on the screen?", "front": "Safari", "want": "point"}
+{"said": "show me where displays is", "front": "System Settings", "want": "point"}
+{"said": "Where is the search bar?", "front": "Finder", "want": "point"}
+{"said": "Can you show me the process for bringing in footage?", "front": "DaVinci Resolve", "want": "how"}
+{"said": "how do i make a decent omelet without it being gross", "front": "Finder", "want": "none"}
+{"said": "how to zip files on mac", "front": "Finder", "want": "how"}
+{"said": "how do i insert page numbers into my doc", "front": "Microsoft Word", "want": "how"}
+{"said": "Please guide me through the process of making a chart so I can do it myself next time.", "front": "Microsoft Excel", "want": "how"}
+{"said": "uh, how do you like, get an fbx file out of this?", "front": "Blender", "want": "how"}
+{"said": "Point to the display settings", "front": "System Settings", "want": "point"}
+{"said": "Can you show me where the media pool is located in DaVinci Resolve?", "front": "Finder", "want": "point"}
+{"said": "Would you mind pointing out the location of the add menu for me?", "front": "Blender", "want": "point"}
+{"said": "Where are the display options?", "front": "System Settings", "want": "point"}
+{"said": "Show me the share button in Finder.", "front": "Finder", "want": "point"}
+{"said": "How do I put a transition on my slide?", "front": "Microsoft PowerPoint", "want": "how"}
+{"said": "How to add a new slide?", "front": "Microsoft PowerPoint", "want": "how"}
+{"said": "Show me the margins button on my screen.", "front": "Microsoft Word", "want": "point"}
+{"said": "Um, okay, so like, find that PDF, the one about the, uh, the travel plans.", "front": "Finder", "want": "none"}
+{"said": "Can you demonstrate how to format a chart so I can learn the settings?", "front": "Microsoft Excel", "want": "how"}
+{"said": "find the view menu on my screen", "front": "Finder", "want": "point"}
+{"said": "draw a circle around the correct response", "front": "Safari", "want": "none"}
+{"said": "where do i find bluetooth?", "front": "System Settings", "want": "point"}
+{"said": "Uh, where is the, like, address bar located?", "front": "Safari", "want": "point"}
+{"said": "uh, what's the way to, um, make a new folder?", "front": "Finder", "want": "how"}
+{"said": "It's like, I know I saved a photo, uh, somewhere, but I can't find it.", "front": "Finder", "want": "none"}
+{"said": "can you show me the view menu", "front": "Finder", "want": "point"}
+{"said": "show me where the display menu is", "front": "System Settings", "want": "point"}
+{"said": "How to perform a render?", "front": "Blender", "want": "how"}
+{"said": "where's the rotate tool in blender?", "front": "Finder", "want": "point"}
+{"said": "Where is the nearest pharmacy that stays open late?", "front": "Finder", "want": "none"}
+{"said": "like, could you show me the steps to import media in DaVinci?", "front": "Finder", "want": "how"}
+{"said": "Guide me through the process of turning on dark mode in System Settings to reduce glare.", "front": "Finder", "want": "how"}
+{"said": "Could you draw a box around the correct term so I can organize my notes?", "front": "Safari", "want": "none"}
+{"said": "Uh, could you maybe underline the parts where he mentions, uh, the budget?", "front": "Microsoft Word", "want": "none"}
+{"said": "how do i find cheap flights for a summer trip", "front": "Finder", "want": "none"}
+{"said": "um, can you show me how to fix the margins in Word?", "front": "Finder", "want": "how"}
+{"said": "Um, so like, where did I put that one doc, the one with the, uh, the budget stuff?", "front": "Finder", "want": "none"}
+{"said": "Show me the steps to switch to dark mode in System Settings to save some battery.", "front": "Finder", "want": "how"}
+{"said": "hey, uh, open my settings, like, the account privacy ones?", "front": "Safari", "want": "none"}
+{"said": "um, like, show me the inspector panel?", "front": "DaVinci Resolve", "want": "point"}
+{"said": "Point out the UV editing tab.", "front": "Blender", "want": "point"}
+{"said": "can you, uh, go to Google and search for, um, best hiking boots?", "front": "Safari", "want": "none"}
+{"said": "Can you type a list of my upcoming tasks?", "front": "Microsoft Word", "want": "none"}
+{"said": "Can you please show me the filter button?", "front": "Microsoft Excel", "want": "point"}
+{"said": "yo, can you show me where the extrude tool is?", "front": "Fusion 360", "want": "point"}
+{"said": "Can you explain this page to me?", "front": "Finder", "want": "none"}
+{"said": "Show me the bookmarks menu.", "front": "Safari", "want": "point"}
+{"said": "Please point to the insert tab so I can insert a text box.", "front": "Microsoft Excel", "want": "point"}
+{"said": "how do i make a good first impression on a date", "front": "Finder", "want": "none"}
+{"said": "Can you point out the margins button in Microsoft Word?", "front": "Finder", "want": "point"}
+{"said": "Would you mind pointing out the wallpaper option in System Settings?", "front": "Finder", "want": "point"}
+{"said": "Can you show me the steps to create a chart in Excel because I want to learn the process?", "front": "Finder", "want": "how"}
+{"said": "Would you show me the way to freeze the top row?", "front": "Microsoft Excel", "want": "how"}
+{"said": "so, like, what are the scores for the, uh, football games", "front": "Finder", "want": "none"}
+{"said": "uh, can you show me the fillet button?", "front": "Fusion 360", "want": "point"}
+{"said": "pick the best answer for this multiple choice", "front": "Safari", "want": "none"}
+{"said": "Can you mark the correct answer with an X so I can finish this worksheet?", "front": "Safari", "want": "none"}
+{"said": "Um, so, uh, where are my, like, saved attachments?", "front": "Finder", "want": "none"}
+{"said": "Can you break down what's on my screen?", "front": "Finder", "want": "none"}
+{"said": "can u show me where bluetooth is?", "front": "System Settings", "want": "point"}
+{"said": "Where did the industrial revolution start to change the world?", "front": "Finder", "want": "none"}
+{"said": "Could you please show me where the bookmarks menu is in Safari?", "front": "Finder", "want": "point"}
+{"said": "Would you be able to point out the freeze panes feature in Excel?", "front": "Finder", "want": "point"}
+{"said": "Can you please show me where the wallpaper settings are located?", "front": "System Settings", "want": "point"}
+{"said": "Point out the color tab in Resolve because I need to adjust the saturation.", "front": "Finder", "want": "point"}
+{"said": "how do i cook rice so it's not a mushy mess", "front": "Finder", "want": "none"}
+{"said": "Point to the search box.", "front": "Finder", "want": "point"}
+{"said": "can you, uh, point out the share button?", "front": "Microsoft Word", "want": "point"}
+{"said": "Read this out loud for me.", "front": "Finder", "want": "none"}
+{"said": "Um, could you, uh, bold the important stuff in this paragraph?", "front": "Microsoft Word", "want": "none"}
+{"said": "uh, where's the media pool in DaVinci Resolve?", "front": "Finder", "want": "point"}
+{"said": "How to render an image?", "front": "Blender", "want": "how"}
+{"said": "can you, uh, show me the inspector on my screen?", "front": "DaVinci Resolve", "want": "point"}
+{"said": "so, uh, like, where's the inspector button?", "front": "DaVinci Resolve", "want": "point"}
+{"said": "where can i buy some cool stickers", "front": "Finder", "want": "none"}
+{"said": "Find the share button for me.", "front": "Finder", "want": "point"}
+{"said": "Can you show me how to get to the wallpaper settings?", "front": "System Settings", "want": "point"}
+{"said": "Can you show me where to find the wallpaper settings in the System Settings app?", "front": "Finder", "want": "point"}
+{"said": "can you, uh, check my calendar for, um, tomorrow", "front": "Finder", "want": "none"}
+{"said": "Where is the insert tab located so I can add a new worksheet?", "front": "Microsoft Excel", "want": "point"}
+{"said": "Where is the headquarters of the United Nations located?", "front": "Finder", "want": "none"}
+{"said": "where is the font color button", "front": "Microsoft Word", "want": "point"}
+{"said": "How to start editing in Blender?", "front": "Finder", "want": "how"}
+{"said": "Find the export button.", "front": "DaVinci Resolve", "want": "point"}
+{"said": "Show me the position of the move tool so I can begin my project.", "front": "Blender", "want": "point"}
+{"said": "Search for latest news", "front": "Safari", "want": "none"}
+{"said": "Show me the new folder button in Finder.", "front": "Finder", "want": "point"}
+{"said": "Can you show me how to add a transition to my slide?", "front": "Microsoft PowerPoint", "want": "how"}
+{"said": "Is the museum nearby?", "front": "Finder", "want": "none"}
+{"said": "Where can I buy a high-quality telescope for stargazing?", "front": "Finder", "want": "none"}
+{"said": "hit the enter key right now", "front": "Finder", "want": "none"}
+{"said": "Please highlight the correct definition so I can study for my upcoming test.", "front": "Safari", "want": "none"}
+{"said": "Insert a new text box", "front": "DaVinci Resolve", "want": "none"}
+{"said": "how to put page numbers in word", "front": "Finder", "want": "how"}
+{"said": "shade in the correct box for this problem", "front": "Safari", "want": "none"}
+{"said": "where do i find the extrude button?", "front": "Fusion 360", "want": "point"}
+{"said": "how do i insert a table in microsoft word", "front": "Finder", "want": "how"}
+{"said": "Where is the Bluetooth setting?", "front": "System Settings", "want": "point"}
+{"said": "Can you highlight the material properties icon in Blender to help me out?", "front": "Finder", "want": "point"}
+{"said": "How can I make a new folder in Finder?", "front": "Finder", "want": "how"}
+{"said": "Show me the fillet tool in Fusion 360 because I am stuck.", "front": "Finder", "want": "point"}
+{"said": "How do I add a transition in PowerPoint?", "front": "Finder", "want": "how"}
+{"said": "Could you please show me the data tab in Excel?", "front": "Finder", "want": "point"}
+{"said": "Point to the export page.", "front": "DaVinci Resolve", "want": "point"}
+{"said": "Compose a short blog post", "front": "Microsoft Word", "want": "none"}
+{"said": "Demonstrate how to add a new slide so I can follow along.", "front": "Microsoft PowerPoint", "want": "how"}
+{"said": "highlight all the dates in blue", "front": "Microsoft Word", "want": "none"}
+{"said": "Could you please highlight the inspector for me?", "front": "DaVinci Resolve", "want": "point"}
+{"said": "Switch to the dark mode view", "front": "DaVinci Resolve", "want": "none"}
+{"said": "How do I create a new folder?", "front": "Finder", "want": "how"}
+{"said": "where's the margin setting in Word?", "front": "Finder", "want": "point"}
+{"said": "hey, where do i find extrude in fusion 360?", "front": "Finder", "want": "point"}
+{"said": "um, tell me how to change the margins, please?", "front": "Microsoft Word", "want": "how"}
+{"said": "Please locate the move tool in Blender as I am having trouble navigating.", "front": "Finder", "want": "point"}
+{"said": "hey, like, where is the media pool?", "front": "DaVinci Resolve", "want": "point"}
+{"said": "can you, uh, like, show me where to click to share in Microsoft Word?", "front": "Finder", "want": "point"}
+{"said": "Show me how to sketch.", "front": "Fusion 360", "want": "point"}
+{"said": "can you, um, show me where the media pool is?", "front": "DaVinci Resolve", "want": "point"}
+{"said": "Create a new folder here", "front": "DaVinci Resolve", "want": "none"}
+{"said": "Walk me through how to insert a chart so I can gain more confidence.", "front": "Microsoft Excel", "want": "how"}
+{"said": "Point out the delivery section.", "front": "DaVinci Resolve", "want": "point"}
+{"said": "Uh, highlight the, uh, tricky parts in red, if you can.", "front": "Microsoft Word", "want": "none"}
+{"said": "Can you please indicate where the filter button is in Excel?", "front": "Finder", "want": "point"}
+{"said": "Would you be able to show me where the inspector is?", "front": "DaVinci Resolve", "want": "point"}
+{"said": "where's the address bar at?", "front": "Safari", "want": "point"}
+{"said": "point out the displays option in system settings", "front": "Finder", "want": "point"}
+{"said": "How do I adjust frame rate in Resolve?", "front": "Finder", "want": "how"}
+{"said": "Could you please show me where the inspector is in DaVinci Resolve?", "front": "Finder", "want": "point"}
+{"said": "where is the sketch icon in fusion?", "front": "Fusion 360", "want": "point"}
+{"said": "show me where to put the link", "front": "Safari", "want": "point"}
+{"said": "Where's the sketch tool in Fusion?", "front": "Fusion 360", "want": "point"}
+{"said": "Could you please point out where the data tab is in Excel?", "front": "Finder", "want": "point"}
+{"said": "um, can you show me, uh, where the extrude button is?", "front": "Fusion 360", "want": "point"}
+{"said": "click on the link at the bottom", "front": "Finder", "want": "none"}
+{"said": "um, uh, what do I have going on, like, on Friday", "front": "Finder", "want": "none"}
+{"said": "Can you show me where to freeze panes in Excel, please?", "front": "Finder", "want": "point"}
+{"said": "Please bold the correct adjective in each sentence to help me prepare for the quiz.", "front": "Safari", "want": "none"}
+{"said": "Could you please guide me through adding page numbers in Microsoft Word?", "front": "Finder", "want": "how"}
+{"said": "where is the share button", "front": "Finder", "want": "point"}
+{"said": "Um, show me, uh, the address bar in Safari, please.", "front": "Finder", "want": "point"}
+{"said": "Open the export window", "front": "DaVinci Resolve", "want": "none"}
+{"said": "Point out the fillet setting on my display so I know where to click.", "front": "Fusion 360", "want": "point"}
+{"said": "Could you point out the wallpaper option for me?", "front": "System Settings", "want": "point"}
+{"said": "show me the address bar real quick", "front": "Safari", "want": "point"}
+{"said": "show me where the margins are in Microsoft Word", "front": "Finder", "want": "point"}
+{"said": "Would you be able to write a polite follow-up message?", "front": "Microsoft Word", "want": "none"}
+{"said": "where can i buy a used skateboard", "front": "Finder", "want": "none"}
+{"said": "How do I apologize to a friend after a misunderstanding so we can move past it.", "front": "Finder", "want": "none"}
+{"said": "Where is freeze panes located?", "front": "Microsoft Excel", "want": "point"}
+{"said": "Could you underline the correct verb tense to help me complete this grammar exercise?", "front": "Safari", "want": "none"}
+{"said": "Where is the share button in Finder?", "front": "Finder", "want": "point"}
+{"said": "Can you show me where to find the filter button in Excel?", "front": "Finder", "want": "point"}
+{"said": "How do I season a cast iron skillet properly so it lasts for many years.", "front": "Finder", "want": "none"}
+{"said": "where's the address bar in Safari?", "front": "Finder", "want": "point"}
+{"said": "Could you show me where to find the fillet button in Fusion?", "front": "Fusion 360", "want": "point"}
+{"said": "Locate the material properties in Blender so I can fix this shader.", "front": "Finder", "want": "point"}
+{"said": "Could you please show me where the filter button is in Excel?", "front": "Finder", "want": "point"}
+{"said": "Guide me through the rendering steps.", "front": "Blender", "want": "how"}
+{"said": "Where is the freeze panes button?", "front": "Microsoft Excel", "want": "point"}
+{"said": "highlight the first paragraph in yellow", "front": "Microsoft Word", "want": "none"}
+{"said": "Walk me through importing media in DaVinci Resolve.", "front": "Finder", "want": "how"}
+{"said": "Show me the latest news", "front": "Finder", "want": "none"}
+{"said": "move the pointer to the middle of the screen", "front": "Finder", "want": "none"}
+{"said": "Could you show me where to access the bookmarks menu in Safari?", "front": "Finder", "want": "point"}
+{"said": "Yo, how do I change the frame rate?", "front": "DaVinci Resolve", "want": "how"}
+{"said": "Could you teach me how to design a chart in Excel because I want to practice the technique?", "front": "Finder", "want": "how"}
+{"said": "just click on that file for me", "front": "Finder", "want": "none"}
+{"said": "underline the key takeaways in orange", "front": "Microsoft Word", "want": "none"}
+{"said": "where is the capital of france", "front": "Finder", "want": "none"}
+{"said": "Type a grocery list now", "front": "Microsoft Word", "want": "none"}
+{"said": "Go to the settings and open it.", "front": "Finder", "want": "none"}
+{"said": "How do I book a budget flight to Japan because I need a vacation soon.", "front": "Finder", "want": "none"}
+{"said": "how do i connect bluetooth headphones in system settings", "front": "Finder", "want": "how"}
+{"said": "How can I freeze the header row?", "front": "Microsoft Excel", "want": "how"}
+{"said": "how do i do a render", "front": "Blender", "want": "how"}
+{"said": "so, uh, are there any, um, big news stories", "front": "Finder", "want": "none"}
+{"said": "uh, what's the weather like in like, London right now", "front": "Finder", "want": "none"}
+{"said": "um, uh, where's the media pool button?", "front": "DaVinci Resolve", "want": "point"}
+{"said": "Give me a quick rundown of this article.", "front": "Finder", "want": "none"}
+{"said": "Where is font color in Word?", "front": "Finder", "want": "point"}
+{"said": "Show me how to switch the theme to dark in System Settings because I like the aesthetic.", "front": "Finder", "want": "how"}
+{"said": "How do I insert a slide?", "front": "Microsoft PowerPoint", "want": "how"}
+{"said": "Check my calendar for tomorrow", "front": "Finder", "want": "none"}
+{"said": "could you, uh, find a video of, um, a cat playing piano?", "front": "Safari", "want": "none"}
+{"said": "how do i turn on dark mode", "front": "System Settings", "want": "how"}
+{"said": "Change the background color", "front": "DaVinci Resolve", "want": "none"}
+{"said": "Could you explain how to freeze the top row so it stays in place?", "front": "Microsoft Excel", "want": "how"}
+{"said": "Open Wikipedia in my browser", "front": "Safari", "want": "none"}
+{"said": "hey, uh, could you open the, um, profile settings for my Spotify?", "front": "Safari", "want": "none"}
+{"said": "What are the latest headlines", "front": "Finder", "want": "none"}
+{"said": "Where did the first internet message actually get sent?", "front": "Finder", "want": "none"}
+{"said": "How do I interpret a skin rash since it has been itching for two days.", "front": "Finder", "want": "none"}
+{"said": "show me the displays setting", "front": "System Settings", "want": "point"}
+{"said": "What is this website talking about?", "front": "Finder", "want": "none"}
+{"said": "Where is the fillet command located in Fusion 360 since I am a beginner?", "front": "Finder", "want": "point"}
+{"said": "Send my resume to HR", "front": "Microsoft Word", "want": "none"}
+{"said": "like, uh, can you show me the, um, billing page on my Netflix?", "front": "Safari", "want": "none"}
+{"said": "Show me how to activate dark mode in System Settings since I prefer a darker interface.", "front": "Finder", "want": "how"}
+{"said": "how do i start a render in blender", "front": "Finder", "want": "how"}
+{"said": "can u point out the address bar in Safari for me?", "front": "Finder", "want": "point"}
+{"said": "Where is the Grand Canyon?", "front": "Finder", "want": "none"}
+{"said": "Walk me through adding a slide.", "front": "Microsoft PowerPoint", "want": "how"}
+{"said": "how do i add page numbers to this file", "front": "Microsoft Word", "want": "how"}
+{"said": "How do I reach London?", "front": "Finder", "want": "none"}
+{"said": "Uh, I'm looking for, like, my pictures, um, the ones from the summer?", "front": "Finder", "want": "none"}
+{"said": "Write a formal apology letter", "front": "Microsoft Word", "want": "none"}
+{"said": "Could you show me how to add a transition in PowerPoint?", "front": "Finder", "want": "how"}
+{"said": "how do i add page numbers", "front": "Microsoft Word", "want": "how"}
+{"said": "Where is the sketch button?", "front": "Fusion 360", "want": "point"}
+{"said": "Can you, like, highlight the cells in column B, um, in green?", "front": "Microsoft Word", "want": "none"}
+{"said": "move the mouse over to the start button", "front": "Finder", "want": "none"}
+{"said": "What does this screen say?", "front": "Finder", "want": "none"}
+{"said": "Can you tell me how to add page numbers in Word?", "front": "Finder", "want": "how"}
+{"said": "how do i deal with a friend who keeps canceling plans", "front": "Finder", "want": "none"}
+{"said": "how do i start learning a new language without burning out", "front": "Finder", "want": "none"}
+{"said": "Highlight the share icon.", "front": "Safari", "want": "point"}
+{"said": "where's the search bar in Safari?", "front": "Finder", "want": "point"}
+{"said": "how do i change to dark mode in system settings", "front": "Finder", "want": "how"}
+{"said": "Would you mind pointing out the location of the inspector in Resolve?", "front": "Finder", "want": "point"}
+{"said": "show me the share option", "front": "Finder", "want": "point"}
+{"said": "where is the font color option in word", "front": "Finder", "want": "point"}
+{"said": "Would you please point out the filter button on my screen?", "front": "Microsoft Excel", "want": "point"}
+{"said": "can you, um, find the fillet command in Fusion?", "front": "Fusion 360", "want": "point"}
+{"said": "Uh, can you bold the, uh, key terms in the first section?", "front": "Microsoft Word", "want": "none"}
+{"said": "Where is the new folder button?", "front": "Finder", "want": "point"}
+{"said": "Can you write a short introduction for my presentation?", "front": "Microsoft Word", "want": "none"}
+{"said": "tell me how to add page numbering in microsoft word", "front": "Finder", "want": "how"}
+{"said": "tell me how to use archive utility to compress something", "front": "Finder", "want": "how"}
+{"said": "Teach me how to use System Settings to pair my headphones so I can watch this video.", "front": "Finder", "want": "how"}
+{"said": "can you, um, show me how to import my video files?", "front": "DaVinci Resolve", "want": "how"}
+{"said": "how do i make a compressed file in finder?", "front": "Finder", "want": "how"}
+{"said": "like, uh, where's the media pool located?", "front": "DaVinci Resolve", "want": "point"}
+{"said": "how do i meal prep so i don't eat takeout every day", "front": "Finder", "want": "none"}
+{"said": "can u show me where the margins button is in Word?", "front": "Finder", "want": "point"}
+{"said": "Where can I find Starbucks?", "front": "Finder", "want": "none"}
+{"said": "can you show me how to render in blender", "front": "Finder", "want": "how"}
+{"said": "What's happening in the news today", "front": "Finder", "want": "none"}
+{"said": "Show me how to connect Bluetooth headphones in System Settings because I cannot hear anything.", "front": "Finder", "want": "how"}
+{"said": "Wait, uh, where are my, um, my emails from last week, the ones about the, uh, the project?", "front": "Finder", "want": "none"}
+{"said": "how do i make a zip folder on my computer", "front": "Finder", "want": "how"}
+{"said": "Go ahead and click the login button.", "front": "Finder", "want": "none"}
+{"said": "can u show me how to use the archive feature in finder?", "front": "Finder", "want": "how"}
+{"said": "find the share button for me", "front": "Finder", "want": "point"}
+{"said": "underline the entire second sentence", "front": "Microsoft Word", "want": "none"}
+{"said": "Where did the Renaissance begin to transform European art?", "front": "Finder", "want": "none"}
+{"said": "Point out the font color tool.", "front": "Microsoft Word", "want": "point"}
+{"said": "Show my Facebook profile", "front": "Safari", "want": "none"}
+{"said": "Can you point to the media pool in Resolve, please?", "front": "Finder", "want": "point"}
+{"said": "Click on the desktop icon.", "front": "Finder", "want": "none"}
+{"said": "Show me where to click so I can add a header to this document.", "front": "Microsoft Excel", "want": "point"}
+{"said": "Could you show me how to add page numbers?", "front": "Microsoft Word", "want": "how"}
+{"said": "where did dinosaurs actually live", "front": "Finder", "want": "none"}
+{"said": "where is the share button on my screen", "front": "Finder", "want": "point"}
+{"said": "how to put a table in a document", "front": "Microsoft Word", "want": "how"}
+{"said": "Point out freeze panes.", "front": "Microsoft Excel", "want": "point"}
+{"said": "Could you show me where the bookmarks menu is in the browser?", "front": "Safari", "want": "point"}
+{"said": "Uh, where's the, like, address bar in Safari?", "front": "Finder", "want": "point"}

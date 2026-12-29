@@ -62,7 +62,7 @@ import re
 import subprocess
 from dataclasses import dataclass, replace
 
-from . import closing, engines, floating, here, likes, passing, placing, playing, site_tab, wordings
+from . import closing, engines, extra_keys, floating, here, likes, passing, placing, playing, site_tab, small_asks, wordings
 from .act.keys import parse_combo
 from .commands import MAX_OPEN_CHARS as MAX_LINK_CHARS
 from .commands import MAX_PRESSES, MAX_TYPE_CHARS, REPEATED_KEYS, app_name, quote
@@ -71,7 +71,7 @@ from .own_name import OWN_NAME
 from .platforms import resolve_platform
 from .volume import asked as volume_asked
 from .about_page import page_about
-from .websites import google_search, known_site, next_sentence, plays_one, site_search, website
+from .websites import google_search, known_site, next_sentence, picture_search, plays_one, site_search, website
 
 REPEAT_WINDOW_S = 15.0
 NOTCH_PX = 120  # one scroll notch: 3 lines of 40 px in screenshot space
@@ -472,6 +472,13 @@ _VIDEO_KEYS = {
     "faster": rf"(?:speed{_THE_VIDEO}\s+up|speed\s+up{_THE_VIDEO}|(?:play|make){_THE_VIDEO}\s+(?:a\s+(?:bit|little)\s+)?faster|play\s+faster)",
     "slower": rf"(?:slow{_THE_VIDEO}\s+down|slow\s+down{_THE_VIDEO}|(?:play|make){_THE_VIDEO}\s+(?:a\s+(?:bit|little)\s+)?slower|play\s+slower)",
     "skip_ad": r"skip\s+(?:(?:the|this|that|these)\s+)?(?:ads?|adverts?|advertisements?|commercials?)",
+    # 28 December: what else YouTube's player does by a key or a button.
+    "chapter_next": r"(?:(?:go|skip|jump|move)\s+(?:ahead\s+|forward\s+)?(?:on\s+)?to\s+|skip\s+(?:to\s+)?|play\s+)?(?:the\s+)?next\s+(?:video\s+)?chapter(?:\s+(?:of|in)\s+(?:the|this)\s+video)?|skip\s+(?:this|the)\s+chapter",
+    "chapter_previous": r"(?:(?:go|skip|jump|move)\s+(?:back\s+)?(?:to\s+)?|play\s+)?(?:the\s+)?(?:previous|last)\s+(?:video\s+)?chapter(?:\s+(?:of|in)\s+(?:the|this)\s+video)?|go\s+back\s+(?:a|one)\s+chapter",
+    "miniplayer_off": r"(?:exit|leave|close|turn\s+off|get\s+out\s+of)\s+(?:the\s+)?mini[\s-]?player(?:\s+mode)?",
+    "miniplayer": rf"(?:(?:open|use|turn\s+on|switch\s+to|enter|go\s+to|show)\s+(?:the\s+)?|put\s+(?:{_THE_VIDEO.replace(chr(92) + 's+', '', 1)}|it)\s+in\s+(?:the\s+|a\s+)?)?mini[\s-]?player(?:\s+mode)?",
+    "autoplay_off": r"(?:turn|switch)\s+(?:off\s+(?:the\s+)?auto[\s-]?play|(?:the\s+)?auto[\s-]?play\s+off)|(?:disable|stop|deactivate)\s+(?:the\s+)?auto[\s-]?play(?:ing)?|(?:the\s+)?auto[\s-]?play\s+off",
+    "autoplay_on": r"(?:turn|switch)\s+(?:on\s+(?:the\s+)?auto[\s-]?play|(?:the\s+)?auto[\s-]?play\s+on)|(?:enable|activate)\s+(?:the\s+)?auto[\s-]?play|(?:the\s+)?auto[\s-]?play\s+on",
 }
 _SPEED = re.compile(
     rf"^(?:(?:play|watch|set|put|change|make|turn|speed)(?:{_THE_VIDEO}(?:\s+speed)?|\s+the\s+(?:playback\s+)?speed)?\s+)?(?:(?:up\s+)?(?:at|to|on|in)\s+)?"
@@ -513,6 +520,10 @@ _ONLY_YOUTUBE = {
     "restart": "press 0",
     "faster": "press shift+.",
     "slower": "press shift+,",
+    "miniplayer": "press i",
+    "miniplayer_off": "press i",
+    "chapter_next": "press alt+right",
+    "chapter_previous": "press alt+left",
 }
 
 
@@ -655,6 +666,12 @@ def captions_on(controls: list[dict] | None) -> bool | None:
     return None
 
 
+def player_muted(controls: list[dict] | None) -> bool | None:
+    """What the player's button says: True when it offers Unmute, None when none shows."""
+    found = [bool(m[1]) for el in controls or [] for k in ("title", "label", "help") if (m := re.fullmatch(r"\W*(un)?mute\W*(?:keyboard shortcut\W*)?(?:\W*m\W*)?", str(el.get(k) or "").strip(), re.I))]
+    return all(found) if found else None
+
+
 def has_player(controls: list[dict] | None) -> bool:
     """A button of a player on the page: Play or Pause."""
     return any(
@@ -685,6 +702,8 @@ def video_lines(
     stands = any(re.fullmatch(button.format("play"), n) for n in names)
     if want == "pause" and stands and not plays or want == "resume" and plays and not stands:
         return []
+    if want.startswith("autoplay"):
+        return _autoplay(want == "autoplay_on", controls) if browser else None
     quiet = [bool(m[1]) for n in names if (m := re.fullmatch(r"\W*(un)?mute\W*(?:keyboard shortcut\W*)?(?:\W*m\W*)?", n))]
     if want in ("mute", "unmute") and quiet and all(q == (want == "mute") for q in quiet):
         return []  # 23 December: "mute this" gave a muted video its sound back
@@ -724,6 +743,19 @@ def video_lines(
 
 
 _HOME = re.compile(r"\W*youtube home\W*", re.I)
+
+
+def _autoplay(on: bool, controls: list[dict] | None) -> list[str] | None:
+    """YouTube's switch in the player, which says how it is. [] when it is that way already; None without one. The
+    player hides it while it plays, so the pointer goes over it first."""
+    for el in controls or []:
+        name = str(el.get("title") or el.get("label") or "").strip().lower()
+        if el.get("role") != "AXStaticText" and (m := re.fullmatch(r"autoplay is (on|off)", name)):
+            if (m[1] == "on") is on:
+                return []
+            x, y = el["x"] + el["w"] // 2, el["y"] + el["h"] // 2
+            return [f"move {x} {y - 12}", "wait 150", f'click {x} {y} "Autoplay"']
+    return None
 
 
 def empty_spot(controls: list[dict] | None, windows: list[list[int]] | None) -> tuple[int, int] | None:
@@ -796,6 +828,22 @@ def _hunts_someone(request: str) -> bool:
     from .brain.videos import hunts_someone  # it needs the brain, which needs this file
 
     return hunts_someone(request)
+
+
+def _asks_panel(text: str) -> bool:
+    from .brain.ask_panel import by_name  # it needs this file
+
+    return by_name(text)
+
+
+def _looked_up(request: str) -> Intent | None:
+    """ "Look up penguins", "look up a photo of the Eiffel Tower": put on the screen (the owner, 28 December)."""
+    from .brain import lookup, lookup_asks
+
+    if (found := lookup_asks.shown(request)) is None or lookup.private(found[1]):
+        return None
+    kind, words = found
+    return Intent("open", text=picture_search(words) if kind == "pictures" else website(words) or google_search(words))
 
 
 # "Go back to IMDb" got the last answer read out again, "switch to Notes" a click.
@@ -882,6 +930,8 @@ def match(
         text = m[1]
     if page_about(text):
         return None  # one page about something: a search and a pick, which the brain makes (26 December)
+    if re.search(r"\bas\w*[\s-]+pan", text, re.I) and _asks_panel(text):
+        return None  # "open the ask panel" is no app of that name (28 December)
     if not types_this(text) and resolve_platform(platform) == "macos" and (plays := playing.asked(text)) is not None:
         return Intent("playing", text=plays.browser)  # "the tab that has a playing video" was searched for on YouTube (26 December)
     if not types_this(text) and (tab := site_tab.asked(text)) is not None:  # first: "in a new Safari tab" went to Zen, in front
@@ -891,7 +941,8 @@ def match(
     if found := _in_the_page(text, platform, app):
         return found
     if found := _match(text, last_scroll, now, platform, app):
-        return found
+        # "open internet history" is no app of that name (28 December)
+        return found.kind == "open" and not types_this(text) and _small(text, platform, app) or found
     # In words that these rules do not know (22 December). They come first: what they read stays as it was.
     if types_this(text) or len(text) > wordings.MAX_CHARS or "\n" in text.strip():
         return None
@@ -899,7 +950,18 @@ def match(
     for plain in (wordings.trimmed(text), _in_known_words(text)):
         if plain and plain != text and (found := _match(plain, last_scroll, now, platform, app)) and found.kind != "type":
             return found
-    return None
+    return _small(text, platform, app)
+
+
+def _small(text: str, platform: str | None, app: str | None) -> Intent | None:
+    """A key or a button of the player, in one of the many ways of small_asks.py."""
+    if resolve_platform(platform) != "macos" or not (small := small_asks.kind(text)):
+        return None
+    if keys := extra_keys.keys(small, app, is_browser(app)):
+        return Intent("press", keys=keys)
+    if small in small_asks.MUSIC and re.search(r"\b(?:spotify|apple\s+music)\b", text, re.I):
+        return None  # "stop spotify" with none playing paused the video in the browser: the player is named (28 December)
+    return Intent("video", text=small) if small in _VIDEO_KEYS and is_browser(app) else None
 
 
 # Where it is to happen, said at the end, when that is what the user looks at anyway.
@@ -976,6 +1038,8 @@ def _match(text, last_scroll, now, platform, app) -> Intent | None:
         and not re.search(r"\b(?:and|then) (?:then )?(?:tell|open|click|find|give|show|write|send|copy|make|summarize|read|go|save|put|pick|type)\b|\btell me\b|\b(?:on|in) (?:you ?tube|reddit|amazon|wikipedia|spotify|twitter|x|instagram|tiktok|ebay|github|google (?:maps|images|scholar|docs|drive))$", m["name"], re.I)
     ):  # fmt: skip
         return Intent("open", text=google_search(m["name"]))
+    if re.search(r"\b(?:look|search|online|google)", request, re.I) and (seen := _looked_up(text)):
+        return seen
     if match_open := re.fullmatch(r"open\s+(.+)", request, re.I):
         rest = match_open[1]
         quoted = _quoted(rest)
@@ -1020,6 +1084,8 @@ def _match(text, last_scroll, now, platform, app) -> Intent | None:
                 # bar" must not become `open "find bar"`.
                 return None
             return Intent("press", keys=_shortcut_keys(m.lastgroup, platform, app))
+        if resolve_platform(platform) == "macos" and (keys := extra_keys.asked(low, app, is_browser(app))):
+            return Intent("press", keys=keys)
         if (m := _NTH_TAB.fullmatch(low)) and is_browser(app) and resolve_platform(platform) == "macos":
             return Intent("press", keys=("cmd", str(_NTH.get(m["nth"] or m["n"], m["n"]))))
         m = _VIDEO.match(low)

@@ -170,6 +170,24 @@ public struct AXNode: CustomStringConvertible {
                             kAXIdentifierAttribute, "AXPlaceholderValue", kAXHelpAttribute, kAXPositionAttribute,
                             kAXSizeAttribute, kAXChildrenAttribute, kAXSelectedAttribute, kAXURLAttribute, kAXEnabledAttribute]
 
+    static let stateNames = [kAXValueAttribute, "AXRequired", "AXInvalid"]
+
+    /// What a form's field holds, whether it has to be filled in and whether that is wrong: three calls made one.
+    /// Only for a listed field, after a password field has been ruled out by its role.
+    var fieldState: (value: String?, required: Bool, invalid: Bool) {
+        var raw: CFArray?
+        guard AXUIElementCopyMultipleAttributeValues(element, Self.stateNames as CFArray, AXCopyMultipleAttributeOptions(rawValue: 0), &raw) == .success,
+              let v = raw as? [AnyObject], v.count == Self.stateNames.count
+        else { return Self.fieldState([attr(kAXValueAttribute), attr("AXRequired"), attr("AXInvalid")].map { $0 ?? NSNull() }) }
+        return Self.fieldState(v)
+    }
+
+    /// An attribute the element lacks comes back as something else than asked for, and counts as not there.
+    static func fieldState(_ v: [AnyObject]) -> (value: String?, required: Bool, invalid: Bool) {
+        func text(_ i: Int) -> String? { (v[i] as? String) ?? (v[i] as? NSNumber)?.stringValue }
+        return (text(0), (v[1] as? Bool) == true, !["false", ""].contains(text(2) ?? ""))
+    }
+
     /// The rows of a long list that its window shows; nil for what has none.
     var visibleRows: [AXNode]? {
         guard ["AXTable", "AXOutline", "AXList"].contains(role) else { return nil }

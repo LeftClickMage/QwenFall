@@ -164,14 +164,19 @@ struct SettingsView: View {
                 }
             }
             .disabled(state.taskRunning)
-            if !state.confirmRisky {
-                Toggle(isOn: $state.waitBeforeAutopilot) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Wait before Autopilot")
-                        Text("On: the countdown below runs first, so you can stop it. Off: Autopilot starts at once.").font(T.callout).foregroundStyle(P.ink2)
-                    }
+            Toggle(isOn: $state.waitBeforeAutopilot) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Ask before using Autopilot")
+                    Text("On: the countdown below runs first, and it starts unless you say no. Off: it starts at once. Press Esc twice to stop it.").font(T.callout).foregroundStyle(P.ink2)
                 }
             }
+            Toggle(isOn: $state.askBeforeLookup) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Ask before using \"Hidden Lookup\"")
+                    Text("On: it asks before it looks something up in a private page that nobody sees. Off: it does so by itself. Press Esc twice to stop it.").font(T.callout).foregroundStyle(P.ink2)
+                }
+            }
+            .disabled(state.taskRunning)
             Stepper(value: $state.countdown, in: 1...10) {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack { Text("Countdown"); Spacer(); Text("\(state.countdown) s").font(T.mono.monospacedDigit()).foregroundStyle(P.ink2) }

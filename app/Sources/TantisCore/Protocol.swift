@@ -19,6 +19,7 @@ public enum EventType {
     public static let axResult = "ax.result"
     public static let axElements = "ax.elements"
     public static let pageResult = "page.result"
+    public static let calendarResult = "calendar.result"
     /// The user's local memory as short planner context ("" = none).
     public static let memorySet = "memory.set"
     public static let routinesSet = "routines.set"
@@ -26,12 +27,18 @@ public enum EventType {
     public static let answerInsert = "answer.insert"
     /// The user cleared, dismissed or paused drawings, or one moved (docs/draw.md).
     public static let drawEvent = "draw.event"
+    /// What a look found, and a click while marks show (PointProtocol.swift).
+    public static let pointResult = "point.result"
+    public static let pointEvent = "point.event"
     // brain -> client
     public static let liveState = "live.state"
     public static let liveTranscript = "live.transcript"
     public static let liveActivity = "live.activity"
     public static let axQuery = "ax.query"
+    public static let pointQuery = "point.query"
+    public static let pointShow = "point.show"
     public static let pageRead = "page.read"
+    public static let calendarQuery = "calendar.query"
     public static let sessionCreated = "session.created"
     public static let labelUpdated = "computer.label.updated"
     public static let commands = "computer.commands"
@@ -69,6 +76,18 @@ public struct Envelope: Codable, Equatable, Sendable {
         let enc = JSONEncoder()
         enc.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
         return String(decoding: try enc.encode(self), as: UTF8.self)
+    }
+
+    /// The text `encoded()` gives for an envelope that holds `payload`, written from the payload itself. Through
+    /// `JSONValue.from` a page's 1500 controls were encoded, parsed and encoded again: 22 ms instead of 2.
+    public static func encoded<T: Encodable>(_ type: String, id: String = Envelope.newID(), session: String?, ts: Double, payload: T) throws -> String {
+        let enc = JSONEncoder()
+        enc.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
+        return String(decoding: try enc.encode(Outgoing(type: type, id: id, session: session, ts: ts, data: payload)), as: UTF8.self)
+    }
+
+    private struct Outgoing<T: Encodable>: Encodable {
+        var type: String, id: String, session: String?, ts: Double, data: T
     }
 
     public static func decode(_ text: String) throws -> Envelope {
@@ -566,10 +585,13 @@ public struct LabelUpdated: Codable, Equatable, Sendable {
     public var detail: String?
     /// The task goes on, but it uses the mouse and keyboard no more.
     public var hands_free: Bool?
-    public init(label: String, detail: String? = nil, handsFree: Bool? = nil) {
+    /// A Hidden Lookup began (true) or is over (false).
+    public var lookup: Bool?
+    public init(label: String, detail: String? = nil, handsFree: Bool? = nil, lookup: Bool? = nil) {
         self.label = label
         self.detail = detail
         self.hands_free = handsFree
+        self.lookup = lookup
     }
     public var known: AgentLabel { AgentLabel(rawValue: label) ?? .working }
 }
@@ -660,12 +682,15 @@ public struct ConfirmRequest: Codable, Equatable, Sendable {
     public var countdown_s: Double
     /// A yes hands the pointer to the task until it ends.
     public var autopilot: Bool?
-    public init(confirmID: String, cmdID: String?, summary: String, countdown: Double, autopilot: Bool? = nil) {
+    /// A yes lets the question go to a search engine, in a private page that nobody sees.
+    public var lookup: Bool?
+    public init(confirmID: String, cmdID: String?, summary: String, countdown: Double, autopilot: Bool? = nil, lookup: Bool? = nil) {
         self.confirm_id = confirmID
         self.cmd_id = cmdID
         self.summary = summary
         self.countdown_s = countdown
         self.autopilot = autopilot
+        self.lookup = lookup
     }
 }
 
@@ -682,7 +707,18 @@ public struct InkDraw: Codable, Equatable, Sendable {
     }
 }
 
-public struct SayEvent: Codable, Equatable, Sendable { public var text: String }
+public struct SayEvent: Codable, Equatable, Sendable {
+    /// Where a looked-up answer was read.
+    public struct Source: Codable, Equatable, Hashable, Sendable {
+        public var name: String
+        public var url: String?
+        public init(name: String, url: String? = nil) { (self.name, self.url) = (name, url) }
+    }
+    public var text: String
+    /// An answer with paragraphs or lists in it.
+    public var written: Bool?
+    public var sources: [Source]?
+}
 
 public struct RoutineStep: Codable, Equatable, Sendable {
     public var action: String
@@ -782,6 +818,111 @@ public struct ClockReport: Codable, Equatable, Sendable {
     public var fb: Double?
 }
 
+/// Pointing at things on the screen (28 December): "where is the render button?". The brain asks for a look at one app
+/// (`point.query`), answers with marks (`point.show`), and hears of the user's clicks (`point.event`).
+/// All places are global points (top-left of the main display, Y down), so that they hold on every display.
+public struct PointQuery: Codable, Equatable, Sendable {
+    public var query_id: String
+    /// The app to look at, by name or bundle id, tried in this order; absent: the app in front.
+    public var names: [String]?
+    /// true: the words that the app's windows show, read from a picture of them on this computer.
+    public var words: Bool?
+    /// true: also a picture of the front window.
+    public var picture: Bool?
+    /// true: only the windows and a stamp of how they look, to see whether anything changed.
+    public var light: Bool?
+
+    public init(query_id: String, names: [String]? = nil, words: Bool? = nil, picture: Bool? = nil, light: Bool? = nil) {
+        self.query_id = query_id
+        self.names = names
+        self.words = words
+        self.picture = picture
+        self.light = light
+    }
+}
+
+public struct PointResult: Codable, Equatable, Sendable {
+    public var query_id: String
+    /// The app looked at, as it calls itself; absent when none by these names runs.
+    public var app: String?
+    public var front: Bool
+    /// Controls of its windows, in global points. `over`: under a window of another app.
+    public var elements: [AXElementInfo]
+    /// Items of its menu bar; `group` is the path ("Edit > Preferences"), the place that of the title in the menu bar.
+    public var menus: [AXElementInfo]?
+    public var words: [AXElementInfo]?
+    /// Its windows on screen, front first.
+    public var windows: [[Int]]?
+    /// JPEG of the front window, base64, and where that stands.
+    public var picture: String?
+    public var picture_rect: [Int]?
+    /// Changes when what the front window shows changes.
+    public var stamp: String?
+    /// The words were asked for and are not read yet: macOS is getting text recognition ready.
+    public var warming: Bool?
+
+    public init(queryID: String, app: String?, front: Bool, elements: [AXElementInfo], menus: [AXElementInfo]? = nil,
+                words: [AXElementInfo]? = nil, windows: [[Int]]? = nil, picture: String? = nil, pictureRect: [Int]? = nil,
+                stamp: String? = nil) {
+        query_id = queryID
+        self.app = app
+        self.front = front
+        self.elements = elements
+        self.menus = menus
+        self.words = words
+        self.windows = windows
+        self.picture = picture
+        picture_rect = pictureRect
+        self.stamp = stamp
+    }
+}
+
+public struct PointMark: Codable, Equatable, Sendable {
+    public var x: Int
+    public var y: Int
+    public var w: Int
+    public var h: Int
+    public var label: String?
+    public init(x: Int, y: Int, w: Int, h: Int, label: String? = nil) {
+        self.x = x
+        self.y = y
+        self.w = w
+        self.h = h
+        self.label = label
+    }
+}
+
+public struct PointShow: Codable, Equatable, Sendable {
+    public var id: String
+    /// Empty: the marks go.
+    public var marks: [PointMark]
+    /// How long they stay; a click takes them away before that.
+    public var seconds: Double?
+    /// true: clicks are reported until another show without it, for showing one step after the other.
+    public var watch: Bool?
+
+    public init(id: String, marks: [PointMark], seconds: Double? = nil, watch: Bool? = nil) {
+        self.id = id
+        self.marks = marks
+        self.seconds = seconds
+        self.watch = watch
+    }
+}
+
+public struct PointEvent: Codable, Equatable, Sendable {
+    public var id: String
+    /// "click", or "dismiss" (Esc: no further step)
+    public var kind: String
+    public var x: Int
+    public var y: Int
+    public init(id: String, kind: String, x: Int, y: Int) {
+        self.id = id
+        self.kind = kind
+        self.x = x
+        self.y = y
+    }
+}
+
 /// `page.read`: load a public web page out of sight and send back its DOM (27 Dec 2026).
 public struct PageRead: Codable, Equatable, Sendable {
     public var query_id: String
@@ -806,6 +947,43 @@ public struct PageResult: Codable, Equatable, Sendable {
     }
 }
 
+/// `calendar.query`: the user's events between two moments (seconds since 1970), to say them (28 Dec 2026).
+public struct CalendarQuery: Codable, Equatable, Sendable {
+    public var query_id: String
+    public var start: Double
+    public var end: Double
+    public init(queryID: String, start: Double, end: Double) {
+        query_id = queryID
+        self.start = start
+        self.end = end
+    }
+}
+
+public struct CalendarEvent: Codable, Equatable, Sendable {
+    public var title: String
+    public var start: Double
+    public var end: Double
+    public var all_day: Bool
+    public init(title: String, start: Double, end: Double, allDay: Bool) {
+        self.title = title
+        self.start = start
+        self.end = end
+        all_day = allDay
+    }
+}
+
+/// `calendar.result`: status "ok", "denied" (macOS does not let us) or "error".
+public struct CalendarResult: Codable, Equatable, Sendable {
+    public var query_id: String
+    public var status: String
+    public var events: [CalendarEvent]
+    public init(queryID: String, status: String, events: [CalendarEvent] = []) {
+        query_id = queryID
+        self.status = status
+        self.events = events
+    }
+}
+
 public struct ErrorEvent: Codable, Equatable, Sendable {
     public var code: String
     public var message: String
@@ -817,7 +995,7 @@ public struct ErrorEvent: Codable, Equatable, Sendable {
 }
 
 public enum Tantis {
-    public static let version = "0.11.0"
+    public static let version = "0.12.0"
     public static let clientName = "Tantis.app/\(version)"
     /// Value put in kCGEventSourceUserData on every event Tantis posts, so the
     /// listen-only tap can tell agent input from user input. Same as the Python core.

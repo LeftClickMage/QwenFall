@@ -247,6 +247,56 @@ def test_a_resume_that_went_in_later_is_no_open_question(tmp_path):
     assert asyncio.run(app.file(seen)) is True and app.open == {} and app.left.changed == ["Resume"]
 
 
+def survey_of_a_resume(tmp_path, y, shows=lambda looks: False):
+    """`by_survey` on a page with nothing but the place of the resume, `y` from the top of the window; `shows`: the window
+    has the right file, at this look."""
+    file = tmp_path / "Sam_Rivers.pdf"
+    file.write_bytes(b"made up")
+    page = LongForm()
+    app = apply.Application(page, page.apply_left)
+    app.left.resume, app.left.simplify = str(file), False
+    put, name, pressed, looks = control("AXButton", "Attach", 100, y, 80, 30), text("Sam_Rivers.pdf", 100, 300), [], []
+    whole = apply.Page(SimpleNamespace(width=W, height=H), [put], [], apply.Panel(), "")
+    window = apply.Page(SimpleNamespace(width=W, height=H), [put, name], [], apply.Panel(), "")
+
+    async def survey():
+        return whole, 0
+
+    async def bring(*_a):
+        return put
+
+    async def read():
+        looks.append(1)
+        return window if shows(len(looks)) else whole
+
+    async def attach(*_a):
+        pressed.append("attach")
+        return True
+
+    async def rest(*_a):
+        return None
+
+    app.survey, app.bring, app.read, app.attach, app.rest = survey, bring, read, attach, rest
+    app.place_of_resume = lambda p: (text("Resume/CV", 100, 270), [name] if p is window else [], [put])
+    assert asyncio.run(app.by_survey()) is True
+    return pressed, app.open.get("Resume", ("",))[0]
+
+
+@pytest.mark.parametrize("y", [400, H - 40])
+def test_a_place_for_the_resume_at_the_lower_edge_of_the_page_is_used(tmp_path, y):
+    """28 December, 17:58 and 18:04: "I could not attach it", and nothing had been pressed. The page went no further."""
+    assert survey_of_a_resume(tmp_path, y) == (["attach"], "")
+
+
+def test_a_resume_that_is_there_by_the_next_look_is_no_failure(tmp_path):
+    assert survey_of_a_resume(tmp_path, 400, shows=lambda looks: True) == ([], "")
+
+
+def test_one_that_is_out_of_reach_is_told_and_nothing_is_pressed(tmp_path, capsys):
+    pressed, said = survey_of_a_resume(tmp_path, H + 30)
+    assert pressed == [] and said == apply.UNATTACHED and "resume not attached: try 3, its place found" in capsys.readouterr().err
+
+
 def test_the_whole_page_is_asked_for_in_so_many_words():
     sent = []
 

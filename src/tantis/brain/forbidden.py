@@ -49,6 +49,45 @@ def ruled_out(task: str) -> set[str]:
     return {m[1].lower() for m in _NOT.finditer(task)} | {m[1].lower() + "e" for m in _E_ING.finditer(task)}
 
 
+# A password is never typed for the user. 28 December, 18:13:50: "Go on.", and the model typed the word "password" into
+# the password box of a real account and pressed Sign In.
+_SECRET_BOX = re.compile(r"\W*(?:(?:enter|your|my|the|a|current|new|confirm|verify(?: new)?|re-?(?:enter|type))\s+)*pass(?:word|code|phrase)(?:\s+(?:field|box|input))?\W*(?:\(?required\)?\W*)?", re.I)
+LEFT_TO_YOU = "I leave passwords to you. When you are in, say: go on."
+
+
+def password_box(focus: dict | None, point: tuple[int, int] | None, name: str, controls: list[dict]) -> bool:
+    """The letters would go into a password field. `focus`: what the client says has the keyboard; `point` and `name`:
+    the last click. A password field is in no list of controls, so its label above the click tells of it."""
+    if focus:
+        role = str(focus.get("role") or "")
+        if role == "AXSecureTextField" or role.startswith("AXText") and _SECRET_BOX.fullmatch(str(focus.get("title") or "")):
+            return True
+        if role.startswith("AXText") or role == "AXComboBox":
+            return False  # the keyboard is in another box
+    if name and _SECRET_BOX.fullmatch(name):
+        return True
+    if point is None:
+        return False
+    x, y = point
+    for el in controls:
+        if not all(isinstance(el.get(k), int) for k in ("x", "y", "w", "h")):
+            continue
+        said = str((el.get("value") if el.get("role") == "AXStaticText" else el.get("title") or el.get("label")) or "")
+        if not _SECRET_BOX.fullmatch(said):
+            continue
+        if el.get("role") == "AXStaticText" and el["y"] - 8 <= y <= el["y"] + el["h"] + 45 and el["x"] - 30 <= x <= el["x"] + 500:
+            return True
+        if el.get("role") in ("AXTextField", "AXSecureTextField") and el["x"] <= x <= el["x"] + el["w"] and el["y"] <= y <= el["y"] + el["h"]:
+            return True
+    return False
+
+
+def dictated(task: str, text: str) -> bool:
+    """ "Type hunter2": the user's own words go where they say."""
+    said = text.strip().lower()
+    return len(said) >= 3 and said not in ("password", "your password", "yourpassword", "passcode") and said in task.lower() and re.search(r"\b(?:type|enter|put|write|input)\b", task, re.I) is not None
+
+
 def forbidden(task: str, names: list[str], keys: set[str] = frozenset()) -> str | None:
     """What the user ruled out that a click on a control with these names, or
     these keys pressed together, would do; None when it is fine."""

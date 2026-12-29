@@ -1,0 +1,900 @@
+{"want": "subscribe", "said": "Subscribe to this channel"}
+{"want": "subscribe", "said": "Hit the subscribe button"}
+{"want": "subscribe", "said": "Please subscribe to this creator"}
+{"want": "subscribe", "said": "Go ahead and subscribe"}
+{"want": "subscribe", "said": "Subscribe to this channel please"}
+{"want": "subscribe", "said": "Subscribe to the channel here"}
+{"want": "subscribe", "said": "Hit that subscribe button"}
+{"want": "subscribe", "said": "Subscribe to this account"}
+{"want": "subscribe", "said": "Subscribe to this channel today"}
+{"want": "subscribe", "said": "Subscribe to this person now"}
+{"want": "timer", "said": "yo set a timer for ten seconds"}
+{"want": "timer", "said": "set a countdown for five minutes"}
+{"want": "timer", "said": "can you time ten minutes for me"}
+{"want": "timer", "said": "start a timer for one hour"}
+{"want": "timer", "said": "yo gimme a five minute countdown"}
+{"want": "timer", "said": "set a timer for thirty seconds"}
+{"want": "timer", "said": "can u set a timer for twenty minutes"}
+{"want": "timer", "said": "start a timer for two hours"}
+{"want": "timer", "said": "give me a countdown for three minutes"}
+{"want": "timer", "said": "yo set a ten minute timer"}
+{"want": "timer", "said": "can u do a sixty second countdown"}
+{"want": "timer", "said": "timer for fifteen minutes please"}
+{"want": "timer", "said": "set a timer for one hour and thirty minutes"}
+{"want": "timer", "said": "yo set a timer for forty five seconds"}
+{"want": "timer", "said": "start a three minute countdown"}
+{"want": "timer", "said": "can u set a timer for ten minutes"}
+{"want": "timer", "said": "set a countdown for five hours"}
+{"want": "timer", "said": "yo timer for twenty five minutes"}
+{"want": "timer", "said": "can u timer ten seconds for me"}
+{"want": "timer", "said": "start a forty minute timer"}
+{"want": "timer", "said": "Could you please set a timer for ten seconds?"}
+{"want": "timer", "said": "Can you start a countdown for five minutes?"}
+{"want": "timer", "said": "Would you mind setting a timer for one hour?"}
+{"want": "timer", "said": "Could you please initiate a twenty-minute countdown?"}
+{"want": "timer", "said": "Can you set a timer for thirty seconds?"}
+{"want": "timer", "said": "Would you be able to start a timer for two hours?"}
+{"want": "timer", "said": "Could you please count down for fifteen minutes?"}
+{"want": "timer", "said": "Can you set a countdown for ten minutes?"}
+{"want": "timer", "said": "Would you please start a timer for sixty seconds?"}
+{"want": "timer", "said": "Could you set a timer for three hours?"}
+{"want": "timer", "said": "Can you please start a countdown for forty-five minutes?"}
+{"want": "timer", "said": "Would you mind setting a timer for five seconds?"}
+{"want": "timer", "said": "Could you start a countdown for one hour and thirty minutes?"}
+{"want": "timer", "said": "Can you please set a timer for twelve minutes?"}
+{"want": "timer", "said": "Would you be able to time me for twenty-five minutes?"}
+{"want": "timer", "said": "Could you please set a countdown for five hours?"}
+{"want": "timer", "said": "Can you start a timer for ninety seconds?"}
+{"want": "timer", "said": "Would you please set a timer for ten minutes?"}
+{"want": "timer", "said": "Could you start a thirty-minute countdown for me?"}
+{"want": "timer", "said": "Can you please set a timer for four hours?"}
+{"want": "timer", "said": "Set a timer for ten seconds"}
+{"want": "timer", "said": "Start a minute countdown"}
+{"want": "timer", "said": "Timer for five minutes please"}
+{"want": "timer", "said": "Start a thirty second timer"}
+{"want": "timer", "said": "Countdown for one hour"}
+{"want": "timer", "said": "Set timer for twenty minutes"}
+{"want": "timer", "said": "Five minute timer start"}
+{"want": "timer", "said": "Start timer for ten minutes"}
+{"want": "timer", "said": "One hour countdown now"}
+{"want": "timer", "said": "Timer for sixty seconds"}
+{"want": "timer", "said": "Set ten minute countdown"}
+{"want": "timer", "said": "Start timer for three hours"}
+{"want": "timer", "said": "Countdown for five minutes"}
+{"want": "timer", "said": "Three hour timer please"}
+{"want": "timer", "said": "Start thirty second countdown"}
+{"want": "timer", "said": "Timer for fifteen minutes"}
+{"want": "timer", "said": "Set one hour timer"}
+{"want": "timer", "said": "Five minute countdown please"}
+{"want": "timer", "said": "Start timer for one minute"}
+{"want": "timer", "said": "Start a countdown for ten seconds"}
+{"want": "timer", "said": "Run a timer for five minutes"}
+{"want": "timer", "said": "Set a countdown for thirty seconds"}
+{"want": "timer", "said": "Trigger a timer for fifteen minutes"}
+{"want": "timer", "said": "Activate a countdown for two hours"}
+{"want": "timer", "said": "Launch a timer for forty-five seconds"}
+{"want": "timer", "said": "Put on a timer for ten minutes"}
+{"want": "timer", "said": "Initiate a countdown for three hours"}
+{"want": "timer", "said": "Start a timer for five seconds"}
+{"want": "timer", "said": "Keep a timer for twenty minutes"}
+{"want": "timer", "said": "Begin a countdown for ninety minutes"}
+{"want": "timer", "said": "Run a countdown for one hour"}
+{"want": "timer", "said": "Start a timer for sixty seconds"}
+{"want": "timer", "said": "Activate a timer for twenty-five minutes"}
+{"want": "timer", "said": "Trigger a countdown for five hours"}
+{"want": "timer", "said": "Set a timer for five minutes"}
+{"want": "timer", "said": "Begin a timer for ten seconds"}
+{"want": "timer", "said": "Run a timer for twelve minutes"}
+{"want": "timer", "said": "Start a countdown for one hour"}
+{"want": "left", "said": "Could you tell me how much time is left on the timer?"}
+{"want": "left", "said": "Can you let me know how much time remains?"}
+{"want": "left", "said": "Would you mind telling me the remaining time on the timer?"}
+{"want": "left", "said": "Could you please check how much time is left?"}
+{"want": "left", "said": "Can you tell me how much time I have left on the timer?"}
+{"want": "left", "said": "Would you be able to tell me the remaining time?"}
+{"want": "left", "said": "Could you please inform me of the time left on the timer?"}
+{"want": "left", "said": "Can you show me how much time is remaining?"}
+{"want": "left", "said": "Would you please let me know the time left?"}
+{"want": "left", "said": "Could you tell me the time remaining on the countdown?"}
+{"want": "left", "said": "Can you please update me on how much time is left?"}
+{"want": "left", "said": "Could you tell me how much longer the timer has?"}
+{"want": "left", "said": "Could you please say how much time is left?"}
+{"want": "left", "said": "Can you inform me of the time left on the active timer?"}
+{"want": "left", "said": "Would you be so kind as to tell me the time remaining?"}
+{"want": "left", "said": "Could you let me know how much time is left on the current timer?"}
+{"want": "left", "said": "how much time is left on the timer"}
+{"want": "left", "said": "how much time on the timer"}
+{"want": "left", "said": "how much time left"}
+{"want": "left", "said": "how much longer on the timer"}
+{"want": "left", "said": "timer status"}
+{"want": "left", "said": "how much time remaining on the timer"}
+{"want": "left", "said": "how much time do i have left on the timer"}
+{"want": "left", "said": "how much longer til the timer is done"}
+{"want": "left", "said": "how much more time on the timer"}
+{"want": "left", "said": "time left on timer"}
+{"want": "left", "said": "how long on the timer"}
+{"want": "left", "said": "time remaining"}
+{"want": "left", "said": "how much time left on the countdown"}
+{"want": "left", "said": "how long till the timer goes off"}
+{"want": "left", "said": "tell me how much time is left on the timer"}
+{"want": "cancel", "said": "yo stop the timer"}
+{"want": "cancel", "said": "kill the timer"}
+{"want": "cancel", "said": "shut that timer off"}
+{"want": "cancel", "said": "stop the timer dude"}
+{"want": "cancel", "said": "cancel the timer"}
+{"want": "cancel", "said": "yo nix the timer"}
+{"want": "cancel", "said": "turn off the timer"}
+{"want": "cancel", "said": "stop the timer please"}
+{"want": "cancel", "said": "stop that timer right now"}
+{"want": "cancel", "said": "stop the countdown"}
+{"want": "cancel", "said": "end the timer"}
+{"want": "cancel", "said": "Could you please cancel the timer?"}
+{"want": "cancel", "said": "Would you mind stopping the timer?"}
+{"want": "cancel", "said": "Can you stop the timer for me, please?"}
+{"want": "cancel", "said": "Could you please end the current timer?"}
+{"want": "cancel", "said": "Would it be possible to cancel the timer?"}
+{"want": "cancel", "said": "Can you please turn off the timer?"}
+{"want": "cancel", "said": "Could you stop the timer now?"}
+{"want": "cancel", "said": "Would you be able to cancel the timer?"}
+{"want": "cancel", "said": "Can you please stop the countdown?"}
+{"want": "cancel", "said": "Could you please deactivate the timer?"}
+{"want": "cancel", "said": "Would you mind canceling the active timer?"}
+{"want": "cancel", "said": "Can you stop the timer, please?"}
+{"want": "cancel", "said": "Could you please terminate the timer?"}
+{"want": "cancel", "said": "Would you please cancel the running timer?"}
+{"want": "cancel", "said": "Can you stop the timer for me?"}
+{"want": "cancel", "said": "Could you kindly stop the timer?"}
+{"want": "cancel", "said": "Would you please end the timer?"}
+{"want": "cancel", "said": "Can you cancel the timer, please?"}
+{"want": "cancel", "said": "Could you stop the timer please?"}
+{"want": "cancel", "said": "Would you mind stopping the timer for me?"}
+{"want": "remind", "said": "remind me to email my prof tomorrow"}
+{"want": "remind", "said": "don't let me forget to do that assignment tonight"}
+{"want": "remind", "said": "yo remind me to call my mom in like twenty minutes"}
+{"want": "remind", "said": "can you set a reminder to study at 7 tonight"}
+{"want": "remind", "said": "remind me to go to the gym on Tuesday"}
+{"want": "remind", "said": "hey remind me to pick up snacks in 15 mins"}
+{"want": "remind", "said": "can u remind me to do laundry on Wednesday"}
+{"want": "remind", "said": "hey remind me to buy more coffee in an hour"}
+{"want": "remind", "said": "remind me to prep for the presentation tomorrow"}
+{"want": "remind", "said": "yo remind me to start that essay in 30 minutes"}
+{"want": "remind", "said": "remind me to head to the library on Thursday"}
+{"want": "remind", "said": "can you remind me to call the tutor tonight"}
+{"want": "remind", "said": "remind me to do my homework in 10 mins"}
+{"want": "remind", "said": "uh, remind me to, like, call Mom at 5"}
+{"want": "remind", "said": "um, can you remind me to buy milk, uh, in like twenty minutes"}
+{"want": "remind", "said": "remind me to, uh, take the trash out tonight"}
+{"want": "remind", "said": "hey, um, remind me to check the mail tomorrow"}
+{"want": "remind", "said": "so, uh, remind me to, like, call the dentist on Tuesday"}
+{"want": "remind", "said": "um, remind me to, like, walk the dog in ten minutes"}
+{"want": "remind", "said": "uh, remind me to, uh, pick up dry cleaning on Wednesday"}
+{"want": "remind", "said": "so, uh, remind me to, like, water the plants tonight"}
+{"want": "remind", "said": "um, remind me to, uh, pay the electric bill tomorrow morning"}
+{"want": "remind", "said": "can you, like, remind me to, uh, start the laundry in an hour"}
+{"want": "remind", "said": "um, remind me to, uh, look at those files on Friday"}
+{"want": "remind", "said": "so, uh, remind me to, like, grab some bread tonight"}
+{"want": "remind", "said": "hey, remind me to, um, call the doctor on Monday"}
+{"want": "remind", "said": "uh, remind me to, like, do the dishes, uh, in fifteen minutes"}
+{"want": "remind", "said": "um, remind me to, uh, bring the gym bag tomorrow"}
+{"want": "remind", "said": "so, remind me to, like, call the bank at noon"}
+{"want": "remind", "said": "Remind me to call Mom at 5 PM"}
+{"want": "remind", "said": "Nudge me to take the trash out in twenty minutes"}
+{"want": "remind", "said": "Prompt me to start the laundry tonight"}
+{"want": "remind", "said": "Alert me to pick up milk on Tuesday"}
+{"want": "remind", "said": "Notify me to call the dentist tomorrow morning"}
+{"want": "remind", "said": "Ping me to water the plants in ten minutes"}
+{"want": "remind", "said": "Don't let me forget to take the trash out tonight"}
+{"want": "remind", "said": "Can you remind me to buy milk in twenty minutes"}
+{"want": "remind", "said": "Please remind me to pick up my prescription tomorrow"}
+{"want": "remind", "said": "Send me a reminder to call the dentist on Tuesday"}
+{"want": "remind", "said": "Remind me to walk the dog in ten minutes"}
+{"want": "remind", "said": "I need a reminder to pay the electric bill by Friday"}
+{"want": "remind", "said": "Remind me to check the oven in fifteen minutes"}
+{"want": "remind", "said": "Remind me to call the bank on Wednesday"}
+{"want": "remind", "said": "Give me a reminder to call the doctor at 2 PM"}
+{"want": "remind", "said": "Remind me to send that email in an hour"}
+{"want": "remind", "said": "Remind me to call the vet in thirty minutes"}
+{"want": "remind", "said": "I need a reminder to finish the report tonight"}
+{"want": "remind", "said": "Remind me to renew my subscription tomorrow"}
+{"want": "remind", "said": "remind me to call mom at 5pm"}
+{"want": "remind", "said": "can you remind me to take the trash out in twenty minutes"}
+{"want": "remind", "said": "set a reminder to buy milk tonight"}
+{"want": "remind", "said": "remind me to call the dentist tomorrow morning"}
+{"want": "remind", "said": "hey remind me to pick up dry cleaning on tuesday"}
+{"want": "remind", "said": "remind me to water the plants"}
+{"want": "remind", "said": "remind me to start the laundry in ten minutes"}
+{"want": "remind", "said": "remind me to pay the electricity bill on monday"}
+{"want": "remind", "said": "please remind me to book a haircut tonight"}
+{"want": "remind", "said": "remind me to call the bank tomorrow"}
+{"want": "remind", "said": "remind me to walk the dog at 7pm"}
+{"want": "remind", "said": "remind me to send that email in five minutes"}
+{"want": "remind", "said": "remind me to buy bread on wednesday"}
+{"want": "remind", "said": "remind me to take my vitamins"}
+{"want": "remind", "said": "can you remind me to finish the report by tomorrow"}
+{"want": "remind", "said": "remind me to go to the gym in thirty minutes"}
+{"want": "calendar", "said": "What's on my calendar for today?"}
+{"want": "calendar", "said": "Do I have any meetings tomorrow?"}
+{"want": "calendar", "said": "What's my schedule looking like today?"}
+{"want": "calendar", "said": "Show me my appointments for tomorrow."}
+{"want": "calendar", "said": "Anything on my calendar for today?"}
+{"want": "calendar", "said": "When is my next meeting?"}
+{"want": "calendar", "said": "What does my day look like?"}
+{"want": "calendar", "said": "What's coming up on my schedule?"}
+{"want": "calendar", "said": "Check my calendar for today."}
+{"want": "calendar", "said": "What's next on my agenda?"}
+{"want": "calendar", "said": "Tell me my meetings for tomorrow."}
+{"want": "calendar", "said": "What's on my schedule for today?"}
+{"want": "calendar", "said": "Do I have anything planned for tomorrow?"}
+{"want": "calendar", "said": "What is my next event?"}
+{"want": "calendar", "said": "Any appointments on my calendar tomorrow?"}
+{"want": "calendar", "said": "What do I have going on tomorrow?"}
+{"want": "calendar", "said": "What is on my calendar?"}
+{"want": "calendar", "said": "What's my schedule today?"}
+{"want": "calendar", "said": "Any meetings today?"}
+{"want": "calendar", "said": "Show me today's agenda."}
+{"want": "calendar", "said": "What is my next meeting?"}
+{"want": "calendar", "said": "Am I busy today?"}
+{"want": "calendar", "said": "What's on my schedule?"}
+{"want": "calendar", "said": "When is my next event?"}
+{"want": "calendar", "said": "What does tomorrow look like?"}
+{"want": "calendar", "said": "List my meetings today."}
+{"want": "calendar", "said": "What is my day looking like?"}
+{"want": "calendar", "said": "What's next on my calendar?"}
+{"want": "calendar", "said": "what's on my schedule today"}
+{"want": "calendar", "said": "yo what am i doing today"}
+{"want": "calendar", "said": "what's my day looking like"}
+{"want": "calendar", "said": "yo what's on my calendar for today"}
+{"want": "calendar", "said": "got anything on my schedule for tomorrow"}
+{"want": "calendar", "said": "what am i up to tomorrow"}
+{"want": "calendar", "said": "check my calendar for tomorrow real quick"}
+{"want": "calendar", "said": "yo what's next on my agenda"}
+{"want": "calendar", "said": "what's the next event i got"}
+{"want": "calendar", "said": "hey what's my next appointment"}
+{"want": "dark", "said": "Could you please turn on dark mode?"}
+{"want": "dark", "said": "Would you mind switching to light mode?"}
+{"want": "dark", "said": "Can you enable dark mode for me?"}
+{"want": "dark", "said": "Could you switch my Mac to dark mode?"}
+{"want": "dark", "said": "Would it be possible to turn on dark mode?"}
+{"want": "dark", "said": "Can you change my system to light mode?"}
+{"want": "dark", "said": "Could you please activate dark mode?"}
+{"want": "dark", "said": "Would you turn off dark mode for me?"}
+{"want": "dark", "said": "Can you switch my display to dark mode?"}
+{"want": "dark", "said": "Could you change my Mac to light mode, please?"}
+{"want": "dark", "said": "Would you mind enabling light mode?"}
+{"want": "dark", "said": "Can you set my Mac to dark mode?"}
+{"want": "dark", "said": "Would you please put my Mac into dark mode?"}
+{"want": "dark", "said": "Can you turn on the light mode setting?"}
+{"want": "dark", "said": "Could you switch my appearance to dark mode?"}
+{"want": "dark", "said": "Would you be able to turn on dark mode?"}
+{"want": "dark", "said": "Can you toggle dark mode on for me?"}
+{"want": "dark", "said": "Would you switch my system to light mode?"}
+{"want": "dark", "said": "Enable dark mode"}
+{"want": "dark", "said": "Switch to light mode"}
+{"want": "dark", "said": "Turn on dark mode"}
+{"want": "dark", "said": "Activate dark mode"}
+{"want": "dark", "said": "Set the display to dark mode"}
+{"want": "dark", "said": "Toggle dark mode on"}
+{"want": "dark", "said": "Put the Mac in dark mode"}
+{"want": "dark", "said": "Change to light mode"}
+{"want": "dark", "said": "Apply dark mode"}
+{"want": "dark", "said": "Enable light mode"}
+{"want": "dark", "said": "Use dark mode"}
+{"want": "dark", "said": "Switch over to dark mode"}
+{"want": "dark", "said": "Trigger dark mode"}
+{"want": "dark", "said": "Set my Mac to dark mode"}
+{"want": "dark", "said": "Put on dark mode"}
+{"want": "dark", "said": "Turn light mode on"}
+{"want": "dark", "said": "uh, can you like turn on dark mode for me"}
+{"want": "dark", "said": "um, switch to light mode, please"}
+{"want": "dark", "said": "hey, like, can you put my Mac in dark mode"}
+{"want": "dark", "said": "uh, could you... um, toggle dark mode on?"}
+{"want": "dark", "said": "um, turn the light mode on, I guess"}
+{"want": "dark", "said": "uh, hey, can you switch to the dark theme?"}
+{"want": "dark", "said": "like, turn on dark mode, uh, on my Mac"}
+{"want": "dark", "said": "uh, could you change it to, like, light mode?"}
+{"want": "dark", "said": "so, um, switch to dark mode right now"}
+{"want": "dark", "said": "um, like, activate dark mode, please"}
+{"want": "dark", "said": "um, can you, like, change the system to dark?"}
+{"want": "dark", "said": "uh, put the Mac in, um, light mode"}
+{"want": "dark", "said": "so, like, turn the dark theme on"}
+{"want": "none", "said": "hey set a timer on my iphone for ten minutes"}
+{"want": "none", "said": "how long is the countdown on that website"}
+{"want": "none", "said": "tell me when the timer on my smartwatch goes off"}
+{"want": "none", "said": "what is the remaining time on the kitchen timer"}
+{"want": "none", "said": "is the timer in this game still running"}
+{"want": "none", "said": "set a sleep timer on spotify for thirty minutes"}
+{"want": "none", "said": "how many minutes are left in the youtube video"}
+{"want": "none", "said": "can you find a countdown timer online for me"}
+{"want": "none", "said": "what's the timer set for on my apple watch"}
+{"want": "none", "said": "does this video have a timer in the corner"}
+{"want": "none", "said": "how do i set a sleep timer on youtube"}
+{"want": "none", "said": "how long until the timer on this website hits zero"}
+{"want": "none", "said": "check if the timer on my watch is still counting"}
+{"want": "none", "said": "how do timers work in programming"}
+{"want": "none", "said": "is there a timer on this level of the game"}
+{"want": "none", "said": "set a timer on my phone to go off in an hour"}
+{"want": "none", "said": "tell me when the timer on my smart oven finishes"}
+{"want": "none", "said": "how many seconds are left on the countdown timer"}
+{"want": "none", "said": "how do you program a timer in javascript"}
+{"want": "none", "said": "Could you tell me what time it is?"}
+{"want": "none", "said": "Would you mind skipping ahead five minutes in this video?"}
+{"want": "none", "said": "Can you tell me how much time is left in this download?"}
+{"want": "none", "said": "Could you please schedule this email to be sent at 9:00 AM?"}
+{"want": "none", "said": "Would you be able to fast forward ten minutes in the clip?"}
+{"want": "none", "said": "Can you let me know how long this video lasts?"}
+{"want": "none", "said": "Could you check what time it is in London right now?"}
+{"want": "none", "said": "Would you please send this message at noon tomorrow?"}
+{"want": "none", "said": "Can you tell me the estimated time remaining for the file transfer?"}
+{"want": "none", "said": "Could you skip to the middle of the video for me?"}
+{"want": "none", "said": "Would you mind telling me how many minutes are in this recording?"}
+{"want": "none", "said": "Can you schedule a reminder for me at 3:00 PM?"}
+{"want": "none", "said": "Could you show me how much time is left on the progress bar?"}
+{"want": "none", "said": "Would it be possible to jump ahead to the last part of the video?"}
+{"want": "none", "said": "Can you let me know when the download is finished?"}
+{"want": "none", "said": "Could you please tell me the current time?"}
+{"want": "none", "said": "Would you be able to set this email to go out in two hours?"}
+{"want": "none", "said": "Could you tell me the total duration of this video?"}
+{"want": "none", "said": "Would you mind scheduling this appointment for 10:00 AM?"}
+{"want": "none", "said": "oh, uh, remind me to call my mom later today"}
+{"want": "none", "said": "actually, could you, um, remind me to buy some milk on my way home"}
+{"want": "none", "said": "let's see, uh, remind me to drink more water throughout the day"}
+{"want": "none", "said": "can you, like, remind me to check the mail at some point"}
+{"want": "none", "said": "uh, oh, remind me to stretch my legs in an hour"}
+{"want": "none", "said": "like, remind me to pick up some bread when I'm out"}
+{"want": "none", "said": "um, remind me to, uh, feed the cat in a little bit"}
+{"want": "none", "said": "can you, uh, remind me to take my vitamins before bed"}
+{"want": "none", "said": "oh, uh, remind me to call the dentist sometime tomorrow"}
+{"want": "none", "said": "wait, um, remind me to call the doctor about my appointment"}
+{"want": "none", "said": "like, remind me to, uh, do those dishes soon"}
+{"want": "none", "said": "can you, like, remind me to water the plants later"}
+{"want": "none", "said": "um, remind me to, uh, go to the gym after work"}
+{"want": "none", "said": "oh, let's see, uh, remind me to pay the electric bill today"}
+{"want": "none", "said": "actually, um, remind me to, uh, grab my umbrella"}
+{"want": "none", "said": "uh, remind me to, like, finish that report by five"}
+{"want": "none", "said": "um, remind me to, uh, call the bank in a bit"}
+{"want": "none", "said": "um, can you like, show me my schedule for next Tuesday?"}
+{"want": "none", "said": "uh, what does my, uh, afternoon look like on Friday?"}
+{"want": "none", "said": "so, like, is my Wednesday morning totally free?"}
+{"want": "none", "said": "uh, let me see, uh, what's happening on the tenth?"}
+{"want": "none", "said": "can you, um, check if I have anything, like, busy this weekend?"}
+{"want": "none", "said": "uh, what is my, um, plan for the upcoming Monday?"}
+{"want": "none", "said": "like, tell me if I'm, uh, free after two tomorrow?"}
+{"want": "none", "said": "so, uh, what's my, um, agenda for the rest of the day?"}
+{"want": "none", "said": "um, let's see, uh, what's on the calendar for later today?"}
+{"want": "none", "said": "uh, like, do I have any, um, meetings on Thursday?"}
+{"want": "none", "said": "so, um, what's my, uh, availability for tomorrow afternoon?"}
+{"want": "none", "said": "uh, can you, like, list my, um, events for next week?"}
+{"want": "none", "said": "um, what's, uh, my most, like, immediate thing on the calendar?"}
+{"want": "none", "said": "uh, let me see, um, if I'm, like, occupied on Saturday?"}
+{"want": "none", "said": "can you, uh, walk me through, um, my Tuesday morning?"}
+{"want": "none", "said": "so, like, do I have any, uh, stuff scheduled for tonight?"}
+{"want": "none", "said": "um, what is, uh, my first event on Wednesday?"}
+{"want": "none", "said": "uh, can you, like, check my, um, afternoon slots for Monday?"}
+{"want": "none", "said": "so, uh, what's, like, the next thing on my, um, schedule?"}
+{"want": "none", "said": "hey can you switch this to dark mode"}
+{"want": "none", "said": "put this app in dark theme please"}
+{"want": "none", "said": "is there a way to make this website dark"}
+{"want": "none", "said": "turn on dark mode for spotify"}
+{"want": "none", "said": "make the screen dark mode"}
+{"want": "none", "said": "can you enable dark mode on youtube"}
+{"want": "none", "said": "switch this to light theme"}
+{"want": "none", "said": "how do i change the theme to dark"}
+{"want": "none", "said": "i want the dark mode on this page"}
+{"want": "none", "said": "can you make it dark mode on instagram"}
+{"want": "none", "said": "is dark mode available here"}
+{"want": "none", "said": "make this app look dark"}
+{"want": "none", "said": "change this to light mode"}
+{"want": "none", "said": "can we get some dark theme on this website"}
+{"want": "none", "said": "how do i turn off dark mode"}
+{"want": "none", "said": "switch to light theme for netflix"}
+{"want": "none", "said": "is there a dark mode setting in this app"}
+{"want": "none", "said": "make the website light mode please"}
+{"want": "none", "said": "turn on the dark theme for twitter"}
+{"want": "none", "said": "can i change the background to dark"}
+{"want": "none", "said": "Could you please help me unsubscribe from this monthly newsletter?"}
+{"want": "none", "said": "Would you mind checking when my premium service trial expires?"}
+{"want": "none", "said": "Can you show me how to cancel my automatic renewal for this software?"}
+{"want": "none", "said": "Could you please find the settings to manage my mailing list preferences?"}
+{"want": "none", "said": "Would you be able to deactivate my recurring billing for this app?"}
+{"want": "none", "said": "Can you tell me how to opt out of these promotional emails?"}
+{"want": "none", "said": "Could you assist me in finding the cancellation link for my digital membership?"}
+{"want": "none", "said": "Would you please list all the active paid services on my account?"}
+{"want": "none", "said": "Can you help me stop receiving these daily updates in my inbox?"}
+{"want": "none", "said": "Could you show me how to downgrade my current subscription plan?"}
+{"want": "none", "said": "Would you mind helping me remove my credit card from this service?"}
+{"want": "none", "said": "Can you check if I have any active subscriptions to that streaming site?"}
+{"want": "none", "said": "Could you please guide me through the process of ending my membership?"}
+{"want": "none", "said": "Would you be able to unsubscribe me from this specific marketing list?"}
+{"want": "none", "said": "Can you find out when my next payment is scheduled to be taken?"}
+{"want": "none", "said": "Could you please show me how to manage my billing cycle?"}
+{"want": "none", "said": "Would you mind unsubscribing me from all non-essential notifications?"}
+{"want": "none", "said": "Can you help me switch my subscription from monthly to yearly?"}
+{"want": "none", "said": "Could you please verify if my subscription has been successfully canceled?"}
+{"want": "none", "said": "Would you be able to assist with updating my subscription details?"}
+{"want": "none", "said": "hit that like button if you enjoyed this"}
+{"want": "none", "said": "drop a comment and let me know what you think"}
+{"want": "none", "said": "share this with your friends if they need to see it"}
+{"want": "none", "said": "save this so you don't forget it later"}
+{"want": "none", "said": "make sure to like and subscribe for more"}
+{"want": "none", "said": "go ahead and smash that like button"}
+{"want": "none", "said": "leave a comment down below if you have questions"}
+{"want": "none", "said": "send this to your bestie right now"}
+{"want": "none", "said": "save this video for when you're studying later"}
+{"want": "none", "said": "don't forget to hit like on this one"}
+{"want": "none", "said": "let me know your thoughts in the comments"}
+{"want": "none", "said": "share this with someone who's struggling with this"}
+{"want": "none", "said": "tap that like button if this helped you out"}
+{"want": "none", "said": "save this post so you can find it again"}
+{"want": "none", "said": "comment your favorite part below"}
+{"want": "none", "said": "send this to the group chat"}
+{"want": "none", "said": "give this a like if you vibed with it"}
+{"want": "none", "said": "hit the save button to keep this for later"}
+{"want": "none", "said": "drop a comment if you want a part two"}
+{"want": "none", "said": "share this around if you think it's cool"}
+{"want": "none", "said": "uh, can you like turn down the brightness a bit"}
+{"want": "none", "said": "um, make the volume louder, please"}
+{"want": "none", "said": "could you, uh, turn on the bluetooth?"}
+{"want": "none", "said": "like, can you put it on do not disturb for a sec"}
+{"want": "none", "said": "um, the screen is too bright, can you dim it?"}
+{"want": "none", "said": "uh, can you like connect to the wifi?"}
+{"want": "none", "said": "wait, uh, can you turn the volume up just a little?"}
+{"want": "none", "said": "like, I need to, um, turn on do not disturb mode"}
+{"want": "none", "said": "can you, uh, turn off the bluetooth thing?"}
+{"want": "none", "said": "um, the brightness is, like, way too high right now"}
+{"want": "none", "said": "uh, can you, like, check the wifi connection?"}
+{"want": "none", "said": "could you, um, turn the volume down, it's too loud"}
+{"want": "none", "said": "hey, uh, can you turn on do not disturb?"}
+{"want": "none", "said": "like, can you just, um, turn up the brightness?"}
+{"want": "none", "said": "uh, is there a way to, like, turn off the bluetooth?"}
+{"want": "none", "said": "um, can you, uh, mute the volume for a second?"}
+{"want": "none", "said": "the wifi is, like, acting up, can you reconnect it?"}
+{"want": "none", "said": "uh, can you, um, dim the screen a little?"}
+{"want": "none", "said": "like, can you, uh, enable do not disturb?"}
+{"want": "none", "said": "um, can you just, like, turn the volume down?"}
+{"want": "none", "said": "Write an email reminding clients to subscribe to our newsletter."}
+{"want": "none", "said": "Draft a quick message to tell people to set a timer for their breaks."}
+{"want": "none", "said": "Can you write a script for a video asking viewers to subscribe?"}
+{"want": "none", "said": "Make an email about our new subscription plan."}
+{"want": "none", "said": "Write a polite reminder that the trial is ending soon."}
+{"want": "none", "said": "Compose a message asking users to turn on notifications."}
+{"want": "none", "said": "Draft a script for an ad about our monthly subscription."}
+{"want": "none", "said": "Send a text reminder to check the timer on the app."}
+{"want": "none", "said": "Write a short note telling people to subscribe for more updates."}
+{"want": "none", "said": "Create an email to remind everyone about the upcoming deadline."}
+{"want": "none", "said": "Can you write a message about setting a timer for the meeting?"}
+{"want": "none", "said": "Draft a script mentioning that they should subscribe to the channel."}
+{"want": "none", "said": "Write a reminder for the subscription renewal."}
+{"want": "none", "said": "Make a quick script for a social media post about our new service."}
+{"want": "none", "said": "Compose a message asking people to subscribe to the podcast."}
+{"want": "none", "said": "Write an email reminding them to set a countdown timer."}
+{"want": "none", "said": "Draft a notification for a subscription discount."}
+{"want": "none", "said": "Write a script for an intro that asks for subscribers."}
+{"want": "none", "said": "Can you write a message about the reminder settings?"}
+{"want": "none", "said": "Create an email asking folks to subscribe to our weekly alerts."}
+{"want": "none", "said": "what time is the meeting supposed to start"}
+{"want": "none", "said": "turn on dark mode for this app"}
+{"want": "none", "said": "open my calendar for next tuesday"}
+{"want": "none", "said": "check my calendar for any appointments today"}
+{"want": "none", "said": "make the screen look dark"}
+{"want": "none", "said": "is it time to leave for the airport"}
+{"want": "none", "said": "remind me to buy milk when i get home"}
+{"want": "none", "said": "add an event to my calendar for friday"}
+{"want": "none", "said": "search for dark aesthetic wallpapers"}
+{"want": "none", "said": "remind me to submit the report by noon"}
+{"want": "none", "said": "open the calendar app"}
+{"want": "none", "said": "what time does the sun set today"}
+{"want": "none", "said": "change the theme to dark mode"}
+{"want": "none", "said": "show me my calendar for this month"}
+{"want": "none", "said": "i need a reminder to drink water every hour"}
+{"want": "subscribe", "said": "Hit subscribe for this one"}
+{"want": "subscribe", "said": "Yo, go ahead and subscribe to this channel"}
+{"want": "subscribe", "said": "Go ahead and subscribe to this channel real quick"}
+{"want": "timer", "said": "um, can you like set a timer for ten seconds"}
+{"want": "timer", "said": "uh, hey, set a countdown for like five minutes"}
+{"want": "timer", "said": "set a timer for, uh, twenty minutes please"}
+{"want": "timer", "said": "um, can you do a timer for like one hour"}
+{"want": "timer", "said": "uh, like, set a countdown for thirty seconds"}
+{"want": "timer", "said": "um, make a timer for, uh, two hours"}
+{"want": "timer", "said": "set a timer for, like, fifteen minutes"}
+{"want": "timer", "said": "uh, can you set a timer for, um, ten minutes"}
+{"want": "timer", "said": "like, set a countdown for, uh, one hour"}
+{"want": "timer", "said": "um, uh, timer for five minutes please"}
+{"want": "timer", "said": "can you, like, set a timer for, uh, thirty seconds"}
+{"want": "timer", "said": "uh, set a timer for, um, three hours"}
+{"want": "timer", "said": "um, like, fifteen minutes timer, please"}
+{"want": "timer", "said": "uh, can you set a timer for, like, one hour"}
+{"want": "timer", "said": "um, set a timer for, uh, sixty seconds"}
+{"want": "timer", "said": "like, um, set a timer for ten minutes"}
+{"want": "timer", "said": "um, uh, set a timer for five hours"}
+{"want": "timer", "said": "like, set a timer for, um, forty-five seconds"}
+{"want": "timer", "said": "start a thirty second countdown"}
+{"want": "timer", "said": "timer for five minutes"}
+{"want": "timer", "said": "set a timer for fifteen minutes"}
+{"want": "timer", "said": "count down five minutes"}
+{"want": "timer", "said": "start a ten minute timer"}
+{"want": "timer", "said": "set a timer for twenty minutes"}
+{"want": "timer", "said": "give me a five minute countdown"}
+{"want": "timer", "said": "set a timer for one hour"}
+{"want": "timer", "said": "set a timer for two hours"}
+{"want": "timer", "said": "countdown for ninety minutes"}
+{"want": "timer", "said": "timer for three hours"}
+{"want": "timer", "said": "set a countdown for sixty minutes"}
+{"want": "timer", "said": "start a timer for ten minutes"}
+{"want": "timer", "said": "set a timer for five seconds"}
+{"want": "timer", "said": "give me a one hour timer"}
+{"want": "timer", "said": "timer for two hours"}
+{"want": "timer", "said": "set a countdown for fifteen minutes"}
+{"want": "timer", "said": "start a thirty minute timer"}
+{"want": "timer", "said": "Start a one hour countdown"}
+{"want": "timer", "said": "Countdown ten minutes"}
+{"want": "timer", "said": "Five second timer please"}
+{"want": "timer", "said": "Set timer one hour"}
+{"want": "timer", "said": "Ten minute countdown"}
+{"want": "timer", "said": "One hour timer now"}
+{"want": "timer", "said": "Set thirty second timer"}
+{"want": "timer", "said": "Timer for twenty minutes"}
+{"want": "timer", "said": "Countdown sixty seconds"}
+{"want": "timer", "said": "One hour countdown start"}
+{"want": "timer", "said": "Set ten minute timer"}
+{"want": "timer", "said": "Thirty minute countdown"}
+{"want": "timer", "said": "Start five minute timer"}
+{"want": "timer", "said": "Ten second countdown start"}
+{"want": "timer", "said": "Could you set a timer for ten seconds?"}
+{"want": "timer", "said": "Would you please set a timer for one hour?"}
+{"want": "timer", "said": "Can you count down thirty seconds for me?"}
+{"want": "timer", "said": "Could you please start a two minute timer?"}
+{"want": "timer", "said": "Would you mind setting a timer for three hours?"}
+{"want": "timer", "said": "Can you set a countdown for fifteen minutes?"}
+{"want": "timer", "said": "Could you start a sixty second timer?"}
+{"want": "timer", "said": "Would you please set a timer for forty-five minutes?"}
+{"want": "timer", "said": "Can you set a countdown for two hours?"}
+{"want": "timer", "said": "Could you please start a ten minute timer?"}
+{"want": "timer", "said": "Would you be able to set a timer for five seconds?"}
+{"want": "timer", "said": "Can you start a twenty minute countdown?"}
+{"want": "timer", "said": "Could you set a timer for four hours?"}
+{"want": "timer", "said": "Would you please count down sixty seconds?"}
+{"want": "timer", "said": "Can you set a timer for ninety seconds?"}
+{"want": "timer", "said": "Could you please start a one hour timer?"}
+{"want": "timer", "said": "Would you mind setting a countdown for ten minutes?"}
+{"want": "timer", "said": "Can you set a timer for twenty-five minutes?"}
+{"want": "timer", "said": "Could you start a three minute countdown?"}
+{"want": "left", "said": "Would you mind letting me know how much time remains?"}
+{"want": "left", "said": "Can you please tell me how much time is left?"}
+{"want": "left", "said": "Could you let me know the remaining time on the timer?"}
+{"want": "left", "said": "Would you be able to tell me how much time is left?"}
+{"want": "left", "said": "Can you show me how much time is remaining on the timer?"}
+{"want": "left", "said": "Could you inform me of the time left on the timer?"}
+{"want": "left", "said": "Would you mind checking how much time is left on the timer?"}
+{"want": "left", "said": "Can you tell me how much time is remaining?"}
+{"want": "left", "said": "Can you please update me on the time left on the timer?"}
+{"want": "left", "said": "Would you please tell me how much time is left on the timer?"}
+{"want": "left", "said": "how much time is remaining on my timer"}
+{"want": "left", "said": "how much time is left on my timer"}
+{"want": "left", "said": "how much time is left"}
+{"want": "left", "said": "how much time is left on my countdown"}
+{"want": "left", "said": "how much time left on my timer"}
+{"want": "left", "said": "time left on the timer"}
+{"want": "left", "said": "how much time is left on the timer please"}
+{"want": "left", "said": "how much time is remaining"}
+{"want": "left", "said": "remaining time on the timer"}
+{"want": "cancel", "said": "Yo, stop the timer."}
+{"want": "cancel", "said": "Kill the timer."}
+{"want": "cancel", "said": "Cancel that timer, please."}
+{"want": "cancel", "said": "Hey, end the timer."}
+{"want": "cancel", "said": "Stop the countdown."}
+{"want": "cancel", "said": "Yo, cancel the timer."}
+{"want": "cancel", "said": "Turn off the timer."}
+{"want": "cancel", "said": "Stop that timer for me."}
+{"want": "cancel", "said": "Stop the timer now."}
+{"want": "cancel", "said": "Cancel the timer real quick."}
+{"want": "cancel", "said": "Shut off the timer."}
+{"want": "cancel", "said": "End the timer."}
+{"want": "cancel", "said": "Stop the timer, dude."}
+{"want": "cancel", "said": "Stop the timer"}
+{"want": "cancel", "said": "Terminate the timer"}
+{"want": "cancel", "said": "End the countdown"}
+{"want": "remind", "said": "remind me to grab my charger in ten minutes"}
+{"want": "remind", "said": "yo remind me to email my prof tomorrow morning"}
+{"want": "remind", "said": "hey can you remind me to do my essay tonight"}
+{"want": "remind", "said": "remind me to study for chem on tuesday"}
+{"want": "remind", "said": "yo remind me to call my mom tonight"}
+{"want": "remind", "said": "remind me to pick up my laundry in an hour"}
+{"want": "remind", "said": "hey can u remind me to submit the assignment by monday"}
+{"want": "remind", "said": "remind me to go to the gym in twenty minutes"}
+{"want": "remind", "said": "yo remind me to buy snacks tomorrow"}
+{"want": "remind", "said": "remind me to head to the library in thirty mins"}
+{"want": "remind", "said": "hey remind me to prep for my presentation on wednesday"}
+{"want": "remind", "said": "remind me to do my homework tonight"}
+{"want": "remind", "said": "remind me to call my roommate in five minutes"}
+{"want": "remind", "said": "yo remind me to study on thursday"}
+{"want": "remind", "said": "hey remind me to sleep early tonight"}
+{"want": "remind", "said": "Remind me to call Mom"}
+{"want": "remind", "said": "Remind me to exercise tonight"}
+{"want": "remind", "said": "Prompt me to call him Monday"}
+{"want": "remind", "said": "Remind me to water plants"}
+{"want": "remind", "said": "Remind me to pay bills tonight"}
+{"want": "remind", "said": "Remind me to check mail Wednesday"}
+{"want": "remind", "said": "Remind me to study tomorrow"}
+{"want": "remind", "said": "Remind me to call him Tuesday"}
+{"want": "remind", "said": "Remind me to breathe"}
+{"want": "remind", "said": "hey remind me to buy milk in twenty minutes"}
+{"want": "remind", "said": "can you remind me to take the trash out tonight"}
+{"want": "remind", "said": "remind me to pick up the dry cleaning tomorrow"}
+{"want": "remind", "said": "remind me to water the plants on monday"}
+{"want": "remind", "said": "please remind me to call the dentist at 10am"}
+{"want": "remind", "said": "remind me to send that email in fifteen minutes"}
+{"want": "remind", "said": "hey can you remind me to pay the electric bill on tuesday"}
+{"want": "remind", "said": "remind me to call him tomorrow morning"}
+{"want": "remind", "said": "remind me to start the laundry tonight"}
+{"want": "remind", "said": "remind me to call the doctor at 2pm"}
+{"want": "remind", "said": "hey remind me to finish the report on wednesday"}
+{"want": "remind", "said": "remind me to drink some water in ten minutes"}
+{"want": "remind", "said": "can you remind me to bring my umbrella tomorrow"}
+{"want": "remind", "said": "remind me to call my sister tonight"}
+{"want": "remind", "said": "remind me to go to the gym at 6pm"}
+{"want": "remind", "said": "remind me to call the landlord on thursday"}
+{"want": "remind", "said": "hey remind me to bake a cake in an hour"}
+{"want": "remind", "said": "remind me to call the bank tomorrow afternoon"}
+{"want": "remind", "said": "Could you remind me to call the dentist at 3 PM?"}
+{"want": "remind", "said": "Can you remind me to take the trash out tonight?"}
+{"want": "remind", "said": "Could you remind me to finish the report tomorrow?"}
+{"want": "remind", "said": "Would you mind reminding me to pick up the laundry in twenty minutes?"}
+{"want": "remind", "said": "Could you remind me to send that email on Monday?"}
+{"want": "remind", "said": "Would you remind me to call Mom this evening?"}
+{"want": "remind", "said": "Can you remind me to check the oven in ten minutes?"}
+{"want": "remind", "said": "Could you remind me to bring my umbrella tomorrow morning?"}
+{"want": "remind", "said": "Would you please remind me to call the bank at noon?"}
+{"want": "remind", "said": "Can you remind me to submit the assignment by Friday?"}
+{"want": "remind", "said": "Could you remind me to stretch in fifteen minutes?"}
+{"want": "remind", "said": "Would you remind me to prep dinner tonight?"}
+{"want": "remind", "said": "Can you remind me to pay the electric bill tomorrow?"}
+{"want": "remind", "said": "Would you mind reminding me to feed the cat in an hour?"}
+{"want": "remind", "said": "Can you remind me to schedule the appointment on Tuesday?"}
+{"want": "remind", "said": "Would you please remind me to set the alarm tonight?"}
+{"want": "remind", "said": "um, remind me to, uh, call my mom tonight"}
+{"want": "remind", "said": "uh, remind me to, um, walk the dog in like twenty minutes"}
+{"want": "remind", "said": "can you, uh, remind me to check the mail tomorrow?"}
+{"want": "remind", "said": "hey, uh, remind me to, like, pick up the dry cleaning tonight"}
+{"want": "remind", "said": "um, remind me to, uh, call the dentist tomorrow morning"}
+{"want": "remind", "said": "uh, remind me to, um, finish that report by, uh, Friday"}
+{"want": "remind", "said": "um, remind me to, uh, take the trash out in ten minutes"}
+{"want": "remind", "said": "hey, uh, remind me to, like, pay the electric bill tomorrow"}
+{"want": "remind", "said": "remind me to, um, go to the gym tonight"}
+{"want": "remind", "said": "uh, hey, remind me to, like, buy some coffee in an hour"}
+{"want": "remind", "said": "can you, uh, remind me to, um, do the laundry on Tuesday?"}
+{"want": "remind", "said": "hey, uh, remind me to, um, grab the mail in five minutes"}
+{"want": "remind", "said": "remind me to, like, call my boss, uh, Monday morning"}
+{"want": "remind", "said": "uh, can you remind me to, um, defrost the chicken tonight?"}
+{"want": "remind", "said": "hey, um, remind me to, like, pick up lunch in, uh, thirty minutes"}
+{"want": "calendar", "said": "What's on my calendar today?"}
+{"want": "calendar", "said": "What am I doing tomorrow?"}
+{"want": "calendar", "said": "Show me my schedule for today."}
+{"want": "calendar", "said": "What's my agenda for today?"}
+{"want": "calendar", "said": "Show me my appointments for today."}
+{"want": "calendar", "said": "what is on my calendar today"}
+{"want": "calendar", "said": "what do i have scheduled for tomorrow"}
+{"want": "calendar", "said": "what is my next meeting"}
+{"want": "calendar", "said": "check my schedule for today"}
+{"want": "calendar", "said": "what's on my agenda for tomorrow"}
+{"want": "calendar", "said": "what does my day look like"}
+{"want": "calendar", "said": "what's next on my calendar"}
+{"want": "calendar", "said": "show me my schedule for tomorrow"}
+{"want": "calendar", "said": "am i busy today"}
+{"want": "calendar", "said": "what is my next event"}
+{"want": "calendar", "said": "what appointments do i have tomorrow"}
+{"want": "calendar", "said": "what is my schedule like for tomorrow"}
+{"want": "calendar", "said": "what's my next appointment"}
+{"want": "calendar", "said": "uh, what's my, um, next event, like, right now?"}
+{"want": "calendar", "said": "so, like, what's on my, uh, calendar for tomorrow?"}
+{"want": "calendar", "said": "like, uh, what's on my, um, agenda for today?"}
+{"want": "calendar", "said": "so, uh, what's, like, my schedule looking like tomorrow?"}
+{"want": "calendar", "said": "um, like, what am I, uh, doing today?"}
+{"want": "calendar", "said": "uh, what's my, like, next appointment, um, today?"}
+{"want": "calendar", "said": "so, um, what's on, uh, like, my calendar for tomorrow?"}
+{"want": "calendar", "said": "so, like, uh, what's my next, um, event?"}
+{"want": "dark", "said": "Switch to dark mode"}
+{"want": "dark", "said": "Put my Mac in dark mode"}
+{"want": "dark", "said": "Turn on light mode"}
+{"want": "dark", "said": "Activate light mode"}
+{"want": "dark", "said": "Apply light mode"}
+{"want": "dark", "said": "Toggle dark mode"}
+{"want": "dark", "said": "Could you please turn on dark mode for my Mac?"}
+{"want": "dark", "said": "Would you mind switching my Mac to dark mode?"}
+{"want": "dark", "said": "Can you enable dark mode on my computer?"}
+{"want": "dark", "said": "Could you switch my Mac to light mode, please?"}
+{"want": "dark", "said": "Would it be possible to turn on dark mode for me?"}
+{"want": "dark", "said": "Can you change my Mac to light mode?"}
+{"want": "dark", "said": "Could you please switch my system to dark mode?"}
+{"want": "dark", "said": "Would you turn off dark mode on my Mac?"}
+{"want": "dark", "said": "Can you put my Mac into dark mode?"}
+{"want": "dark", "said": "Could you switch my display to light mode?"}
+{"want": "dark", "said": "Would you mind enabling light mode on my Mac?"}
+{"want": "dark", "said": "Can you toggle dark mode on for my computer?"}
+{"want": "dark", "said": "Could you please change my Mac to dark mode?"}
+{"want": "dark", "said": "Would you be able to switch to light mode on my Mac?"}
+{"want": "dark", "said": "Can you turn on light mode for my system?"}
+{"want": "dark", "said": "Could you deactivate dark mode on my Mac, please?"}
+{"want": "dark", "said": "Could you change my Mac's theme to light mode?"}
+{"want": "dark", "said": "Would you mind turning on dark mode for my Mac?"}
+{"want": "dark", "said": "yo switch to dark mode"}
+{"want": "dark", "said": "can u put my mac in dark mode"}
+{"want": "dark", "said": "turn on dark mode for me"}
+{"want": "dark", "said": "switch to light mode please"}
+{"want": "dark", "said": "switch to the light theme"}
+{"want": "dark", "said": "switch to dark mode for me"}
+{"want": "none", "said": "Could you tell me how long it would take for my phone's stopwatch to reach an hour?"}
+{"want": "none", "said": "Would you be able to explain how a countdown timer works in a digital clock?"}
+{"want": "none", "said": "Can you tell me how to set a sleep timer on my Spotify app?"}
+{"want": "none", "said": "Could you find a website where I can run a simple kitchen timer?"}
+{"want": "none", "said": "Would you mind explaining how a bomb timer works in a video game?"}
+{"want": "none", "said": "Can you tell me how to set a timer on my Apple Watch?"}
+{"want": "none", "said": "Could you explain the difference between a stopwatch and a countdown timer?"}
+{"want": "none", "said": "Would you be able to tell me how to find the timestamp on a YouTube video?"}
+{"want": "none", "said": "Can you show me how to use the timer function on a microwave?"}
+{"want": "none", "said": "Could you tell me how to set a sleep timer for my television?"}
+{"want": "none", "said": "Would you be able to explain how a timer is programmed in a computer script?"}
+{"want": "none", "said": "Can you tell me how to start a timer on a Google search page?"}
+{"want": "none", "said": "Could you explain how a countdown works during a football match?"}
+{"want": "none", "said": "Would you mind telling me how to set a timer on a Samsung smartphone?"}
+{"want": "none", "said": "Can you tell me what a pomodoro timer is used for?"}
+{"want": "none", "said": "Could you explain how the timer in a video game speedrun is recorded?"}
+{"want": "none", "said": "Would you be able to tell me how to set a timer on a smart speaker?"}
+{"want": "none", "said": "Can you explain how a countdown timer on a website stays synchronized?"}
+{"want": "none", "said": "Could you tell me how to find the time remaining on a digital oven timer?"}
+{"want": "none", "said": "Would you be able to explain the mechanics of a timer in a board game?"}
+{"want": "none", "said": "what time is it right now"}
+{"want": "none", "said": "how much longer until this video ends"}
+{"want": "none", "said": "skip ahead like ten minutes"}
+{"want": "none", "said": "is this download gonna take much longer"}
+{"want": "none", "said": "yo when does this lecture finish"}
+{"want": "none", "said": "can u send this email at 8pm"}
+{"want": "none", "said": "fast forward to the part where he explains the math"}
+{"want": "none", "said": "how long is this download gonna be"}
+{"want": "none", "said": "check the time for me"}
+{"want": "none", "said": "set a reminder for 3pm to study"}
+{"want": "none", "said": "is it 10pm already"}
+{"want": "none", "said": "how many minutes left in this vid"}
+{"want": "none", "said": "can u schedule this to go out tomorrow morning"}
+{"want": "none", "said": "how long until the file is done"}
+{"want": "none", "said": "yo whats the time"}
+{"want": "none", "said": "jump ahead a bit"}
+{"want": "none", "said": "set an alarm for when this finishes"}
+{"want": "none", "said": "is the video almost over"}
+{"want": "none", "said": "send this to my prof at noon"}
+{"want": "none", "said": "remind me to drink more water today"}
+{"want": "none", "said": "remind me to buy milk when i go to the store"}
+{"want": "none", "said": "remind me to call the dentist later"}
+{"want": "none", "said": "remind me to take my vitamins at breakfast"}
+{"want": "none", "said": "can you color code my exams in red"}
+{"want": "none", "said": "make a new calendar just for my clubs"}
+{"want": "none", "said": "remind me to check my schedule every morning"}
+{"want": "none", "said": "can you set up a recurring thing for my gym sessions"}
+{"want": "none", "said": "share my calendar with my roommate"}
+{"want": "none", "said": "set my calendar to dark mode"}
+{"want": "none", "said": "can you show me next month's view"}
+{"want": "none", "said": "hide my personal stuff so i can project this"}
+{"want": "none", "said": "make a separate calendar for my part time job"}
+{"want": "none", "said": "can you tell me if i have any gaps in my schedule today"}
+{"want": "none", "said": "show me my week in a list view instead"}
+{"want": "none", "said": "add a task to my calendar for my paper deadline"}
+{"want": "none", "said": "can you sync this with my phone"}
+{"want": "none", "said": "set a notification for ten minutes before my lectures"}
+{"want": "none", "said": "can you color code my study blocks in blue"}
+{"want": "none", "said": "show me the monthly view for next semester"}
+{"want": "none", "said": "make a new calendar for my group projects"}
+{"want": "none", "said": "can you block out my lunch breaks on the calendar"}
+{"want": "none", "said": "set my calendar to show my free time"}
+{"want": "none", "said": "can you give me a summary of my upcoming week"}
+{"want": "none", "said": "Switch this website to dark mode."}
+{"want": "none", "said": "Can you turn on dark theme for this app?"}
+{"want": "none", "said": "Make this site dark."}
+{"want": "none", "said": "I want to use light mode on this app."}
+{"want": "none", "said": "Is there a way to make this site look dark?"}
+{"want": "none", "said": "Change the theme to dark mode for me."}
+{"want": "none", "said": "Can you toggle the dark mode on this app?"}
+{"want": "none", "said": "Put this website in light mode."}
+{"want": "none", "said": "I need this app to be dark."}
+{"want": "none", "said": "Make this page dark."}
+{"want": "none", "said": "Can we switch to the light theme here?"}
+{"want": "none", "said": "Set this app to dark mode."}
+{"want": "none", "said": "I'd like the light theme on this site."}
+{"want": "none", "said": "Can you change this to the dark theme?"}
+{"want": "none", "said": "Is dark mode available for this app?"}
+{"want": "none", "said": "Turn the lights on in this app."}
+{"want": "none", "said": "Change this website to the light mode."}
+{"want": "none", "said": "Can you make this app go dark?"}
+{"want": "none", "said": "I want to see this website in dark mode."}
+{"want": "none", "said": "Switch the theme to light please."}
+{"want": "none", "said": "Cancel my monthly membership"}
+{"want": "none", "said": "Manage my newsletter settings"}
+{"want": "none", "said": "Renew the annual pass"}
+{"want": "none", "said": "Upgrade the premium tier"}
+{"want": "none", "said": "Pause the automatic billing"}
+{"want": "none", "said": "Review my recurring payments"}
+{"want": "none", "said": "Track my digital allowances"}
+{"want": "none", "said": "Stop the automated emails"}
+{"want": "none", "said": "Verify my account status"}
+{"want": "none", "said": "Update my billing information"}
+{"want": "none", "said": "Activate the trial period"}
+{"want": "none", "said": "Terminate the service contract"}
+{"want": "none", "said": "Check my payment history"}
+{"want": "none", "said": "Settle the outstanding balance"}
+{"want": "none", "said": "Adjust my plan settings"}
+{"want": "none", "said": "Restore my lost access"}
+{"want": "none", "said": "Audit my active plans"}
+{"want": "none", "said": "Confirm the next charge"}
+{"want": "none", "said": "Lower the subscription fee"}
+{"want": "none", "said": "Deactivate the auto-pay feature"}
+{"want": "none", "said": "Like this video"}
+{"want": "none", "said": "Share with a friend"}
+{"want": "none", "said": "Save for later"}
+{"want": "none", "said": "Leave a comment below"}
+{"want": "none", "said": "Hit that like button"}
+{"want": "none", "said": "Please share this video"}
+{"want": "none", "said": "Comment your thoughts"}
+{"want": "none", "said": "Save this post"}
+{"want": "none", "said": "Give us a like"}
+{"want": "none", "said": "Share the love"}
+{"want": "none", "said": "Drop a comment"}
+{"want": "none", "said": "Like and subscribe"}
+{"want": "none", "said": "Save for your next trip"}
+{"want": "none", "said": "Share this with everyone"}
+{"want": "none", "said": "Comment if you agree"}
+{"want": "none", "said": "Smash that like button"}
+{"want": "none", "said": "Keep this video saved"}
+{"want": "none", "said": "Share for more content"}
+{"want": "none", "said": "Tell us what you think"}
+{"want": "none", "said": "uh, can you like, turn up the brightness a bit?"}
+{"want": "none", "said": "um, wait, could you make the volume, uh, a little lower?"}
+{"want": "none", "said": "so, like, can you turn on the Bluetooth?"}
+{"want": "none", "said": "uh, hey, could you put it on do not disturb for a sec?"}
+{"want": "none", "said": "um, can you, uh, turn off the Wi-Fi?"}
+{"want": "none", "said": "like, can you make the screen, um, brighter?"}
+{"want": "none", "said": "uh, can you turn the volume down, like, all the way?"}
+{"want": "none", "said": "um, so, can you just, uh, enable Bluetooth?"}
+{"want": "none", "said": "could you like, turn off the Wi-Fi?"}
+{"want": "none", "said": "uh, um, can you turn on do not disturb mode?"}
+{"want": "none", "said": "so, like, can you, uh, dim the brightness?"}
+{"want": "none", "said": "um, can you, uh, turn the volume up?"}
+{"want": "none", "said": "like, could you just, um, disconnect the Wi-Fi?"}
+{"want": "none", "said": "uh, can you, uh, turn on Bluetooth?"}
+{"want": "none", "said": "um, can you like, activate do not disturb?"}
+{"want": "none", "said": "so, uh, could you make it, like, less bright?"}
+{"want": "none", "said": "uh, can you, um, mute the volume?"}
+{"want": "none", "said": "like, can you, uh, turn off Bluetooth?"}
+{"want": "none", "said": "um, can you, like, check the Wi-Fi?"}
+{"want": "none", "said": "uh, could you, um, turn on do not disturb, please?"}
+{"want": "none", "said": "Draft an email asking them to subscribe to my newsletter"}
+{"want": "none", "said": "Shoot over a quick message reminding them about the deadline"}
+{"want": "none", "said": "Compose a script for a video telling viewers to subscribe"}
+{"want": "none", "said": "Send a polite note about the upcoming timer for the task"}
+{"want": "none", "said": "Write a text inviting people to subscribe to the channel"}
+{"want": "none", "said": "Draft a brief alert about the countdown timer"}
+{"want": "none", "said": "Spin up an email to nudge them about the subscription"}
+{"want": "none", "said": "Pencil in a reminder for the weekly meeting"}
+{"want": "none", "said": "Craft a message to promote the new subscription plan"}
+{"want": "none", "said": "Type out a script that mentions the countdown timer"}
+{"want": "none", "said": "Compose an email to request a subscription renewal"}
+{"want": "none", "said": "Draft a text to prompt them about the time limit"}
+{"want": "none", "said": "Write a short note to remind them about the timer"}
+{"want": "none", "said": "Draft a script that asks folks to subscribe to the updates"}
+{"want": "none", "said": "Make a message to remind them of the appointment"}
+{"want": "none", "said": "Shoot a quick email about subscribing to the service"}
+{"want": "none", "said": "Draft a script to announce the new subscription option"}
+{"want": "none", "said": "Pop over a reminder about the timer set for noon"}
+{"want": "none", "said": "Write an email to remind everyone to subscribe"}
+{"want": "none", "said": "Compose a script that includes a reminder about the timer"}
+{"want": "none", "said": "is it time for my medication"}
+{"want": "none", "said": "open my dark mode settings"}
+{"want": "none", "said": "show me my calendar for next week"}
+{"want": "none", "said": "set a reminder for the meeting"}
+{"want": "none", "said": "what time is it in london"}
+{"want": "none", "said": "add a new event to my calendar"}
+{"want": "none", "said": "remind me when the timer is up"}
+{"want": "none", "said": "show my calendar on the big screen"}
+{"want": "none", "said": "it is time to go to sleep"}
+{"want": "none", "said": "search for dark chocolate recipes"}
+{"want": "none", "said": "remind me to buy milk later"}
+{"want": "none", "said": "check my calendar for any conflicts"}
+{"want": "none", "said": "open the dark theme profile"}
+{"want": "none", "said": "is there time for a quick break"}

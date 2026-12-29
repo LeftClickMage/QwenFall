@@ -23,7 +23,7 @@
   },
   "x-modes": ["dry-run", "background", "drive", "guide"],
   "x-default-mode": "dry-run",
-  "x-capabilities": ["ax.query", "ax.form", "ax.seen", "ax.elements", "live", "voice.out", "page.read", "draw", "draw.visible", "routines"],
+  "x-capabilities": ["ax.query", "ax.form", "ax.seen", "ax.elements", "live", "voice.out", "page.read", "calendar", "draw", "draw.visible", "routines", "point"],
   "x-client-errors": ["stale_target", "system_prompt", "no_frame_mapping", "no_target_app", "off_target_window", "off_target_element", "element_disabled", "background_focus", "bad_command", "draw_limit", "draw_secure_field", "draw_paused"],
   "x-observed-via": ["ax-press", "ax-focus", "ax-insert", "ax-value", "ax-confirm", "pid-events", "hid-events", "dry-run", "noop", "overlay"],
   "x-draw": {
@@ -73,10 +73,10 @@
         "type": {"enum": [
           "session.create", "input.text.append", "input.audio.end", "computer.command.results", "computer.input.nack",
           "task.activate", "task.dismiss", "task.finish", "confirm.reply", "client.state", "media.frame.meta",
-          "live.start", "live.stop", "ax.result", "ax.elements", "memory.set", "answer.insert", "draw.event", "routines.set",
+          "live.start", "live.stop", "ax.result", "ax.elements", "memory.set", "answer.insert", "draw.event", "routines.set", "point.result", "point.event",
           "session.created", "computer.label.updated", "computer.commands", "computer.safety.started",
           "computer.safety.finished", "confirm.request", "ink.draw", "say", "task.updated", "clock.report", "error",
-          "live.state", "live.transcript", "live.activity", "ax.query", "page.read", "page.result"
+          "live.state", "live.transcript", "live.activity", "ax.query", "page.read", "page.result", "calendar.query", "calendar.result", "point.query", "point.show"
         ]},
         "id": {"type": "string", "minLength": 1, "maxLength": 128},
         "session": {"type": ["string", "null"], "maxLength": 128},
@@ -101,6 +101,10 @@
         {"if": {"properties": {"type": {"const": "routines.set"}}}, "then": {"properties": {"data": {"$ref": "#/$defs/RoutinesSet"}}}},
         {"if": {"properties": {"type": {"const": "answer.insert"}}}, "then": {"properties": {"data": {"$ref": "#/$defs/AnswerInsert"}}}},
         {"if": {"properties": {"type": {"const": "draw.event"}}}, "then": {"properties": {"data": {"$ref": "#/$defs/DrawEvent"}}}},
+        {"if": {"properties": {"type": {"const": "point.result"}}}, "then": {"properties": {"data": {"$ref": "#/$defs/PointResult"}}}},
+        {"if": {"properties": {"type": {"const": "point.event"}}}, "then": {"properties": {"data": {"$ref": "#/$defs/PointEvent"}}}},
+        {"if": {"properties": {"type": {"const": "point.query"}}}, "then": {"$ref": "#/$defs/BrainEnvelope", "properties": {"data": {"$ref": "#/$defs/PointQuery"}}}},
+        {"if": {"properties": {"type": {"const": "point.show"}}}, "then": {"$ref": "#/$defs/BrainEnvelope", "properties": {"data": {"$ref": "#/$defs/PointShow"}}}},
         {"if": {"properties": {"type": {"const": "session.created"}}}, "then": {"$ref": "#/$defs/BrainEnvelope", "properties": {"data": {"$ref": "#/$defs/SessionCreated"}}}},
         {"if": {"properties": {"type": {"const": "computer.label.updated"}}}, "then": {"$ref": "#/$defs/BrainEnvelope", "properties": {"data": {"$ref": "#/$defs/LabelUpdated"}}}},
         {"if": {"properties": {"type": {"const": "computer.commands"}}}, "then": {"$ref": "#/$defs/BrainEnvelope", "properties": {"data": {"$ref": "#/$defs/Commands"}}}},
@@ -116,7 +120,9 @@
         {"if": {"properties": {"type": {"const": "live.activity"}}}, "then": {"$ref": "#/$defs/BrainEnvelope", "properties": {"data": {"$ref": "#/$defs/LiveActivity"}}}},
         {"if": {"properties": {"type": {"const": "ax.query"}}}, "then": {"$ref": "#/$defs/BrainEnvelope", "properties": {"data": {"$ref": "#/$defs/AXQuery"}}}},
         {"if": {"properties": {"type": {"const": "page.read"}}}, "then": {"$ref": "#/$defs/BrainEnvelope", "properties": {"data": {"$ref": "#/$defs/PageRead"}}}},
-        {"if": {"properties": {"type": {"const": "page.result"}}}, "then": {"properties": {"data": {"$ref": "#/$defs/PageResult"}}}}
+        {"if": {"properties": {"type": {"const": "page.result"}}}, "then": {"properties": {"data": {"$ref": "#/$defs/PageResult"}}}},
+        {"if": {"properties": {"type": {"const": "calendar.query"}}}, "then": {"$ref": "#/$defs/BrainEnvelope", "properties": {"data": {"$ref": "#/$defs/CalendarQuery"}}}},
+        {"if": {"properties": {"type": {"const": "calendar.result"}}}, "then": {"properties": {"data": {"$ref": "#/$defs/CalendarResult"}}}}
       ]
     },
     "BrainEnvelope": {
@@ -401,9 +407,10 @@
       "properties": {
         "label": {"type": "string", "examples": ["Listening", "Thinking", "Working", "Paused", "Waiting for you", "Idle"]},
         "detail": {"type": "string"},
-        "hands_free": {"type": "boolean", "description": "The task goes on, but presses, types and scrolls nothing more: mouse and keyboard are the user's again, and what they do with them does not stop it."}
+        "hands_free": {"type": "boolean", "description": "The task goes on, but presses, types and scrolls nothing more: mouse and keyboard are the user's again, and what they do with them does not stop it."},
+        "lookup": {"type": "boolean", "description": "true: a Hidden Lookup is running, in private web pages of the client that nobody sees; the bubble fills with dark purple liquid. false: it is over. Absent: no change. A label Listening or Paused ends it too."}
       },
-      "examples": [{"label": "Listening"}, {"label": "Working", "detail": "Writing the abstract", "hands_free": true}]
+      "examples": [{"label": "Listening"}, {"label": "Working", "detail": "Writing the abstract", "hands_free": true}, {"label": "Working", "detail": "Looking it up", "lookup": true}, {"label": "Working", "lookup": false}]
     },
     "Commands": {
       "x-events": ["computer.commands"], "x-direction": "brain-to-client", "x-swift": "CommandsEvent",
@@ -468,10 +475,12 @@
         "cmd_id": {"type": ["string", "null"]},
         "summary": {"type": "string"},
         "countdown_s": {"type": "number"},
-        "autopilot": {"type": "boolean", "description": "Drive, only for a client with the capability `autopilot`: a yes hands the mouse and keyboard to the task until it ends (label Listening or Paused). Asked once per task, before its first line that uses the mouse, or types or presses keys as part of several steps. The client answers yes by itself, at once or after a delay of its own."}
+        "autopilot": {"type": "boolean", "description": "Drive, only for a client with the capability `autopilot`: a yes hands the mouse and keyboard to the task until it ends (label Listening or Paused). Asked once per task, before its first line that uses the mouse, or types or presses keys as part of several steps. The client answers yes by itself, at once or after a delay of its own."},
+        "lookup": {"type": "boolean", "description": "Only for a client with the capability `lookup`: may the question go to a search engine, in a private page that nobody sees? The client answers yes by itself unless the user has turned on \"Ask before using Hidden Lookup\"."}
       },
       "examples": [{"confirm_id": "0004", "cmd_id": "0004", "summary": "press return (send)", "countdown_s": 60},
-                   {"confirm_id": "0005", "cmd_id": "0005", "summary": "Enter Autopilot", "countdown_s": 60, "autopilot": true}]
+                   {"confirm_id": "0005", "cmd_id": "0005", "summary": "Enter Autopilot", "countdown_s": 60, "autopilot": true},
+                   {"confirm_id": "0006", "cmd_id": "0006", "summary": "Hidden Lookup", "countdown_s": 60, "lookup": true}]
     },
     "InkDraw": {
       "x-events": ["ink.draw"], "x-direction": "brain-to-client", "x-swift": "InkDraw",
@@ -487,8 +496,13 @@
     "Say": {
       "x-events": ["say"], "x-direction": "brain-to-client", "x-swift": "SayEvent",
       "type": "object", "required": ["text"], "additionalProperties": false,
-      "properties": {"text": {"type": "string"}},
-      "examples": [{"text": "This is a dry run."}]
+      "properties": {
+        "text": {"type": "string"},
+        "written": {"type": "boolean", "description": "An answer with paragraphs, lists or headings in it (the Markdown of the answer card): shown as one, not run together into a line."},
+        "sources": {"type": "array", "maxItems": 5, "description": "Where a looked-up answer was read. Shown small under it, not part of the text and not spoken.",
+          "items": {"type": "object", "required": ["name"], "additionalProperties": false, "properties": {"name": {"type": "string"}, "url": {"type": "string"}}}}
+      },
+      "examples": [{"text": "This is a dry run."}, {"text": "Boil it for six minutes.\n- Start in cold water.", "written": true, "sources": [{"name": "example.com", "url": "https://example.com/eggs"}]}]
     },
     "TaskUpdated": {
       "x-events": ["task.updated"], "x-direction": "brain-to-client", "x-swift": "TaskUpdated",
@@ -566,12 +580,89 @@
       "properties": {"query_id": {"type": "string"}, "url": {"type": "string"}},
       "examples": [{"query_id": "pg_1", "url": "https://example.com/"}]
     },
+    "PointQuery": {
+      "x-events": ["point.query"], "x-direction": "brain-to-client", "x-swift": "PointQuery",
+      "description": "Only sent to clients with the capability point: one look at an app, to point something out in it. All places in the answer are global points (top-left of the main display, Y down), so that they hold on every display.",
+      "type": "object", "required": ["query_id"], "additionalProperties": false,
+      "properties": {
+        "query_id": {"type": "string"},
+        "names": {"type": "array", "items": {"type": "string"}, "description": "The app by name or bundle id, tried in this order; absent: the app in front."},
+        "words": {"type": "boolean", "description": "true: also the words that the app's windows show, read from a picture of them on this computer."},
+        "picture": {"type": "boolean", "description": "true: also a picture of the front window."},
+        "light": {"type": "boolean", "description": "true: only the windows and the stamp, to see whether anything changed."}
+      },
+      "examples": [{"query_id": "pt_1", "names": ["Blender"], "words": true}]
+    },
+
+    "PointResult": {
+      "x-events": ["point.result"], "x-direction": "client-to-brain", "x-swift": "PointResult",
+      "type": "object", "required": ["query_id", "front", "elements"], "additionalProperties": false,
+      "properties": {
+        "query_id": {"type": "string"},
+        "app": {"type": ["string", "null"], "description": "Absent when no app by these names runs."},
+        "front": {"type": "boolean"},
+        "elements": {"type": "array", "items": {"$ref": "#/$defs/AXElement"}},
+        "menus": {"type": "array", "items": {"$ref": "#/$defs/AXElement"}, "description": "Items of the menu bar; group is the path, the place that of the title in the bar."},
+        "words": {"type": "array", "items": {"$ref": "#/$defs/AXElement"}},
+        "windows": {"type": "array", "items": {"$ref": "#/$defs/Rect"}},
+        "picture": {"type": "string", "description": "JPEG of the front window, base64."},
+        "picture_rect": {"$ref": "#/$defs/Rect"},
+        "stamp": {"type": "string"},
+        "warming": {
+          "type": "boolean",
+          "description": "The words are not read yet: text recognition is still getting ready."
+        }
+      },
+      "examples": [{"query_id": "pt_1", "app": "Blender", "front": true, "elements": [], "windows": [[0, 33, 1512, 949]]}]
+    },
+
+    "PointShow": {
+      "x-events": ["point.show"], "x-direction": "brain-to-client", "x-swift": "PointShow",
+      "description": "Rings with labels, in global points; they go after the seconds, at the next click, or with a show that has none. Nothing is pressed.",
+      "type": "object", "required": ["id", "marks"], "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string"},
+        "marks": {"type": "array", "maxItems": 4, "items": {"type": "object", "required": ["x", "y", "w", "h"], "additionalProperties": false,
+          "properties": {"x": {"type": "integer"}, "y": {"type": "integer"}, "w": {"type": "integer"}, "h": {"type": "integer"}, "label": {"type": "string"}}}},
+        "seconds": {"type": "number"},
+        "watch": {"type": "boolean", "description": "true: the user's clicks are reported until a show without it."}
+      },
+      "examples": [{"id": "p1", "marks": [{"x": 700, "y": 930, "w": 60, "h": 30, "label": "Color"}], "seconds": 8}]
+    },
+
+    "PointEvent": {
+      "x-events": ["point.event"], "x-direction": "client-to-brain", "x-swift": "PointEvent",
+      "type": "object", "required": ["id", "kind", "x", "y"], "additionalProperties": false,
+      "properties": {"id": {"type": "string"}, "kind": {"enum": ["click"]}, "x": {"type": "integer"}, "y": {"type": "integer"}},
+      "examples": [{"id": "p1", "kind": "click", "x": 730, "y": 945}]
+    },
+
     "PageResult": {
       "x-events": ["page.result"], "x-direction": "client-to-brain", "x-swift": "PageResult",
       "description": "url (the final address) and html (the trimmed DOM, at most 5 MB), or error.",
       "type": "object", "required": ["query_id"], "additionalProperties": false,
       "properties": {"query_id": {"type": "string"}, "url": {"type": ["string", "null"]}, "html": {"type": ["string", "null"]}, "error": {"type": ["string", "null"]}},
       "examples": [{"query_id": "pg_1", "url": "https://example.com/", "html": "<!DOCTYPE html><html></html>"}, {"query_id": "pg_2", "error": "status 403"}]
+    },
+    "CalendarQuery": {
+      "x-events": ["calendar.query"], "x-direction": "brain-to-client", "x-swift": "CalendarQuery",
+      "description": "Only sent to clients whose session.create capabilities include calendar: the user's events between two moments (seconds since 1970). Read only.",
+      "type": "object", "required": ["query_id", "start", "end"], "additionalProperties": false,
+      "properties": {"query_id": {"type": "string"}, "start": {"type": "number"}, "end": {"type": "number"}},
+      "examples": [{"query_id": "cal_1", "start": 1798434000, "end": 1798520400}]
+    },
+    "CalendarEvent": {
+      "x-swift": "CalendarEvent", "x-direction": "client-to-brain",
+      "type": "object", "required": ["title", "start", "end", "all_day"], "additionalProperties": false,
+      "properties": {"title": {"type": "string"}, "start": {"type": "number"}, "end": {"type": "number"}, "all_day": {"type": "boolean"}},
+      "examples": [{"title": "Lab", "start": 1798488000, "end": 1798491600, "all_day": false}]
+    },
+    "CalendarResult": {
+      "x-events": ["calendar.result"], "x-direction": "client-to-brain", "x-swift": "CalendarResult",
+      "description": "status: ok, denied (macOS does not let the app read the calendar) or error.",
+      "type": "object", "required": ["query_id", "status", "events"], "additionalProperties": false,
+      "properties": {"query_id": {"type": "string"}, "status": {"enum": ["ok", "denied", "error"]}, "events": {"type": "array", "items": {"$ref": "#/$defs/CalendarEvent"}}},
+      "examples": [{"query_id": "cal_1", "status": "denied", "events": []}]
     }
   }
 }

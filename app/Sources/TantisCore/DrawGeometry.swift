@@ -494,55 +494,105 @@ public enum OwnWindowFilter: Equatable, Sendable {
 // MARK: - The answer card's text
 
 /// A small Markdown subset for the written answer: headings, paragraphs,
-/// bullets, numbered steps, code blocks and rules. Inline `code` and
-/// **bold** are left for the view (AttributedString).
+/// bullets (one level under them), numbered steps, code blocks, tables,
+/// pictures and rules. Inline `code` and **bold** are left for the view
+/// (AttributedString).
 public enum AnswerBlock: Equatable, Sendable {
     case heading(level: Int, text: String)
     case paragraph(String)
     case bullet(String)
+    case subbullet(String)
     case numbered(n: Int, text: String)
     case code(String)
+    /// The first row is the header.
+    case table([[String]])
+    /// `![alt](address)`. Whether the address is ever asked for is the view's rule (AnswerImages).
+    case image(alt: String, address: String)
     case rule
 
     public static func parse(_ text: String) -> [AnswerBlock] {
         var out: [AnswerBlock] = []
-        var para: [String] = []
         var code: [String]?
-        func flush() {
-            if !para.isEmpty { out.append(.paragraph(para.joined(separator: " "))); para = [] }
+        var table: [[String]] = []
+        var blank = false
+        func endTable() {
+            if table.count > 1 { out.append(.table(table)) } else if let only = table.first { out.append(.paragraph(only.joined(separator: " · "))) }
+            table = []
         }
-        for raw in text.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n") {
-            let line = raw.trimmingCharacters(in: .whitespaces)
-            if line.hasPrefix("```") {
-                if let c = code { out.append(.code(c.joined(separator: "\n"))); code = nil } else { flush(); code = [] }
+        for given in text.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n") {
+            if given.trimmingCharacters(in: .whitespaces).hasPrefix("```") {
+                endTable()
+                if let c = code { out.append(.code(c.joined(separator: "\n"))); code = nil } else { code = [] }
                 continue
             }
-            if code != nil { code!.append(raw); continue }
-            if line.isEmpty { flush(); continue }
-            if let m = line.range(of: #"^#{1,3}\s+"#, options: .regularExpression) {
-                flush()
-                let level = line[m].filter { $0 == "#" }.count
-                out.append(.heading(level: level, text: String(line[m.upperBound...])))
-            } else if line == "---" || line == "***" {
-                flush()
-                out.append(.rule)
-            } else if let m = line.range(of: #"^[-*•]\s+"#, options: .regularExpression) {
-                flush()
-                out.append(.bullet(String(line[m.upperBound...])))
-            } else if let m = line.range(of: #"^\d{1,3}[.)]\s+"#, options: .regularExpression) {
-                flush()
-                let n = Int(line[m].prefix { $0.isNumber }) ?? 1
-                out.append(.numbered(n: n, text: String(line[m.upperBound...])))
-            } else {
-                // A model breaks a line where it means to: the steps of a
-                // calculation run together would not be readable.
-                flush()
-                para.append(line)
+            if code != nil { code!.append(given); continue }
+            let line = given.trimmingCharacters(in: .whitespaces)
+            if line.count > 2, line.hasPrefix("|"), line.hasSuffix("|") {
+                let cells = line.dropFirst().dropLast().split(separator: "|", omittingEmptySubsequences: false).map { $0.trimmingCharacters(in: .whitespaces) }
+                if !cells.allSatisfy({ !$0.isEmpty && $0.allSatisfy { "-: ".contains($0) } }) { table.append(cells) }
+                continue
             }
+            endTable()
+            if line.isEmpty { blank = true; continue }
+            let indented = given.prefix { $0 == " " || $0 == "\t" }.reduce(0) { $0 + ($1 == "\t" ? 4 : 1) } >= 2
+            for part in AnswerRepair.runTogether(line) { pictures(part, indented: indented, after: blank, into: &out) }
+            blank = false
         }
         if let c = code { out.append(.code(c.joined(separator: "\n"))) }
-        flush()
+        endTable()
         return out
+    }
+
+    /// A picture stands on its own, also one written in the middle of a line.
+    private static func pictures(_ line: String, indented: Bool, after blank: Bool, into out: inout [AnswerBlock]) {
+        var rest = Substring(line)
+        let picture = #"!\[[^\]]*\]\((?:[^()\s]|\([^()\s]*\))+(?:\s+"[^"]*")?\)"#
+        while let r = rest.range(of: picture, options: .regularExpression) {
+            // A point's marker before a picture is no text of its own.
+            let before = rest[..<r.lowerBound].trimmingCharacters(in: .whitespaces)
+            if !["", "-", "*", "•"].contains(before) { block(before, indented: indented, after: blank, into: &out) }
+            let found = rest[r]
+            let close = found.range(of: "](")!
+            let address = found[close.upperBound...].dropLast().split(separator: " ").first.map(String.init) ?? ""
+            out.append(.image(alt: String(found[found.index(found.startIndex, offsetBy: 2)..<close.lowerBound]), address: address))
+            rest = rest[r.upperBound...]
+        }
+        let left = rest.trimmingCharacters(in: .whitespaces)
+        if !left.isEmpty { block(left, indented: indented, after: blank, into: &out) }
+    }
+
+    private static func block(_ line: String, indented: Bool, after blank: Bool, into out: inout [AnswerBlock]) {
+        func strip(_ pattern: String) -> String? { line.range(of: pattern, options: .regularExpression).map { String(line[$0.upperBound...]) } }
+        var listed: Bool {
+            switch out.last {
+            case .bullet, .subbullet, .numbered: true
+            default: false
+            }
+        }
+        if let t = strip(#"^#{1,6}\s+"#) {
+            out.append(.heading(level: min(3, line.prefix { $0 == "#" }.count), text: t))
+        } else if line.range(of: #"^([-*_])(\s*\1){2,}$"#, options: .regularExpression) != nil {
+            out.append(.rule)
+        } else if let t = strip(#"^[-*•◦‣]\s+"#) {
+            out.append(indented && listed ? .subbullet(t) : .bullet(t))
+        } else if let t = strip(#"^\d{1,3}[.)]\s+"#) {
+            out.append(.numbered(n: Int(line.prefix { $0.isNumber }) ?? 1, text: t))
+        } else if line.range(of: #"^\*\*[^*]{1,60}\*\*:?$"#, options: .regularExpression) != nil {
+            // A line all in bold is a heading that was not called one.
+            out.append(.heading(level: 3, text: line.replacingOccurrences(of: "**", with: "")))
+        } else if indented, !blank, listed {
+            // The rest of a point, on its own line.
+            switch out.removeLast() {
+            case .bullet(let t): out.append(.bullet(t + " " + line))
+            case .subbullet(let t): out.append(.subbullet(t + " " + line))
+            case .numbered(let n, let t): out.append(.numbered(n: n, text: t + " " + line))
+            default: break
+            }
+        } else {
+            // A model breaks a line where it means to: the steps of a
+            // calculation run together would not be readable.
+            out.append(.paragraph(strip(#"^>\s*"#) ?? line))
+        }
     }
 
     /// Plain text for the Copy button: the answer as written.

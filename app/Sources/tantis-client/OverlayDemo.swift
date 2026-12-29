@@ -3,8 +3,8 @@ import TantisClient
 import TantisCore
 import SwiftUI
 
-/// `tantis-client overlay-demo [--state listening|sent|thinking|working|waiting|autopilot|activity|asked|placeholders|answer|ask|paused|error|done|all] [--seconds N] [--sheet] [--no-buddy] [--hover]
-///                   [--theme light|dark] [--page] [--frame-file PATH]`
+/// `tantis-client overlay-demo [--state listening|sent|thinking|working|waiting|autopilot|lookup|activity|asked|placeholders|answer|ask|paused|error|done|all] [--seconds N] [--sheet] [--no-buddy] [--hover]
+///                   [--theme light|dark] [--page] [--frame-file PATH] [--hold] [--then-autopilot] [--sample NAME] [--shots DIR]`
 ///
 /// Shows the real overlay over its own stage window (so screenshots contain
 /// only Tantis). Writes the stage frame (Quartz x,y,w,h) to --frame-file so
@@ -19,6 +19,10 @@ enum OverlayDemo {
             app.appearance = NSAppearance(named: theme == "dark" ? .darkAqua : .aqua)
         }
         let seconds = Double(args.options["seconds"] ?? "8") ?? 8
+        if let dir = args.options["shots"] {  // every sample answer, drawn off screen
+            do { try MainActor.assumeIsolated { try AnswerSamples.shots(to: URL(fileURLWithPath: dir), only: args.options["sample"]) } } catch { FileHandle.standardError.write(Data("shots: \(error)\n".utf8)); exit(1) }
+            exit(0)
+        }
         let main = NSScreen.main!
         let vf = main.visibleFrame
 
@@ -38,13 +42,14 @@ enum OverlayDemo {
 
         // Stage: 600 x 360 in the middle of the main screen, or under the chat box.
         let corner = args.flags.contains("no-buddy")
-        let stageRect = NSRect(x: corner ? vf.maxX - 600 : vf.midX - 300, y: corner ? vf.maxY - 360 : vf.midY - 180, width: 600, height: 360)
+        let tall: CGFloat = args.options["sample"] == nil ? 360 : 500  // a whole answer stands on the stage
+        let stageRect = NSRect(x: corner ? vf.maxX - 600 : vf.midX - 300, y: corner ? vf.maxY - tall : vf.midY - tall / 2, width: 600, height: tall)
         let card = DemoCard()
         let stage = window(stageRect)
         stage.level = .floating
         stage.contentView = args.flags.contains("page")  // words under the glass show how it bends them
-            ? NSHostingView(rootView: Text(String(repeating: "The quick brown fox jumps over the lazy dog. ", count: 60))
-                .font(.system(size: 13)).padding(12).frame(width: 600, height: 360).background(.background))
+            ? NSHostingView(rootView: Text(String(repeating: "The quick brown fox jumps over the lazy dog. ", count: Int(tall) / 6))
+                .font(.system(size: 13)).padding(12).frame(width: 600, height: tall).background(.background))
             : NSHostingView(rootView: DemoStageView(card: card))
         stage.orderFrontRegardless()
         keep.append(stage)
@@ -102,6 +107,26 @@ enum OverlayDemo {
             at(4.0) { m.fly(to: button) }
             at(5.0) { m.fly(to: field) }
             at(7.0) { m.set(state: .done); m.finish("Bluetooth turned off"); m.autopilot = false }
+        case "lookup" where args.flags.contains("hold"):  // stays in the violet (--navy: in Autopilot), to compare and measure
+            at(0.3) { m.setLabel("Working", detail: "Looking it up"); if args.flags.contains("navy") { m.autopilot = true } else { m.beginLookup() } }
+        case "lookup":  // the question, the violet while it looks it up, and the answer, as they really come; --then-autopilot: then the mouse
+            at(0.3) { m.setLabel("Listening"); m.transcript("can you look up the cheapest approved", final: false) }
+            at(1.6) { m.microphoneOpen = false; m.set(state: .thinking); m.transcript("Can you look up the cheapest approved camera?") }
+            at(2.0) { m.setLabel("Working", detail: "Looking it up"); if args.flags.contains("navy") { m.autopilot = true } else { m.beginLookup() } }
+            for (t, words) in [(4.4, "Searching"), (6.0, "Reading the pages"), (7.6, "Writing the answer")] {
+                at(t) { m.setLabel("Working", detail: words) }
+            }
+            if args.flags.contains("then-autopilot") {
+                at(10.4) { m.autopilot = true; m.endLookup(); m.setLabel("Working", detail: "Opening Calendar") }
+                at(13.4) { m.set(state: .done); m.finish("Added it to your calendar"); m.autopilot = false }
+            } else {
+                at(10.4) {
+                    m.setLabel("Working"); m.endLookup(); m.autopilot = false
+                    m.answer("The cheapest one is a small box camera:\n- About 2,000 dollars without a lens\n- It records in 10 bits\n\nThe lens is extra.", sources: [.init(name: "example.com", url: "https://example.com")])
+                    m.set(state: .done)
+                }
+                at(10.5) { m.setLabel("Listening") }
+            }
         case "asked":  // the words go into the dots, and those say at once what it does
             at(0.3) { m.setLabel("Listening"); m.transcript("open youtube", final: false) }
             at(1.0) { m.microphoneOpen = false; m.set(state: .thinking) }
@@ -124,6 +149,12 @@ enum OverlayDemo {
             at(6.6) { m.setLabel("Working", detail: "Clicking “Unwatched”") }
         case "answer":  // a written answer in the corner box
             at(0.4) { m.setLabel("Thinking") }
+            if let name = args.options["sample"] {
+                let samples = MainActor.assumeIsolated { AnswerSamples.all() }
+                guard let s = samples.first(where: { $0.name == name }) else { print(samples.map(\.name).joined(separator: " ")); exit(2) }
+                at(1.5) { m.setLabel("Listening"); m.answer(s.text, sources: s.sources, pictures: s.pictures) }
+                break
+            }
             at(1.5) {
                 m.setLabel("Listening")
                 m.answer("## Great Depression\nIt began with the **stock market crash** of October 1929 and lasted until about 1939.\n- One in four Americans lost their job\n- Thousands of banks closed, and many families lost their savings\n1. The New Deal created jobs\n2. War production ended it")

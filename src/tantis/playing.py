@@ -204,7 +204,8 @@ def show(now: Now | None, browser: str = "") -> str:
     if (window := _best(windows, now)) is not None and fits(_name(window), now) > 1:  # it is the tab in front there
         raised(window)
         return f"Opened the tab \u201c{_clean(now.title)[:60]}\u201d"
-    rows = [(window, tab) for window in windows for tab in _tabs(window)]
+    gecko = engine(called) == "gecko"
+    rows = [(window, tab) for window in windows for tab in _tabs(window, gecko)]
     if (tab := _best([t for _, t in rows], now)) is not None:
         window = next(w for w, t in rows if t is tab)
         raised(window)
@@ -212,13 +213,13 @@ def show(now: Now | None, browser: str = "") -> str:
     if window is not None:
         raised(window)
         return f"Opened the tab \u201c{_clean(_name(window))[:60]}\u201d"
-    if engine(called) == "gecko":  # compact mode: the tabs are not listed until their sidebar shows
+    if gecko:  # compact mode: the tabs are not listed until their sidebar shows
         listed = [w for w, _ in rows]
         for window in windows:
             if any(w is window for w in listed) or _get(window, "AXMinimized") or _little(window) or not raised(window) or not _get(el, "AXFrontmost"):
                 continue
             _sidebar_key()
-            tabs = _wait(lambda window=window: _tabs(window), 1.5) or []
+            tabs = _wait(lambda window=window: _tabs(window, gecko), 1.5) or []
             time.sleep(0.25)
             try:
                 if (tab := _best(tabs, now)) is not None:

@@ -210,6 +210,22 @@ def test_a_box_that_agrees_is_the_users():
     assert p.n == 4 and "only you can tick" in said
 
 
+def test_a_signature_is_the_users():
+    p = Job("Fill out this form", job, None)
+    p.form_details = {**SAM, "full name": "Sam Vale"}
+    p.extra = (text("Signature *", 80, 320), control("AXTextField", "Signature *", 80, 346, 400))
+    said = asyncio.run(p.fill())
+    assert p.n == 4 and "Signature *" not in p.values and "yours to sign" in said
+
+
+def test_a_signature_they_gave_for_it_is_written():
+    p = Job("Fill out this form", job, None)
+    p.form_details = {**SAM, "full name": "Sam Vale", "signature": "S. Vale"}
+    p.extra = (text("Signature *", 80, 320), control("AXTextField", "Signature *", 80, 346, 400))
+    asyncio.run(p.fill())
+    assert p.values.get("Signature *") == "S. Vale"
+
+
 def test_enter_manually_beside_the_fields_is_the_resumes():
     """22 December: it was taken for "Apply Manually" and pressed 17 times."""
     page = [text("First Name*", 80, 200), control("AXTextField", "First Name*", 80, 226, 400), *(control("AXButton", t, 80 + 130 * i, 300) for i, t in enumerate(["Attach", "Enter manually"]))]

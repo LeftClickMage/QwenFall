@@ -1,0 +1,1277 @@
+{"want": "none", "said": "play bohemian rhapsody"}
+{"want": "none", "said": "play queen"}
+{"want": "none", "said": "play bohemian rhapsody by queen"}
+{"want": "none", "said": "play bohemian rhapsody on spotify"}
+{"want": "none", "said": "play the queen playlist"}
+{"want": "none", "said": "play queen radio"}
+{"want": "none", "said": "play music by queen"}
+{"want": "none", "said": "play bohemian rhapsody queen"}
+{"want": "none", "said": "play queen music"}
+{"want": "next track", "said": "Skip the next song"}
+{"want": "next track", "said": "Play the next track"}
+{"want": "next track", "said": "Jump to the next music"}
+{"want": "next track", "said": "Move to the next song"}
+{"want": "next track", "said": "Advance to the next track"}
+{"want": "next track", "said": "Fast-forward to the next music"}
+{"want": "next track", "said": "Bypass the next song"}
+{"want": "next track", "said": "Skip ahead to the next track"}
+{"want": "next track", "said": "Go to the next music"}
+{"want": "next track", "said": "Push through to the next song"}
+{"want": "next track", "said": "Switch to the next track"}
+{"want": "next track", "said": "Skip onto the next music"}
+{"want": "next track", "said": "Slide to the next song"}
+{"want": "next track", "said": "Head to the next track"}
+{"want": "next track", "said": "Skip over the next music"}
+{"want": "next track", "said": "Rotate to the next song"}
+{"want": "miniplayer", "said": "uh, like, can you put this youtube video in the mini player?"}
+{"want": "miniplayer", "said": "um, hey, put the video in the mini player thing, please."}
+{"want": "miniplayer", "said": "can you, uh, move this video to the mini player?"}
+{"want": "miniplayer", "said": "like, put this in the mini player, would you?"}
+{"want": "miniplayer", "said": "um, can you like pop this video into the mini player?"}
+{"want": "miniplayer", "said": "uh, throw this video into the mini player, if you can."}
+{"want": "miniplayer", "said": "so, like, can you put this in the mini player?"}
+{"want": "miniplayer", "said": "um, uh, put the youtube video in the mini player mode."}
+{"want": "miniplayer", "said": "can you, uh, like, use the mini player for this video?"}
+{"want": "miniplayer", "said": "like, can you just... uh, put this in the mini player?"}
+{"want": "miniplayer", "said": "um, hey, put the video in the, uh, mini player."}
+{"want": "miniplayer", "said": "uh, can you like make this go in the mini player?"}
+{"want": "miniplayer", "said": "it's like, can you put this video in the mini player?"}
+{"want": "miniplayer", "said": "um, uh, put the video in the mini player, okay?"}
+{"want": "miniplayer", "said": "could you, like, put the video in the mini player, uh, please?"}
+{"want": "miniplayer", "said": "so, uh, can you like put this in the mini player?"}
+{"want": "autoplay_on", "said": "Turn on autoplay on YouTube"}
+{"want": "autoplay_on", "said": "Enable autoplay for YouTube"}
+{"want": "autoplay_on", "said": "Switch on YouTube autoplay"}
+{"want": "autoplay_on", "said": "Can you turn on autoplay for YouTube"}
+{"want": "autoplay_on", "said": "Please activate autoplay on YouTube"}
+{"want": "autoplay_on", "said": "Make sure autoplay is on for YouTube"}
+{"want": "autoplay_on", "said": "Set YouTube to autoplay"}
+{"want": "autoplay_on", "said": "Start autoplay on YouTube"}
+{"want": "autoplay_on", "said": "I want to turn on autoplay on YouTube"}
+{"want": "autoplay_on", "said": "Could you enable the autoplay feature on YouTube"}
+{"want": "autoplay_on", "said": "Turn YouTube's autoplay on"}
+{"want": "autoplay_on", "said": "Put YouTube on autoplay"}
+{"want": "autoplay_on", "said": "Get YouTube to autoplay the next video"}
+{"want": "autoplay_on", "said": "I need autoplay enabled on YouTube"}
+{"want": "autoplay_on", "said": "Turn on the autoplay setting on YouTube"}
+{"want": "autoplay_on", "said": "Activate the YouTube autoplay option"}
+{"want": "miniplayer", "said": "put the youtube video in the mini player"}
+{"want": "miniplayer", "said": "put that youtube video in a mini player"}
+{"want": "miniplayer", "said": "put this youtube vid in mini player"}
+{"want": "miniplayer", "said": "can you put the youtube video in the mini player"}
+{"want": "miniplayer", "said": "put youtube in the mini player please"}
+{"want": "miniplayer", "said": "put that video in the youtube mini player"}
+{"want": "miniplayer", "said": "put youtube in mini player mode"}
+{"want": "miniplayer", "said": "put the youtube video into the mini player"}
+{"want": "miniplayer", "said": "put the video in the youtube mini player"}
+{"want": "miniplayer", "said": "put the youtube video in mini player"}
+{"want": "miniplayer", "said": "can you put the video in mini player"}
+{"want": "miniplayer", "said": "put youtube in the mini player"}
+{"want": "miniplayer", "said": "put that video in the mini player"}
+{"want": "miniplayer", "said": "put youtube video in mini player mode"}
+{"want": "lock", "said": "Lock my screen"}
+{"want": "lock", "said": "Lock the computer"}
+{"want": "lock", "said": "Lock the workstation"}
+{"want": "lock", "said": "Secure my device"}
+{"want": "lock", "said": "Lock this computer now"}
+{"want": "lock", "said": "Lock the display"}
+{"want": "lock", "said": "Lock my PC"}
+{"want": "lock", "said": "Lock the screen please"}
+{"want": "lock", "said": "Lock my computer"}
+{"want": "lock", "said": "Please lock my screen"}
+{"want": "lock", "said": "Lock computer"}
+{"want": "lock", "said": "Secure the screen"}
+{"want": "lock", "said": "Lock the workstation now"}
+{"want": "lock", "said": "Lock my current session"}
+{"want": "lock", "said": "Lock this screen"}
+{"want": "lock", "said": "Lock screen now"}
+{"want": "chapter_next", "said": "Can you jump to the next chapter?"}
+{"want": "chapter_next", "said": "Could you skip to the next chapter?"}
+{"want": "chapter_next", "said": "Would you mind jumping to the next chapter?"}
+{"want": "chapter_next", "said": "Can you move to the next chapter for me?"}
+{"want": "chapter_next", "said": "Could you please skip to the next chapter?"}
+{"want": "chapter_next", "said": "Would you be able to jump to the next chapter?"}
+{"want": "chapter_next", "said": "Can you advance to the next chapter?"}
+{"want": "chapter_next", "said": "Could you skip ahead to the next chapter?"}
+{"want": "chapter_next", "said": "Would you please go to the next chapter?"}
+{"want": "chapter_next", "said": "Can you skip forward to the next chapter?"}
+{"want": "chapter_next", "said": "Could you navigate to the next chapter?"}
+{"want": "chapter_next", "said": "Would it be possible to jump to the next chapter?"}
+{"want": "chapter_next", "said": "Can you please skip to the next part?"}
+{"want": "chapter_next", "said": "Could you move ahead to the next chapter?"}
+{"want": "chapter_next", "said": "Would you jump to the next chapter, please?"}
+{"want": "chapter_next", "said": "Can you take me to the next chapter?"}
+{"want": "previous track", "said": "Could you please play the previous song?"}
+{"want": "previous track", "said": "Would you mind going back to the last track?"}
+{"want": "previous track", "said": "Can you play the previous track, please?"}
+{"want": "previous track", "said": "Could you go back to the last song?"}
+{"want": "previous track", "said": "Would you be able to play the previous track?"}
+{"want": "previous track", "said": "Can you restart the last song?"}
+{"want": "previous track", "said": "Could you play the track that just finished?"}
+{"want": "previous track", "said": "Would you play the previous song again?"}
+{"want": "previous track", "said": "Can you go back to the previous track, please?"}
+{"want": "previous track", "said": "Could you please play the song before this one?"}
+{"want": "previous track", "said": "Would you mind playing the previous track?"}
+{"want": "previous track", "said": "Can you play the last track again?"}
+{"want": "previous track", "said": "Could you go back to the song I just heard?"}
+{"want": "previous track", "said": "Would you please play the previous track?"}
+{"want": "previous track", "said": "Can you go back to the last song, please?"}
+{"want": "previous track", "said": "Could you play the previous song for me?"}
+{"want": "none", "said": "Summarize the third chapter for me."}
+{"want": "none", "said": "Explain this physics concept from chapter five."}
+{"want": "none", "said": "Outline the main points of the history reading."}
+{"want": "none", "said": "Define the bold terms in this textbook section."}
+{"want": "none", "said": "Draft a study guide for the upcoming chapter."}
+{"want": "none", "said": "Analyze the author's argument in chapter two."}
+{"want": "none", "said": "Review my notes from the biology lesson."}
+{"want": "none", "said": "Simplify this difficult paragraph from the manual."}
+{"want": "none", "said": "Compare the different theories in this unit."}
+{"want": "none", "said": "List the key vocabulary from the text."}
+{"want": "none", "said": "Rewrite this summary in my own words."}
+{"want": "none", "said": "Scan the chapter for important dates."}
+{"want": "none", "said": "Break down the steps in this procedure."}
+{"want": "none", "said": "Find the answers to these practice questions."}
+{"want": "none", "said": "Question the main ideas in this essay."}
+{"want": "none", "said": "Highlight the most relevant facts for my exam."}
+{"want": "chapter_previous", "said": "Go back to the previous chapter"}
+{"want": "chapter_previous", "said": "Rewind to the last chapter"}
+{"want": "chapter_previous", "said": "Skip back to the previous section"}
+{"want": "chapter_previous", "said": "Go back one chapter"}
+{"want": "chapter_previous", "said": "Play the previous chapter"}
+{"want": "chapter_previous", "said": "Move back to the last part"}
+{"want": "chapter_previous", "said": "Go back one segment"}
+{"want": "chapter_previous", "said": "Jump back to the previous chapter"}
+{"want": "chapter_previous", "said": "Return to the last chapter"}
+{"want": "chapter_previous", "said": "Go back one division"}
+{"want": "chapter_previous", "said": "Skip back a chapter"}
+{"want": "chapter_previous", "said": "Go to the chapter before this one"}
+{"want": "chapter_previous", "said": "Play the previous segment"}
+{"want": "chapter_previous", "said": "Move back to the last part of the video"}
+{"want": "chapter_previous", "said": "Go back to the prior chapter"}
+{"want": "chapter_previous", "said": "Go back one part"}
+{"want": "pause", "said": "yo pause the music"}
+{"want": "pause", "said": "stop the song"}
+{"want": "pause", "said": "can u pause spotify"}
+{"want": "pause", "said": "hold up the music"}
+{"want": "pause", "said": "pause the song for a sec"}
+{"want": "pause", "said": "yo hit pause on spotify"}
+{"want": "pause", "said": "stop the music real quick"}
+{"want": "pause", "said": "can u pause the music"}
+{"want": "pause", "said": "hit pause on the song"}
+{"want": "pause", "said": "yo stop the spotify"}
+{"want": "pause", "said": "pause the music pls"}
+{"want": "pause", "said": "stop the song for a bit"}
+{"want": "pause", "said": "hit pause on the music"}
+{"want": "pause", "said": "pause the spotify"}
+{"want": "pause", "said": "stop the music yo"}
+{"want": "pause", "said": "hang on pause the song"}
+{"want": "none", "said": "Lock the front door"}
+{"want": "none", "said": "Unlock my phone"}
+{"want": "none", "said": "Lock this file"}
+{"want": "none", "said": "Write a quick note"}
+{"want": "none", "said": "Lock the bedroom door"}
+{"want": "none", "said": "Unlock the document"}
+{"want": "none", "said": "Lock my mobile"}
+{"want": "none", "said": "Create a new note"}
+{"want": "none", "said": "Lock the digital file"}
+{"want": "none", "said": "Unlock the door"}
+{"want": "none", "said": "Lock the notepad"}
+{"want": "none", "said": "Secure this file"}
+{"want": "none", "said": "Unlock my phone now"}
+{"want": "none", "said": "Write down this note"}
+{"want": "none", "said": "Lock the office door"}
+{"want": "none", "said": "Unlock the file"}
+{"want": "print", "said": "print this page"}
+{"want": "print", "said": "print the current web page"}
+{"want": "print", "said": "can you print what is on my screen right now"}
+{"want": "print", "said": "print this document"}
+{"want": "print", "said": "print this website"}
+{"want": "print", "said": "print this webpage"}
+{"want": "print", "said": "print the page i am looking at"}
+{"want": "print", "said": "hey print this"}
+{"want": "print", "said": "print this page please"}
+{"want": "print", "said": "print the current view"}
+{"want": "print", "said": "print this site"}
+{"want": "print", "said": "print this screen"}
+{"want": "print", "said": "print the page"}
+{"want": "print", "said": "print this out"}
+{"want": "print", "said": "print the webpage on my monitor"}
+{"want": "print", "said": "please print this page"}
+{"want": "print", "said": "Print the active page"}
+{"want": "print", "said": "Can you print this?"}
+{"want": "print", "said": "Print what I am seeing"}
+{"want": "print", "said": "Send this page to print"}
+{"want": "print", "said": "Print this view"}
+{"want": "print", "said": "Print this article"}
+{"want": "print", "said": "Output this page to printer"}
+{"want": "print", "said": "Print the open page"}
+{"want": "print", "said": "Execute print command"}
+{"want": "print", "said": "Print current view"}
+{"want": "screenshot", "said": "Take a screenshot."}
+{"want": "screenshot", "said": "Capture the whole screen."}
+{"want": "screenshot", "said": "Snap my entire screen."}
+{"want": "screenshot", "said": "Take a full screenshot."}
+{"want": "screenshot", "said": "Screenshot the whole screen."}
+{"want": "screenshot", "said": "Capture everything on screen."}
+{"want": "screenshot", "said": "Grab a full screenshot."}
+{"want": "screenshot", "said": "Take a screen capture."}
+{"want": "screenshot", "said": "Snap the entire display."}
+{"want": "screenshot", "said": "Capture the full screen."}
+{"want": "screenshot", "said": "Take a full capture."}
+{"want": "screenshot", "said": "Snapshot the whole screen."}
+{"want": "screenshot", "said": "Capture my desktop."}
+{"want": "screenshot", "said": "Take an all-screen shot."}
+{"want": "screenshot", "said": "Snap the whole view."}
+{"want": "screenshot", "said": "Record the entire screen."}
+{"want": "none", "said": "skip ahead ten seconds"}
+{"want": "none", "said": "restart the video from the beginning"}
+{"want": "none", "said": "stop the timer"}
+{"want": "none", "said": "jump forward one minute"}
+{"want": "none", "said": "play the video again"}
+{"want": "none", "said": "stop the countdown"}
+{"want": "none", "said": "skip to the end"}
+{"want": "none", "said": "rewind the clip"}
+{"want": "none", "said": "freeze the frame"}
+{"want": "none", "said": "stop the clock"}
+{"want": "none", "said": "fast forward thirty seconds"}
+{"want": "none", "said": "put the video on hold"}
+{"want": "none", "said": "cancel the timer"}
+{"want": "chapter_next", "said": "Skip to the next chapter"}
+{"want": "chapter_next", "said": "Go to the next chapter"}
+{"want": "chapter_next", "said": "Jump to the next chapter"}
+{"want": "chapter_next", "said": "Move to the next chapter"}
+{"want": "chapter_next", "said": "Skip ahead to the next chapter"}
+{"want": "chapter_next", "said": "Can you jump to the next chapter"}
+{"want": "chapter_next", "said": "Go to the next part"}
+{"want": "chapter_next", "said": "Go to the next section"}
+{"want": "chapter_next", "said": "Advance to the next chapter"}
+{"want": "chapter_next", "said": "Head to the next chapter"}
+{"want": "chapter_next", "said": "Play the next chapter"}
+{"want": "chapter_next", "said": "Skip forward to the next chapter"}
+{"want": "chapter_next", "said": "Switch to the next chapter"}
+{"want": "chapter_next", "said": "Jump ahead to the next chapter"}
+{"want": "chapter_next", "said": "Move on to the next chapter"}
+{"want": "none", "said": "find the screenshot from ten minutes ago"}
+{"want": "none", "said": "open that screenshot i took earlier"}
+{"want": "none", "said": "send the last screenshot to sarah"}
+{"want": "none", "said": "delete the screenshot from this morning"}
+{"want": "none", "said": "crop the screenshot to just the center"}
+{"want": "none", "said": "find my most recent screen capture"}
+{"want": "none", "said": "open the screenshot i just took"}
+{"want": "none", "said": "send that screenshot to the group chat"}
+{"want": "none", "said": "delete the last screenshot on my desktop"}
+{"want": "none", "said": "crop the bottom part of the screenshot"}
+{"want": "none", "said": "find the screenshot with the red error"}
+{"want": "none", "said": "open the screenshot from yesterday"}
+{"want": "none", "said": "send the screenshot i saved earlier"}
+{"want": "none", "said": "delete all my old screenshots"}
+{"want": "none", "said": "crop the screenshot to show only the menu"}
+{"want": "none", "said": "find the screenshot of the website"}
+{"want": "none", "said": "Um, how do I like, take a screenshot on this thing?"}
+{"want": "none", "said": "Uh, so, how do you actually print a document?"}
+{"want": "none", "said": "Wait, how do I, uh, lock my screen really quick?"}
+{"want": "none", "said": "Like, how do I change the wallpaper or whatever?"}
+{"want": "none", "said": "Um, how do I, uh, find all my files again?"}
+{"want": "none", "said": "Uh, how do you like, empty the trash bin?"}
+{"want": "none", "said": "So, um, how do I close all these open windows?"}
+{"want": "none", "said": "How do I, uh, like, connect to the Wi-Fi?"}
+{"want": "none", "said": "Um, what's the way to, uh, shut down the Mac?"}
+{"want": "none", "said": "Uh, how do I like, force quit an app that's stuck?"}
+{"want": "none", "said": "Wait, how do I, um, make the text bigger on the screen?"}
+{"want": "none", "said": "Like, how do you, uh, check the battery life?"}
+{"want": "none", "said": "Um, how do I, uh, install a new program?"}
+{"want": "none", "said": "Uh, how do I like, use the AirDrop thing?"}
+{"want": "none", "said": "So, um, how do you, uh, find the App Store?"}
+{"want": "none", "said": "How do I, uh, like, turn up the volume?"}
+{"want": "chapter_previous", "said": "uh, can you like, go back to the last chapter?"}
+{"want": "chapter_previous", "said": "um, hey, can you go back one chapter?"}
+{"want": "chapter_previous", "said": "like, go back to the previous chapter, please?"}
+{"want": "chapter_previous", "said": "uh, um, go back to the chapter before this one?"}
+{"want": "chapter_previous", "said": "can you, uh, skip back to the previous chapter?"}
+{"want": "chapter_previous", "said": "um, like, redo the last chapter?"}
+{"want": "chapter_previous", "said": "uh, put it back to the last chapter, like, now?"}
+{"want": "chapter_previous", "said": "um, could you, uh, jump back to the previous chapter?"}
+{"want": "chapter_previous", "said": "like, just go back one chapter or something?"}
+{"want": "chapter_previous", "said": "uh, can we, um, go back to the chapter we just had?"}
+{"want": "chapter_previous", "said": "um, like, move it back to the previous chapter?"}
+{"want": "chapter_previous", "said": "uh, go to the, uh, last chapter again?"}
+{"want": "chapter_previous", "said": "hey, um, like, take me back to the previous chapter?"}
+{"want": "chapter_previous", "said": "uh, can you, um, rewind to the last chapter?"}
+{"want": "chapter_previous", "said": "like, go back to the one before this?"}
+{"want": "chapter_previous", "said": "um, uh, play the previous chapter again?"}
+{"want": "none", "said": "print out this photo"}
+{"want": "none", "said": "can you print five copies of this page"}
+{"want": "none", "said": "print one copy of this picture"}
+{"want": "none", "said": "print three copies of this"}
+{"want": "none", "said": "print this photo for me"}
+{"want": "none", "said": "print five copies of this document"}
+{"want": "none", "said": "print a copy of this image"}
+{"want": "none", "said": "print four copies of this photo"}
+{"want": "none", "said": "print two copies of this document"}
+{"want": "none", "said": "print this page once"}
+{"want": "none", "said": "print five of these"}
+{"want": "none", "said": "print this photo right now"}
+{"want": "none", "said": "print three copies of this paper"}
+{"want": "screenshot", "said": "yo grab a screenshot of everything"}
+{"want": "screenshot", "said": "snag a full screen shot for me"}
+{"want": "screenshot", "said": "yo can u screenshot the whole screen real quick"}
+{"want": "screenshot", "said": "hey take a pic of the whole screen"}
+{"want": "screenshot", "said": "grab the whole screen real quick"}
+{"want": "screenshot", "said": "yo can u screenshot my whole screen"}
+{"want": "screenshot", "said": "yo hit me with a full screen shot"}
+{"want": "screenshot", "said": "can u just screenshot everything on the screen"}
+{"want": "screenshot", "said": "yo take a screen grab of the whole thing"}
+{"want": "screenshot", "said": "yo grab a full screen snap"}
+{"want": "screenshot", "said": "can u snag a screenshot of the whole screen"}
+{"want": "screenshot", "said": "hey grab a full screen pic"}
+{"want": "screenshot", "said": "yo screenshot the entire screen for me"}
+{"want": "screenshot", "said": "yo snag a screenshot of the whole view"}
+{"want": "screenshot", "said": "can u take a quick screenshot of the whole screen"}
+{"want": "screenshot", "said": "yo grab a full screen pic of this"}
+{"want": "history", "said": "Pull up my web history"}
+{"want": "history", "said": "Find my browsing history"}
+{"want": "history", "said": "Check my history"}
+{"want": "history", "said": "View my history"}
+{"want": "history", "said": "Retrieve my browsing history"}
+{"want": "history", "said": "Access my history"}
+{"want": "history", "said": "Look at my history"}
+{"want": "history", "said": "List my history"}
+{"want": "history", "said": "Fetch my history"}
+{"want": "history", "said": "Examine my history"}
+{"want": "history", "said": "Scroll through my history"}
+{"want": "history", "said": "Search my history"}
+{"want": "history", "said": "Reveal my history"}
+{"want": "history", "said": "Scan my history"}
+{"want": "autoplay_off", "said": "um, can you like turn off autoplay on YouTube?"}
+{"want": "autoplay_off", "said": "uh, hey, could you... like, disable that autoplay thing on YouTube?"}
+{"want": "autoplay_off", "said": "so, uh, like, stop YouTube from automatically playing the next video?"}
+{"want": "autoplay_off", "said": "um, can you just, uh, make it so YouTube doesn't autoplay?"}
+{"want": "autoplay_off", "said": "hey, uh, like, turn off the autoplay setting on YouTube for me?"}
+{"want": "autoplay_off", "said": "um, I want to, uh, like, stop the automatic video playing on YouTube?"}
+{"want": "autoplay_off", "said": "can you, uh, like, disable the autoplay feature on YouTube please?"}
+{"want": "autoplay_off", "said": "uh, like, turn off YouTube autoplay, can you?"}
+{"want": "autoplay_off", "said": "um, hey, could you like, shut off autoplay on YouTube?"}
+{"want": "autoplay_off", "said": "so, uh, like, tell YouTube to not play the next video automatically?"}
+{"want": "autoplay_off", "said": "uh, can you, like, maybe turn off the autoplay on YouTube?"}
+{"want": "autoplay_off", "said": "um, I need to, uh, like, stop YouTube from auto-playing videos?"}
+{"want": "autoplay_off", "said": "hey, uh, like, can you make sure autoplay is off on YouTube?"}
+{"want": "autoplay_off", "said": "um, like, can you disable YouTube's autoplay feature, uh, please?"}
+{"want": "autoplay_off", "said": "uh, could you just, like, turn off the autoplay on YouTube for a sec?"}
+{"want": "autoplay_off", "said": "um, like, turn off the automatic next video thing on YouTube, uh, yeah?"}
+{"want": "autoplay_on", "said": "hey can u enable autoplay on youtube"}
+{"want": "autoplay_on", "said": "yo hit up autoplay on youtube for me"}
+{"want": "autoplay_on", "said": "can u flip the autoplay switch on youtube"}
+{"want": "autoplay_on", "said": "hey turn on autoplay on youtube real quick"}
+{"want": "autoplay_on", "said": "can u turn on autoplay on youtube man"}
+{"want": "autoplay_on", "said": "yo yo turn on youtube autoplay"}
+{"want": "autoplay_on", "said": "hey can u get autoplay working on youtube"}
+{"want": "autoplay_on", "said": "yo activate autoplay on youtube"}
+{"want": "autoplay_on", "said": "hey turn on autoplay on youtube please"}
+{"want": "autoplay_on", "said": "yo youtube autoplay on"}
+{"want": "autoplay_on", "said": "hey can u turn on autoplay on youtube for me"}
+{"want": "autoplay_on", "said": "hey yo turn on autoplay on youtube"}
+{"want": "none", "said": "um, what is this song called, like, the one playing right now"}
+{"want": "none", "said": "uh, who is the singer of this track"}
+{"want": "none", "said": "wait, what was the name of that song again"}
+{"want": "none", "said": "so, like, who sings this video?"}
+{"want": "none", "said": "um, do you know the title of this song?"}
+{"want": "none", "said": "uh, what's the name of the artist, like, playing?"}
+{"want": "none", "said": "hey, what song is this?"}
+{"want": "none", "said": "um, who is that, like, performing in the video?"}
+{"want": "none", "said": "uh, what is the song called, I love it"}
+{"want": "none", "said": "so, like, who's the person singing this?"}
+{"want": "none", "said": "um, can you tell me the name of the track?"}
+{"want": "none", "said": "uh, what's the name of the song, like, right now?"}
+{"want": "none", "said": "so, who is this singer?"}
+{"want": "none", "said": "um, what is this music called?"}
+{"want": "none", "said": "uh, like, do you know who's singing this?"}
+{"want": "none", "said": "wait, what's the song title, uh, for this video?"}
+{"want": "screenshot_area", "said": "take a screenshot of just this area"}
+{"want": "screenshot_area", "said": "grab a snip of this part only"}
+{"want": "screenshot_area", "said": "capture only this section of the screen"}
+{"want": "screenshot_area", "said": "take a partial screenshot please"}
+{"want": "screenshot_area", "said": "screenshot only this specific bit"}
+{"want": "screenshot_area", "said": "snap a picture of just this portion"}
+{"want": "screenshot_area", "said": "snip this area right here"}
+{"want": "screenshot_area", "said": "do a screen capture of just this part"}
+{"want": "screenshot_area", "said": "capture a crop of the screen"}
+{"want": "screenshot_area", "said": "take a screenshot of this selected area"}
+{"want": "screenshot_area", "said": "grab just a slice of the screen"}
+{"want": "screenshot_area", "said": "capture only this small piece"}
+{"want": "screenshot_area", "said": "take a screenshot of this specific spot"}
+{"want": "screenshot_area", "said": "snip just this section"}
+{"want": "screenshot_area", "said": "grab a partial screen shot of this area"}
+{"want": "address_bar", "said": "click on the address bar"}
+{"want": "address_bar", "said": "go to the url bar"}
+{"want": "address_bar", "said": "select the address bar"}
+{"want": "address_bar", "said": "focus on the address bar"}
+{"want": "address_bar", "said": "put focus in the address bar"}
+{"want": "address_bar", "said": "click address bar"}
+{"want": "address_bar", "said": "focus url bar"}
+{"want": "address_bar", "said": "move to address bar"}
+{"want": "address_bar", "said": "place cursor in address bar"}
+{"want": "address_bar", "said": "focus address field"}
+{"want": "address_bar", "said": "click on url bar"}
+{"want": "screenshot_area", "said": "Capture a specific area"}
+{"want": "screenshot_area", "said": "Crop a selection now"}
+{"want": "screenshot_area", "said": "Capture only this window"}
+{"want": "screenshot_area", "said": "Grab this piece"}
+{"want": "screenshot_area", "said": "Snapshot this area"}
+{"want": "screenshot_area", "said": "Select area to capture"}
+{"want": "screenshot_area", "said": "Snap this portion"}
+{"want": "screenshot_area", "said": "Clip this part"}
+{"want": "screenshot_area", "said": "Capture selected region"}
+{"want": "screenshot_area", "said": "Take a region shot"}
+{"want": "screenshot_area", "said": "Snip this part"}
+{"want": "screenshot_area", "said": "Capture this segment"}
+{"want": "screenshot_area", "said": "Capture a specific slice"}
+{"want": "none", "said": "um, so like, what actually happened during the industrial revolution?"}
+{"want": "none", "said": "uh, can you tell me, like, why did the roman empire actually fall?"}
+{"want": "none", "said": "so, um, what was the deal with the french revolution, like, why did it even start?"}
+{"want": "none", "said": "uh, like, how old is, uh, the internet, actually?"}
+{"want": "none", "said": "so, like, tell me about the, um, ancient egyptians and their pyramids."}
+{"want": "none", "said": "um, like, who was, uh, the most famous person in the middle ages?"}
+{"want": "none", "said": "so, like, how did, uh, people even travel before cars existed?"}
+{"want": "none", "said": "uh, what was the, um, cold war actually about?"}
+{"want": "none", "said": "like, so, um, how did the printing press, uh, change everything?"}
+{"want": "none", "said": "uh, like, what was the, um, silk road actually like?"}
+{"want": "none", "said": "so, um, like, why was the, uh, renaissance such a big deal?"}
+{"want": "none", "said": "uh, tell me, like, about the history of, um, video games."}
+{"want": "none", "said": "so, like, how did, uh, humans first start using, um, fire?"}
+{"want": "none", "said": "um, what was the, uh, viking age like, actually?"}
+{"want": "none", "said": "uh, like, can you explain, um, the civil rights movement?"}
+{"want": "none", "said": "so, like, how did, uh, the telephone even get invented?"}
+{"want": "miniplayer_off", "said": "get out of the mini player"}
+{"want": "miniplayer_off", "said": "close the mini player"}
+{"want": "miniplayer_off", "said": "get rid of the mini player"}
+{"want": "miniplayer_off", "said": "stop the mini player thing"}
+{"want": "miniplayer_off", "said": "kill the mini player"}
+{"want": "miniplayer_off", "said": "get the mini player off my screen"}
+{"want": "miniplayer_off", "said": "close that tiny window"}
+{"want": "miniplayer_off", "said": "shut the mini player"}
+{"want": "miniplayer_off", "said": "get that mini window away"}
+{"want": "miniplayer_off", "said": "make the mini player go away"}
+{"want": "miniplayer_off", "said": "get out of picture-in-picture"}
+{"want": "miniplayer_off", "said": "stop showing the mini player"}
+{"want": "miniplayer_off", "said": "get that little player off"}
+{"want": "miniplayer_off", "said": "get rid of the mini window"}
+{"want": "none", "said": "hey look up the nearest coffee shop"}
+{"want": "none", "said": "google the best way to cook ramen"}
+{"want": "none", "said": "find me a cheap flight to nyc"}
+{"want": "none", "said": "search for that one meme with the cat"}
+{"want": "none", "said": "open youtube real quick"}
+{"want": "none", "said": "look up the history of the renaissance"}
+{"want": "none", "said": "find a tutorial on how to use excel"}
+{"want": "none", "said": "check the weather for tomorrow"}
+{"want": "none", "said": "search for some lo fi beats to study to"}
+{"want": "none", "said": "go to reddit and find some memes"}
+{"want": "none", "said": "look up what the movie rating means"}
+{"want": "none", "said": "find a site that sells vintage clothes"}
+{"want": "none", "said": "google what time the football game starts"}
+{"want": "none", "said": "search for some easy dinner ideas"}
+{"want": "none", "said": "go to wikipedia and find stuff about mars"}
+{"want": "none", "said": "find the best laptop for gaming under a grand"}
+{"want": "autoplay_off", "said": "Turn off YouTube autoplay"}
+{"want": "autoplay_off", "said": "Disable YouTube autoplay"}
+{"want": "autoplay_off", "said": "Stop YouTube autoplay"}
+{"want": "autoplay_off", "said": "No more autoplay on YouTube"}
+{"want": "autoplay_off", "said": "Turn off autoplay for YouTube"}
+{"want": "autoplay_off", "said": "Deactivate YouTube autoplay"}
+{"want": "autoplay_off", "said": "YouTube autoplay off"}
+{"want": "autoplay_off", "said": "Switch off YouTube autoplay"}
+{"want": "autoplay_off", "said": "End YouTube autoplay"}
+{"want": "autoplay_off", "said": "Stop YouTube's autoplay feature"}
+{"want": "autoplay_off", "said": "Disable autoplay on YouTube"}
+{"want": "autoplay_off", "said": "Kill YouTube autoplay"}
+{"want": "autoplay_off", "said": "Turn YouTube autoplay off"}
+{"want": "autoplay_off", "said": "Stop YouTube's auto play"}
+{"want": "autoplay_off", "said": "No autoplay on YouTube"}
+{"want": "autoplay_off", "said": "Shut off YouTube autoplay"}
+{"want": "previous track", "said": "play the previous track"}
+{"want": "previous track", "said": "rewind the song"}
+{"want": "previous track", "said": "hit that last track again"}
+{"want": "previous track", "said": "play the one before this song"}
+{"want": "previous track", "said": "can we hear that last song again"}
+{"want": "previous track", "said": "put the previous track back on"}
+{"want": "previous track", "said": "yo, play the last song"}
+{"want": "previous track", "said": "go back to the previous track"}
+{"want": "previous track", "said": "replay that last song"}
+{"want": "previous track", "said": "switch back to the previous track"}
+{"want": "previous track", "said": "put the last track on again"}
+{"want": "previous track", "said": "back to the last song please"}
+{"want": "previous track", "said": "hit the previous track"}
+{"want": "previous track", "said": "play the track before this one"}
+{"want": "next track", "said": "Skip this song"}
+{"want": "next track", "said": "Next track please"}
+{"want": "next track", "said": "Play next music"}
+{"want": "next track", "said": "Skip this track"}
+{"want": "next track", "said": "Go to next song"}
+{"want": "next track", "said": "Next song now"}
+{"want": "next track", "said": "Skip current track"}
+{"want": "next track", "said": "Move to next music"}
+{"want": "next track", "said": "Skip this music"}
+{"want": "next track", "said": "Next track on"}
+{"want": "next track", "said": "Play next song"}
+{"want": "next track", "said": "Skip to next track"}
+{"want": "next track", "said": "Next music track"}
+{"want": "next track", "said": "Skip this music track"}
+{"want": "next track", "said": "Go next song"}
+{"want": "next track", "said": "Skip music track"}
+{"want": "reader", "said": "Start reader view"}
+{"want": "reader", "said": "Launch reader mode"}
+{"want": "reader", "said": "Trigger reader mode"}
+{"want": "reader", "said": "Toggle reader view"}
+{"want": "reader", "said": "Set to reader mode"}
+{"want": "reader", "said": "Boot up reader mode"}
+{"want": "reader", "said": "Run reader mode"}
+{"want": "reader", "said": "Apply reader mode"}
+{"want": "reader", "said": "Engage reader mode"}
+{"want": "history", "said": "um, can you like open my browsing history"}
+{"want": "history", "said": "uh, hey, can you show me the, uh, browser history thing"}
+{"want": "history", "said": "like, uh, pull up my history for me"}
+{"want": "history", "said": "can you, uh, find the history page, like, right now"}
+{"want": "history", "said": "uh, show me, um, what I was looking at earlier, like, the history"}
+{"want": "history", "said": "so, uh, like, open up the browser history please"}
+{"want": "history", "said": "um, could you like get my browsing history up"}
+{"want": "history", "said": "uh, like, I need to see my, um, history"}
+{"want": "history", "said": "can you, uh, like open the list of sites I visited"}
+{"want": "history", "said": "um, just, uh, show the browsing history, like, please"}
+{"want": "history", "said": "uh, open my, um, history, like, in the browser"}
+{"want": "history", "said": "like, can you, uh, show me the history?"}
+{"want": "history", "said": "uh, um, can you find the history, like, for the browser"}
+{"want": "history", "said": "like, uh, go to my history page"}
+{"want": "history", "said": "um, hey, can you, uh, like show me my history"}
+{"want": "history", "said": "uh, like, pull up the, um, history tab"}
+{"want": "play", "said": "yo hit the music again"}
+{"want": "play", "said": "get the tunes back on"}
+{"want": "play", "said": "put the music on play"}
+{"want": "play", "said": "start the song again"}
+{"want": "play", "said": "resume my spotify"}
+{"want": "play", "said": "hit play on the music"}
+{"want": "play", "said": "get the song going"}
+{"want": "play", "said": "turn the music back on"}
+{"want": "play", "said": "restart the song"}
+{"want": "play", "said": "yo play the music"}
+{"want": "play", "said": "get spotify playing again"}
+{"want": "play", "said": "put the song back on"}
+{"want": "play", "said": "hit the music back up"}
+{"want": "reader", "said": "go into reader mode for me"}
+{"want": "reader", "said": "can u put this in reader mode?"}
+{"want": "reader", "said": "put this page in reader mode"}
+{"want": "reader", "said": "switch to reader view real quick"}
+{"want": "reader", "said": "can u flip this to reader mode"}
+{"want": "reader", "said": "get this into reader view"}
+{"want": "reader", "said": "make this look like reader mode"}
+{"want": "reader", "said": "can u do reader mode on this page?"}
+{"want": "reader", "said": "put this in reader view mode"}
+{"want": "reader", "said": "can u hit reader mode for me"}
+{"want": "reader", "said": "can u switch this to reader view?"}
+{"want": "reader", "said": "can u make this reader view?"}
+{"want": "address_bar", "said": "yo, pop the cursor in the address bar"}
+{"want": "address_bar", "said": "hit the address bar for me"}
+{"want": "address_bar", "said": "can you put the cursor in the URL bar real quick"}
+{"want": "address_bar", "said": "get the cursor in the address bar"}
+{"want": "address_bar", "said": "yo, focus the address bar"}
+{"want": "address_bar", "said": "send the cursor to the address bar"}
+{"want": "address_bar", "said": "put the cursor up in the address bar"}
+{"want": "address_bar", "said": "toss the cursor in the address bar"}
+{"want": "address_bar", "said": "yo, click the address bar"}
+{"want": "address_bar", "said": "aim the cursor at the address bar"}
+{"want": "address_bar", "said": "grab the address bar with the cursor"}
+{"want": "address_bar", "said": "get the cursor into the address bar"}
+{"want": "address_bar", "said": "land the cursor in the address bar"}
+{"want": "address_bar", "said": "can you move the cursor to the address bar"}
+{"want": "address_bar", "said": "shoot the cursor into the address bar"}
+{"want": "play", "said": "Can you please resume the music?"}
+{"want": "play", "said": "Could you play the music again?"}
+{"want": "play", "said": "Would you mind restarting the song?"}
+{"want": "play", "said": "Can you resume my Spotify?"}
+{"want": "play", "said": "Could you please play my Spotify?"}
+{"want": "play", "said": "Would you play the song again?"}
+{"want": "play", "said": "Can you resume the song for me?"}
+{"want": "play", "said": "Could you start the music playing again?"}
+{"want": "play", "said": "Would it be possible to resume the music?"}
+{"want": "play", "said": "Can you please play my song?"}
+{"want": "play", "said": "Could you resume my Spotify music?"}
+{"want": "play", "said": "Would you mind playing the music again?"}
+{"want": "play", "said": "Can you restart the song, please?"}
+{"want": "play", "said": "Could you resume the Spotify track?"}
+{"want": "play", "said": "Would you please resume the song?"}
+{"want": "play", "said": "Can you play the music back on?"}
+{"want": "pause", "said": "hit pause on spotify"}
+{"want": "pause", "said": "stop the music please"}
+{"want": "pause", "said": "pause my song"}
+{"want": "pause", "said": "stop spotify"}
+{"want": "pause", "said": "stop music"}
+{"want": "pause", "said": "pause music"}
+{"want": "lock", "said": "lock the screen"}
+{"want": "lock", "said": "lock the pc"}
+{"want": "lock", "said": "lock workstation"}
+{"want": "lock", "said": "hey lock the screen"}
+{"want": "lock", "said": "lock my device"}
+{"want": "lock", "said": "please lock the computer"}
+{"want": "lock", "said": "lock my screen please"}
+{"want": "lock", "said": "lock this computer"}
+{"want": "lock", "said": "hey lock up"}
+{"want": "lock", "said": "computer lock"}
+{"want": "lock", "said": "lock pc please"}
+{"want": "miniplayer_off", "said": "Exit the YouTube mini player"}
+{"want": "miniplayer_off", "said": "Dismiss the YouTube mini player"}
+{"want": "miniplayer_off", "said": "Remove the YouTube mini player"}
+{"want": "miniplayer_off", "said": "Hide the YouTube mini player"}
+{"want": "miniplayer_off", "said": "Quit the YouTube mini player"}
+{"want": "miniplayer_off", "said": "Stop the YouTube mini player"}
+{"want": "miniplayer_off", "said": "Shut the YouTube mini player"}
+{"want": "miniplayer_off", "said": "Minimize the YouTube mini player"}
+{"want": "miniplayer_off", "said": "Drop the YouTube mini player"}
+{"want": "miniplayer_off", "said": "Clear the YouTube mini player"}
+{"want": "miniplayer_off", "said": "Ditch the YouTube mini player"}
+{"want": "miniplayer_off", "said": "Get rid of the YouTube mini player"}
+{"want": "miniplayer_off", "said": "Cancel the YouTube mini player"}
+{"want": "miniplayer_off", "said": "Kill the YouTube mini player"}
+{"want": "miniplayer_off", "said": "Discard the YouTube mini player"}
+{"want": "autoplay_on", "said": "yo turn on autoplay on youtube"}
+{"want": "autoplay_on", "said": "hey can u enable autoplay on youtube for me"}
+{"want": "autoplay_on", "said": "yo hit that autoplay button on youtube"}
+{"want": "autoplay_on", "said": "can u turn on autoplay for youtube real quick"}
+{"want": "autoplay_on", "said": "yo set youtube to autoplay"}
+{"want": "autoplay_on", "said": "hey flip the autoplay switch on youtube"}
+{"want": "autoplay_on", "said": "yo make youtube autoplay the next video"}
+{"want": "autoplay_on", "said": "yo can u go ahead and turn on autoplay on youtube"}
+{"want": "autoplay_on", "said": "hey yo turn on youtube autoplay"}
+{"want": "autoplay_on", "said": "yo can u get autoplay going on youtube"}
+{"want": "autoplay_on", "said": "yo enable autoplay on youtube pleeease"}
+{"want": "autoplay_on", "said": "hey can u make sure autoplay is on for youtube"}
+{"want": "autoplay_on", "said": "yo yo turn on autoplay on youtube"}
+{"want": "autoplay_on", "said": "hey can u turn on autoplay for youtube real quick"}
+{"want": "autoplay_on", "said": "yo set youtube to autoplay mode"}
+{"want": "autoplay_on", "said": "yo turn on autoplay on youtube for me"}
+{"want": "history", "said": "Show me my browsing history"}
+{"want": "history", "said": "Open my history"}
+{"want": "history", "said": "Can you open the browser history?"}
+{"want": "history", "said": "Show my recent web activity"}
+{"want": "history", "said": "Display my browsing history"}
+{"want": "history", "said": "Show me the websites I've visited"}
+{"want": "history", "said": "Open the history tab"}
+{"want": "history", "said": "Pull up my browsing history"}
+{"want": "history", "said": "Let me see my history"}
+{"want": "history", "said": "Show the list of sites I visited"}
+{"want": "history", "said": "Open my internet history"}
+{"want": "history", "said": "Show me my web history"}
+{"want": "history", "said": "I need to see my browsing history"}
+{"want": "history", "said": "Open up the history page"}
+{"want": "history", "said": "Can I see my history?"}
+{"want": "history", "said": "Go to my browsing history"}
+{"want": "miniplayer_off", "said": "Close the YouTube mini player"}
+{"want": "miniplayer_off", "said": "Exit the mini player"}
+{"want": "miniplayer_off", "said": "Get rid of the small video window"}
+{"want": "miniplayer_off", "said": "Minimize the YouTube player"}
+{"want": "miniplayer_off", "said": "Stop the mini player"}
+{"want": "miniplayer_off", "said": "Hide the mini player"}
+{"want": "miniplayer_off", "said": "Shut the small video"}
+{"want": "miniplayer_off", "said": "Take the video off the screen"}
+{"want": "miniplayer_off", "said": "Dismiss the mini player"}
+{"want": "miniplayer_off", "said": "Close the small window"}
+{"want": "miniplayer_off", "said": "Turn off the mini player"}
+{"want": "miniplayer_off", "said": "Quit the mini player"}
+{"want": "miniplayer_off", "said": "Get the YouTube player off the screen"}
+{"want": "miniplayer_off", "said": "Exit the mini window"}
+{"want": "miniplayer_off", "said": "Get rid of the floating player"}
+{"want": "miniplayer_off", "said": "Close out of the mini player"}
+{"want": "play", "said": "Resume the music"}
+{"want": "play", "said": "Play my song"}
+{"want": "play", "said": "Play Spotify"}
+{"want": "play", "said": "Resume music"}
+{"want": "play", "said": "Play the song"}
+{"want": "play", "said": "Play Spotify music"}
+{"want": "play", "said": "Restart the music"}
+{"want": "play", "said": "Play my Spotify"}
+{"want": "play", "said": "Resume my song"}
+{"want": "play", "said": "Start the music"}
+{"want": "play", "said": "Play my music"}
+{"want": "play", "said": "Resume Spotify"}
+{"want": "play", "said": "Play music now"}
+{"want": "play", "said": "Resume the song"}
+{"want": "play", "said": "Play Spotify now"}
+{"want": "play", "said": "Resume my music"}
+{"want": "none", "said": "Would you mind printing a copy of this photo?"}
+{"want": "none", "said": "Can you print ten copies of this file, please?"}
+{"want": "none", "said": "Would it be possible to print two copies of this photo?"}
+{"want": "none", "said": "Could you print five copies of this document?"}
+{"want": "none", "said": "Would you be able to print this photo for me?"}
+{"want": "none", "said": "Can you please print a single copy of this document?"}
+{"want": "none", "said": "Would you mind printing three copies of this page?"}
+{"want": "none", "said": "Can you print this photo in a larger size?"}
+{"want": "none", "said": "Would it be possible to print a copy of this for me?"}
+{"want": "none", "said": "Can you print ten copies of this photo, please?"}
+{"want": "address_bar", "said": "click the address bar"}
+{"want": "address_bar", "said": "put cursor in address bar"}
+{"want": "address_bar", "said": "focus address bar"}
+{"want": "address_bar", "said": "select the url bar"}
+{"want": "address_bar", "said": "go to address bar"}
+{"want": "address_bar", "said": "hit the address bar"}
+{"want": "address_bar", "said": "jump to the address bar"}
+{"want": "address_bar", "said": "put focus on the address bar"}
+{"want": "address_bar", "said": "click on address bar"}
+{"want": "address_bar", "said": "move cursor to address bar"}
+{"want": "address_bar", "said": "highlight the address bar"}
+{"want": "address_bar", "said": "put cursor in the url bar"}
+{"want": "address_bar", "said": "focus on address bar"}
+{"want": "address_bar", "said": "go to url bar"}
+{"want": "address_bar", "said": "activate the address bar"}
+{"want": "address_bar", "said": "click in the address bar"}
+{"want": "lock", "said": "Can you lock the computer for me?"}
+{"want": "lock", "said": "Could you please lock my screen?"}
+{"want": "lock", "said": "Would you mind locking the computer?"}
+{"want": "lock", "said": "Can you lock the screen now?"}
+{"want": "lock", "said": "Could you lock the screen for me, please?"}
+{"want": "lock", "said": "Would you be able to lock the computer?"}
+{"want": "lock", "said": "Can you lock the display for me?"}
+{"want": "lock", "said": "Could you please lock the computer screen?"}
+{"want": "lock", "said": "Would it be possible to lock the computer?"}
+{"want": "lock", "said": "Can you please lock my screen?"}
+{"want": "lock", "said": "Could you lock the screen when you have a moment?"}
+{"want": "lock", "said": "Would you mind locking the screen for me?"}
+{"want": "lock", "said": "Can you perform a screen lock for me?"}
+{"want": "lock", "said": "Could you please lock the workstation?"}
+{"want": "lock", "said": "Would you please lock the computer?"}
+{"want": "lock", "said": "Can you lock the system for me?"}
+{"want": "screenshot_area", "said": "Capture this area"}
+{"want": "screenshot_area", "said": "Snip this section"}
+{"want": "screenshot_area", "said": "Screenshot this part"}
+{"want": "screenshot_area", "said": "Grab this selection"}
+{"want": "screenshot_area", "said": "Take a partial screenshot"}
+{"want": "screenshot_area", "said": "Clip this portion"}
+{"want": "screenshot_area", "said": "Capture only this bit"}
+{"want": "screenshot_area", "said": "Snap this specific area"}
+{"want": "screenshot_area", "said": "Crop a screenshot here"}
+{"want": "screenshot_area", "said": "Screen grab this segment"}
+{"want": "screenshot_area", "said": "Shot this small part"}
+{"want": "screenshot_area", "said": "Select area for screenshot"}
+{"want": "screenshot_area", "said": "Isolate this region"}
+{"want": "screenshot_area", "said": "Capture this specific patch"}
+{"want": "screenshot_area", "said": "Capture this single piece"}
+{"want": "screenshot_area", "said": "Snip this tiny bit"}
+{"want": "history", "said": "open my browsing history"}
+{"want": "history", "said": "show me my internet history"}
+{"want": "history", "said": "display the web browsing history"}
+{"want": "history", "said": "show history"}
+{"want": "history", "said": "open history"}
+{"want": "history", "said": "show my browsing history"}
+{"want": "history", "said": "show me my history"}
+{"want": "history", "said": "open browser history"}
+{"want": "history", "said": "show my web history"}
+{"want": "history", "said": "show me the history"}
+{"want": "history", "said": "access my browsing history"}
+{"want": "history", "said": "display my history"}
+{"want": "history", "said": "open internet history"}
+{"want": "history", "said": "show the browsing history"}
+{"want": "history", "said": "get my browsing history"}
+{"want": "history", "said": "open browser history now"}
+{"want": "none", "said": "go to google.com"}
+{"want": "none", "said": "search for weather in London"}
+{"want": "none", "said": "open youtube"}
+{"want": "none", "said": "find a recipe for chocolate cake"}
+{"want": "none", "said": "navigate to amazon.com"}
+{"want": "none", "said": "look up the news"}
+{"want": "none", "said": "show me reddit"}
+{"want": "none", "said": "search for local coffee shops"}
+{"want": "none", "said": "go to wikipedia"}
+{"want": "none", "said": "find flights to New York"}
+{"want": "none", "said": "check my gmail"}
+{"want": "none", "said": "search for how to fix a leaky faucet"}
+{"want": "none", "said": "go to netflix"}
+{"want": "none", "said": "look for pictures of mountains"}
+{"want": "none", "said": "open facebook"}
+{"want": "none", "said": "search for nearest gas station"}
+{"want": "chapter_previous", "said": "Could you please go back to the previous chapter of the video?"}
+{"want": "chapter_previous", "said": "Would you mind returning to the previous chapter?"}
+{"want": "chapter_previous", "said": "Can you please rewind to the last chapter?"}
+{"want": "chapter_previous", "said": "Could you go back to the preceding chapter for me?"}
+{"want": "chapter_previous", "said": "Would it be possible to return to the previous chapter?"}
+{"want": "chapter_previous", "said": "Can you skip back to the previous chapter, please?"}
+{"want": "chapter_previous", "said": "Could you please move back to the prior chapter?"}
+{"want": "chapter_previous", "said": "Would you be able to restart the previous chapter?"}
+{"want": "chapter_previous", "said": "Can you go back one chapter for me?"}
+{"want": "chapter_previous", "said": "Could you please take me back to the previous chapter?"}
+{"want": "chapter_previous", "said": "Would you mind playing the previous chapter again?"}
+{"want": "chapter_previous", "said": "Can you please jump back to the last chapter?"}
+{"want": "chapter_previous", "said": "Could you go back to the chapter before this one?"}
+{"want": "chapter_previous", "said": "Would you mind switching back to the previous chapter?"}
+{"want": "chapter_previous", "said": "Can you please head back to the previous chapter?"}
+{"want": "chapter_previous", "said": "Could you return to the previous chapter, please?"}
+{"want": "none", "said": "Can you explain the causes of the French Revolution?"}
+{"want": "none", "said": "Who discovered the concept of electricity?"}
+{"want": "none", "said": "How did ancient civilizations build the pyramids?"}
+{"want": "none", "said": "Why did the Roman Empire collapse?"}
+{"want": "none", "said": "Where did the Silk Road originate?"}
+{"want": "none", "said": "When did people first use paper?"}
+{"want": "none", "said": "How did the printing press change the world?"}
+{"want": "none", "said": "What triggered the Industrial Revolution?"}
+{"want": "none", "said": "Can you describe the life of a medieval knight?"}
+{"want": "none", "said": "Tell me about the invention of the telephone."}
+{"want": "none", "said": "How did sailors navigate the oceans in the past?"}
+{"want": "none", "said": "Trace the development of the steam engine."}
+{"want": "none", "said": "Summarize the events of World War II."}
+{"want": "none", "said": "Detail the history of the internet."}
+{"want": "none", "said": "Examine the impact of the Renaissance."}
+{"want": "none", "said": "Discuss how the wheel transformed transportation."}
+{"want": "autoplay_on", "said": "Turn on autoplay on YouTube."}
+{"want": "autoplay_on", "said": "Can you enable autoplay for YouTube?"}
+{"want": "autoplay_on", "said": "Start autoplay on YouTube."}
+{"want": "autoplay_on", "said": "Please turn on the autoplay setting on YouTube."}
+{"want": "autoplay_on", "said": "Enable YouTube autoplay for me."}
+{"want": "autoplay_on", "said": "Switch on autoplay on YouTube."}
+{"want": "autoplay_on", "said": "Make YouTube autoplay the next video."}
+{"want": "autoplay_on", "said": "Set YouTube to autoplay."}
+{"want": "autoplay_on", "said": "Turn YouTube autoplay on."}
+{"want": "autoplay_on", "said": "Can you make YouTube play videos automatically?"}
+{"want": "autoplay_on", "said": "I want autoplay turned on on YouTube."}
+{"want": "autoplay_on", "said": "Activate autoplay on YouTube."}
+{"want": "autoplay_on", "said": "Get YouTube to autoplay."}
+{"want": "autoplay_on", "said": "Put YouTube on autoplay."}
+{"want": "autoplay_on", "said": "Please turn on the autoplay feature on YouTube."}
+{"want": "autoplay_on", "said": "Set autoplay to on for YouTube."}
+{"want": "chapter_next", "said": "uh, skip to the next chapter"}
+{"want": "chapter_next", "said": "um, like, can you go to the next part"}
+{"want": "chapter_next", "said": "hey, uh, move to the next chapter please"}
+{"want": "chapter_next", "said": "can you, like, jump to the next section"}
+{"want": "chapter_next", "said": "um, skip ahead to the next chapter"}
+{"want": "chapter_next", "said": "uh, go to the next part, like, now"}
+{"want": "chapter_next", "said": "can you, um, go to the next chapter"}
+{"want": "chapter_next", "said": "like, skip to the next bit"}
+{"want": "chapter_next", "said": "uh, move the video to the next chapter"}
+{"want": "chapter_next", "said": "um, can you jump to the next one"}
+{"want": "chapter_next", "said": "hey, like, play the next chapter"}
+{"want": "chapter_next", "said": "uh, skip the rest of this and go to the next part"}
+{"want": "chapter_next", "said": "can you, um, skip ahead a bit to the next chapter"}
+{"want": "chapter_next", "said": "like, go to the next chapter, uh, please"}
+{"want": "chapter_next", "said": "um, next chapter, if you can"}
+{"want": "chapter_next", "said": "uh, skip to the next part, like, skip it"}
+{"want": "miniplayer", "said": "Pop the video into the mini player"}
+{"want": "miniplayer", "said": "Move this video to the mini player"}
+{"want": "miniplayer", "said": "Toss this video into the mini player"}
+{"want": "miniplayer", "said": "Shift this video to the mini player"}
+{"want": "miniplayer", "said": "Send this video to the mini player"}
+{"want": "miniplayer", "said": "Put this video in the mini player"}
+{"want": "miniplayer", "said": "Place this video in the mini player"}
+{"want": "miniplayer", "said": "Stick this video in the mini player"}
+{"want": "miniplayer", "said": "Slide this video into the mini player"}
+{"want": "miniplayer", "said": "Drop this video in the mini player"}
+{"want": "miniplayer", "said": "Switch this video to the mini player"}
+{"want": "miniplayer", "said": "Transfer this video to the mini player"}
+{"want": "miniplayer", "said": "Push this video into the mini player"}
+{"want": "miniplayer", "said": "Launch this video in the mini player"}
+{"want": "miniplayer", "said": "Bump this video to the mini player"}
+{"want": "miniplayer", "said": "Float this video in the mini player"}
+{"want": "chapter_next", "said": "Skip to next chapter"}
+{"want": "chapter_next", "said": "Go to next chapter"}
+{"want": "chapter_next", "said": "Next chapter please"}
+{"want": "chapter_next", "said": "Jump to next chapter"}
+{"want": "chapter_next", "said": "Move to next chapter"}
+{"want": "chapter_next", "said": "Play next chapter"}
+{"want": "chapter_next", "said": "Skip ahead one chapter"}
+{"want": "chapter_next", "said": "Next chapter now"}
+{"want": "chapter_next", "said": "Skip to following chapter"}
+{"want": "chapter_next", "said": "Advance to next chapter"}
+{"want": "chapter_next", "said": "Go forward one chapter"}
+{"want": "chapter_next", "said": "Skip to following part"}
+{"want": "chapter_next", "said": "Next chapter"}
+{"want": "chapter_next", "said": "Jump ahead"}
+{"want": "chapter_next", "said": "Move to next part"}
+{"want": "chapter_next", "said": "Skip next chapter"}
+{"want": "none", "said": "Can you summarize the third chapter of this textbook?"}
+{"want": "none", "said": "Give me a quick overview of chapter five."}
+{"want": "none", "said": "What are the main points covered in the fourth chapter?"}
+{"want": "none", "said": "Could you explain the key concepts from the reading assignment?"}
+{"want": "none", "said": "I need a brief outline of the second chapter."}
+{"want": "none", "said": "Can you go over the most important parts of the chapter?"}
+{"want": "none", "said": "Could you explain this chapter to me in simple terms?"}
+{"want": "none", "said": "What is the summary of chapter seven?"}
+{"want": "none", "said": "Can you help me understand the main ideas in this section?"}
+{"want": "none", "said": "List the key terms from the chapter we just read."}
+{"want": "none", "said": "Can you break down the contents of chapter ten?"}
+{"want": "none", "said": "What are the takeaway points from this chapter?"}
+{"want": "none", "said": "Could you provide a summary of the reading for tonight?"}
+{"want": "none", "said": "Can you explain the main arguments in the fifth chapter?"}
+{"want": "none", "said": "What's the gist of the chapter on photosynthesis?"}
+{"want": "none", "said": "Can you give me a rundown of the chapter?"}
+{"want": "screenshot", "said": "Um, can you like take a screenshot of the whole screen?"}
+{"want": "screenshot", "said": "Uh, could you, uh, grab a full screenshot for me?"}
+{"want": "screenshot", "said": "Like, can you just, um, capture the entire screen?"}
+{"want": "screenshot", "said": "Hey, uh, like, do a screenshot of the whole thing?"}
+{"want": "screenshot", "said": "Um, can you, uh, snap a picture of my whole screen?"}
+{"want": "screenshot", "said": "Wait, uh, like, can you take a full screen shot?"}
+{"want": "screenshot", "said": "Uh, can you, um, like, grab the whole screen right now?"}
+{"want": "screenshot", "said": "Like, um, just capture everything on the screen, uh, please?"}
+{"want": "screenshot", "said": "Uh, could you, um, like, do a screenshot of everything?"}
+{"want": "screenshot", "said": "Um, like, take a shot of the whole display, uh?"}
+{"want": "screenshot", "said": "Uh, can you, um, like, grab a screengrab of it all?"}
+{"want": "screenshot", "said": "Like, uh, can you, um, screenshot the entire screen?"}
+{"want": "screenshot", "said": "Um, can you, uh, like, take a screenshot of the whole view?"}
+{"want": "screenshot", "said": "Uh, could you, um, like, capture my whole monitor?"}
+{"want": "screenshot", "said": "Like, um, grab a full screen shot, uh, can you?"}
+{"want": "screenshot", "said": "Uh, can you, um, like, take a pic of the whole screen?"}
+{"want": "pause", "said": "uh, like, can you pause the music?"}
+{"want": "pause", "said": "um, hey, could you stop the song?"}
+{"want": "pause", "said": "wait, uh, stop the Spotify for a sec"}
+{"want": "pause", "said": "like, um, can you hit pause on the music?"}
+{"want": "pause", "said": "uh, stop the song, please"}
+{"want": "pause", "said": "um, hey, pause the Spotify"}
+{"want": "pause", "said": "like, could you just, uh, stop the music?"}
+{"want": "pause", "said": "um, stop the song for a bit"}
+{"want": "pause", "said": "uh, can you pause Spotify?"}
+{"want": "pause", "said": "like, um, stop the music please"}
+{"want": "pause", "said": "uh, wait, pause the song"}
+{"want": "pause", "said": "um, like, can you stop Spotify?"}
+{"want": "pause", "said": "uh, hey, turn the music off for a second"}
+{"want": "pause", "said": "um, pause the song, uh, please"}
+{"want": "pause", "said": "like, stop the Spotify, um, thanks"}
+{"want": "pause", "said": "uh, can you, like, pause the music?"}
+{"want": "play", "said": "start the music again"}
+{"want": "play", "said": "play music"}
+{"want": "play", "said": "start spotify"}
+{"want": "play", "said": "play the music"}
+{"want": "play", "said": "play my music again"}
+{"want": "none", "said": "who's singing this?"}
+{"want": "none", "said": "what's the name of this song?"}
+{"want": "none", "said": "yo, what track is this?"}
+{"want": "none", "said": "do you know the artist for this?"}
+{"want": "none", "said": "what's this song called?"}
+{"want": "none", "said": "what's the title of this video?"}
+{"want": "none", "said": "any idea who this is?"}
+{"want": "none", "said": "what's the name of this bop?"}
+{"want": "none", "said": "who is this singer?"}
+{"want": "none", "said": "what song is playing right now?"}
+{"want": "none", "said": "do you recognize this track?"}
+{"want": "none", "said": "what's the name of this tune?"}
+{"want": "none", "said": "who's the artist on this?"}
+{"want": "none", "said": "what's this song called again?"}
+{"want": "none", "said": "name this song for me?"}
+{"want": "none", "said": "who sings this one?"}
+{"want": "pause", "said": "Stop the music"}
+{"want": "pause", "said": "Pause the song"}
+{"want": "pause", "said": "Stop playing Spotify"}
+{"want": "pause", "said": "Pause the music"}
+{"want": "pause", "said": "Hold the song"}
+{"want": "pause", "said": "Stop the Spotify music"}
+{"want": "pause", "said": "Pause Spotify"}
+{"want": "pause", "said": "Stop this song"}
+{"want": "pause", "said": "Put the music on pause"}
+{"want": "pause", "said": "Pause the Spotify track"}
+{"want": "pause", "said": "Stop the music for a bit"}
+{"want": "pause", "said": "Pause this song"}
+{"want": "pause", "said": "Stop the Spotify stream"}
+{"want": "pause", "said": "Hold the music"}
+{"want": "pause", "said": "Pause playback"}
+{"want": "pause", "said": "Stop the song now"}
+{"want": "previous track", "said": "Go back to the previous song"}
+{"want": "previous track", "said": "Play the last track again"}
+{"want": "previous track", "said": "Skip back one song"}
+{"want": "previous track", "said": "Repeat the previous track"}
+{"want": "previous track", "said": "Play the song before this one"}
+{"want": "previous track", "said": "Go back one track"}
+{"want": "previous track", "said": "Put on the previous song"}
+{"want": "previous track", "said": "Restart the last track"}
+{"want": "previous track", "said": "Play the track before this"}
+{"want": "previous track", "said": "Back up one song"}
+{"want": "previous track", "said": "Go back to the song we just had"}
+{"want": "previous track", "said": "Play the previous track again"}
+{"want": "previous track", "said": "Go back to the last song"}
+{"want": "previous track", "said": "Rewind to the previous track"}
+{"want": "previous track", "said": "Play the song that just finished"}
+{"want": "previous track", "said": "Go back a track"}
+{"want": "previous track", "said": "uh, like, can you go back to the previous song"}
+{"want": "previous track", "said": "um, play the last track again, please"}
+{"want": "previous track", "said": "oh, uh, go back one song"}
+{"want": "previous track", "said": "wait, like, play that last track again"}
+{"want": "previous track", "said": "um, can you, uh, go back to the song before this one"}
+{"want": "previous track", "said": "hey, like, play the previous track"}
+{"want": "previous track", "said": "uh, play the last song, uh, if you can"}
+{"want": "previous track", "said": "um, go back to the track we just had"}
+{"want": "previous track", "said": "so, like, play the previous song"}
+{"want": "previous track", "said": "uh, can we, like, go back to the last track"}
+{"want": "previous track", "said": "um, play the track before this, please"}
+{"want": "previous track", "said": "oh, uh, go back a song"}
+{"want": "previous track", "said": "wait, like, go back to the last track"}
+{"want": "previous track", "said": "um, uh, play the previous track again"}
+{"want": "previous track", "said": "so, like, can you go back to the last song"}
+{"want": "previous track", "said": "uh, play that last track, uh, yeah"}
+{"want": "autoplay_off", "said": "Um, hey, can you like, turn off the autoplay on YouTube?"}
+{"want": "autoplay_off", "said": "Uh, so, can you make it so YouTube doesn't, like, auto-play the next video?"}
+{"want": "autoplay_off", "said": "Like, could you just, uh, disable the autoplay feature on YouTube for me?"}
+{"want": "autoplay_off", "said": "Um, I want to, uh, stop YouTube from automatically playing videos, okay?"}
+{"want": "autoplay_off", "said": "Uh, can you, like, switch off the autoplay setting on YouTube?"}
+{"want": "autoplay_off", "said": "So, uh, like, can you turn off the thing where YouTube just plays the next video?"}
+{"want": "autoplay_off", "said": "Um, I'm like, tired of autoplay, can you, uh, shut it off on YouTube?"}
+{"want": "autoplay_off", "said": "Uh, would you mind, like, disabling YouTube's autoplay, please?"}
+{"want": "autoplay_off", "said": "Like, um, could you go into YouTube and, uh, turn off autoplay?"}
+{"want": "autoplay_off", "said": "Hey, can you, uh, like, stop the autoplay on YouTube?"}
+{"want": "autoplay_off", "said": "Um, so, like, can you make it so the next YouTube video doesn't, uh, play by itself?"}
+{"want": "autoplay_off", "said": "Uh, can you, like, toggle the autoplay off on YouTube?"}
+{"want": "autoplay_off", "said": "Like, I want to, um, stop the automatic playing on YouTube, uh, can you do that?"}
+{"want": "autoplay_off", "said": "Uh, can you, like, find the autoplay setting on YouTube and, uh, turn it off?"}
+{"want": "autoplay_off", "said": "Um, could you, uh, like, kill the autoplay on YouTube?"}
+{"want": "autoplay_off", "said": "So, uh, can you, like, make sure YouTube's autoplay is, um, turned off?"}
+{"want": "print", "said": "print the current page"}
+{"want": "print", "said": "print what i am looking at"}
+{"want": "print", "said": "print the screen"}
+{"want": "print", "said": "can you print this page"}
+{"want": "print", "said": "print current web page"}
+{"want": "print", "said": "print page"}
+{"want": "print", "said": "print what is open"}
+{"want": "print", "said": "print the page on my screen"}
+{"want": "print", "said": "print this web page"}
+{"want": "print", "said": "run print command for this page"}
+{"want": "next track", "said": "um, skip to the next song"}
+{"want": "next track", "said": "uh, like, can you play the next track"}
+{"want": "next track", "said": "so, uh, skip this music"}
+{"want": "next track", "said": "like, just play the next song"}
+{"want": "next track", "said": "uh, move to the next track, please"}
+{"want": "next track", "said": "um, like, go to the next song"}
+{"want": "next track", "said": "uh, skip the track"}
+{"want": "next track", "said": "hey, um, play the next music track"}
+{"want": "next track", "said": "like, skip this song, uh"}
+{"want": "next track", "said": "so, uh, next track, please"}
+{"want": "next track", "said": "um, like, jump to the next song"}
+{"want": "next track", "said": "uh, skip the music"}
+{"want": "next track", "said": "so, like, next song"}
+{"want": "next track", "said": "um, uh, play the next track"}
+{"want": "next track", "said": "like, skip the music, uh"}
+{"want": "next track", "said": "uh, skip to the next track, like"}
+{"want": "none", "said": "Would you mind skipping ahead thirty seconds?"}
+{"want": "none", "said": "Can you restart the video from the beginning?"}
+{"want": "none", "said": "Can you stop the timer now?"}
+{"want": "none", "said": "Could you please resume the video?"}
+{"want": "none", "said": "Can you skip forward five minutes?"}
+{"want": "none", "said": "Could you restart the countdown?"}
+{"want": "none", "said": "Can you skip to the end of the clip?"}
+{"want": "none", "said": "Could you please stop the timer?"}
+{"want": "none", "said": "Would you mind restarting the video?"}
+{"want": "none", "said": "Can you jump ahead a little bit?"}
+{"want": "screenshot", "said": "Take a screenshot of my whole screen"}
+{"want": "screenshot", "said": "Capture the entire screen"}
+{"want": "screenshot", "said": "Grab a screenshot of everything on my display"}
+{"want": "screenshot", "said": "Can you take a full screen capture"}
+{"want": "screenshot", "said": "Take a photo of my screen"}
+{"want": "screenshot", "said": "Screenshot the whole thing"}
+{"want": "screenshot", "said": "I need a screenshot of my entire screen"}
+{"want": "screenshot", "said": "Take a screen grab of the whole screen"}
+{"want": "screenshot", "said": "Capture the whole display for me"}
+{"want": "screenshot", "said": "Snapshot my entire screen"}
+{"want": "screenshot", "said": "Make a screenshot of all of this"}
+{"want": "screenshot", "said": "Can you snap a picture of my whole screen"}
+{"want": "screenshot", "said": "Capture my entire view"}
+{"want": "screenshot", "said": "Take a full screen shot"}
+{"want": "screenshot", "said": "Record the whole screen in a screenshot"}
+{"want": "screenshot", "said": "Get me a screenshot of the entire screen"}
+{"want": "screenshot_area", "said": "grab a snippet of just this part"}
+{"want": "screenshot_area", "said": "yo, can you snip this area for me"}
+{"want": "screenshot_area", "said": "just screenshot this tiny bit right here"}
+{"want": "screenshot_area", "said": "hey, take a crop of just this section"}
+{"want": "screenshot_area", "said": "can you grab a quick pic of only this part"}
+{"want": "screenshot_area", "said": "yo, just snap this specific spot"}
+{"want": "screenshot_area", "said": "grab a screenshot of just this little piece"}
+{"want": "screenshot_area", "said": "can you shot this exact part only?"}
+{"want": "screenshot_area", "said": "yo, just a quick crop of this area"}
+{"want": "screenshot_area", "said": "snag a pic of just this bit for me"}
+{"want": "screenshot_area", "said": "hey, can you grab a snippet of this part?"}
+{"want": "screenshot_area", "said": "just grab a shot of this tiny area"}
+{"want": "screenshot_area", "said": "hey, snap just this section real quick"}
+{"want": "screenshot_area", "said": "can you screenshot only this part for me?"}
+{"want": "screenshot_area", "said": "yo, just grab a crop of this spot"}
+{"want": "screenshot_area", "said": "snip this part of the screen for me"}
+{"want": "chapter_previous", "said": "Previous chapter please"}
+{"want": "chapter_previous", "said": "Rewind one chapter"}
+{"want": "chapter_previous", "said": "Play previous chapter"}
+{"want": "chapter_previous", "said": "Go to last chapter"}
+{"want": "chapter_previous", "said": "Back to previous chapter"}
+{"want": "chapter_previous", "said": "Previous chapter now"}
+{"want": "chapter_previous", "said": "One chapter back"}
+{"want": "chapter_previous", "said": "Backtrack one chapter"}
+{"want": "chapter_previous", "said": "Go back a chapter"}
+{"want": "chapter_previous", "said": "Go to previous segment"}
+{"want": "chapter_previous", "said": "Repeat last chapter"}
+{"want": "chapter_previous", "said": "Previous chapter jump"}
+{"want": "chapter_previous", "said": "Back one chapter"}
+{"want": "chapter_previous", "said": "Go to the previous chapter"}
+{"want": "address_bar", "said": "Could you please put the cursor in the address bar?"}
+{"want": "address_bar", "said": "Would you mind moving the cursor to the address bar?"}
+{"want": "address_bar", "said": "Can you please place the cursor in the address bar?"}
+{"want": "address_bar", "said": "Could you move the cursor to the address bar for me?"}
+{"want": "address_bar", "said": "Would it be possible to put the cursor in the address bar?"}
+{"want": "address_bar", "said": "Can you select the address bar with the cursor?"}
+{"want": "address_bar", "said": "Could you please focus the cursor on the address bar?"}
+{"want": "address_bar", "said": "Would you be able to move the cursor into the address bar?"}
+{"want": "address_bar", "said": "Can you please position the cursor in the address bar?"}
+{"want": "address_bar", "said": "Could you please navigate the cursor to the address bar?"}
+{"want": "address_bar", "said": "Would you mind clicking into the address bar for me?"}
+{"want": "address_bar", "said": "Can you please set the cursor focus to the address bar?"}
+{"want": "address_bar", "said": "Could you kindly put the cursor in the address bar?"}
+{"want": "address_bar", "said": "Would you please jump the cursor to the address bar?"}
+{"want": "address_bar", "said": "Can you please move the cursor up to the address bar?"}
+{"want": "address_bar", "said": "Could you please direct the cursor to the address bar?"}
+{"want": "reader", "said": "Show reader view"}
+{"want": "reader", "said": "Enable reader mode"}
+{"want": "reader", "said": "Switch to reader mode"}
+{"want": "reader", "said": "Activate reader view"}
+{"want": "reader", "said": "Open this in reader mode"}
+{"want": "reader", "said": "Read this in reader mode"}
+{"want": "reader", "said": "Go to reader view"}
+{"want": "reader", "said": "Turn on reader mode"}
+{"want": "reader", "said": "Use reader mode"}
+{"want": "reader", "said": "Make this reader view"}
+{"want": "reader", "said": "Read page in reader mode"}
+{"want": "reader", "said": "Show reader mode"}
+{"want": "reader", "said": "Use reader view now"}
+{"want": "reader", "said": "Switch to reading view"}
+{"want": "reader", "said": "Enable reading mode"}
+{"want": "reader", "said": "Enter reader mode"}
+{"want": "none", "said": "How do I capture a screenshot?"}
+{"want": "none", "said": "How can I lock my screen?"}
+{"want": "none", "said": "How do I print a document?"}
+{"want": "none", "said": "How can I find a file?"}
+{"want": "none", "said": "How do I delete a folder?"}
+{"want": "none", "said": "How can I download an app?"}
+{"want": "none", "said": "How do I connect to Wi-Fi?"}
+{"want": "none", "said": "How can I eject a USB drive?"}
+{"want": "none", "said": "How do I resize a window?"}
+{"want": "none", "said": "How can I empty the trash?"}
+{"want": "none", "said": "How do I search for an email?"}
+{"want": "none", "said": "How can I adjust the brightness?"}
+{"want": "none", "said": "How do I restart the computer?"}
+{"want": "none", "said": "How can I install a printer?"}
+{"want": "none", "said": "How do I change my wallpaper?"}
+{"want": "none", "said": "How can I play a video?"}
+{"want": "print", "said": "yo can u print this page"}
+{"want": "print", "said": "hey print this webpage for me"}
+{"want": "print", "said": "can u print this out real quick"}
+{"want": "print", "said": "yo hit print on this site"}
+{"want": "print", "said": "hey can u print this page real quick"}
+{"want": "print", "said": "yo print this web page"}
+{"want": "print", "said": "can u print this for me"}
+{"want": "print", "said": "hey can u print this out"}
+{"want": "print", "said": "yo print this page real quick"}
+{"want": "print", "said": "can u print this web page real quick"}
+{"want": "print", "said": "hey print this webpage"}
+{"want": "print", "said": "yo print this out for me"}
+{"want": "print", "said": "can u print this page real quick"}
+{"want": "print", "said": "hey hit print on this"}
+{"want": "print", "said": "yo can u print this webpage"}
+{"want": "print", "said": "hey print this page for me"}
+{"want": "none", "said": "Find that screenshot I took earlier."}
+{"want": "none", "said": "Open the last screenshot."}
+{"want": "none", "said": "Send my recent screenshot to Mom."}
+{"want": "none", "said": "Crop the screenshot I just took."}
+{"want": "none", "said": "Delete the screenshot from this morning."}
+{"want": "none", "said": "Can you find my latest screen grab?"}
+{"want": "none", "said": "Show me that screenshot from before."}
+{"want": "none", "said": "Send the screenshot I took to my email."}
+{"want": "none", "said": "I need to crop this screenshot."}
+{"want": "none", "said": "Get rid of that screenshot."}
+{"want": "none", "said": "Locate the screenshot I captured."}
+{"want": "none", "said": "Open up the screenshot from a moment ago."}
+{"want": "none", "said": "Trim the edges of my screenshot."}
+{"want": "none", "said": "Email that screenshot to the group."}
+{"want": "none", "said": "Remove that screenshot from my folder."}
+{"want": "none", "said": "Can you pull up my last screenshot?"}
+{"want": "none", "said": "Stream Bohemian Rhapsody"}
+{"want": "none", "said": "Listen to Bohemian Rhapsody"}
+{"want": "none", "said": "Put on Bohemian Rhapsody"}
+{"want": "none", "said": "Turn on Bohemian Rhapsody"}
+{"want": "none", "said": "Start Bohemian Rhapsody"}
+{"want": "none", "said": "Set Bohemian Rhapsody"}
+{"want": "none", "said": "Run Bohemian Rhapsody"}
+{"want": "none", "said": "Blast Bohemian Rhapsody"}
+{"want": "none", "said": "Queue Bohemian Rhapsody"}
+{"want": "none", "said": "Spin Bohemian Rhapsody"}
+{"want": "none", "said": "Play some Bohemian Rhapsody"}
+{"want": "none", "said": "Find Bohemian Rhapsody"}
+{"want": "none", "said": "Search for Bohemian Rhapsody"}
+{"want": "none", "said": "Go to Bohemian Rhapsody"}
+{"want": "none", "said": "Activate Bohemian Rhapsody"}
+{"want": "autoplay_off", "said": "Could you please turn off autoplay on YouTube?"}
+{"want": "autoplay_off", "said": "Would you mind disabling the autoplay feature on YouTube?"}
+{"want": "autoplay_off", "said": "Can you please switch off autoplay for my YouTube videos?"}
+{"want": "autoplay_off", "said": "Could you turn off the autoplay setting on YouTube for me?"}
+{"want": "autoplay_off", "said": "Would it be possible to disable YouTube autoplay?"}
+{"want": "autoplay_off", "said": "Can you stop YouTube from automatically playing the next video?"}
+{"want": "autoplay_off", "said": "Could you please deactivate autoplay on my YouTube account?"}
+{"want": "autoplay_off", "said": "Would you be able to turn off autoplay on YouTube?"}
+{"want": "autoplay_off", "said": "Can you please make sure autoplay is off on YouTube?"}
+{"want": "autoplay_off", "said": "Could you kindly disable the autoplay function on YouTube?"}
+{"want": "autoplay_off", "said": "Would you mind turning off the YouTube autoplay setting?"}
+{"want": "autoplay_off", "said": "Can you please stop the autoplay feature on YouTube?"}
+{"want": "autoplay_off", "said": "Could you please ensure that autoplay is disabled on YouTube?"}
+{"want": "autoplay_off", "said": "Would you please turn off the autoplay option on YouTube?"}
+{"want": "autoplay_off", "said": "Can you disable YouTube autoplay for me, please?"}
+{"want": "autoplay_off", "said": "Could you please set YouTube to not autoplay videos?"}
+{"want": "miniplayer", "said": "open youtube in the mini player"}
+{"want": "miniplayer", "said": "pop the youtube video into the mini player"}
+{"want": "miniplayer", "said": "put the youtube video in a mini player"}
+{"want": "miniplayer", "said": "move the youtube video to the mini player"}
+{"want": "miniplayer", "said": "put youtube in a small player"}
+{"want": "miniplayer", "said": "put this video in mini player"}
+{"want": "miniplayer", "said": "put youtube video in mini player"}
+{"want": "miniplayer", "said": "put the youtube video in the small player"}
+{"want": "miniplayer", "said": "put video in the mini player"}
+{"want": "miniplayer", "said": "open youtube in mini player"}
+{"want": "miniplayer", "said": "put this youtube video in mini player"}
+{"want": "miniplayer", "said": "put the video in the mini player"}
+{"want": "miniplayer_off", "said": "exit youtube mini player"}
+{"want": "miniplayer_off", "said": "stop youtube mini player"}
+{"want": "miniplayer_off", "said": "leave mini player mode"}
+{"want": "miniplayer_off", "said": "get out of mini player"}
+{"want": "miniplayer_off", "said": "turn off youtube mini player"}
+{"want": "miniplayer_off", "said": "exit youtube small player"}
+{"want": "miniplayer_off", "said": "shut youtube mini player"}
+{"want": "miniplayer_off", "said": "stop playing in mini player"}
+{"want": "miniplayer_off", "said": "close youtube mini window"}
+{"want": "miniplayer_off", "said": "exit mini player mode"}
+{"want": "miniplayer_off", "said": "quit youtube mini player"}
+{"want": "miniplayer_off", "said": "remove the mini player"}
+{"want": "miniplayer_off", "said": "close mini player view"}
+{"want": "reader", "said": "put this in reader mode"}
+{"want": "reader", "said": "can u switch this to reader view"}
+{"want": "reader", "said": "make this easier to read"}
+{"want": "reader", "said": "can u go reader mode for this page"}
+{"want": "reader", "said": "put this in reader view for me"}
+{"want": "reader", "said": "hey can u do reader mode on this"}
+{"want": "reader", "said": "can u turn on reader mode for this site"}
+{"want": "reader", "said": "make this look like a reader view"}
+{"want": "reader", "said": "can u make this a clean read"}
+{"want": "reader", "said": "can u toggle reader mode for this"}
+{"want": "reader", "said": "hey put this in reader mode real quick"}
+{"want": "reader", "said": "can u switch to reader mode for this page"}
+{"want": "reader", "said": "can u give me the reader view for this"}
+{"want": "reader", "said": "put this in reader mode for me please"}
+{"want": "reader", "said": "can u do the reader view thing for this page"}
+{"want": "reader", "said": "can u pull up reader mode for this one"}
+{"want": "lock", "said": "Secure the computer"}
+{"want": "lock", "said": "Lock this device"}
+{"want": "lock", "said": "Screen lock now"}
+{"want": "lock", "said": "Lock up the screen"}
+{"want": "lock", "said": "Lock the system"}
+{"want": "lock", "said": "Secure my screen"}
+{"want": "lock", "said": "Lock the computer now"}
+{"want": "lock", "said": "Lock this session"}
+{"want": "lock", "said": "Lock my desktop"}
+{"want": "next track", "said": "skip to the next song"}
+{"want": "next track", "said": "next track"}
+{"want": "next track", "said": "skip song"}
+{"want": "next track", "said": "go to next music"}
+{"want": "next track", "said": "play next track"}
+{"want": "none", "said": "Secure the front door"}
+{"want": "none", "said": "Lock my smartphone"}
+{"want": "none", "said": "Hide this file"}
+{"want": "none", "said": "Seal the note"}
+{"want": "none", "said": "Freeze the document"}
+{"want": "none", "said": "Close the door"}
+{"want": "none", "said": "Protect the phone"}
+{"want": "none", "said": "Draft a memo"}
+{"want": "none", "said": "Keep this file safe"}
+{"want": "none", "said": "Shut the entrance"}
+{"want": "none", "said": "Engage the lock"}
+{"want": "none", "said": "Save the note"}
+{"want": "none", "said": "Restrict access to the file"}
+{"want": "none", "said": "Bolt the door"}

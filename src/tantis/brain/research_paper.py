@@ -24,9 +24,11 @@ import subprocess
 import sys
 import time
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
+from contextlib import suppress
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime
+from difflib import SequenceMatcher
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -49,7 +51,13 @@ WRITE_S = 1260.0  # ... of which for writing
 CALL_S = 150.0  # one answer of the model
 CLOSING_S = 240.0  # kept for the discussion, the conclusion and the abstract
 TOKENS = 4200  # of one answer; its thinking counts too
-THINK = 700  # tokens of thinking, where little is needed: past this it answers without
+THINK = 700  # tokens of thinking, where little is needed: past this it answers
+# 28 December, the owner: "I want the report done in 5 minutes". Of 1,425 s (GPU 25%), 672 went into thinking about the checks: a
+# third of the sentences that were checked had been said before and went anyway. 24 statements, 12 of them false: with 250 tokens
+# of thinking all 12 were found; without any, 5.
+CHECK_ROWS, CHECK_THINK = 12, 250
+BRIEFLY = 250  # ... for a part, for writing sentences once more, and for the last reading
+TALK = 88_000  # letters of one conversation in which the parts are written: some 22,000 tokens, of the 32,768 that Ollama gives it
 SHORTEST, LONGEST = 1800, 3000  # words
 EVIDENCE_CHARS = 9000  # of the pages, for one part of the paper
 MIN_PART = 45  # words: a part with fewer is no part
@@ -135,6 +143,7 @@ _NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 _ORDINALS = "fifteenth sixteenth seventeenth eighteenth nineteenth twentieth twenty-first".split()
 _CENTURY = re.compile(rf"\b(1[5-9]|2[01]|{'|'.join(_ORDINALS)})(?:th|st)?[\s-]+centur(?:y|ies)\b", re.I)
 _MONTH = "January|February|March|April|May|June|July|August|September|October|November|December"
+_MONTHS = frozenset(_MONTH.lower().split("|"))
 _CITE = re.compile(r"\[(\d{1,2})\]")
 _JUNK = re.compile(r"\b(?:cookies?|sign (?:in|up)|log ?in|subscribe|newsletter|privacy policy|terms of (?:service|use)|all rights reserved|advertisement|affiliate|click here|javascript|add to cart)\b", re.I)
 
@@ -184,6 +193,8 @@ class _Page:
         self.all = set().union(*self.stems, _stems(said))
         self.sentences = [(s, _stems(s), _numbers(s)) for p in self.passages for s in sentences(p)]
         self.words = set(re.findall(r"[^\W_]+", " ".join([*self.passages, said]).lower()))
+        # "33MP" is 33 MP. "MP" was a name that no page had, so no sentence with megapixels stayed (28 December).
+        self.words |= {m[1] for w in self.words if (m := re.fullmatch(r"\d+([^\W\d_]{1,4})", w))}
         self.letters = _letters(" ".join(self.passages))
 
 
@@ -269,8 +280,11 @@ def _plain(said: str) -> str:
     said = re.sub(r"\u3010\s*(\d{1,2})[^\u3011]*\u3011", r"[\1]", said)
     said = re.sub(r"\[(\d{1,2}(?:\s*[,;]\s*\d{1,2})+)\]", lambda m: "".join(f"[{n}]" for n in re.findall(r"\d+", m[1])), said)
     said = re.sub(r"\[(?:source|ref\.?)?\s*(\d{1,2})\]", r"[\1]", said, flags=re.I)
+    said = re.sub(r"(?<=[\w%,;:)\"'\u201d\u2019])(?=\[\d{1,2}\])", " ", said)  # "recordings[5]"
     said = re.sub(r"\[((?:1\d|20)\d\d)\]", r"\1", said)  # "began in [1894]": a year, not a page
     said = re.sub(r"\*\*|__|`|^\s*#+\s.*$", "", said, flags=re.M)
+    said = re.sub(r"(^|[.!?\]]\s+)Page \d{1,2}: (?=[A-Z])", r"\1", said, flags=re.M)  # "Page 5: The market ...": where a sentence comes from
+    said = re.sub(r"(?<![\w*])\*(?=[^\s*])([^*\n]{1,90}?)(?<=[^\s*])\*(?![\w*])", r"\1", said)  # "*Kind of Blue*": the stars were printed
     said = re.sub(r"([.!?])((?:\s*\[\d{1,2}\])+)", lambda m: " " + re.sub(r"\s", "", m[2]) + m[1], said)
     return re.sub(r"\]\s+\[(?=\d{1,2}\])", "][", said)
 
@@ -295,8 +309,8 @@ def _names(sentence: str) -> set[str]:
 
 
 def _tight(said: str) -> str:
-    """No space before a full stop, but one before ".008"."""
-    return re.sub(r"\s+([,.;:!?)])(?!\d)", r"\1", said)
+    """No space before a full stop, but one before ".008"; and none on one side of a dash only, where a source's number stood."""
+    return re.sub(r"\s+\u2014(?=\S)|(?<=\S)\u2014\s+", "\u2014", re.sub(r"\s+([,.;:!?)])(?!\d)", r"\1", said))
 
 
 _TAIL = re.compile(r",\s*(?:thereby\s+|thus\s+|further\s+)?(?:underscor|highlight|emphasi[sz]|reinforc|illustrat|showcas|solidify|cement)ing\s+[^,;:()]*?(?=\s*(?:\[\d+\])*[.]$)|, an? (?:figure|number|fact|volume|amount|sum|rate|share|result|development|move|step|date|feat|milestone) that (?:underscor|underpin|highlight|emphasi[sz]|reinforc|illustrat|showcas|reflect|demonstrat)\w*\s+[^,;:()]*?(?=\s*(?:\[\d+\])*[.]$)|,\s*(?:and\s+)?(?:setting|paving|laying) the (?:stage|scene|way|groundwork|foundations?) for\s+[^,;:()\d]*?(?=\s*(?:\[\d+\])*[.]$)", re.I)
@@ -310,20 +324,75 @@ _EMPTY = re.compile(
 )
 # "... but the sources do not state that they were combined": the model on its passages, not on the subject.
 _META = re.compile(r"\b(?:the|these|this|its|their|cited|provided|given|available)\s+(?:sources?|passages?|statements?|excerpts?|web ?pages?|texts?|material)\b[^.]{0,30}\b(?:do(?:es)? not|say|says|state|states|stated|mention|mentions|provided?|give|gives|contain|contains|list|lists|indicate|indicates|describes?)\b|\b(?:not (?:stated|mentioned|given|specified)|no mention) (?:in|by|of)\b|^(?:the|this) (?:section|report|summary|outline)\b|\b(?:is|are) (?:mentioned|cited|listed) (?:as|in|among)\b", re.I)
+# "..., but Abdullah Ibrahim is not cited [4].": in the middle of a report on jazz (28 December)
+_REMARK = re.compile(r"[,;]?\s+(?:but|although|though|while|whereas|and)\s+(?:[^,;.]{2,80}?)\b(?:is|are|was|were) not (?:cited|mentioned|named|listed|stated|supported|confirmed|included|specified|given)\b(?: (?:in|by) (?:the|its|this) (?:sources?|passages?|pages?|texts?))?(?=\s*(?:\[\d{1,2}\]\s*)*[.]?\s*$)", re.I)
+# The same in the words of a correction: "..., but it does not discuss apartheid [2].", "..., and notes that an alternative view is ...",
+# "promoted younger musicians and that winners benefited": as from a list of what the source says.
+_UNSAID = re.compile(r"[,;]?\s+(?:but|although|though|while|and)\s+(?:it|they|(?:the|this|its) (?:sources?|passages?|pages?|texts?|statement))\s+(?:do|does|did) not (?:discuss|mention|say|state|specify|describe|name|give|cover|address|refer|support|confirm|note|claim|indicate)\b[^.;]*?(?=\s*(?:\[\d{1,2}\]\s*)*[.]?\s*$)", re.I)
+_ALSO_SAID = re.compile(r",?\s+and (?:(?:it |also )?(?:notes|says|states|adds|explains|reports|mentions|points out) that|that)\s[^.;]*?(?=\s*(?:\[\d{1,2}\]\s*)*[.]?\s*$)", re.I)
 _WRAPS = re.compile(r"(?:These|Such|Together|Collectively|Overall|In sum|Thus|Taken together)\b")
-_OWN = re.compile(r"^(?:this|the (?:present|current)) (?:paper|study|work|review|analysis)\b", re.I)
+_DOES = r"(?:trac|examin|explor|describ|document|review|survey|analy[sz]|consider|discuss|outlin|cover|conclud|present|look|begin|end|go)(?:e?s|es at)\b"
+# "The paper traces ... [4][5]" (28 December) is this one; "The paper reported 45% [3]" is a page's.
+_OWN = re.compile(rf"^(?:(?:this|the (?:present|current)) (?:paper|study|work|review|analysis)\b|the paper (?:then |also )?{_DOES}(?!.*\d{{2}}))", re.I)
+_IT_DOES = re.compile(rf"^(?:It|The (?:study|work|paper|review|analysis)) (?:also |then )?(?={_DOES})")
 
 
 _NAMED = re.compile(r"^The (?:detection|discovery|observation|identification|finding) of (an? (?!(?:(?!\b(?:when|while|after|before|as)\b).)*\b(?:is|are|was|were|has|have|had|shows?|showed|suggests?|suggested|reveals?|revealed|confirms?|confirmed|marks?|marked|led|made|makes|provides?|provided|gave|gives|came|took|means?|began|indicates?|indicated)\b).*\b\w+ed\b.*)$")
+
+
+# "The source notes that a dual-fuel system ...", "..., according to Davis": the number behind it says whose word it is.
+_NOTES = re.compile(r"^(?:The|One|This|Another) (?:source|article|page|passage|text) (?:also )?(?:notes|says|states|adds|explains|reports|points out) that (\w)")
+_SOME_NAME = re.compile(r",? according to (?!NASA\b)[A-Z][a-z]+(?=\s*(?:\[\d+\]\s*)*[.])")
+
+
+_MAIN_POINT = re.compile(r"(?:The|A) (?:main|key|central) (?:point|message|takeaway|idea|finding) (?:of|in) (?:this|the) (?:section|part|report|paper|summary) is that (?=\w)", re.I)
+
+
+def _no_remarks(said: str, was: str) -> str:
+    """A correction without what it says of its source."""
+    said = _REMARK.sub("", re.sub(r"(?<=[.!?])\s*\([^()]*\)\s*$", "", said))
+    if not _UNSAID.search(was):
+        said = _UNSAID.sub("", said)
+    if (m := _ALSO_SAID.search(said)) and " that " not in said[: m.start()] and not _ALSO_SAID.search(was) and len(said[: m.start()].split()) >= 6:
+        said = said[: m.start()] + said[m.end() :]
+    return said
+
+
+def _ended(said: str) -> str:
+    """With its full stop. The checks write "... for Johnny Hodges [1]", and a sentence without an end counts for a broken one: nine
+    good sentences of one report were lost by that (28 December), and a part of each one before."""
+    said = said.strip()
+    if re.match(r"[a-z][a-z-]*(?![\w-])", said):  # "a Panasonic prototype charged ...", but "iPhones", "mRNA" and "pH"
+        said = said[0].upper() + said[1:]
+    return said if re.search(r"[.!?][\"\u201d')]*$", said) else said.rstrip(" ,;:") + "."
+
+
+def _cited_first(paragraph: str) -> str:
+    """ "[1] Solid-state batteries offer ...": the number goes behind the sentence, where the others have theirs."""
+    m = re.match(r"\s*((?:\[\d{1,2}\]\s*)+)(?=[\"\u201c'(]?[A-Z\d])", paragraph)
+    if not m:
+        return paragraph
+    first, *rest = sentences(paragraph[m.end() :])
+    if not _CITE.search(first):
+        first = _ended(first)
+        end = re.search(r"[.!?][\"\u201d')]*$", first).start()
+        first = first[:end] + " " + "".join(m[1].split()) + first[end:]
+    return " ".join([first, *rest])
 
 
 def _lean(said: str) -> str:
     """Without what models put around facts: ", underscoring the need for ..." goes, and "These findings highlight the importance
     of ..." goes as a whole. No citation for a question, or for what the paper itself does."""
     out = _POWER.sub("", _TAIL.sub("", said.strip()))
+    out = _SOME_NAME.sub("", _NOTES.sub(lambda m: m[1].upper(), out))
+    if m := _MAIN_POINT.match(out):  # "The main point of this section is that solid-state batteries ..." (28 December)
+        out = out[m.end()].upper() + out[m.end() + 1 :]
     if m := _NAMED.match(out):  # "The detection of a "Cosmic Vine" of twenty galaxies formed when ...": the vine formed, not the detection
         out = m[1][:1].upper() + m[1][1:]
-    if _META.search(out) or _HALF.match(_CITE.sub("", out)):
+    out = _NOT_THERE.sub("", out)
+    if _BROKEN_OFF.search(_CITE.sub("", out)):
+        return ""
+    if _META.search(out) or _HALF.match(_CITE.sub("", out)) or _NO_SUBJECT.match(out) or _ONLY_A_FIGURE.match(_CITE.sub("", out)):
         return ""
     if _EMPTY.match(out) and not re.search(r"\d", _CITE.sub("", out)):
         return ""
@@ -343,14 +412,96 @@ _NOW = re.compile(r"\b(?:currently|at the moment|at present|at this time|as of n
 _UNITS = _stems("foot feet meter meters metre kilometer kilometers mile miles yards inches pounds kilograms tons percent thousand million billion dollars degrees hours minutes seconds level")
 
 
+# "100% capacity at -23 °F" (28 December): the page has 100% at 0 °F and "operates down to -23 °F", and every number of it stood there.
+_AT = re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*(%|percent|mpg|mph|rpm|fps|dB|watts?|kW|hours?|miles?|times)?((?:\s+(?!at\b)[^\s\d.;:,]+){0,6})\s+(?:at|in temperatures (?:of|as low as)|down to)\s+(-?\d[\d,]*(?:\.\d+)?)\s*(°\s?[FC]|degrees (?:F\w*|C\w*)|degrees|mph|km/h|rpm|fps|feet|miles?|%|percent)(?![\w])", re.I)
+
+
+def _at(said: str) -> dict[tuple[str, str], set[float]]:
+    """What is said to hold at which temperature, speed or height: {("100", "%"): {-17.8}}. Degrees are Celsius."""
+    out: dict[tuple[str, str], set[float]] = {}
+    said = re.sub(r"\bminus (?=\d)|[\u2013\u2212\u2011](?=\d)", "-", _CITE.sub("", said))
+    for m in _AT.finditer(said):
+        where, unit = float(m[4].replace(",", "")), m[5].lower().replace(" ", "")
+        if re.match(r"°f|degrees(?:f|$)", unit):
+            where = (where - 32) / 1.8
+        out.setdefault((m[1].replace(",", ""), {"percent": "%"}.get((m[2] or "").lower(), (m[2] or "").lower())), set()).add(where)
+    return out
+
+
+def _elsewhere(new: str, there: list[str]) -> bool:
+    """It ties an amount to one condition, and all that is there to another."""
+    if not (mine := _at(new)):
+        return False
+    old: dict[tuple[str, str], set[float]] = {}
+    for s in there:
+        for k, v in _at(s).items():
+            old.setdefault(k, set()).update(v)
+    return any(k in old and any(all(abs(a - b) > max(1.0, 0.03 * abs(b)) for b in old[k]) for a in v) for k, v in mine.items())
+
+
+_CLAUSE = re.compile(r";\s+|,\s+(?:and|but|while|whereas)\s+(?=[A-Z])")
+_COMPARED = re.compile(r"\b(?:than|unlike|compared (?:to|with)|versus|whereas)\b[^.;]*?\b([A-Z][\w-]+)(?: [\w-]+){0,2}, (?:which|who) ([^;]*)")
+_FIGURE = re.compile(r"(?<![\w.,\u2013-])(\d{1,3}(?:,\d{3})+|\d{3,}|\d+\.\d+)(?![\w\u2013]|[.,]\d|-\d)")
+
+
 class _Judge:
     """Which pages bear a sentence out."""
+
+    def _without_anothers(self, sentence: str) -> str:
+        """ "..., and BMW has demonstrated a pack that achieved 749 miles": the page said that of a Mercedes, and both had it in one
+        report, one of them among its key findings (28 December). A clause goes when each page that has its figure gives it to
+        somebody else, and tells of its own name in other places only. "" when nothing else is left."""
+        parts = _CLAUSE.split(sentence)
+        ties = _CLAUSE.findall(sentence)
+        gone = [i for i, part in enumerate(parts) if self._anothers(_CITE.sub("", part)) or self._of_the_other(_CITE.sub("", part))]
+        if not gone:
+            return sentence
+        left = [i for i in range(len(parts)) if i not in gone]
+        out = "".join(parts[i] + (ties[i] if i != left[-1] else "") for i in left)
+        if len(_CITE.sub("", out).split()) < 6:
+            return ""
+        if len(parts) - 1 in gone:  # its end had the citations of all of it
+            out = f"{out.rstrip(' ,;.')} {''.join(f'[{n}]' for n in dict.fromkeys(_CITE.findall(sentence)) if n not in _CITE.findall(out))}".rstrip() + "."
+        return out[0].upper() + out[1:]
+
+    def _of_the_other(self, clause: str) -> bool:
+        """ "Solid-state cells can achieve 80% charge in 18 minutes": the page has that of what they are compared with, "faster
+        charging than the lithium-ion packs in use, including the Ioniq 5, which hit 80 percent charge in 18 minutes"."""
+        for m in re.finditer(r"(?<![\w.,])(\d[\d,]*(?:\.\d+)?)[ -]?([a-z%]\w{0,3})", clause):  # with its unit: "18 minutes", not any 18
+            n = m[1].replace(",", "")
+            there = re.compile(rf"(?<![\w.,]){re.escape(m[1])}[ -]?{re.escape(m[2])}", re.I)
+            places = [said for p in self.pages for said, _, nums in p.sentences if n in nums and there.search(said)]
+            others = [x[1] for said in places for x in _COMPARED.finditer(said) if there.search(x[2])]
+            if not others or len(others) != len(places):
+                continue
+            before = clause[: m.start()]
+            if not any(re.search(rf"\b{re.escape(name)}\b", before) for name in others) and not re.search(r"\b(?:than|compared (?:to|with)|versus|vs\.?|against|from)\b[^,;]{0,30}$", before):
+                return True
+        return False
+
+    def _anothers(self, clause: str) -> bool:
+        mine = {w for w in _names("x " + clause) if w not in self.own and w not in self.plain_words} - _MONTHS
+        if not mine:
+            return False
+        for figure in _FIGURE.findall(clause):
+            n = figure.replace(",", "")
+            if re.fullmatch(r"1\d{3}|20\d\d", n) or n in self.own_numbers:
+                continue  # a year
+            places = [(p, i) for p in self.pages for i, (_, _, nums) in enumerate(p.sentences) if n in nums]
+            if not places:
+                continue
+            around = lambda p, i, a, b: set(re.findall(r"[^\W_]+", " ".join(x[0] for x in p.sentences[max(0, i - a) : i + b]).lower()))  # noqa: E731
+            if all(not mine & (around(p, i, 3, 2) | set(re.findall(r"[^\W_]+", p.ref.title.lower()))) and _names("x " + p.sentences[i][0]) - mine - self.own for p, i in places) and any(mine <= p.words for p, _ in places):
+                return True
+        return False
 
     def __init__(self, pages: list[_Page], subject: str):
         self.pages, self.by_n = pages, {p.n: p for p in pages}
         self.subject, self.own = _stems(subject), set(re.findall(r"[^\W_]+", subject.lower()))
         self.own_numbers = _numbers(subject)
         self.year = date.today().year
+        # The words that the pages write small: "the" and "solid" are no names where a sentence begins with them.
+        self.plain_words = {w for p in pages for w in re.findall(r"(?<![\w-])[a-z]+", " ".join(p.passages))}
 
     def _fit(self, page: _Page, stems: set[str]) -> float:
         """The share of the sentence that stands in one place of the page."""
@@ -372,6 +523,8 @@ class _Judge:
             return False
         if any(_ANIMALS.search(p.ref.title) for p in pages) and not _ANIMALS.search(plain):
             return False  # what was found in mice is not told as if it were true of people
+        if _elsewhere(plain, [said for p in pages for said, *_ in p.sentences]):
+            return False
         words = set().union(*(p.words for p in pages)) | self.own
         numbers = _numbers(plain) - self.own_numbers
         return (
@@ -406,6 +559,7 @@ class _Judge:
 
     def judge(self, sentence: str, cites: bool = True) -> str:
         """The sentence, with the citations that are right; "" when it is not borne out. `cites`: a fact needs one."""
+        sentence = self._without_anothers(sentence)
         cited = list(dict.fromkeys(int(n) for n in _CITE.findall(sentence)))
         plain = " ".join(_CITE.sub("", sentence).split())
         plain = _tight(plain)
@@ -437,6 +591,30 @@ class _Judge:
 _HANGS = re.compile(r"(?:This|That|These|Those|Such|It|Its|They|Their|He|His|She|Her|Both|Here|However|Yet|But|Thus|Therefore|Consequently|Similarly|Likewise|Conversely|Instead|Moreover|Furthermore|Additionally|In (?:contrast|addition|turn)|By contrast|As a result|For (?:example|instance)|(?:In|At|During|By) (?:this|that|the same|these|those) \w+|(?:After|Before) (?:this|that)|The (?:latter|former|same|other|second|third|two|purchase|treaty|agreement|deal|plan|project|effort|event|decision|move|change|result|finding|study|trial|company|team|site|system|device|method))\b")
 _HALF = re.compile(r"^(?:(?:The |Lt\. |Col\. )*[A-Z][\w.'\u2019-]*\s?){1,6}, (?:who|whose)\b[^,]*$")  # "George Goethals, who directed the works."
 
+# "Likely remain a premium technology until 2030 [5].": a correction that lost its subject (28 December). Not "Will Smith", "May 2027",
+# "Remains of a ship" or a question.
+_NO_SUBJECT = re.compile(
+    r"^(?!.*\?)(?i:(?:likely|probably|possibly|typically|usually|often|currently|generally|still|also)\s+(?:to\s+)?(?:is|are|was|were|has|have|had|remains?|will|can|could|may|might|would|must|be|becomes?|became)"
+    r"|is|are|was|has|have|remains?(?! of\b)|will|may|be|becomes?|became|(?:can|could|might) be)\s+(?=[a-z])"
+)
+# "..., but specific range figures are not provided in the source [2]."
+_NOT_THERE = re.compile(r"[,;]\s+(?:but|although|though|while)\s+[^,;.]{2,80}?\b(?:is|are|was|were) not (?:provided|given|stated|specified|reported|available|included|disclosed) (?:in|by) (?:the|its|this|these) (?:sources?|passages?|pages?|texts?)\b(?=\s*(?:\[\d{1,2}\]\s*)*[.]?\s*$)", re.I)
+# "..., and the synthesis of these elements in early jazz were [7].": what it was is gone
+_BROKEN_OFF = re.compile(r"\b(?:the|a|an|and|or|of|were|was|are|is|by|with|from|such as|including|because)\s*[.]\W*$")
+# "95% for conventional LIBs [5].": the end of a comparison, as a correction (28 December)
+_ONLY_A_FIGURE = re.compile(r"[\d.,\u2013-]+\s?%? (?:for|versus|vs\.?|compared (?:to|with)|in) (?:(?!\b(?:is|are|was|were|has|have|had|can|will|would|may|did|does|do)\b)[^.,;]){1,70}\W*$")
+_ADDS_ON = re.compile(r",\s+(?:(?:thereby|thus)\s+)?(?:enabling|allowing|making|giving|achieving|reaching|delivering|providing|offering|permitting|leading to|resulting in|with)\s+[^,;]*?(?=\s*(?:\[\d{1,2}\]\s*)*[.]?\s*$)")
+
+
+def _no_addition(said: str, was: str) -> str:
+    """A correction without a figure that it tied on: "..., enabling 80% charge in 18 min for the Ioniq 5" was said of solid-state
+    batteries, which that car does not have; the page beside it had the figure (28 December). One put right stays."""
+    new, old = _numbers(_CITE.sub("", said)), _numbers(_CITE.sub("", was))
+    m = _ADDS_ON.search(said)
+    if m and len(new - old) > len(old - new) and _numbers(m[0]) - old:
+        return said[: m.start()] + said[m.end() :]
+    return said
+
 
 def _alike(a: set[str], b: set[str]) -> bool:
     return len(a & b) >= 0.8 * max(1, len(a | b)) if min(len(a), len(b)) >= 4 else a == b
@@ -448,13 +626,17 @@ def _told(new: str, old: str, names: set[str] = frozenset()) -> bool:
     return min(len(a), len(b)) >= 7 and len(a & b) >= 0.6 * min(len(a), len(b)) and _numbers(new) <= _numbers(old) and _names(new) <= _names(old) | names
 
 
-def _told_in_two(new: str, before: list[str], names: set[str]) -> bool:
-    """Put together from two sentences before, without a number or a name of its own."""
-    a = _stems(new)
-    if len(a) < 7 or len(before) < 2 or not _names(new) <= names:
+def _told_in_some(new: str, before: list[str], names: set[str], most: int = 3) -> bool:
+    """Put together from two or three sentences before, without a number or a name of its own. Three since 28 December: a last
+    paragraph on the swing era told the two before it once more."""
+    left, numbers = _stems(new), _numbers(new)
+    if (n := len(left)) < 7 or len(before) < 2 or not _names(new) <= names:
         return False
-    x, y = sorted(before, key=lambda old: -len(a & _stems(old)))[:2]
-    return len(a & (_stems(x) | _stems(y))) >= 0.8 * len(a) and _numbers(new) <= _numbers(x) | _numbers(y)
+    rows = [(_stems(x), _numbers(x)) for x in before]
+    for _ in range(most):
+        stems, nums = max(rows, key=lambda r: len(left & r[0]) + 2 * len(numbers & r[1]))
+        left, numbers = left - stems, numbers - nums
+    return len(left) <= 0.2 * n and not numbers
 
 
 def _figures_told(new: str, old: str, names: set[str]) -> bool:
@@ -475,6 +657,49 @@ def _clashes(new: str, old: str, own: set[str]) -> bool:
     return any(len(unit.split()) >= 4 and unit in b and b[unit] != n and n not in _numbers(old) and b[unit] not in _numbers(new) for unit, n in a.items()) and len(_stems(new) & _stems(old)) >= 6
 
 
+_MODEL = re.compile(r"\b(?:(?:Alpha|Mark|Type|Model|Series) )?(?=[A-Za-z-]*\d)[A-Z\d][A-Za-z\d-]*(?: (?:[IVX]+|Pro|Max|Plus|Ultra|Mini))*\b")
+_AMOUNT = re.compile(r"(?<![\w.,$])(\d[\d,]*(?:\.\d+)?)[ -]?(MP|megapixels?|fps|frames|GB|TB|mm|cm|kg|g|grams|mAh|hours?|inch(?:es)?|miles?|km|pounds?|watts?|W|Hz)\b")
+
+
+# One name for each unit: "fps" became "fp" beside "frames", and "inches" was not "inch".
+_UNIT_NAMES = {"megapixel": "mp", "megapixels": "mp", "frames": "fps", "grams": "g", "hours": "hour", "inches": "inch", "miles": "mile", "pounds": "pound", "watt": "w", "watts": "w"}
+
+
+def _amounts(said: str) -> dict[tuple[str, str], float]:
+    """What a sentence says of a model that has a number in its name: {("a7rvi", "mp"): 66.8}. Only where they stand together."""
+    said, out = _CITE.sub("", said), {}
+    for m in _AMOUNT.finditer(said):
+        after = _MODEL.match(said, m.end() + 1)
+        before = [x for x in _MODEL.finditer(said, 0, m.start()) if not _AMOUNT.fullmatch(x[0])]
+        near = after or (before[-1] if before and len(said[before[-1].end() : m.start()].split()) <= 4 and not re.search(r"[,;]", said[before[-1].end() : m.start()]) else None)
+        if near:
+            unit = _UNIT_NAMES.get(m[2].lower(), m[2].lower())
+            out[re.sub(r"^alpha(?=\d)", "a", re.sub(r"[ -]", "", near[0].lower())), unit] = float(m[1].replace(",", ""))
+    return out
+
+
+def _other_amount(new: str, before: list[str]) -> bool:
+    """Another number of the same unit for the same model: the A7R VI had 66.8 MP and then 61 (28 December). 67 is 66.8."""
+    old = {k: v for s in before for k, v in _amounts(s).items()}
+    return any(k in old and abs(old[k] - v) > 0.02 * max(old[k], v) for k, v in _amounts(new).items())
+
+
+def _amount_told(new: str, before: list[str]) -> bool:
+    """The same number of the same model once more, and little besides: "Alpha 1 II" is the A1 II of the answer (28 December)."""
+    mine, stems = _amounts(new), _stems(_CITE.sub("", new))
+    return bool(mine) and any(mine.items() <= _amounts(old).items() and len(stems & _stems(_CITE.sub("", old))) >= 0.5 * len(stems) for old in before)
+
+
+_TERM = re.compile(r"[\u201c\"]([^\u201c\u201d\"]{4,40}?)[,.]?[\u201d\"]")
+
+
+def _term_told(new: str, old: str) -> bool:
+    """The same word in quotation marks explained once more: "temperature anxiety", twice in one section (28 December)."""
+    terms = {t.lower() for t in _TERM.findall(new) if " " in t.strip()}  # the word "jazz" is the subject itself
+    a, b = _stems(_CITE.sub("", new)), _stems(_CITE.sub("", old))
+    return bool(terms & {t.lower() for t in _TERM.findall(old)}) and _numbers(_CITE.sub("", new)) <= _numbers(_CITE.sub("", old)) and len(a & b) >= 0.4 * min(len(a), len(b))
+
+
 def _event_told(new: str, old: str) -> bool:
     """The same people at the same date once more, whatever else it adds: Armstrong was called to Chicago in 1922 in two sections
     of a report (27 December)."""
@@ -485,6 +710,10 @@ def _event_told(new: str, old: str) -> bool:
 _OPENS = re.compile(r"(?:Although|Though|Despite|While|Whereas|When|After|Before|Since|As|If|Because|Under|With|Without|In|By|On|At|From|Following|During|Once|Unlike|To|For|Through|Between|\w+ing)\b")
 _GOES_ON = re.compile(r",\s+(?=(?:from|an?|which|where|with|as|while|including|and|thereby|\w+ing)\b)")
 _VERB = re.compile(r"\b(?:is|are|was|were|has|have|had|\w{2,}ed|took|began|made|became|built|cut|gave|led|won|ran|fell|rose|grew|held)\b")
+
+
+# "Big names from this period include ..." is no beginning: which period went with the sentence before it.
+_FROM_BEFORE = re.compile(r"[^,.;]{0,60}\b(?:this|these|those) (?:period|era|time|age|decade|style|movement|scene|genre|shift|change|trend|approach|group|family)s?\b", re.I)
 
 
 def _head(said: str) -> str:
@@ -503,6 +732,25 @@ def _within(old: str, new: str) -> bool:
 
 
 _NOT = re.compile(r"\b(?:no|not|never|without|none|neither|nor|cannot|less|fewer|more|only|before|after)\b|n[\u2019']t\b", re.I)
+
+
+# "The statement is not supported; the sources only say that jazz fusion appeared in ...": the check in words of its own, four times
+# in one paper of 28 December and never in the nine before it.
+_NOT_SUPPORTED = re.compile(r"\W*(?:the |this )?(?:statement|claim|sentence) (?:is|was) (?:not |un|in)(?:fully |directly |entirely )?(?:supported|correct|right|stated|borne out|accurate|confirmed)[^;:.]*(?:[;:.]\s*|$)(?:but )?(?:(?:the |its |their )?(?:sources?|pages?|passages?) (?:only )?(?:says?|states?|mentions?|notes?|describes?) (?:only )?that )?", re.I)
+
+
+def _copied_out(said: str, was: str) -> bool:
+    """No correction, but all that the source says around it: a part of 422 words came back with 532, most of them twice."""
+    n, before = (len(_CITE.sub("", x).split()) for x in (said, was))
+    return n > 45 and n > 1.3 * before + 5
+
+
+def _says_it_still(was: str, now: str) -> bool:
+    """A correction that has all of the wrong statement in it, and words around it: "Modal jazz encouraged space in solos, shifting
+    focus from scales to rapid chord changes", for the reverse of what the page says (28 December)."""
+    was, now = _CITE.sub("", was), _CITE.sub("", now)
+    a, b = _stems(was), _stems(now)
+    return len(a) >= 4 and len(a - b) <= 1 and len(b - a) >= 2 and _numbers(was) == _numbers(now) and _names("x " + was) == _names("x " + now)
 
 
 def _same_facts(old: str, new: str) -> bool:
@@ -563,6 +811,12 @@ Passages from the pages that were read:
 {rules}
 Reply with only the text of this part."""
 
+NEXT = """Now write the part "{heading}": {covers}
+Length: about {words} words, in {paragraphs} paragraphs, by the same rules. What the parts above say is not said again, in other words neither.
+{evidence}
+Reply with only the text of this part."""
+BESIDES = "Passages from the pages, besides those above:\n"
+
 AGAIN = """These sentences about {subject} do not agree with the pages they cite, or cite none:
 {rows}
 
@@ -581,7 +835,7 @@ CHECK = """Each statement stands beside what its sources say. Compare them close
 Wrong is a statement that gives a number, a date or a name to the wrong thing (signed instead of ratified), that joins two separate facts into a cause ("boosting", "leading to") which the source does not state, that turns "may" into "does", or that says of all what the source says of some.
 {rows}
 
-Reply with one line for each statement, beginning with its number: "OK" when the sources say it, else the statement corrected so that it says only what they say, with its numbers in brackets and with the name of whom or what it is about, not "his" or "it". When nothing of it is right: none."""
+Reply with one line for each statement, beginning with its number: only "OK" when the sources say it, in whatever words (never write out a statement that is right), else the statement corrected so that it says only what they say, with its numbers in brackets and with the name of whom or what it is about, not "his" or "it". When nothing of it is right: none."""
 
 DISCUSSION = """You write the discussion of a research paper titled "{title}", about {subject}. The reader has just read the findings, so it does not tell them again: it weighs them.
 {before}
@@ -602,10 +856,9 @@ CONCLUSION = """This is a research paper titled "{title}", about {subject}:
 
 Write its conclusion: one paragraph of four or five sentences, 80 to 120 words together. The first sentence says what the findings add up to, the next ones the two or three that matter most, the last what stays open. Use only what the paper says and copy its names and numbers exactly. No citations, no praise, no "in conclusion", nothing about the paper itself. Reply with only the paragraph."""
 
-ABSTRACT = """This is a research paper titled "{title}":
-{text}
-
-Write its abstract: one paragraph of 130 to 180 words with the question, what was looked at, the main findings and the conclusion. It is a paper that brings together what web pages say, not an experiment of its own. Plain words; no sentence that only stresses how important it all is. Use only what the paper says and copy its numbers exactly. No citations, no heading, no lists. Reply with only the abstract."""
+_AS_ABSTRACT = """Write its abstract: one paragraph of 130 to 180 words with the question, what was looked at, the main findings and the conclusion. It is a paper that brings together what web pages say, not an experiment of its own. Plain words; no sentence that only stresses how important it all is. Use only what the paper says and copy its numbers exactly. No citations, no heading, no lists. Reply with only the abstract."""
+ABSTRACT = 'This is a research paper titled "{title}":\n{text}\n\n' + _AS_ABSTRACT
+ABSTRACT_NEXT = "This is a research paper that now has the conclusion you wrote at its end. " + _AS_ABSTRACT
 
 _ADDED = re.compile(r"\W*(?:abstract|introduction|discussion|conclusions?|references|bibliography|sources|works cited|summary|limitations?)\W*", re.I)
 _USUAL = [
@@ -615,6 +868,12 @@ _USUAL = [
     ("Uses and Effects", "what it is used for, whom it concerns and what follows from it"),
     ("Open Questions", "problems, criticism and what is not known"),
 ]
+
+
+CHECKING = "Checking it against the pages"
+ONE_MORE = "One more paragraph, with facts that are not in it yet"
+# Asked again without a word of why, it wrote the same long sentences, and they fell again (28 December).
+ANEW = "What you wrote for this part before was taken out, as the passages do not bear it out. Write it anew, close to the words of the passages: short sentences with one fact each"
 
 
 def _section_words(heading: str, i: int, steps: int) -> str:
@@ -639,6 +898,8 @@ class _Writer:
         self.body = 0  # how many of them are of the parts, without the introduction
         self.dropped = self.answers = self.corrected = 0
         self.title, self.plan = "", []
+        self.talk: list[Message] = []  # the conversation in which the parts are written
+        self.earlier: list[str] = []  # the sentences of one before it, that became too long
 
     def left(self) -> float:
         return self.until - time.monotonic()
@@ -647,20 +908,23 @@ class _Writer:
         if self.progress is not None and inspect.isawaitable(told := self.progress(words)):
             await told
 
-    async def ask(self, prompt: str, deeper: bool = False, seconds: float = 0.0) -> str:
+    async def ask(self, prompt: str, deeper: bool = False, seconds: float = 0.0, think: int = 0, before: Sequence[Message] = (), most: int = TOKENS) -> str:
         """The reply; "" when none came in time. A stop ends it at once.
         `deeper`: medium thinking instead of low. For the outline only (26 December, two subjects, read without
         knowing the level): plans a little better, 32 s instead of 10. The discussion and the conclusion were hardly
-        better for three times the time, and at high the thinking was cut off at 10,000 tokens each time."""
+        better for three times the time, and at high the thinking was cut off at 10,000 tokens each time.
+        28 December: it ends at THINK there too; without an end the plan of a paper took 24 s of the GPU.
+        `think`: tokens of thinking after which it answers, when not THINK. `before`: what was said before in the same conversation,
+        which the model has read already: only the new words take time. `most`: tokens of the whole answer."""
         model = copy.copy(self.solver)
         if deeper and getattr(model, "reasoning_effort", "") == "low":
             model.reasoning_effort = "medium"
-        elif getattr(model, "think_limit", 0):
-            model.think_limit = min(model.think_limit, THINK)  # now and then it thinks for minutes about ten sentences
+        if getattr(model, "think_limit", 0):
+            model.think_limit = min(model.think_limit, think or THINK)  # now and then it thinks for minutes about ten sentences
 
         async def reply():
             said = ""
-            async for chunk in model.stream([Message("user", prompt)], max_tokens=TOKENS):
+            async for chunk in model.stream([*before, Message("user", prompt)], max_tokens=most):
                 said += chunk
             return said
 
@@ -679,13 +943,15 @@ class _Writer:
                 job.cancel()
                 await asyncio.gather(job, return_exceptions=True)
 
-    def evidence(self, about: str, chars: int = EVIDENCE_CHARS, begin: float = 0.0) -> str:
-        """The passages that say the most about it, from several pages; those that a part had already come later. `begin`: how
-        much more the first two of a page are worth, where it says what the thing is."""
+    def evidence(self, about: str, chars: int = EVIDENCE_CHARS, begin: float = 0.0, new: bool = False) -> str:
+        """The passages that say the most about it, from several pages; those that a part had already come later, or not at all when
+        only `new` ones are wanted. `begin`: how much more the first two of a page are worth, where it says what the thing is."""
         want, rows = _stems(about) - self.judge.subject, []
         often = Counter(s for p in self.pages for stems in p.stems for s in stems)
         for page in self.pages:
             for i, stems in enumerate(page.stems):
+                if new and self.used[page.n, i]:
+                    continue
                 worth = sum(1 + 3 / often[s] for s in want & stems) + 0.4 * len(self.judge.subject & stems) + 0.3 * min(3, len(page.numbers[i])) + begin * (i < 2)
                 rows.append((worth / (1 + self.used[page.n, i]), page.n, i))
         picked, size, of = [], 0, Counter()
@@ -734,31 +1000,54 @@ class _Writer:
     def told(self, chars: int = 3600) -> str:
         """What the parts before have said, so that this one does not say it again, the last ones first."""
         out, size = [], 0
-        for s in reversed([_CITE.sub("", s) for s in self.lines]):
+        for s in reversed([_CITE.sub("", s) for s in self.lines or self.earlier]):
             if size + len(s) > chars:
                 break
             out.append("- " + _tight(s))
             size += len(s)
         return "The paper has said this already; do not say it again, build on it:\n" + "\n".join(reversed(out)) + "\n" if out else ""
 
-    async def part(self, heading: str, covers: str, words: int, paragraphs: str = "two or three", evidence: str = "", before: str = "", fresh: bool = True) -> list[str]:
-        """The paragraphs of one part, checked."""
-        before = before or self.told()
-        evidence = evidence or self.evidence(f"{heading} {covers}")
+    async def written(self, heading: str, covers: str, words: int, paragraphs: str = "two or three", only_new: bool = False) -> str:
+        """One part as the model writes it, not checked yet. `only_new`: nothing, when the pages have no passage left for it. Without
+        one it wrote 150 words from memory, of which none held."""
         plan = "; ".join(["Introduction", *(h for h, _ in self.plan), "Discussion", "Conclusion"])
-        prompt = PART.format(title=self.title, subject=self.subject, plan=plan, heading=heading, covers=covers, words=words, paragraphs=paragraphs, before=before, evidence=evidence, rules=self.rules)
+        new = self.evidence(f"{heading} {covers}", new=True)
+        if only_new and len(new) < 1500:
+            return ""
+        what = {"heading": heading, "covers": covers, "words": words, "paragraphs": paragraphs}
+        follow = NEXT.format(**what, evidence=BESIDES + new if new else "")
+        return await self.draft(lambda: PART.format(title=self.title, subject=self.subject, plan=plan, **what, before=self.told(), evidence=new or self.evidence(f"{heading} {covers}"), rules=self.rules), follow)
+
+    def _request(self, heading: str, covers: str, words: int, before: str) -> str:
+        """For the introduction and the discussion, which are written when the rest is there."""
+        evidence = self.evidence(f"{heading} {covers}")
         if heading == "Discussion":
-            prompt = DISCUSSION.format(title=self.title, subject=self.subject, before=before, evidence=evidence, rules=self.rules)
-        out: list[str] = []
+            return DISCUSSION.format(title=self.title, subject=self.subject, before=before, evidence=evidence, rules=self.rules)
+        plan = "; ".join(["Introduction", *(h for h, _ in self.plan), "Discussion", "Conclusion"])
+        return PART.format(title=self.title, subject=self.subject, plan=plan, heading=heading, covers=covers, words=words, paragraphs="two", before=before, evidence=evidence, rules=self.rules)
+
+    async def around(self, wanted: list[tuple[str, str, int, str]], steps: int) -> dict[str, list[str]]:
+        """The introduction and the discussion, checked together: one after the other took twice as long. An introduction that did not
+        hold is asked for once more; a discussion is not, as the second said the same (28 December)."""
+        out: dict[str, list[str]] = {}
         for _ in range(2):
-            got = await self.checked(await self.ask(prompt), evidence, words, fresh, heading == "Discussion")
-            if heading == "Introduction":
-                got = self._opening(got)
-            if heading == "Discussion":
-                got = [p for p in got if _weighs(p)]
-            if _count(got) > _count(out):
-                out = got
-            if _count(out) >= max(MIN_PART, 0.3 * words) or self.stopping() or self.left() < CLOSING_S:
+            said: list[tuple[str, int, list[list[str]]]] = []
+            for heading, covers, words, before in wanted:
+                if self.stopping() or out and self.left() < CLOSING_S / 2:
+                    break
+                await self.tell(_section_words(heading, steps - (2 if heading == "Introduction" else 1), steps))
+                said.append((heading, words, self._rows(await self.ask(self._request(heading, covers, words, before), most=THINK + 4 * words))))
+            rows, at = [row for _, _, part in said for row in part], 0
+            ok = await self.sure(rows, "") if rows and not self.stopping() else {}
+            for heading, words, part in said if ok else []:
+                weighs = heading == "Discussion"
+                got = self._kept(part, {(i - at, j): x for (i, j), x in ok.items() if at <= i < at + len(part)}, words, weighs, weighs)
+                got = [p for p in got if _weighs(p)] if weighs else self._opening(got)
+                at += len(part)
+                if _count(got) >= MIN_PART:
+                    out[heading] = got
+            wanted = [x for x in wanted if x[0] == "Introduction" and x[0] not in out]
+            if not wanted or self.stopping():
                 break
         return out
 
@@ -782,23 +1071,74 @@ class _Writer:
             count -= len(s.split())
         return [" ".join(row) for row in rows if row]
 
-    async def checked(self, said: str, evidence: str, words: int, fresh: bool = True, weighs: bool = False) -> list[str]:
-        """Its sentences that the pages bear out. The others are written once more, and then left out."""
-        rows: list[list[str]] = []  # paragraphs, in sentences
+    # ---------------------------------------------------- all parts in one conversation
+    async def draft(self, prompt: Callable[[], str], follow: str) -> str:
+        """The next part, in the conversation in which the ones before were written: its model has their passages and their words
+        before it, reads only what is new, and does not say things twice. `follow`: the request when there is one already."""
+        if self.talk and sum(len(m.content) for m in self.talk) + len(follow) > TALK:
+            self.earlier += [s for m in self.talk if m.role == "assistant" for row in self._rows(m.content) for s in row]
+            self.talk = []
+        ask = follow if self.talk else prompt()
+        if said := await self.ask(ask, before=self.talk, think=BRIEFLY):
+            self.talk += [Message("user", ask), Message("assistant", said)]
+        return said
+
+    async def checked_all(self, drafts: list[tuple[str, int]]) -> list[list[str]]:
+        """As `checked`, for several parts (text, words) at once. What was said already goes first: in a report on jazz, 600 of
+        1,660 words were compared with their sources and then left out for that."""
+        parts = [self._rows(said) for said, _ in drafts]
+        rows = self._new_only([row for part in parts for row in part])
+        ok, out, at = await self.sure(rows, ""), [], 0
+        for part, (_, words) in zip(parts, drafts, strict=True):
+            out.append(self._kept(rows[at : at + len(part)], {(i - at, j): said for (i, j), said in ok.items() if at <= i < at + len(part)}, words))
+            at += len(part)
+        return out
+
+    def _new_only(self, rows: list[list[str]]) -> list[list[str]]:
+        """Without the sentences that tell what one before them has told, when no sentence hangs on them."""
+        said, out = list(self.lines), []
+        for row in rows:
+            kept = []
+            for j, s in enumerate(row):
+                plain = _CITE.sub("", s)
+                if self._was_told(plain, [_CITE.sub("", x) for x in said]) and not (j + 1 < len(row) and _HANGS.match(row[j + 1])):
+                    continue
+                kept.append(s)
+                if self.judge.judge(s):
+                    said.append(s)
+            out.append(kept)
+        return out
+
+    def _was_told(self, plain: str, before: list[str]) -> bool:
+        stems, named = _stems(plain), set().union(*(_names("x " + x) for x in before))
+        return any(_alike(stems, _stems(old)) or _told(plain, old, named) or _event_told(plain, old) or _term_told(plain, old) for old in before) or _told_in_some(plain, before, named)
+
+    @staticmethod
+    def _rows(said: str) -> list[list[str]]:
+        """Its paragraphs, in sentences."""
+        rows = []
         for p in re.split(r"\n\s*\n|\n(?=[A-Z\u201c])", _plain(said)):
             if p.strip() and not re.match(r"\s*(?:[-*\u2022]|\d+[.)])\s", p):
-                rows.append([lean for s in sentences(p) if (lean := _lean(s))])
-        ok = await self.sure(rows, evidence)
-        out, count = [], 0
+                rows.append([lean for s in sentences(_cited_first(p)) if (lean := _lean(s))])
+        return rows
+
+    async def checked(self, said: str, evidence: str, words: int, fresh: bool = True, weighs: bool = False) -> list[str]:
+        """Its sentences that the pages bear out. The others are written once more, and then left out."""
+        rows = self._rows(said)
+        return self._kept(rows, await self.sure(rows, evidence), words, fresh, weighs)
+
+    def _kept(self, rows: list[list[str]], ok: dict, words: int, fresh: bool = True, weighs: bool = False) -> list[str]:
+        """The paragraphs of what is borne out, without what was said before and what hangs in the air then."""
+        out, count, hole = [], 0, False
         for i, row in enumerate(rows):
-            kept, hole = [], False
+            kept = []  # `hole` stays: "These scenarios assume ..." began a paragraph, and the scenarios were gone from the one before
             for j in range(len(row)):
                 s = ok[i, j]
                 cites = set(_CITE.findall(s))
                 if _AGREE.search(s) and len(cites) < 2 or _ACCOUNT.search(s) and kept and cites <= set(_CITE.findall(kept[-1])):
                     s = ""  # "Another account states ... [4]" after a sentence of [4], or an agreement that no two pages show
                 before = [_CITE.sub("", x) for x in self.lines] if fresh else []
-                named = set().union(*map(_names, before))
+                named = set().union(*(_names("x " + x) for x in before))  # also the name that a sentence begins with
                 if s and fresh and (kept or out) and not cites and not _OWN.match(s) and not weighs:
                     s = ""  # in general words, and no page behind it
                 if s and not weighs and any(_clashes(_CITE.sub("", s), old, self.judge.own) for old in before):
@@ -806,10 +1146,10 @@ class _Writer:
                 if s and any(_figures_told(_CITE.sub("", s), old, named) for old in before):
                     s = self.judge.judge(head) if (head := _head(s)) else ""
                 stems = _stems(_CITE.sub("", s))
-                known = fresh and (any(_alike(stems, old) for old in self.said) or any(_told(_CITE.sub("", s), old, named) or _event_told(_CITE.sub("", s), old) for old in before) or _told_in_two(_CITE.sub("", s), before, named))
+                known = fresh and (any(_alike(stems, old) for old in self.said) or any(_told(_CITE.sub("", s), old, named) or _event_told(_CITE.sub("", s), old) or _term_told(s, old) for old in before) or _told_in_some(_CITE.sub("", s), before, named))
                 if known and not kept and j + 1 < len(row) and _HANGS.match(ok[i, j + 1]) and not any(_alike(stems, old) for old in self.said):
-                    known = False  # "The treaty was ..." needs the sentence that says which
-                if not s or count > 1.5 * words or (hole or not i and not j) and _HANGS.match(s) or known:
+                    known = self._was_told(_CITE.sub("", s), [_CITE.sub("", x) for p in out for x in sentences(p)])  # "The treaty was ..." needs the sentence that says which; not twice in one part
+                if not s or count > 1.5 * words or (hole or not i and not j) and (_HANGS.match(s) or _FROM_BEFORE.match(s)) or known:
                     hole = True
                     continue
                 hole = False
@@ -834,18 +1174,20 @@ class _Writer:
         return out
 
     async def sure(self, rows: list[list[str]], evidence: str) -> dict[tuple[int, int], str]:
-        """Each sentence as the pages bear it out, or "". Those that they do not are written once more."""
+        """Each sentence as the pages bear it out, or "". Those that they do not are written once more, eight of them at most."""
         ok = {(i, j): self.judge.judge(s) for i, row in enumerate(rows) for j, s in enumerate(row)}
         lost = [at for at, s in ok.items() if not s and len(rows[at[0]][at[1]].split()) >= 5]
-        wrong = [at for at in lost if not self.judge.foreign(rows[at[0]][at[1]])][:8]  # what is from memory gets no better
+        wrong = [at for at in lost if not self.judge.foreign(rows[at[0]][at[1]])]  # what is from memory gets no better
+        if len(wrong) > 8:  # first those that begin a paragraph, or that the next one hangs on: with them more would go
+            wrong = sorted(sorted(wrong, key=lambda at: bool(at[1]) and not (at[1] + 1 < len(rows[at[0]]) and _HANGS.match(rows[at[0]][at[1] + 1])))[:8])
         if wrong and not self.stopping() and self.left() > CLOSING_S / 2:
             told = "\n".join(f"{k}. {rows[i][j]}" for k, (i, j) in enumerate(wrong, 1))
-            better = _plain(await self.ask(AGAIN.format(subject=self.subject, rows=told, evidence=self.nearest([rows[i][j] for i, j in wrong]) or evidence, rules=self.rules)))
+            better = _plain(await self.ask(AGAIN.format(subject=self.subject, rows=told, evidence=self.nearest([rows[i][j] for i, j in wrong]) or evidence, rules=self.rules), think=BRIEFLY))
             for m in re.finditer(r"^\s*(\d{1,2})(?:[.):]\s*|\s+)(.+)$", better, re.M):
                 if 1 <= int(m[1]) <= len(wrong) and len(sentences(m[2])) == 1:
                     i, j = at = wrong[int(m[1]) - 1]
                     if len((old := _stems(rows[i][j])) & _stems(m[2])) >= 0.4 * len(old):  # not another fact in its place
-                        ok[at] = self.judge.judge(_lean(m[2]))
+                        ok[at] = self.judge.judge(_lean(_ended(m[2])))
         self.dropped += sum(not ok[at] for at in lost)
         return await self.read_again(ok)
 
@@ -887,6 +1229,8 @@ class _Writer:
                 out.append(f"- {a[1]} [{a[0]}] / {b[1]} [{b[0]}]")
         return "Sentences of two pages that may give different figures for the same thing. Use those that really do, name both figures and cite both pages; leave out the others:\n" + "\n".join(out) + "\n" if out else ""
 
+    close_by = 0  # how many sentences of a source stand beside a statement; 0: two or three
+
     def beside(self, sentence: str) -> str:
         """The sentences of the cited pages that come closest to it. More of them made one reading last two minutes."""
         stems, numbers, out = _stems(_CITE.sub("", sentence)), _numbers(_CITE.sub("", sentence)), []
@@ -894,7 +1238,7 @@ class _Writer:
         for n in cited:
             rows = self.judge.by_n[n].sentences if n in self.judge.by_n else []
             worth = [len(stems & said) + 4 * len(numbers & nums) for _, said, nums in rows]  # where the number stands, above all
-            best = sorted(sorted(range(len(rows)), key=lambda i: -worth[i])[: 3 if len(cited) == 1 else 2])
+            best = sorted(sorted(range(len(rows)), key=lambda i: -worth[i])[: self.close_by or (3 if len(cited) == 1 else 2)])
             out.append(f"[{n}] " + " ... ".join(rows[i][0][:320] for i in best))
         return " ".join(out)
 
@@ -907,7 +1251,7 @@ class _Writer:
             part = rows[i : i + 45]
             if self.stopping() or self.left() < 25:
                 break
-            said = await self.ask(POLISH.format(subject=self.subject, rows="\n".join(f"{k}. {s}" for k, s in enumerate(part, 1))))
+            said = await self.ask(POLISH.format(subject=self.subject, rows="\n".join(f"{k}. {s}" for k, s in enumerate(part, 1))), think=BRIEFLY)
             for m in re.finditer(r"^\W*(\d{1,2})[.):]\s*(.+)$", _plain(said), re.M):
                 if 1 <= int(m[1]) <= len(part) and _same_facts(old := part[int(m[1]) - 1], better := " ".join(m[2].split())):
                     new[old] = better
@@ -918,24 +1262,40 @@ class _Writer:
             out.append(t)
         return out
 
+    @staticmethod
+    def _corrected(said: str, was: str) -> str:
+        """What the check says of a statement, without the statement that it sometimes writes out first: "The canal ... . - none"."""
+        plain = lambda x: re.sub(r"[^a-z0-9]+", "", _CITE.sub("", x).lower())  # noqa: E731
+        # Not the dash of "85\u201395%": all before it was cut off, and "95% for conventional LIBs" was left (28 December).
+        for m in re.finditer(r"\s*(?:(?<!\d)[\u2013\u2014]|[\u2013\u2014](?!\d)|->|\u2192|(?<=\s)-(?=\s))\s*", said):
+            head = plain(said[: m.start()])
+            if len(head) >= 20 and SequenceMatcher(None, head, plain(was)).ratio() >= 0.9:
+                return said[m.end() :].strip()
+        return said
+
     async def read_again(self, ok: dict) -> dict:
         """Words and numbers that stand on the page can still be put together wrongly: "a treaty signed in 1978" was signed in
         1977 and ratified in 1978 (27 December). So each sentence is compared once more with those of its source."""
         there = [at for at, s in ok.items() if s and _CITE.search(s)]
-        for i in range(0, len(there), 12):
-            part = there[i : i + 12]
+        for i in range(0, len(there), CHECK_ROWS):
+            part = there[i : i + CHECK_ROWS]
             if self.stopping() or self.left() < CLOSING_S / 3:
                 break
             rows = "\n".join(f"{k}. STATEMENT: {ok[at]}\n   SOURCES: {self.beside(ok[at])}" for k, at in enumerate(part, 1))
-            for m in re.finditer(r"^\W*(\d{1,2})(?:[.):]\s*|\s+)(.+)$", _plain(await self.ask(CHECK.format(rows=rows))), re.M):
+            for m in re.finditer(r"^\W*(\d{1,2})(?:[.):]\s*|\s+)(.+)$", _plain(await self.ask(CHECK.format(rows=rows), think=CHECK_THINK)), re.M):
                 said = re.sub(r"^\W*(?:statement|corrected)\W+", "", m[2].strip(), flags=re.I)
-                if not 1 <= int(m[1]) <= len(part) or re.match(r"\W*ok\b", said, re.I):
+                if not 1 <= int(m[1]) <= len(part):
                     continue
                 at = part[int(m[1]) - 1]
-                said = re.sub(r"(?<=[.!?])\s*\([^()]*\)\s*$", "", said)  # its remark on what it did
+                if re.match(r"\W*ok\b", said := self._corrected(said, ok[at]), re.I) or _letters(said) == _letters(ok[at]):
+                    continue  # it wrote out what is right
+                if m := _NOT_SUPPORTED.match(said):
+                    said = said[m.end() :][:1].upper() + said[m.end() + 1 :] or "none"
+                said = _no_addition(_no_remarks(said, ok[at]), ok[at])
                 if not _CITE.search(said):
                     said = re.sub(r"\s*([.!?]?)$", lambda m, at=at: " " + "".join(f"[{n}]" for n in _CITE.findall(ok[at])) + (m[1] or "."), said, count=1)
-                better = _lean(said) if len(sentences(said)) == 1 and not re.match(r"\W*none\b", said, re.I) else ""
+                said = _ended(said)
+                better = _lean(said) if len(sentences(said)) == 1 and not re.match(r"\W*none\b", said, re.I) and not _says_it_still(ok[at], said) and not _copied_out(said, ok[at]) else ""
                 ok[at] = self.judge.judge(better) if better else ""
                 self.corrected += 1
                 self.dropped += not ok[at]
@@ -947,28 +1307,35 @@ class _Writer:
         steps = len(self.plan) + 3  # with the introduction, the discussion and the conclusion
         parts: list[Section] = []
 
-        async def add(i: int, heading: str, covers: str, words: int, **more) -> None:
-            if not self.stopping():
-                await self.tell(_section_words(heading, i, steps))
-                if (got := await self.part(heading, covers, words, **more)) and _count(got) >= MIN_PART:
-                    parts.append(Section(heading, got))
-
+        drafts: list[tuple[str, str]] = []
         for i, (heading, covers) in enumerate(self.plan, 1):
-            if self.left() > CLOSING_S:
-                await add(i, heading, covers, 360)
+            if self.left() > CLOSING_S and not self.stopping():
+                await self.tell(_section_words(heading, i, steps))
+                drafts.append((heading, await self.written(heading, covers, 400)))
             if not self.answers and not self.stopping():
                 raise PaperError("gpt-oss did not answer, so there is no paper. Try again in a moment.")
-        # What fell away is made up for with what the pages say besides.
-        for _ in range(2 * len(self.plan)):
-            if self.stopping() or not parts or sum(_count(s.paragraphs) for s in parts) >= SHORTEST - 650 or self.left() < CLOSING_S + 60:
+        if drafts and not self.stopping():
+            await self.tell(CHECKING)
+            for (heading, _), got in zip(drafts, await self.checked_all([(said, 400) for _, said in drafts]), strict=True):
+                parts.append(Section(heading, got))
+        # What fell away is made up for with what the pages say besides, first where most of a part went. Four rounds of it took as long
+        # as all the rest and brought 370 words (28 December); a second one is for a paper that is still thin.
+        for enough in (0.75, 0.5):
+            count, lost = sum(_count(s.paragraphs) for s in parts), [s for s in parts if _count(s.paragraphs) < MIN_PART]
+            full = count >= enough * (SHORTEST - 650)
+            if self.stopping() or not count or full and (enough < 0.75 or not lost) or self.left() < CLOSING_S + 60:
                 break
-            short = min(parts, key=lambda s: _count(s.paragraphs))
-            covers = dict(self.plan).get(short.heading, short.heading)
-            before = "It has these paragraphs already; write one more, with other facts:\n" + "\n".join(short.paragraphs) + "\n"
-            more = await self.checked(await self.ask(PART.format(title=self.title, subject=self.subject, plan=short.heading, heading=short.heading, covers=covers, words=160, paragraphs="one", before=before, evidence=(e := self.evidence(f"{short.heading} {covers}")), rules=self.rules)), e, 160)
-            if not more:
+            thin, more = (lost if full else sorted(parts, key=lambda s: _count(s.paragraphs)))[:3], []
+            for s in thin:
+                whole = _count(s.paragraphs) < MIN_PART
+                covers, words = dict(self.plan).get(s.heading, s.heading), 260 if whole else 160
+                more.append((await self.written(s.heading, f"{covers}. {ANEW if whole else ONE_MORE}", words, "two" if whole else "one", only_new=not whole), words))
+            added = await self.checked_all(more)
+            for s, got in zip(thin, added, strict=True):
+                s.paragraphs += got
+            if not any(added):
                 break
-            short.paragraphs += more
+        parts = [s for s in parts if _count(s.paragraphs) >= MIN_PART]
         if self.stopping():
             return None
         for s in parts:
@@ -977,11 +1344,16 @@ class _Writer:
         written = "\n".join(p for s in parts for p in s.paragraphs)
         # Written when the rest is there, as authors do: written first, it said that the canal was "first conceived" in the 1880s,
         # and the next section had a survey of 1534 (27 December).
-        body, about = len(parts), f"what {self.subject} is, for a reader who does not know it, why it matters, and in one last sentence what the paper goes through, in the order of its parts; no results yet"
-        await add(steps - 2, "Introduction", about, 200, paragraphs="two", before=f"The parts after it are written. Contradict nothing in them, and do not go into their details:\n{written[:9000]}\n" if written else "", fresh=False)
-        if len(parts) > body:
-            parts.insert(0, parts.pop())
-        await add(steps - 1, "Discussion", "where the pages agree, where they give different figures for the same thing and which says what, how far one can rely on them, and what stays open. It weighs what was said and does not tell it again. Differences are said with their figures, such as: The cost is given as $5 million [2] and as $7 million [4]", 320, before=(f"So far the paper says:\n{written[:8000]}\n" if written else "") + self.apart())
+        opening = f"what {self.subject} is, for a reader who does not know it, why it matters, and in one last sentence what the paper goes through, in the order of its parts; no results yet"
+        weighing = "where the pages agree, where they give different figures for the same thing and which says what, how far one can rely on them, and what stays open. It weighs what was said and does not tell it again. Differences are said with their figures, such as: The cost is given as $5 million [2] and as $7 million [4]"
+        # How each part begins, and not the parts themselves: with 9,000 letters of them before it, it wrote them out once more as its
+        # introduction, 6,600 letters in 25 s of the GPU (28 December).
+        begin = "\n".join(f"- {s.heading}: {sentences(s.paragraphs[0])[0]}" for s in parts)
+        got = await self.around([
+            ("Introduction", opening, 200, f"The parts after it are written, and begin like this. Contradict nothing in them, and leave their details to them:\n{begin}\n" if parts else self.told()),
+            ("Discussion", weighing, 320, (f"So far the paper says:\n{written[:8000]}\n" if written else "") + self.apart()),
+        ], steps)  # fmt: skip
+        parts = [Section(h, got[h]) for h in ("Introduction",) if h in got] + parts + [Section(h, got[h]) for h in ("Discussion",) if h in got]
 
         def rests() -> str:
             """As many as the references list: it said 8, and there were 7 (27 December). And what a reader has to know of them."""
@@ -994,11 +1366,12 @@ class _Writer:
             parts[-1].paragraphs.append(read)
         elif parts:
             parts.append(Section("Limits", [read]))
-        written = "\n".join(p for s in parts for p in s.paragraphs)
-        if not self.stopping():
+        abstract = ""
+        if parts and not self.stopping():
             await self.tell(_section_words("Conclusion", steps, steps))
-            if parts and _count(got := await self.closing(written)) >= MIN_PART:
-                parts.append(Section("Conclusion", got))
+            end, abstract = await self.closing(parts)
+            if _count(end) >= MIN_PART:
+                parts.append(Section("Conclusion", end))
         now = rests()
         for s in parts:
             s.paragraphs = [now if p == read else p for p in s.paragraphs]
@@ -1006,10 +1379,6 @@ class _Writer:
             return None
         if sum(_count(s.paragraphs) for s in parts if s.heading != "Limits") < 250:
             raise PaperError(f"I read {len(self.pages)} pages, but they did not give enough for a research paper. Try a wider topic.")
-        await self.tell("Writing the abstract")
-        abstract = await self.abstract(parts)
-        if self.stopping():
-            return None
         await self.tell("Reading it through once more")
         texts = iter(await self.polish([abstract, *(p for s in parts for p in s.paragraphs)]))
         abstract = next(texts)
@@ -1024,29 +1393,37 @@ class _Writer:
         mine.pages, mine.judge = [page], _Judge([page], self.subject)
         return mine
 
-    async def closing(self, written: str) -> list[str]:
-        """The conclusion, from the paper and borne out by it, so without citations. Held against the pages, one sentence was left."""
-        said = _CITE.sub("", _plain(await self.ask(CONCLUSION.format(title=self.title, subject=self.subject, text=written[:14000]))))
-        mine = self.over([p for p in written.split("\n") if p.strip()])
-        rows = [lean for s in sentences(" ".join(said.split())) if (lean := _lean(s))]
-        ok = await mine.sure([rows], written[:9000])
-        kept = [x for i in range(len(rows)) if (x := _tight(_CITE.sub("", ok[0, i])).strip())]
-        return [" ".join(kept)] if kept else []
-
-    async def abstract(self, parts: list[Section]) -> str:
-        """Borne out by the paper itself."""
+    async def closing(self, parts: list[Section]) -> tuple[list[str], str]:
+        """The conclusion and the abstract, from the paper and borne out by it, so without citations: held against the pages, one
+        sentence was left. Both are checked together."""
+        paragraphs = [p for s in parts for p in s.paragraphs]
         text = "\n\n".join(f"{s.heading}\n" + "\n".join(s.paragraphs) for s in parts)
-        said = _CITE.sub("", _plain(await self.ask(ABSTRACT.format(title=self.title, text=text[:22000]))))
-        mine = self.over([p for s in parts for p in s.paragraphs])
-        rows = [lean for s in sentences(said) if (lean := _lean(s))]
-        ok = await mine.sure([[s] for s in rows], text[:9000])
-        kept = [_CITE.sub("", good) for i, s in enumerate(rows) if (good := ok[i, 0] or (mine.judge.judge(s, cites=False) if _OWN.match(s) else ""))]
-        out = _tight(" ".join(" ".join(kept).split()))
-        if len(out.split()) >= 40:
-            return out
-        # The first sentence of each part, when the model's own does not hold.
-        firsts = [_CITE.sub("", sentences(s.paragraphs[0])[0]) for s in parts if s.heading not in ("Limits", "Discussion")]
-        return _tight(" ".join(" ".join(firsts).split()))
+        asked = CONCLUSION.format(title=self.title, subject=self.subject, text=text[:22000])
+        end_said = await self.ask(asked)
+        said = [_CITE.sub("", _plain(end_said))]
+        if not self.stopping():
+            await self.tell("Writing the abstract")
+            # In the same conversation: the paper is read once, not twice.
+            before = [Message("user", asked), Message("assistant", end_said)] if end_said else []
+            prompt = ABSTRACT_NEXT if before else ABSTRACT.format(title=self.title, text=text[:22000])
+            said.append(_CITE.sub("", _plain(await self.ask(prompt, before=before))))
+        mine = self.over(paragraphs)
+        mine.close_by = 7  # a sentence of the conclusion adds up several of the paper: beside three of them none held (28 December)
+        end, short = ([lean for s in sentences(" ".join(x.split())) if (lean := _lean(s))] for x in [*said, ""][:2])
+        ok = await mine.sure([end, *([s] for s in short)], text[:9000])
+        kept = [x for j in range(len(end)) if (x := _tight(_CITE.sub("", ok[0, j])).strip())]
+        whole = [_CITE.sub("", good) for i, s in enumerate(short, 1) if (good := ok[i, 0] or (mine.judge.judge(s, cites=False) if _OWN.match(s) else ""))]
+        abstract = _tight(" ".join(" ".join(whole).split()))
+        if len(abstract.split()) < 40:
+            # The first sentence of each part, when the model's own does not hold.
+            firsts: list[str] = []
+            for s in parts:
+                first = _CITE.sub("", sentences(s.paragraphs[0])[0]) if s.paragraphs and s.heading not in ("Limits", "Discussion") else ""
+                if first and not any(_alike(_stems(first), _stems(x)) or _told(first, x) for x in firsts):
+                    firsts.append(first)
+            abstract = _tight(" ".join(" ".join(firsts).split()))
+        abstract = _IT_DOES.sub("This paper ", abstract)  # its first sentence did not hold, and the next began with "It examines"
+        return [" ".join(kept)] if kept else [], abstract
 
     def numbered(self, abstract: str, parts: list[Section]) -> Paper:
         """The references in the order in which they come, and only those that are cited."""
@@ -1076,7 +1453,7 @@ _POINTS_BACK = re.compile(r"^(?:In|At|During|By|On|With) (?:this|that|the same|t
 
 def _begun(paragraph: str) -> str:
     """A section does not begin with "In the same observing program": what that was fell away before it."""
-    out = _POINTS_BACK.sub("", paragraph)
+    out = re.sub(r"^([^,.;:]{3,60}?)(?<!but) also (?=[a-z])", r"\1 ", _POINTS_BACK.sub("", paragraph))  # "The modal language also helped"
     return out[:1].upper() + out[1:]
 
 
@@ -1100,6 +1477,8 @@ class _Spelled:
     """ "ASHPs" becomes "air-source heat pumps (ASHPs)" where it comes first, as the pages write it out themselves."""
 
     _SHORT = re.compile(r"(?<![\w(\u201c-])([A-Z][A-Z0-9]{1,5})(s?)(?![\w)-])")
+    # Where "the" may stand before a common noun: not in "current the lithium-ion battery".
+    _FREE = re.compile(r"(?:^|[.!?,;:](?:\s*\[\d+\])*|\b(?:of|in|on|by|for|with|to|from|and|or|as|at|that|than|into|between|through|is|are|was|were|has|had|while|when|because|which|where|if|but|form|forms))\s*$", re.I)
 
     def __init__(self, pages: list[_Page], own: str, texts: list[str]):
         self.known, whole = set(re.findall(r"\w+", own)), " ".join(texts)
@@ -1107,7 +1486,7 @@ class _Spelled:
         self.long: dict[str, str] = {}
         self.article: set[str] = set()  # "the James Webb Space Telescope", but "JWST"
         for text in (t for p in pages for t in p.passages):
-            for m in re.finditer(r"((?:[\w\u2019-]+\s+){2,8})\(\s*([A-Z][A-Z0-9]{1,5})s?\s*[);,]", text):
+            for m in re.finditer(r"((?:[\w\u2019-]+\s+){2,8})\(\s*([A-Z][A-Z0-9]{1,5})(s?)\s*[);,]", text):
                 if m[2] in self.often and m[2] not in self.long and (said := self._ends(m[1].split(), m[2], True)):
                     # A name keeps its capitals: no page writes "james webb space telescope", but they do write "air-source heat pumps".
                     low = " ".join("-".join(x if x.isupper() and len(x) > 1 or x[1:] != x[1:].lower() else x.lower() for x in w.split("-")) for w in said.split())
@@ -1115,6 +1494,18 @@ class _Spelled:
                     self.long[m[2]] = said if low != said and low not in whole and whole.count(said) > 1 else low
                     if re.search(rf"\bthe {re.escape(said)}\b", whole, re.I) and self.long[m[2]] == said:
                         self.article.add(m[2])
+                    self.long[m[2]] = self._one(self.long[m[2]], bool(m[3]), pages)
+
+    @staticmethod
+    def _one(long: str, many: bool, pages: list[_Page]) -> str:
+        """ "electric vehicles (EVs)", and the text has "EV packs". Without that s only as the pages have it: "natural gas (LNG)"."""
+        ways = [w for end, one in (("ies", "y"), ("s", ""), ("es", "")) if long.endswith(end) and not long.endswith("ss") for w in [long[: -len(end)] + one]]
+        there = [w for w in ways if any(re.search(rf"(?<![\w-]){re.escape(w)}(?![\w-])", t, re.I) for p in pages for t in p.passages)]
+        return there[0] if there else ways[0] if many and ways else long
+
+    @staticmethod
+    def _many(long: str) -> str:
+        return long if long.endswith("s") else re.sub(r"(?<=[^aeiou])y$", "ie", long) + "s"
 
     @staticmethod
     def _ends(words: list[str], short: str, name: bool = False) -> str:
@@ -1136,8 +1527,8 @@ class _Spelled:
             if re.match(r"[\u2019']", m.string[m.end() :]):
                 return m[0]  # not "telescope (JWST)'s": the next one says what it is
             self.known.add(short)
-            long = self.long[short] + ("s" if m[2] and not self.long[short].endswith("s") else "")
-            if short in self.article and not re.search(r"\b(?:the|an?|its|this)\s+(?:[\w-]+\s+)?$", m.string[: m.start()], re.I):
+            long = self._many(self.long[short]) if m[2] else self.long[short]
+            if short in self.article and not m[2] and (long != long.lower() or self._FREE.search(m.string[: m.start()])) and not re.search(r"\b(?:the|an?|its|this)\s+(?:[\w-]+\s+)?$", m.string[: m.start()], re.I):
                 long = "the " + long
             if not m.string[: m.start()].strip() or re.search(r"[.!?](?:\s*\[\d+\])*\s*$", m.string[: m.start()]):
                 long = long[:1].upper() + long[1:]
@@ -1294,20 +1685,64 @@ class PaperWork:
     asked: bool = False  # what is missing
     more: int = 0  # pages about that
     docs: object = None  # fills a Google Docs document (destination.py), where that can be done
+    size: int = 0  # of a report: how many words were asked for; 0: as many as is usual
+    other: int = 0  # pages that were opened and are about somebody or something else
+    others: list[tuple] = field(default_factory=list)  # ... kept until a page is about it: the name may be heard wrong
+    source: Callable | None = None  # the app's hidden page: a search for a section that comes out thin (reports.py)
+    pages: object = None  # asks for the pages all at once (page_fetch.py); None: the browser reads every one
+    warming: object = None  # the task that loads the writer's model while the pages are read
 
     @property
     def want(self) -> int:
         return (5 if self.kind in ("summary", "outline") else WANT) + self.more
 
     @property
+    def letters(self) -> tuple:
+        """How much is kept of a page, when it is more than usual."""
+        return (web.LONG,) if self.kind == "report" else ()
+
+    @property
     def fewest(self) -> int:
         return 3 if self.kind in ("summary", "outline") else FEWEST
+
+    def takes(self, page: tuple) -> bool:
+        """Whether this page is about the subject; for a report. Is none of the first ones, the subject is written in another way
+        than they do, and they are taken as they come."""
+        if self.kind != "report" or self.others is None or is_about(self.subject, page[1], page[4]):
+            return True
+        self.others.append(page)
+        self.other += 1
+        if not self.read and len(self.others) >= STRANGE:
+            self.read, self.others, self.other = self.others, None, 0
+        return False
+
+
+STRANGE = 4
+# What a subject is asked about, and not what it is: a page on jazz need not say "history".
+_ASPECT = _stems(
+    "history origins origin future effects effect causes cause benefits types kinds importance impact role uses life work works career biography best latest newest new current state guide basics overview"
+    " facts pros cons advantages disadvantages development evolution story meaning rise fall reasons comparison good great top modern today these days"
+)
+
+
+def is_about(subject: str, title: str, lines: list[str]) -> bool:
+    """The page names the subject. 28 December, a report on a person: a thread on a figure of a TV series with the same first name and
+    the page of somebody with a similar name were read for it. Up to two words have to stand together in one sentence or in the title;
+    of a longer subject most of its words."""
+    want = _stems(subject)
+    want = (want - _ASPECT) or want
+    if not want:
+        return True
+    rows = [_stems(title), *map(_stems, lines)]
+    if len(want) <= 2:
+        return any(want <= row for row in rows)
+    return len(want & set().union(*rows)) >= 0.5 * len(want)
 
 
 MISSING = """A reader asked for a {kind} about {subject}. These web pages were read for it:
 {rows}
 
-Which main part of {subject} would the reader miss, because none of these pages treats it? Think of its periods, kinds and sides. A detail is no main part. Most often nothing is missing.
+Which main part of {subject} would the reader miss, because none of these pages treats it? A main part is one that an encyclopedia has a chapter about in its article on {subject}: its history, its main kinds, how it works, what it led to. Accessories, spare parts, care, settings, prices and single models are none. Most often nothing is missing.
 Answer with one line only, either
 SEARCH: <three to seven words to search the web for that part, with the name of the subject>
 or
@@ -1338,6 +1773,14 @@ def page_date(texts: list[str]) -> str | None:
     return None
 
 
+async def _loaded(model) -> None:
+    """The writer's model into memory while the pages load: 13 GB, which its first question waited for, with the GPU idle. One
+    token is asked for. A model that cannot be had says so at its first real question."""
+    with suppress(Exception):
+        async for _ in model.stream([Message("user", "ok")], max_tokens=1):
+            pass
+
+
 class PaperSteps(Stages):
     """Part of Steps. It ends with `done` once the pages are read; the session writes the paper, when nothing is pressed any more
     and the user can go on working."""
@@ -1364,17 +1807,19 @@ class PaperSteps(Stages):
             await self._paper_links(w)
         elif w.stage == "page":
             now = self._sources.now
-            texts = (await self._page_sentences()).splitlines() if now is not None else []
+            texts = (await self._page_sentences(*w.letters)).splitlines() if now is not None else []
             if texts:
                 raw = await self.page_text()
                 page = (now.host, now.title, now.url, page_date(raw[0]) if raw else None, texts)
-                few = web.tells_little(texts)
-                (w.thin if few else w.read).append(page)
-                w.poor += few
+                if w.takes(page):
+                    few = web.tells_little(texts)
+                    (w.thin if few else w.read).append(page)
+                    w.poor += few
         if self._stopping():
             return ""
         late = self.clock.now() - self._started > self.cfg.max_seconds - WRITE_S - 120
         s = self._sources
+        await self._paper_fetched(w, late)
         again = len(w.read) < w.fewest and w.searches < 2 and not late  # shops and forms: other words find other pages
         if len(w.read) < w.want and s.left and not (again and w.poor >= 2) and w.opened < (w.want + SPARE) * w.searches and not late:
             s.now, w.stage, w.opened = s.left.pop(0), "page", w.opened + 1
@@ -1395,12 +1840,31 @@ class PaperSteps(Stages):
             if self._stopping():
                 return ""
         w.stage, self._sources = "over", None
+        if w.pages is not None:
+            await w.pages.close()
         w.read += w.thin[: max(0, w.fewest - len(w.read))]  # better than nothing
-        self._log("paper_pages", read=len(w.read), thin=len(w.thin), opened=w.opened, overview=len(w.overview))
+        if w.others and not w.read:
+            w.read, w.other = w.others, 0
+        self._log("paper_pages", read=len(w.read), thin=len(w.thin), other=w.other, opened=w.opened, overview=len(w.overview))
         if len(w.read) < LEAST:
             return f"say {quote(f'I found too few pages with text about it for a {w.kind}.')}"
         w.docs = destination.google_docs(self)
         return f"done {quote(f'Read {len(w.read)} pages for the {w.kind.split()[-1]}')}"
+
+    async def _paper_fetched(self, w: PaperWork, late: bool) -> None:
+        """The next pages that a plain request brought well are read already: the browser need not open them."""
+        s = self._sources
+        while w.pages is not None and len(w.read) < w.want and s.left and w.opened < (w.want + SPARE) * w.searches and not late and not self._stopping():
+            link = s.left[0]
+            got = await w.pages.get(link.url, self._searched, *w.letters)
+            if got is None:
+                return
+            s.left.pop(0)
+            w.opened += 1
+            await self._paper_says(w, f"Reading {len(w.read) + 1} of {w.want}")
+            page = (link.host, link.title, link.url, page_date(got[0]), got[1])
+            if w.takes(page):
+                w.read.append(page)
 
     def _paper_search(self, w: PaperWork, words: str) -> str:
         w.stage, w.searches, w.looking, w.poor = "results", w.searches + 1, words, 0
@@ -1414,11 +1878,18 @@ class PaperSteps(Stages):
             self._reading = None
             frame = self.ring.newest()
             controls = (await self.whole_page(frame) if self.whole_page is not None else None) or await self._controls_now(frame) or []
-            s.left = [x for x in web.result_links(controls) if x.host not in w.hosts and not is_results(x.url) and all(x.url != r[2] for r in w.thin)]
+            s.left = [x for x in web.result_links(controls) if x.host not in w.hosts and not is_results(x.url) and all(x.url != r[2] for r in [*w.thin, *(w.others or ())])]
             if len(s.left) >= FEWEST or self._stopping():
                 break
             await asyncio.sleep(0.4)
+        if w.pages is not None:  # now, not when the model has put them in order: it chooses among the first ten only
+            w.pages.start([x.url for x in s.left[:10]])
         s.left = await web.in_order(self.provider, w.looking or w.subject, s.left)
+        # Not before that: while Ollama loads one model, a question to the other waits (0.4 s became 3.9).
+        if w.warming is None and getattr(w.solver, "vendor", "") == "ollama":
+            w.warming = asyncio.create_task(_loaded(w.solver))
+        if w.pages is not None:
+            w.pages.start([x.url for x in s.left[: w.want + SPARE]])
         w.hosts |= {x.host for x in s.left}
 
     async def _paper_says(self, w: PaperWork, words: str) -> None:
@@ -1433,10 +1904,12 @@ async def finish(work: PaperWork, solver, today, stopping, progress=None) -> str
     else:
         from .reports import write_report  # noqa: PLC0415 (it takes its checks from here)
 
-        paper = await write_report(solver, work.kind, work.subject, work.overview, work.read, today, stopping, progress)
+        more = {"size": work.size, "other": work.other, "source": work.source} if work.kind == "report" else {}
+        paper = await write_report(solver, work.kind, work.subject, work.overview, work.read, today, stopping, progress, **more)
     if paper is None or stopping():
         return ""
     to = destination.choose(work.app, work.docs is not None)
     if progress is not None and inspect.isawaitable(told := progress(f"Putting the {work.kind.split()[-1]} into " + ("a new note" if to.name == destination.NOTES else to.short))):
         await told
-    return await put(work.app, paper, work.docs, stopping)
+    said = await put(work.app, paper, work.docs, stopping)
+    return f"{said} {paper.note}" if said and getattr(paper, "note", "") else said

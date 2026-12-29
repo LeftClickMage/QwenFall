@@ -15,8 +15,14 @@ from .answers import asks_to_act, is_chat, is_question, wants_lookup
 from .look import _ask
 from .prompt import page_is_here, working_on_screen
 
-UNSURE_PROMPT = """Someone asks: "{task}"
-Can you answer that from memory and be certain that every fact in your answer is right today? Reply sure only for well-known facts that never change: history, science, geography, how things work, what words mean. Reply unsure for anything that can change over time (who holds a job, who won, the newest or best of something, how many, prices, rankings), anything from 2024 or later, the details of one film, show, book, game, product, person, place or company, or if you would have to guess. Reply with one word: sure or unsure."""
+# 28 December: asked "certain that every fact is right", the 4B said "sure" for 21 of 30 niche facts and then made them up
+# (a camera's lens mount, a film's director). Asked what to do, with examples, it says "unsure" for 29 of those 30.
+UNSURE_PROMPT = """Someone asks a small assistant: "{task}"
+It is small and often gets details wrong. Should it answer from memory, or look it up first?
+Reply sure if this is common knowledge that hardly anyone gets wrong: school science and history, how common things work, what a word means, a famous work and its author, an everyday skill like cooking or fixing something at home.
+Reply unsure if it is about one particular product, company, app, place, film, show, game or a person who is not a historic one; if it asks for an exact specification, size, price or count of such a thing; if it may have changed lately; or if the assistant would have to guess.
+Examples: "why is the sky blue" sure. "how do I boil an egg" sure. "how does an engine work" sure. "who wrote Hamlet" sure. "what lens mount does the Zebulon X2 use" unsure. "who directed the film Harbor Nine" unsure. "how many people live in Millbrook" unsure.
+Reply with one word: sure or unsure."""
 UNSURE_TIMEOUT_S = 4.0  # longer, and the answer from memory goes on as before
 LOOK_IT_UP = " Look it up online."
 # Words, maths and code are written, not looked up; a question about what is on the screen is read there.

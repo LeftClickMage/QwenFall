@@ -587,6 +587,48 @@ def named_video(text: str) -> str:
     return _UPLOAD.sub(r"\1video", text)
 
 
+# "A YouTube video by Mr Beast, his newest one": who "he" is was said just before.
+_BY_NOBODY = rf"(?!(?:(?:the|this|that)\s+(?:same\s+)?{_PERSON}|(?:this|that|these|those|his|her|hers|him|them|their|theirs|he|she|they|my|me|your|you|our|us|its?|an?|some|any|one|youtube)\b(?!\s+(?-i:[A-Z])))\b)"
+_BY_WHO = rf"{_BY_NOBODY}(?:the\s+)?(?:(?:mr|mrs|ms|dr|st)\.\s*)?[^\s,.;:?!]+(?:\s+(?!(?:and|then|but|like|preferably|maybe|ideally|specifically|or|his|her|their|the|with|about|on|that|which|who)\b)[^\s,.;:?!]+){{0,4}}?"
+_BY_CALLED = r"(?-i:(?!(?:[Yy]ou\s?[Tt]uber|Creator|Streamer|Uploader|Channel|Person|Guy|This|That|The|His|Her|Their|Look|Play|Go|Find|Open|Watch|Show|Get|Put|Pull|Search|Can|Could|Please|Hey|Ok|Okay|Bring|Give|Start|Check|Head|I)\b)(?:(?:Mr|Mrs|Ms|Dr)\.?\s+)?[A-Z][\w&-]*(?:\s+[A-Z\d][\w&-]*){0,3})"
+_BY_AGE = r"(?:(?:very\s+)?(?:most\s+recent|newest|latest|last|new|oldest|first)|most\s+(?:popular|viewed|watched|famous))"
+_BY_VIDEO = r"(?:videos?|vids?|clips?|uploads?)"
+_SAID_BEFORE = re.compile(
+    rf"(?P<lead>|.*?\s)(?:(?:an?|any|some|one|the)\s+)?(?:"
+    rf"(?:(?:you\s?tube\s+)?{_BY_VIDEO}|something|anything)(?:\s+on\s+you\s?tube)?(?:\s+(?:made|uploaded|posted))?\s+(?P<by>by|from|of)\s+(?:the\s+(?:you\s?tuber|creator|streamer|channel)\s+)?(?P<who>{_BY_WHO})(?:\s+on\s+you\s?tube)?(?P<about>\s+about\s+[^,.;:?!]+?)?"
+    rf"|(?P<whos>{_BY_CALLED})(?:'s|(?<=s)')\s+(?:you\s?tube\s+)?(?:{_BY_VIDEO}|channel|page)"
+    rf"|(?P<kind>{_BY_CALLED}|mr\.?\s?beast)\s+(?:you\s?tube\s+)?{_BY_VIDEO})"
+    r"(?:\s*[,.;:?!\u2013\u2014-]+\s*|\s+(?=(?:and|then|but|like|preferably|maybe|ideally|specifically|or|his|her|their|the)\b))"
+    r"(?:(?:and|then|but|or|like|preferably|maybe|ideally|specifically|probably|just|i\s+mean|you\s+know|also|please|make\s+(?:it|sure\s+it's)|(?:i\s+want|it\s+should\s+be|it\s+has\s+to\s+be)(?:\s+it\s+to\s+be)?)[\s,]+)*"
+    rf"(?P<verb>(?:(?:can|could)\s+you\s+)?(?:play|watch|open|put\s+on|start|find|show(?:\s+me)?|get(?:\s+me)?|click(?:\s+on)?|pull\s+up|give\s+me)\s+)?(?:me\s+)?"
+    rf"(?:(?P<whose>his|her|their)(?:\s+(?:very|absolute))?|the(?:\s+very)?)\s+(?P<which>{_BY_AGE})(?:\s+(?:you\s?tube\s+)?(?P<noun>ones?|{_BY_VIDEO}))?(?=\s*(?:$|[,.;:?!])|\s+(?:and|then|on|about|please|for|if|that|right|now)\b)(?P<rest>.*)",
+    re.I | re.S,
+)
+
+
+def by_name(text: str) -> str:
+    """ "Look up the newest video by Mr Beast, and play it" for "look up a YouTube video by Mr Beast, his newest one, and play it".
+    28 December: "his newest" was read as the newest of the channel on the screen, and that one's was played. The same words
+    when nobody is named before "his"."""
+    m = _SAID_BEFORE.fullmatch(text.replace("\u2019", "'")) if len(text) <= 300 else None
+    if m is None:
+        return text
+    who = (m["who"] or m["whos"] or m["kind"]).strip()
+    if re.fullmatch(r"you\s?tube|safari|zen|chrome", who, re.I):
+        return text
+    if not m["whose"] and (not m["noun"] or re.search(r"\bfirst\b", m["which"], re.I) or (m["by"] or "").lower() == "of" and who == who.lower()):
+        return text  # "a video by Dream and play the first one": of the results. "A video of cats, the newest one"
+    lead, verb = m["lead"].strip(), (m["verb"] or "").strip()
+    if m["whos"] and verb:
+        lead = ""  # "go to MrBeast's channel and play ...": the way there
+    rest = re.sub(r"^\s*[.;:?!]\s+(?=(?:and|then)\b)", ", ", m["rest"], flags=re.I)
+    rest = re.sub(r"^\s*[.,;:?!]\s+(?=(?:play|watch|open|start)\s+(?:it|that)\b)", ", and ", rest, flags=re.I)
+    of = f"the {' '.join(m['which'].split())} video {m['by'] or 'by'} {who}{m['about'] or ''}"
+    if verb and lead and not re.search(r"\b(?:play|watch|open|start|put\s+on)\s+(?:it|that)\b", rest, re.I):
+        rest = f"{rest.rstrip(' .,!?')} and {verb} it"
+    return " ".join(f"{lead or verb} {of}{rest}".split())
+
+
 def their_video(text: str) -> str:
     """ "Play the newest video on this channel" for "put on his latest upload":
     a video of someone who is not named, only pointed at. "" when it is none."""

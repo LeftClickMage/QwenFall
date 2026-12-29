@@ -10,6 +10,7 @@ An app that says what is selected needs no guess: see `selected_at`."""
 from __future__ import annotations
 
 import re
+from functools import lru_cache
 from io import BytesIO
 
 from PIL import Image, ImageChops
@@ -25,9 +26,16 @@ DIFFERENT = 16  # of 255: less is noise of the picture's compression
 
 
 def _gray(f: Frame) -> Image.Image:
-    with Image.open(BytesIO(f.jpeg)) as im:
-        im.draft("L", (f.width // 2, f.height // 2))  # decodes at half size, several times faster
-        return im.convert("L").resize((max(1, f.width // 2), max(1, f.height // 2)))
+    return _decoded(f.jpeg, f.width, f.height)
+
+
+# The same frames are compared again and again (before and after a click, at every new picture and for the next click):
+# each decode costs a few milliseconds on the event loop. Read only: nothing draws into these.
+@lru_cache(maxsize=16)
+def _decoded(jpeg: bytes, width: int, height: int) -> Image.Image:
+    with Image.open(BytesIO(jpeg)) as im:
+        im.draft("L", (width // 2, height // 2))  # decodes at half size, several times faster
+        return im.convert("L").resize((max(1, width // 2), max(1, height // 2)))
 
 
 def _blocks(a: Image.Image, b: Image.Image) -> set[tuple[int, int]]:

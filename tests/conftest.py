@@ -9,14 +9,37 @@ and Linux: help wanted) on the public repo. Fix the cause, then delete the line.
 from __future__ import annotations
 
 import sys
+from pathlib import Path
 
 import pytest
+
+sys.path.insert(0, str(Path(__file__).parent))  # quick_clock.py, also where the tests are not on the path
 
 
 @pytest.fixture(autouse=True)
 def no_gpu_helper(monkeypatch):
     """No test starts the helper that pauses a real model on this Mac."""
     monkeypatch.setattr("tantis.gpu_limit.GpuLimit._say", lambda self, word: None)
+
+
+@pytest.fixture(autouse=True)
+def no_pages_from_the_net(monkeypatch):
+    """No test asks a site for the pages of a made-up document: the made-up browser reads them."""
+
+    async def none(self, url):
+        return None
+
+    monkeypatch.setattr("tantis.brain.page_fetch.Pages.fetch", none)
+
+
+@pytest.fixture(autouse=True)
+def always_online(monkeypatch):
+    """No test asks the net whether it is there."""
+
+    async def no(*a):
+        return False
+
+    monkeypatch.setattr("tantis.online.offline", no)
 
 
 @pytest.fixture(autouse=True)
@@ -29,6 +52,12 @@ def no_own_apps(monkeypatch):
 def the_wheel_is_measured_anew(monkeypatch):
     """What one test page taught about the wheel says nothing about the next."""
     monkeypatch.setattr("tantis.brain.apply.PULLS", {"Zen": 0.35, "Firefox": 0.35})
+
+
+@pytest.fixture(autouse=True)
+def no_own_tabs(monkeypatch):
+    """No test closes a tab of whoever runs it."""
+    monkeypatch.setattr("tantis.untab.change", lambda job: {"closed": len(job["pages"]), "left": 0})
 
 
 @pytest.fixture(autouse=True)
@@ -210,3 +239,30 @@ def _tests_do_not_depend_on_the_host(request: pytest.FixtureRequest, monkeypatch
     yield
     if problems:
         pytest.fail("this test depends on the OS it runs on:\n  " + "\n  ".join(sorted(set(problems))))
+
+
+# Test files that spent most of their time in the waits of brain/steps.py. A file is added here only when its pretend screen
+# changes as soon as something is pressed (tests/quick_clock.py).
+QUICK_CLOCK = frozenset(
+    "test_video_asks test_description_of_a_subscribed_channel_dec26 test_who_gets_the_message_dec23b test_video_page_dec25"
+    " test_back_to_the_video_dec23 test_youtube_dec21 test_research_page_dec26 test_new_comment_dec25 test_stages_dec26"
+    " test_several_websites_dec25 test_pick_and_paste_dec21 test_tell_me_dec21 test_skips_and_ahead"
+    " test_message_to_a_friend_dec22 test_share_dec28".split()
+)
+
+
+@pytest.fixture(autouse=True)
+def no_real_music_player(monkeypatch):
+    """No test asks or stops the Spotify or Music of whoever runs it."""
+    from tantis import media
+
+    real = media.running
+    monkeypatch.setattr(media, "running", lambda name, run=media.subprocess.run: run is not media.subprocess.run and real(name, run))
+
+
+@pytest.fixture(autouse=True)
+def waits_without_waiting(monkeypatch, request):
+    if request.module.__name__.rsplit(".", 1)[-1] in QUICK_CLOCK:
+        import quick_clock
+
+        quick_clock.install(monkeypatch)

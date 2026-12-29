@@ -91,7 +91,7 @@ func testState() -> AppState {
 /// A connected state on a local model, with a session that never connects
 /// anywhere, wired as the app wires it, and a count of the restarts asked for.
 @MainActor
-private final class Running {
+final class Running {
     let state = testState()
     let session = ClientSession(config: SessionConfig())
     var restarts = 0

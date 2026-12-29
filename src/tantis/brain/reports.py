@@ -6,7 +6,8 @@ think some of those wordings mean different things, make a new template for them
   summary   one page: the short answer, some figures, five to seven points. One answer of the model.
   outline   one page: the parts of the subject and what belongs under each, in a few words. One answer.
   review    a page or two: the verdict, strengths beside weaknesses, some sides of it in detail. One answer.
-  report    two to four pages: key findings, three to five sections, a table when there is something to compare.
+  report    two to four pages: key findings, about five sections, a table when there is something to compare. Longer or shorter when
+            that is asked for; when the web has too little about it, it is short and says why.
 
 Both come from web pages, like the paper (research_paper.py), and with its checks: a number, a date or a name has to stand in the
 page that is cited for it, and a sentence that fails is written once more, then left out. documents.py says how it looks.
@@ -14,21 +15,37 @@ page that is cited for it, and a sentence that fails is written once more, then 
 
 from __future__ import annotations
 
+import asyncio
 import html
 import re
 from collections import Counter
 from dataclasses import dataclass, field, replace
 
 from .. import documents as d
-from . import research_paper as rp
+from ..providers.base import Message
+from . import more_pages, research_paper as rp
 from .research_paper import PaperError, Reference, Section
 
 SECONDS = {"report": 720.0, "summary": 360.0, "outline": 360.0, "review": 360.0}  # to write it
 LEAST_WORDS = {"report": 200, "summary": 70, "outline": 50, "review": 90}
+FULL_WORDS = 190  # of a summary: with fewer, or fewer points than FULL_POINTS, what is missing is asked for once more
+FULL_POINTS = 6
+POINTS = 7
 SHORT_WORDS = 35  # of a summary: what the checks left is right, and better than nothing (28 December: eight pages read, and no document)
 CALL_S = 200.0  # one answer that is the whole page
+
+# 28 December, the owner: "why are the reports only 1 page long?" It was planned that way: four sections of 190 words, and at 560
+# words nothing was added any more. About 430 words fill a page of a report, with its box, its table and its sources.
+USUAL, SMALLEST, LARGEST = 1200, 250, 2600  # words of a report; what may be asked for
+SECTION = 225  # words of a section that stay
+CLOSE_S = 130.0  # kept for the table, the key findings and the last reading
+SECTION_EVIDENCE = 12_000  # characters of the pages, for one section
+NEXT_EVIDENCE = 9_000  # ... for the next ones, which have those of the sections before too
+ENOUGH, ROUNDS = 0.7, 1  # of the words that were planned: with fewer, paragraphs are added, once; that is two full pages
+ENOUGH_ASKED, ROUNDS_ASKED = 0.85, 3  # ... when a length was asked for: it is kept to, and takes the time it takes
 FORMS = {"report": d.REPORT, "summary": d.SUMMARY, "outline": d.OUTLINE, "review": d.REVIEW}
 EVIDENCE = 13_000  # characters of the pages, for a summary
+MORE_EVIDENCE = 7_000  # ... for a second try, which has those too
 
 
 @dataclass
@@ -48,6 +65,7 @@ class Report:
     scope: str = ""  # the part of the subject that the pages treat, when it is only one
     read_on: str = ""
     dropped: int = 0
+    note: str = ""  # said to the user behind "The report is open in Word": why it is short
 
     @property
     def what(self) -> str:
@@ -156,9 +174,9 @@ Reply with only these lines, each on a line of its own:
 TITLE: <the name of the subject and nothing else, without a colon>
 ANSWER: <two or three sentences, 40 to 65 words together: first what it is, or the answer to the question in it, then what matters most. Each sentence with its own number in brackets>
 FIGURE: <a number with its unit, very short, such as 6.5 m or 40%> | <what it is the number of, in three to ten words> [n]
-POINT: <what it is about, in two to five words> | <one or two whole sentences, 15 to 40 words> [n]
-Write three FIGURE lines, only with numbers that a reader would remember, and six POINT lines, the most important first, each about another side of the subject, with a concrete fact, and none repeating the answer. For a summary of a bridge, one of them could be:
-POINT: Closed in high winds | The bridge shuts to trucks when gusts pass 45 miles per hour, which happened on 12 days last winter. [2]"""
+POINT: <what it is about, in two to five words> | <two whole sentences, 25 to 45 words together, the second with another fact than the first, each with its own number in brackets>
+Write three FIGURE lines, only with numbers that a reader would remember, and eight POINT lines, the most important first, each about another side of the subject (among them its history and its main kinds, where the passages tell of them), with concrete facts, and none repeating the answer. For a summary of a bridge, one of them could be:
+POINT: Closed in high winds | The bridge shuts to trucks when gusts pass 45 miles per hour, which happened on 12 days last winter [2]. Cars may still cross then, at 30 miles per hour [2]."""
 
 OUTLINE = """You make an outline of {subject}: its parts, and what belongs under each, for someone who will write or speak about it.
 {overview}
@@ -191,6 +209,13 @@ PART: <one side of it, two to five words> | <three or four sentences, 50 to 80 w
 SUITS: <whom or what it suits, and whom not, in one or two sentences> [n]
 Write four GOOD lines, three or four BAD lines and three PART lines, each about something else."""
 
+# The second try of one page, in the same conversation.
+BESIDE = """These points of yours stand in the passages and are kept:
+{points}
+Write a full ANSWER line once more, and POINT lines in the same form on what is missing beside them, the most important first."""
+
+ONCE_MORE = """Too few of these lines stand in the passages. Write all of them once more, in the same form and by the same rules: each says one thing that stands in a passage, close to its words, with the number of that page."""
+
 VERDICT = """This is a review of {subject}:
 {text}
 
@@ -205,7 +230,7 @@ PLAN = """You plan a report about {subject}. Today is {today}. The reader wants 
 {overview}These web pages were read for it, and nothing else may be used; each line is the beginning of a passage:
 {rows}
 
-Plan four sections that these passages can fill, with none on what they do not treat, each about a different side of the subject, without overlap, the most important first. A heading says plainly what one finds under it. No introduction, no conclusion: the key findings are added.
+Plan {parts} sections that these passages can fill, with none on what they do not treat, each about a different side of the subject, without overlap, the most important first (a history in the order of time). A heading says plainly what one finds under it. No introduction, no conclusion: the key findings are added.
 Reply with only these lines:
 TITLE: <the subject, in three to ten words, without a colon>
 COVERS: <when these passages treat only a part of {subject}, that part in three to nine words, such as "New York from 1890 to 1930"; otherwise: all of it>
@@ -215,7 +240,7 @@ COVERS: <when these passages treat only a part of {subject}, that part in three 
 PART = """You write one section of a report titled "{title}", about {subject}.
 The sections: {plan}
 Now write the section "{heading}": {covers}
-Length: about {words} words, in two or three short paragraphs. The first sentence says the main point of the section. What the passages do not say is left out, also when you know it.
+Length: about {words} words, in {paragraphs} short paragraphs. The first sentence says the main point of the section, as a fact with its number in brackets like all others. What the passages do not say is left out, also when you know it.
 {before}
 Passages from the pages that were read:
 {evidence}
@@ -224,11 +249,26 @@ Passages from the pages that were read:
 - Full sentences in paragraphs. No headings and no lists.
 Reply with only the text of this section."""
 
-TABLE = """A report about {subject} may have one small table: things of the same kind side by side, or dates or figures in order.
-Passages from the pages that were read:
+NEXT = """Now write the section "{heading}": {covers}
+Length: about {words} words, in {paragraphs} short paragraphs, by the same rules. The first sentence says the main point of the section, as a fact with its number in brackets like all others. What the sections above say is not said again, in other words neither: this one tells only what is new.
 {evidence}
+Reply with only the text of this section."""
 
-{rules}
+# For what is written again or added. 28 December: of a section on the jazz of today, 230 words, no sentence stood in the pages.
+CLOSER = """
+- Go through the passages one by one: each sentence tells one fact that stands in one of them, with its names and numbers, and has the number of that page. A sentence with a name, a trend or a result that you know from elsewhere is deleted. No sentence that sums up."""
+
+WHOSE = """Someone asked for a report about {subject}. These web pages were found:
+{rows}
+
+Several people or things can share a name. Is any of these pages about another person or thing than most of them, one that only has the same or a similar name? A page about a part, a kind, an example, the work or the time of {subject} is not another one.
+Answer with one line only, either
+OTHER: <the numbers of those pages, with commas> | <who or what most of the pages are about, in three to eight words>
+or
+NONE"""
+
+TABLE = """A report about {subject} may have one small table: things of the same kind side by side, or dates or figures in order.
+{evidence}
 Make the table that helps the reader most: five to seven rows, two or three columns, at most ten words in a cell, no empty cells. Each row can be understood by itself: name who or what it is about. In a table of dates the first column is the year and the second says in 5 to 12 words what happened then, such as "Kid Ory's band records in Los Angeles", and only what belongs to {subject} itself. The last thing in each row is the number of its page in brackets.
 Reply with only these lines:
 TITLE: <what the table shows, in three to eight words>
@@ -240,6 +280,19 @@ FINDINGS = """This is a report titled "{title}":
 {text}
 
 Write its key findings for a reader who reads nothing else: four sentences of 12 to 28 words. The first says the one thing that everybody should know about {subject}; the others the most important of the rest, each about something else and with a concrete fact, not a side detail. Use other words than the report, but only what it says, and copy its numbers exactly. No citations. Reply with four lines, each beginning with "- "."""
+
+
+_IN_WORDS = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight"}
+
+
+def _cut(sections: list[Section], most: int) -> None:
+    """Down to the length that was asked for: the last sentence of the longest section goes, until it fits."""
+    while sum(rp._count(s.paragraphs) for s in sections) > 1.12 * most:
+        long = max(sections, key=lambda s: rp._count(s.paragraphs))
+        if rp._count(long.paragraphs) < 60:
+            return
+        rest = rp.sentences(long.paragraphs.pop())[:-1]
+        long.paragraphs += [" ".join(rest)] if rest else []
 
 
 def _lines(said: str, name: str) -> list[str]:
@@ -303,18 +356,28 @@ def _echoes(said: str, old: str) -> bool:
 _FOR_ALL = re.compile(r"\b(?:typical(?:ly)?|usual(?:ly)?|common(?:ly)?|average|general(?:ly)?|most|many|all|every|always|standard)\b", re.I)
 
 
+def _full(got: Report) -> bool:
+    return len(got.points) >= FULL_POINTS and got.words >= FULL_WORDS
+
+
+def _same_lead(a: str, b: str) -> bool:
+    """ "Disease control" and "Disease control success": one point, told twice (28 December)."""
+    x, y = rp._stems(a), rp._stems(b)
+    return a.strip(" .").lower() == b.strip(" .").lower() or min(len(x), len(y)) >= 2 and (x <= y or y <= x)
+
+
 def _joined(first: Report, second: Report) -> Report:
     """A summary that the checks have left thin, with what the second try adds to it."""
     first.answer = max(first.answer, second.answer, key=lambda x: len(x.split()))
     out, before = [], rp.sentences(first.answer)
     for lead, point in first.points + second.points:
         plain = [rp._CITE.sub("", s) for s in rp.sentences(point)]
-        same = lead and any(lead.lower() == x.lower() for x, _ in out)
+        same = lead and any(_same_lead(lead, x) for x, _ in out) or rp._other_amount(" ".join(plain), before)
         if same or all(any(rp._told(s, rp._CITE.sub("", old)) or rp._alike(rp._stems(s), rp._stems(rp._CITE.sub("", old))) for old in before) for s in plain):
             continue
         out.append((lead, point))
         before += rp.sentences(point)
-    first.points = out[:6]
+    first.points = out[:POINTS]
     first.figures = [f for f in max(first.figures, second.figures, key=len) if not _against(f, before)]
     first.figures = first.figures if len(first.figures) > 1 else []
     return first
@@ -361,6 +424,7 @@ class _Reporter(rp._Writer):
         super().__init__(*rest)
         self.kind, self.rules = kind, RULES.format(today=self.today)
         self.until = rp.time.monotonic() + SECONDS[kind]
+        self.size, self.other, self.source, self.who = 0, 0, None, ""  # of a report: the words asked for, pages about others, the hidden page
 
     def _title(self, said: str) -> str:
         """What was asked for, as a title: "History of Jazz Origins" was the model's for "the history of jazz". Its own only for a long
@@ -386,13 +450,14 @@ class _Reporter(rp._Writer):
         return got[:1].lower() + got[1:] if got.split()[0].lower() in ("the", "a", "an", "only", "its", "mainly", "mostly", "how", "early", "origins", "development") else got
 
     def _about(self) -> str:
-        return f"What a search engine's AI says about it, not checked and not to be cited:\n{self.overview[:2000]}\n" if self.overview else ""
+        who = f"It is about {self.who}, and about nobody and nothing else of that name.\n" if self.who else ""
+        return who + (f"What a search engine's AI says about it, not checked and not to be cited:\n{self.overview[:2000]}\n" if self.overview else "")
 
     async def write(self) -> Report | None:
         out = await (self.report() if self.kind == "report" else self.one_page())
         if self.stopping():
             return None
-        if out.words < (SHORT_WORDS if self.kind == "summary" else LEAST_WORDS[self.kind]):
+        if out.words < (SHORT_WORDS if self.kind == "summary" else min(LEAST_WORDS[self.kind], self.size // 2 or 999)):
             raise PaperError(f"gpt-oss did not answer, so there is no {self.kind}. Try again in a moment." if not self.answers else f"I read {len(self.pages)} pages, but they did not give enough for a {self.kind}.")
         await self.tell("Reading it through once more")
         await self._polished(out)
@@ -424,21 +489,25 @@ class _Reporter(rp._Writer):
         """The better of two tries, when the first is thin; a third for what would be no page yet."""
         await self.tell(f"Writing the {self.kind}")
         read, prompt = {"summary": (self._summary, SUMMARY), "outline": (self._outline, OUTLINE), "review": (self._review, REVIEW)}[self.kind]
-        best = Report(self.kind, self._title(""))
+        best, talk = Report(self.kind, self._title("")), []
         for turn in range(3):
-            if turn == 2 and best.words >= LEAST_WORDS[self.kind]:
+            if turn == 2 and (_full(best) if self.kind == "summary" else best.words >= LEAST_WORDS[self.kind]):
                 break
-            evidence, there = self.evidence(self.subject, EVIDENCE, begin=5.0), ""
-            if self.kind == "summary" and best.points:
-                there = "\nThese points are there already. Write a full ANSWER, and POINT lines on what is missing beside them, the most important first:\n" + "\n".join(f"- {rp._CITE.sub('', x)}" for _, x in best.points)
-            said = rp._plain(await self.ask(prompt.format(subject=self.subject, overview=self._about(), evidence=evidence, rules=self.rules) + there, seconds=CALL_S))
-            got, whole = await read(said, evidence)
-            got.title = self._title(said)
+            evidence, there = self.evidence(self.subject, EVIDENCE if not talk else MORE_EVIDENCE, begin=5.0, new=bool(talk)), self.kind == "summary" and best.points
+            if not talk:
+                ask = prompt.format(subject=self.subject, overview=self._about(), evidence=evidence, rules=self.rules)
+            else:  # it has read the passages and its first try: only what is new takes time
+                ask = BESIDE.format(points="\n".join(f"- {rp._CITE.sub('', x)}" for _, x in best.points)) if there else ONCE_MORE
+                ask += "\n" + rp.BESIDES + evidence if evidence else ""
+            raw = await self.ask(ask, seconds=CALL_S, before=talk)
+            talk += [Message("user", ask), Message("assistant", raw)] if raw else []
+            got, whole = await read(rp._plain(raw), evidence)
+            got.title = self._title(rp._plain(raw))
             if there:
                 best = _joined(best, got)
             elif got.words > best.words:
                 best = got
-            if whole or self.stopping() or self.left() < 60:
+            if whole and not there or self.stopping() or self.left() < 60:
                 break
         if not best.answer and self.kind == "summary" and best.points:
             best.answer = best.points.pop(0)[1]
@@ -493,15 +562,18 @@ class _Reporter(rp._Writer):
     async def _summary(self, said: str, evidence: str) -> tuple[Report, bool]:
         leads, texts = zip(*[("", next(iter(_lines(said, "ANSWER")), "")), *((a, _stop(b)) for a, b in _pairs(_lines(said, "POINT")))], strict=True)
         told = await self._sure_of(list(texts), evidence)
-        got, before = Report("summary", "", told[0]), rp.sentences(told[0])
+        first: list[str] = []
+        for s in rp.sentences(told[0]):
+            first += [s] * (not rp._other_amount(s, first))
+        got, before = Report("summary", "", " ".join(first)), first
         for lead, point in zip(leads[1:], told[1:], strict=True):
-            new = [s for s in rp.sentences(point) if not any(rp._told(rp._CITE.sub("", s), rp._CITE.sub("", old)) for old in before)]
-            if new and len(got.points) < 7 and (len(new) == len(rp.sentences(point)) or not rp._HANGS.match(new[0])):
+            new = [s for s in rp.sentences(point) if not rp._other_amount(s, before) and not rp._amount_told(s, before) and not any(rp._told(rp._CITE.sub("", s), rp._CITE.sub("", old)) for old in before)]
+            if new and rp._CITE.search(" ".join(new)) and len(got.points) < POINTS and (len(new) == len(rp.sentences(point)) or not rp._HANGS.match(new[0])):
                 got.points.append((f"{lead}." if lead else "", " ".join(new)))
                 before += new
         got.figures = [f for f in self._figures(_lines(said, "FIGURE")) if not _against(f, before)]
         got.figures = got.figures if len(got.figures) > 1 else []
-        return got, len(got.points) >= 4 and len(rp.sentences(got.answer)) >= 2  # one sentence is what the checks left of an answer
+        return got, _full(got) and len(rp.sentences(got.answer)) >= 2  # one sentence is what the checks left of an answer
 
     async def _review(self, said: str, evidence: str) -> tuple[Report, bool]:
         good, bad, parts, suits = _lines(said, "GOOD")[:5], _lines(said, "BAD")[:5], _pairs(_lines(said, "PART"))[:4], _lines(said, "SUITS")[:1]
@@ -558,9 +630,13 @@ class _Reporter(rp._Writer):
 
     # -------------------------------------------------------------- some pages
     async def report(self) -> Report:
+        words = min(LARGEST, max(SMALLEST, self.size or USUAL))
+        body = words - (75 if words > 400 else 50)  # without the key findings
+        parts = min(8, max(2, round(body / SECTION)))
+        each = 10 * round(1.3 * body / parts / 10)  # the checks take some away
         await self.tell("Planning the report")
-        rows = self.what_is_there()
-        said = await self.ask(PLAN.format(subject=self.subject, today=self.today, overview=self._about(), rows=rows))
+        await self.only_one()
+        said = await self.ask(PLAN.format(subject=self.subject, today=self.today, overview=self._about(), rows=self.what_is_there(), parts=_IN_WORDS[parts]))
         self.title = self._title(said)
         for line in said.splitlines():
             if m := re.match(r"\s*\**\s*\d{1,2}[.)]\s*(.+)", line):
@@ -568,44 +644,146 @@ class _Reporter(rp._Writer):
                 heading = _bare(heading).replace(" & ", " and ")
                 if heading and len(heading.split()) <= 9 and not rp._ADDED.fullmatch(heading) and self._stands(heading):
                     self.plan.append((heading, " ".join(covers.split())[:300] or heading))
-        self.plan = self.plan[:5] if len(self.plan) >= 3 else rp._USUAL[:4]
-        out, steps = Report("report", self.title, scope=self._scope(said)), len(self.plan) + 1
+        self.plan = self.plan[:parts] if len(self.plan) >= min(3, parts) else rp._USUAL[:parts]
+        out, steps, late = Report("report", self.title, scope=self._scope(said)), len(self.plan) + 1, False
+        written, drafts = {heading: Section(heading, []) for heading, _ in self.plan}, {}
         for i, (heading, covers) in enumerate(self.plan, 1):
-            if self.stopping() or self.left() < 90:
+            if self.stopping() or (late := self.left() < CLOSE_S + 100):
                 break
             await self.tell(rp._section_words(heading, i, steps))
-            if (got := await self.part(heading, covers, 190)) and rp._count(got) >= 30:
-                out.sections.append(Section(heading, got))
-        for _ in range(2):  # what fell away is made up for, as in the paper
-            if self.stopping() or not out.sections or out.words >= 560 or self.left() < 200:
-                break
-            short = min(out.sections, key=lambda s: rp._count(s.paragraphs))
-            covers = dict(self.plan)[short.heading]
-            got = await self.part(short.heading, f"{covers}. One more paragraph, with facts that are not in it yet", 90, tries=1)
-            if not got:
-                break
-            short.paragraphs += got
+            drafts[heading] = await self.written(heading, covers, each)
+        if self.stopping():
+            return out
+        # The table is asked for now, while the model still has the conversation with the passages in its cache: after the checks
+        # it read all of it once more. Its rows are compared with the pages afterwards, as before.
+        table = None
+        if words > 400 and self.talk:
+            table = await self._table_asked()
+        await self.tell(rp.CHECKING)
+        for heading, got in zip(drafts, await self.checked_all([(said, each) for said in drafts.values()]), strict=True):
+            written[heading].paragraphs = got
+        await self._filled(written, body, each)
+        out.sections = [s for s in written.values() if rp._count(s.paragraphs) >= 30]
+        for s in out.sections:
+            if len(s.paragraphs) > 1 and len(rp.sentences(s.paragraphs[0])) == 1:
+                s.paragraphs[:2] = [" ".join(s.paragraphs[:2])]  # one sentence that is left of a paragraph is none
         if self.stopping() or not out.sections:
             return out
-        await self.tell("Making the table")
-        out.table = await self.a_table()
+        if self.size:
+            _cut(out.sections, body)
+        if words > 400:
+            await self.tell("Making the table")
+            out.table = await self.a_table(table)
         await self.tell("Writing the key findings")
         out.findings = await self.key_findings(out)
+        out.note = self._why_short(out.words, words, late or self.left() < CLOSE_S)
         return out
 
-    async def part(self, heading: str, covers: str, words: int, tries: int = 2, **_) -> list[str]:
-        evidence, plan, out = self.evidence(f"{heading} {covers}"), "; ".join(h for h, _ in self.plan), []
-        prompt = PART.format(title=self.title, subject=self.subject, plan=plan, heading=heading, covers=covers, words=words, before=self.told().replace("The paper", "The report"), evidence=evidence, rules=self.rules)
-        for _ in range(tries):
-            got = await self.checked(await self.ask(prompt), evidence, words)
-            if rp._count(got) > rp._count(out):
-                out = got
-            if rp._count(out) >= 0.4 * words or self.stopping() or self.left() < 120:
-                break
-        return out
+    def what_is_there(self, chars: int = 9000) -> str:
+        """The beginnings of passages from all over each page: more is read of a page now, and its end counts as much as its top."""
+        each = max(5, chars // 110 // max(1, len(self.pages)))
+        out = []
+        for p in self.pages:
+            n = len(p.passages)
+            some = range(n) if n <= each else sorted({round(i * (n - 1) / (each - 1)) for i in range(each)})
+            out.append(f"[{p.n}] {p.ref.title} ({p.ref.host}):\n" + "\n".join(f"- {p.passages[i][:105].rsplit(' ', 1)[0]} ..." for i in some))
+        return "\n".join(out)
 
-    async def a_table(self) -> tuple[str, list[str], list[list[str]]] | None:
-        said = rp._plain(await self.ask(TABLE.format(subject=self.subject, evidence=self.evidence(self.subject + " " + " ".join(h for h, _ in self.plan)), rules=self.rules)))
+    async def only_one(self) -> None:
+        """Pages about somebody or something else of the same name go before anything is planned: the facts of two people would stand
+        in one report. Asked only where the subject is a name or a word or two."""
+        if len(rp._stems(self.subject) - rp._ASPECT) > 2 or len(self.pages) <= rp.LEAST:
+            return
+        want = rp._stems(self.subject)
+        rows = []
+        for p in self.pages:
+            named = sorted(range(len(p.passages)), key=lambda i, p=p: (-len(want & p.stems[i]), i))[:2]
+            rows.append(f"[{p.n}] {p.ref.title} ({p.ref.host}):\n" + "\n".join(f"- {p.passages[i][:240]}" for i in sorted(named)))
+        said = await self.ask(WHOSE.format(subject=self.subject, rows="\n".join(rows)))
+        if not (m := re.search(r"^\W*OTHER\b[^\d\n|]*(\d[\d, \[\]and&]*?)\s*(?:\|\s*(.+))?$", said, re.M)):
+            return
+        others = {int(n) for n in re.findall(r"\d+", m[1])}
+        kept = [p for p in self.pages if p.n not in others]
+        if len(kept) < rp.LEAST or len(kept) < 0.5 * len(self.pages) or len(kept) == len(self.pages):
+            return
+        self.other += len(self.pages) - len(kept)
+        self.pages[:] = kept  # the judge has the same list
+        self.judge.by_n = {p.n: p for p in kept}
+        self.who = " ".join(_bare(m[2] or "").split()[:10])
+
+    async def _filled(self, written: dict[str, Section], body: int, each: int) -> None:
+        """What fell away is made up for: a paragraph more for each of the shortest, from passages that no section had yet, and from
+        new pages where the first ones have no more to say. All of a round are checked together."""
+        covers, looked = dict(self.plan), self.source is None
+        enough, rounds = (ENOUGH_ASKED, ROUNDS_ASKED) if self.size else (ENOUGH, ROUNDS)
+        for _ in range(rounds):
+            count = sum(rp._count(s.paragraphs) for s in written.values())
+            if self.stopping() or not self.answers or count >= enough * body or self.left() < CLOSE_S + 60:
+                return
+            rows = sorted(written.values(), key=lambda s: rp._count(s.paragraphs))
+            thin = [s for s in rows if rp._count(s.paragraphs) < 0.45 * each]
+            if thin and not looked:
+                looked = True
+                await self.tell("Looking for more pages")
+                await self._more_pages(thin[:3])
+            rows = rows[: max(1, min(4 if self.size else 3, 1 + round((body - count) / 130)))]
+            await self.tell(f"Adding to \u201c{rows[0].heading}\u201d" if len(rows) == 1 and len(rows[0].heading) <= 40 else "Adding what is missing")
+            drafts = []
+            for s in rows:
+                begun = rp._count(s.paragraphs) >= 30
+                words = 130 if begun else each
+                drafts.append((await self.written(s.heading, f"{covers[s.heading]}. {rp.ONE_MORE}" if begun else covers[s.heading], words, closer=True), words))
+            added = await self.checked_all(drafts)
+            for s, got in zip(rows, added, strict=True):
+                s.paragraphs += got
+            if sum(map(rp._count, added)) < 40:
+                return
+
+    async def _more_pages(self, thin: list[Section]) -> None:
+        """Searches for the sections all at once; their pages come to the others, with the next numbers."""
+        known = {p.ref.host for p in self.pages}
+        jobs = [more_pages.find(self.subject, f"{self.subject} {self.who} {s.heading}".replace("  ", " "), self.source, known) for s in thin]
+        found = [page for pages in await asyncio.gather(*jobs) for page in pages]
+        first, seen = max((p.n for p in self.pages), default=0), {p.ref.url for p in self.pages}
+        for page in rp._pages(found):
+            if page.ref.url not in seen and first < 98:
+                first += 1
+                page.n = page.ref.n = first
+                seen.add(page.ref.url)
+                self.pages.append(page)
+                self.judge.by_n[first] = page
+
+    def _why_short(self, got: int, want: int, late: bool) -> str:
+        """In the last sentence to the user, when it is much shorter than it was meant to be. One page without a word looked like a
+        report that is always one page (28 December)."""
+        if got >= (0.75 if self.size else 0.6) * want:
+            return ""
+        n = len(self.pages)
+        about = f"only {n} of the {n + self.other} pages I read were about it" if self.other >= n / 2 else f"I found only {n} pages about it" if n <= 4 else ""
+        why = about or ("the time for writing was over" if late else f"the {n} pages said little more that I could confirm")
+        return f"It is shorter than {'you asked for' if self.size else 'usual'}: {why}."
+
+    async def written(self, heading: str, covers: str, words: int, closer: bool = False) -> str:
+        """One section as the model writes it, not checked yet."""
+        new = self.evidence(f"{heading} {covers}", SECTION_EVIDENCE if not self.talk else NEXT_EVIDENCE, new=True)
+        what = {"heading": heading, "covers": covers, "words": words, "paragraphs": "one or two" if words <= 130 else "two or three" if words <= 200 else "three or four"}
+        rules = self.rules + CLOSER * closer
+        follow = NEXT.format(**what, evidence=rp.BESIDES + new if new else "") + CLOSER * closer
+
+        def first() -> str:
+            plan, there = "; ".join(h for h, _ in self.plan), new or self.evidence(f"{heading} {covers}", SECTION_EVIDENCE)
+            return PART.format(title=self.title, subject=self.subject, plan=plan, **what, before=self.told(9000).replace("The paper", "The report"), evidence=there, rules=rules)
+
+        return await self.draft(first, follow)
+
+    async def _table_asked(self) -> str:
+        """The table as the model writes it."""
+        there = "It is made from the passages above, by the same rules." if self.talk else f"Passages from the pages that were read:\n{self.evidence(self.subject + ' ' + ' '.join(h for h, _ in self.plan))}\n\n{self.rules}"
+        return rp._plain(await self.ask(TABLE.format(subject=self.subject, evidence=there), before=self.talk, think=rp.BRIEFLY))
+
+    async def a_table(self, said: str | None = None) -> tuple[str, list[str], list[list[str]]] | None:
+        """`said`: the model's table, when it was asked for already; its rows that the pages bear out."""
+        said = await self._table_asked() if said is None else said
         head = [_bare(c) for c in next(iter(_lines(said, "HEAD")), "").strip("| ").split("|")]
         title, rows = _bare(next(iter(_lines(said, "TITLE")), "")), []
         if len(head) > 2 and re.fullmatch(r"(?:sources?|pages?|ref(?:erence)?s?|citations?|n)\W*", head[-1], re.I):
@@ -637,7 +815,7 @@ class _Reporter(rp._Writer):
     async def key_findings(self, out: Report) -> list[str]:
         """Borne out by the report itself."""
         text = "\n\n".join(f"{s.heading}\n" + "\n".join(s.paragraphs) for s in out.sections)
-        said = rp._CITE.sub("", rp._plain(await self.ask(FINDINGS.format(title=self.title, subject=self.subject, text=text))))
+        said = rp._CITE.sub("", rp._plain(await self.ask(FINDINGS.format(title=self.title, subject=self.subject, text=text), think=rp.BRIEFLY)))
         mine = self.over([p for s in out.sections for p in s.paragraphs])
         rows = [lean for m in re.findall(r"^\s*(?:[-*\u2022]|\d[.)])\s+(.+)$", said, re.M) if (lean := rp._lean(m))]
         ok = await mine.sure([[s] for s in rows], text[:9000])
@@ -666,11 +844,14 @@ class _Reporter(rp._Writer):
         return out
 
 
-async def write_report(solver, kind: str, subject: str, overview: str, sources, today, stopping, progress=None) -> Report | None:
-    """As research_paper.write_paper. None when it was stopped."""
+async def write_report(solver, kind: str, subject: str, overview: str, sources, today, stopping, progress=None, size: int = 0, other: int = 0, source=None) -> Report | None:
+    """As research_paper.write_paper. None when it was stopped. For a report: `size`, the words that were asked for; `other`, how many
+    pages were opened that are about something else; `source`, the app's hidden page, to look up what comes out thin."""
     if solver is None:
         raise PaperError(rp.NOT_THERE.replace("research paper", kind))
     pages = rp._pages(sources)
     if len(pages) < rp.LEAST:
         raise PaperError(f"I found too few pages with text about it for a {kind}.")
-    return await _Reporter(kind, solver, subject, overview, pages, today, stopping, progress).write()
+    writer = _Reporter(kind, solver, subject, overview, pages, today, stopping, progress)
+    writer.size, writer.other, writer.source = size, other, source
+    return await writer.write()

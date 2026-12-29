@@ -393,6 +393,15 @@ def from_knowledge(task: str) -> bool:
     return wants_answer(task) and bool(_KNOWS.search(task)) and not _LOOKS_AT.search(task) and not wants_lookup(task)
 
 
+_HOW_SHORT = re.compile(r"\b(?:answer|reply)[^.?!]*\bconcise way\b", re.I)  # what Tantis adds to a question for Gemini
+
+
+def echoes(said: str, task: str) -> bool:
+    """`said` is the user's own question and nothing more, so it answers nothing."""
+    words = lambda t: re.findall(r"\w+", _HOW_SHORT.sub("", t).lower())  # noqa: E731
+    return is_question(task) and len(words(task)) >= 4 and words(said) == words(task)
+
+
 def is_question(task: str) -> bool:
     """ "When is my dentist appointment?": whatever was done on the way, the user waits for words."""
     return bool(_QUESTION.match(task.strip())) and wants_answer(task)
@@ -498,13 +507,30 @@ _REFERS = re.compile(
     r"\b(?:it|its|that|this|those|these|them|they|their|he|she|him|her|his|again|also|instead|another|others?|same|more"
     r"|less|else|ones?|first|second|third|next|previous|last|earlier|before|too|now|back|still|answers?|results?|continue"
     r"|finish|keep|steps?|wrong|mistake|mean|meant|why|shorter|longer|simpler|clearer|there|undo|redo|but|and then|so"
-    r"|you (?:said|wrote|gave|got|did|forgot|missed|made|opened|found))\b",
+    r"|you (?:just |already )?(?:said|wrote|gave|got|did|forgot|missed|made|opened|found|provided|mentioned|recommended|suggested|listed|named|told|showed|picked))\b",
     re.I,
 )
 
 
+# "Summarize this page": the "this" is what is on the screen, and nothing said before. Each such request waited some 0.7 s
+# for the small model to say so (28 December 2026).
+_ON_SCREEN = re.compile(r"\bthis (?:page|video|web ?page|website|site|tab|window|screen)\b|\bon (?:the|my) screen\b", re.I)
+_OF_THE_PAGE = re.compile(r"\bthis (?:page|video|web ?page|website|site|tab)\b", re.I)
+
+
+def of_the_page(task: str) -> bool:
+    """ "Now summarize this page": about what is on the screen, so the answer that was just given is not the thing to change."""
+    return bool(_OF_THE_PAGE.search(task)) and not revises_answer(task)
+
+
+_AND_SO = re.compile(r"\W*(?:and|what about|how about)\b", re.I)  # "and this page?": the question before, of this one
+
+
 def may_follow_up(task: str) -> bool:
     """False when nothing in `task` can refer to an earlier one."""
+    rest = _ON_SCREEN.sub(" ", task)
+    if rest != task and not _AND_SO.match(task):
+        return bool(_REFERS.search(rest))  # also a short one: it has said what it is about
     return len(task.split()) <= 4 or bool(_REFERS.search(task))
 
 

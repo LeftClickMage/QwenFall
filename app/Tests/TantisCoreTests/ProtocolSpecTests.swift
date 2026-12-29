@@ -55,6 +55,13 @@ import Testing
         "AXQuery": { _ = try JSONDecoder().decode(AXQuery.self, from: $0) },
         "PageRead": { _ = try JSONDecoder().decode(PageRead.self, from: $0) },
         "PageResult": { _ = try JSONDecoder().decode(PageResult.self, from: $0) },
+        "CalendarQuery": { _ = try JSONDecoder().decode(CalendarQuery.self, from: $0) },
+        "CalendarEvent": { _ = try JSONDecoder().decode(CalendarEvent.self, from: $0) },
+        "CalendarResult": { _ = try JSONDecoder().decode(CalendarResult.self, from: $0) },
+        "PointQuery": { _ = try JSONDecoder().decode(PointQuery.self, from: $0) },
+        "PointResult": { _ = try JSONDecoder().decode(PointResult.self, from: $0) },
+        "PointShow": { _ = try JSONDecoder().decode(PointShow.self, from: $0) },
+        "PointEvent": { _ = try JSONDecoder().decode(PointEvent.self, from: $0) },
     ]
 
     @Test func everySpecExampleDecodesIntoItsSwiftType() throws {

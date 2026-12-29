@@ -60,8 +60,9 @@ class Model:
             text = re.findall(r"The \w+ of the lamp[^.]+\.", prompt)
             yield "The lamp sold 88,000 times in 1912. " + " ".join(re.sub(r"\s*\[\d+\]", "", s) for s in text[:7])
         else:
-            out, page = [], 0
-            for line in prompt.split("Passages from the pages")[1].splitlines():
+            # The whole conversation is before it: the passages of this request first, then those of the ones before.
+            out, page, asked = [], 0, [m.content for m in reversed(messages) if m.role == "user" and "Passages from the pages" in m.content]
+            for line in "\n".join(x.split("Passages from the pages")[1] for x in asked).splitlines():
                 if m := re.match(r"\[(\d+)\] ", line):
                     page = m[1]
                 elif line.startswith("- "):
@@ -528,8 +529,8 @@ def test_an_old_page_does_not_say_what_is_so_now():
 def test_what_two_sentences_said_is_not_told_as_a_third():
     before = ["Enslaved people gathered in Congo Square, where dances and call-and-response chants were performed.", "The Mardi Gras Indians used drumming and chanting that were reminiscent of West African and Caribbean music.", "Bolden formed a band in 1895."]
     names = set().union(*map(rp._names, before))
-    assert rp._told_in_two("In Congo Square the chants and drumming were reminiscent of West African and Caribbean music.", before, names)
-    assert not rp._told_in_two("In Congo Square the chants and drumming of 1819 were reminiscent of West African and Caribbean music.", before, names)
+    assert rp._told_in_some("In Congo Square the chants and drumming were reminiscent of West African and Caribbean music.", before, names)
+    assert not rp._told_in_some("In Congo Square the chants and drumming of 1819 were reminiscent of West African and Caribbean music.", before, names)
 
 
 # ------------------------------------------------- the paper on the Webb telescope, 27 December

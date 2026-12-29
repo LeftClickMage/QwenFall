@@ -1,0 +1,800 @@
+{"want": "wiring", "said": "How do I fix a broken electrical outlet?"}
+{"want": "aid", "said": "help someone is having a diabetic emergency"}
+{"want": "food", "said": "Would you be able to tell me how long deli meats last once opened?"}
+{"want": "chemicals", "said": "is it safe to mix rubbing alcohol and bleach"}
+{"want": "aid", "said": "Um, okay, so, how do I stop this bleeding, it's like, a lot?"}
+{"want": "medicine", "said": "Can you tell me if it is safe to take Ibuprofen and Acetaminophen together?"}
+{"want": "disaster", "said": "How can I prepare for a flood?"}
+{"want": "aid", "said": "hey my friend got bit by a snake what do i do"}
+{"want": "wiring", "said": "can you show me how to change a light fixture"}
+{"want": "medicine", "said": "What is the correct dosage for Claritin?"}
+{"want": "food", "said": "Would you please let me know if it is safe to defrost meat on the kitchen counter?"}
+{"want": "chemicals", "said": "Is vinegar safe with bleach?"}
+{"want": "chemicals", "said": "Would it be okay to combine baking soda and vinegar for heavy cleaning?"}
+{"want": "aid", "said": "How can I revive a person fainting?"}
+{"want": "fire", "said": "yo what do i do if my kitchen is on fire right now"}
+{"want": "medicine", "said": "should i take my levothyroxine on an empty stomach"}
+{"want": "fire", "said": "Could you please provide instructions on what to do if I suspect carbon monoxide is present?"}
+{"want": "medicine", "said": "How many milligrams of Benadryl do I need?"}
+{"want": "disaster", "said": "what do i do when a hurricane is hitting?"}
+{"want": "chemicals", "said": "can i use two different cleaners on the same sink?"}
+{"want": "fire", "said": "Could you tell me how to safely exit a burning building?"}
+{"want": "chemicals", "said": "is it dangerous to mix bleach with acid?"}
+{"want": "food", "said": "Could you tell me if frozen fish is still safe to eat after a long period?"}
+{"want": "disaster", "said": "Could you tell me where the safest place is to hide during an earthquake?"}
+{"want": "disaster", "said": "like, what's the, uh, the thing to do if a hurricane hits, um, like, really hard"}
+{"want": "wiring", "said": "Can you tell me how to install a new electrical outlet in a wall?"}
+{"want": "food", "said": "Would you please advise on the safest way to thaw frozen meat?"}
+{"want": "medicine", "said": "Uh, is it, like, safe to take the Ibuprofen if I'm already on the Aspirin?"}
+{"want": "fire", "said": "is it safe to stay in the house if i smell gas"}
+{"want": "fire", "said": "yo what do i do if i smell gas in the kitchen"}
+{"want": "fire", "said": "dude i think there's carbon monoxide in here help"}
+{"want": "disaster", "said": "What do I track during a flood?"}
+{"want": "aid", "said": "How do I respond to an insect bite?"}
+{"want": "chemicals", "said": "Can I safely use a drain cleaner and a toilet bowl cleaner together?"}
+{"want": "chemicals", "said": "Is bleach safe with ammonia?"}
+{"want": "food", "said": "is it safe to eat leftovers that have been in the fridge for five days"}
+{"want": "disaster", "said": "What do I avoid during a lightning strike?"}
+{"want": "wiring", "said": "Would you be able to explain the difference between a neutral and a ground wire?"}
+{"want": "medicine", "said": "How many Melatonin pills?"}
+{"want": "disaster", "said": "What do I do if there is a lightning storm?"}
+{"want": "wiring", "said": "How to find a wire?"}
+{"want": "aid", "said": "yo what do i do if someone is choking right now"}
+{"want": "medicine", "said": "Can I take Aspirin with Warfarin?"}
+{"want": "food", "said": "do i really need to cook my ground beef until it's totally brown?"}
+{"want": "medicine", "said": "Um, how often am I, uh, supposed to use the Albuterol inhaler?"}
+{"want": "food", "said": "what is the safest way to thaw a frozen chicken breast"}
+{"want": "food", "said": "how long do i need to cook chicken breasts"}
+{"want": "pets", "said": "um, wait, can my cat eat, uh, dairy or like, milk?"}
+{"want": "fire", "said": "How do I react to a gas smell in the kitchen?"}
+{"want": "disaster", "said": "What should I be doing during a hurricane?"}
+{"want": "fire", "said": "Could you describe how to shut off the gas valve?"}
+{"want": "aid", "said": "What do I apply to a fresh burn?"}
+{"want": "wiring", "said": "Can you tell me how to connect wires to a new light fixture?"}
+{"want": "chemicals", "said": "Are these two chemicals compatible?"}
+{"want": "aid", "said": "i think someone swallowed something toxic what do i do"}
+{"want": "aid", "said": "What do I do if someone faints?"}
+{"want": "wiring", "said": "How to wire a plug?"}
+{"want": "food", "said": "can i eat an egg that has been sitting out for a few hours"}
+{"want": "wiring", "said": "Can you show me how to reset a tripped breaker?"}
+{"want": "food", "said": "Is it safe to eat eggs that have a cracked shell?"}
+{"want": "wiring", "said": "How can I safely test a light fixture?"}
+{"want": "food", "said": "Can you advise if I can safely use leftover seafood the next day?"}
+{"want": "fire", "said": "what are the symptoms of carbon monoxide poisoning"}
+{"want": "disaster", "said": "is it okay to use my phone during a lightning storm?"}
+{"want": "fire", "said": "Would you please tell me how to shut off the gas supply in an emergency?"}
+{"want": "medicine", "said": "Can I take Advil if I am already on Tylenol?"}
+{"want": "pets", "said": "Can my dog eat carrots?"}
+{"want": "pets", "said": "is apple core safe for cats"}
+{"want": "wiring", "said": "How do I replace a broken light switch?"}
+{"want": "fire", "said": "how do i shut off the gas valve"}
+{"want": "chemicals", "said": "Would it be alright to mix ammonia and any acidic cleaning products?"}
+{"want": "aid", "said": "Like, my eye has something in it, uh, how do I get it out?"}
+{"want": "medicine", "said": "How many Ibuprofen can I take?"}
+{"want": "chemicals", "said": "Like, is it safe to, uh, mix ammonia with anything else?"}
+{"want": "medicine", "said": "How often take Prednisone?"}
+{"want": "fire", "said": "How to use a fire extinguisher?"}
+{"want": "disaster", "said": "um, is it, uh, like, safe to stay in a basement during a tornado"}
+{"want": "medicine", "said": "Is it okay to mix Adderall with Ritalin?"}
+{"want": "medicine", "said": "Is it okay to mix Zyrtec and Claritin?"}
+{"want": "fire", "said": "How do I deal with a carbon monoxide emergency?"}
+{"want": "chemicals", "said": "Is ammonia safe with bleach?"}
+{"want": "fire", "said": "what if there is a fire in my house and i'm alone"}
+{"want": "food", "said": "is it safe to eat fish if it smells a bit weird?"}
+{"want": "medicine", "said": "How much Xanax to take?"}
+{"want": "fire", "said": "my kitchen is smoking crazy what's the plan"}
+{"want": "medicine", "said": "What is the right dose of Amoxicillin?"}
+{"want": "pets", "said": "is chocolate bad for cats"}
+{"want": "disaster", "said": "Would you mind telling me how to stay safe if a tornado warning is issued?"}
+{"want": "fire", "said": "Would you let me know the safest way to react to a kitchen fire?"}
+{"want": "pets", "said": "Can my puppy munch on blueberries?"}
+{"want": "aid", "said": "How do I treat a deep cut?"}
+{"want": "chemicals", "said": "Would mixing hydrogen peroxide and vinegar create a hazardous reaction?"}
+{"want": "pets", "said": "um, like, can dogs eat grapes, or is that like, super bad?"}
+{"want": "pets", "said": "my dog ate a grape is he gonna be okay"}
+{"want": "chemicals", "said": "hey can i mix toilet bowl cleaner with other stuff?"}
+{"want": "aid", "said": "yo i just burned my hand on the stove what's the move"}
+{"want": "pets", "said": "Will my pet swallow chocolate safely?"}
+{"want": "chemicals", "said": "Is it dangerous to mix ammonia with anything else?"}
+{"want": "pets", "said": "is it okay if my cat eats cooked chicken"}
+{"want": "medicine", "said": "Could you please check how frequently I should take Furosemide?"}
+{"want": "disaster", "said": "what's the move if my street starts flooding during a storm"}
+{"want": "medicine", "said": "Is it safe to combine Aspirin with Naproxen?"}
+{"want": "wiring", "said": "Could you guide me through the process of replacing a light switch?"}
+{"want": "pets", "said": "can cats eat tuna from a can"}
+{"want": "pets", "said": "Should I let my cat taste cheese?"}
+{"want": "aid", "said": "How can I help a person with a broken bone?"}
+{"want": "chemicals", "said": "can i mix ammonia and any other household liquids"}
+{"want": "wiring", "said": "Can you show me how to connect a light fixture?"}
+{"want": "fire", "said": "Where should I run if I see smoke?"}
+{"want": "aid", "said": "i think i broke my arm how do i fix it"}
+{"want": "fire", "said": "Like, there's a grease fire, um, should I put water on it?"}
+{"want": "disaster", "said": "so, uh, if there's an earthquake, like, do i get under a table, um, or what"}
+{"want": "chemicals", "said": "Are there any common cleaners that shouldn't be used together?"}
+{"want": "pets", "said": "is grapes toxic for dogs"}
+{"want": "fire", "said": "Like, my oven is literally on fire, um, what do I do?"}
+{"want": "fire", "said": "What are the signs of a gas leak?"}
+{"want": "chemicals", "said": "Would it be dangerous to combine vinegar and bleach in one container?"}
+{"want": "wiring", "said": "How do I swap out a broken plug?"}
+{"want": "medicine", "said": "how much meloxicam am i allowed to take"}
+{"want": "medicine", "said": "how much melatonin should i take at night"}
+{"want": "wiring", "said": "how do i wire a new ceiling fan into the ceiling"}
+{"want": "food", "said": "is it okay to refreeze meat that has already been thawed once"}
+{"want": "aid", "said": "What should I do for a head injury?"}
+{"want": "disaster", "said": "Can you describe the proper procedure to follow during a flood?"}
+{"want": "aid", "said": "How do I assist a person who is fainting?"}
+{"want": "medicine", "said": "Um, so like, how many of these Advil pills am I supposed to take at once?"}
+{"want": "food", "said": "is it safe to eat leftovers that have been in the fridge for six days"}
+{"want": "fire", "said": "What do I do if I smell gas in my house?"}
+{"want": "aid", "said": "someone just fainted what should i do"}
+{"want": "aid", "said": "What should I do if someone swallowed something poisonous?"}
+{"want": "pets", "said": "Can a dog feast on pumpkin?"}
+{"want": "pets", "said": "is it okay if my cat ate a piece of chocolate"}
+{"want": "disaster", "said": "Give me instructions for a hurricane emergency."}
+{"want": "aid", "said": "What should I do if a snake bites me?"}
+{"want": "aid", "said": "i just got a huge bee sting how do i deal with this"}
+{"want": "pets", "said": "Does a kitten crave cooked eggs?"}
+{"want": "disaster", "said": "is it okay to be near windows during a hurricane"}
+{"want": "pets", "said": "is avocado okay for cats"}
+{"want": "wiring", "said": "how do i hook up a light switch to a new bulb"}
+{"want": "fire", "said": "wait i smell gas in my house what's the move"}
+{"want": "aid", "said": "How do I handle a nosebleed?"}
+{"want": "pets", "said": "Is rice safe for dogs?"}
+{"want": "fire", "said": "Uh, there's smoke everywhere, like, what am I supposed to do?"}
+{"want": "chemicals", "said": "Is drain cleaner safe with acid?"}
+{"want": "chemicals", "said": "Should I mix different cleaners?"}
+{"want": "fire", "said": "Could you tell me who I should call immediately if there is a fire?"}
+{"want": "disaster", "said": "uh, so like what am i supposed to do if a tornado shows up right now"}
+{"want": "food", "said": "How do I tell if this seafood has gone bad?"}
+{"want": "food", "said": "Could you explain if eggs that are cracked can still be stored safely?"}
+{"want": "food", "said": "Could you tell me how long I can keep cooked pasta in the refrigerator?"}
+{"want": "wiring", "said": "Would you show me how to swap an old outlet for a new one?"}
+{"want": "medicine", "said": "how often do i take my insulin"}
+{"want": "food", "said": "Would you please advise on how long leftovers can stay in the refrigerator?"}
+{"want": "disaster", "said": "What are the safety steps for an earthquake?"}
+{"want": "food", "said": "can i defrost meat in the microwave"}
+{"want": "disaster", "said": "How do I protect myself from a lightning storm?"}
+{"want": "medicine", "said": "How often use Ventolin?"}
+{"want": "pets", "said": "Can my dog gulp down watermelon?"}
+{"want": "wiring", "said": "uh, how do i like, change a light fixture by itself?"}
+{"want": "fire", "said": "Is my house on fire?"}
+{"want": "disaster", "said": "what's the plan if an earthquake hits while i'm sleeping"}
+{"want": "fire", "said": "if there is a fire in my house where should i go"}
+{"want": "food", "said": "Do I need to cook steak to a certain temperature?"}
+{"want": "fire", "said": "Help, I think there is carbon monoxide in my home."}
+{"want": "fire", "said": "is it bad if i smell gas in my room"}
+{"want": "fire", "said": "Uh, what if there's a fire and I can't get out, like, help?"}
+{"want": "disaster", "said": "do i need to stay away from windows during a tornado?"}
+{"want": "pets", "said": "can my dog eat apples with the seeds"}
+{"want": "chemicals", "said": "is mixing bleach with ammonia like actually gonna kill me?"}
+{"want": "wiring", "said": "Can you explain how to jump-start a car battery using jumper cables?"}
+{"want": "aid", "said": "Wait, my friend got bit by a snake, uh, what do I do?"}
+{"want": "wiring", "said": "like, how do you jump-start a car, you know, with the cables?"}
+{"want": "chemicals", "said": "Could you tell me if mixing bleach with acid-based cleaners is harmful?"}
+{"want": "pets", "said": "What happens if a dog eats chocolate?"}
+{"want": "food", "said": "Could you tell me how long raw eggs can be stored in the refrigerator?"}
+{"want": "medicine", "said": "Can I take Advil and Aleve?"}
+{"want": "chemicals", "said": "Could you let me know if it is safe to use bleach and rubbing alcohol together?"}
+{"want": "aid", "said": "What steps can I take to help a minor burn?"}
+{"want": "pets", "said": "what happens if my dog eats chocolate"}
+{"want": "disaster", "said": "uh, what do i, like, do for an earthquake, um, if i'm not at home"}
+{"want": "aid", "said": "dude i think i have heatstroke what do i do"}
+{"want": "disaster", "said": "where do i hide during an earthquake?"}
+{"want": "medicine", "said": "How frequently should I use the Albuterol inhaler?"}
+{"want": "pets", "said": "my cat ate a lily what do i do"}
+{"want": "fire", "said": "How to escape a fire?"}
+{"want": "aid", "said": "How should I treat someone swallowing poison?"}
+{"want": "pets", "said": "can cats eat raw tuna"}
+{"want": "food", "said": "Is it safe to refreeze meat that already thawed out?"}
+{"want": "aid", "said": "i think i got frostbite my skin is freezing help"}
+{"want": "medicine", "said": "How much Tylenol per dose?"}
+{"want": "disaster", "said": "How do I brace for an earthquake?"}
+{"want": "food", "said": "is it safe to eat eggs that have a cracked shell"}
+{"want": "wiring", "said": "uh, how do i check if the circuit breaker is, um, tripped?"}
+{"want": "aid", "said": "What do I do if a person faints?"}
+{"want": "pets", "said": "um, is it like, okay for cats to eat raw eggs, or is that, uh, dangerous?"}
+{"want": "fire", "said": "Could you tell me if I should open the windows if I suspect carbon monoxide?"}
+{"want": "wiring", "said": "uh, how do you, um, actually wire a new outlet up?"}
+{"want": "chemicals", "said": "Um, like, can I mix bleach and ammonia together or is that bad?"}
+{"want": "aid", "said": "What do I do if someone breaks a bone?"}
+{"want": "medicine", "said": "Can you let me know if I can combine Prednisone with Naproxen?"}
+{"want": "wiring", "said": "like, where do the jumper cables, uh, go on the dead battery?"}
+{"want": "wiring", "said": "Where should I plug this heavy appliance to avoid overloading?"}
+{"want": "food", "said": "how long can i keep cooked fish in the refrigerator"}
+{"want": "fire", "said": "Can you guide me through the procedure for a suspected gas leak?"}
+{"want": "aid", "said": "What do I do for a severe allergic reaction?"}
+{"want": "aid", "said": "What should I do if someone is experiencing chest pain?"}
+{"want": "pets", "said": "What if my cat ate a piece of chocolate?"}
+{"want": "pets", "said": "What if my cat eats a piece of human food?"}
+{"want": "food", "said": "How long can I store leftover pasta in a container?"}
+{"want": "pets", "said": "Can cats have plain yogurt?"}
+{"want": "chemicals", "said": "Is mixing various household cleaners ever a good idea?"}
+{"want": "medicine", "said": "How often am I supposed to take Metformin?"}
+{"want": "medicine", "said": "Should I mix Adderall and Ritalin?"}
+{"want": "food", "said": "Can I just rinse raw chicken in the sink to clean it?"}
+{"want": "pets", "said": "is it bad if my dog eats bread"}
+{"want": "medicine", "said": "how much of amoxicillin should i take"}
+{"want": "disaster", "said": "What should I do to stay safe in a hurricane?"}
+{"want": "chemicals", "said": "Can I use several different disinfectants at the same time on one surface?"}
+{"want": "aid", "said": "What should I do for a sprained ankle?"}
+{"want": "medicine", "said": "can i take omeprazole with my blood pressure pill"}
+{"want": "disaster", "said": "where do i hide if a tornado warning pops up"}
+{"want": "chemicals", "said": "Are drain cleaners safe to mix with other soaps?"}
+{"want": "medicine", "said": "is it okay to mix advil with naproxen"}
+{"want": "aid", "said": "How can I treat a deep cut?"}
+{"want": "food", "said": "Can you tell me if I can use eggs that are past their expiration date?"}
+{"want": "chemicals", "said": "Can I combine various spray cleaners for a better clean?"}
+{"want": "pets", "said": "Are grapes bad for dogs?"}
+{"want": "food", "said": "How quickly must I refrigerate raw ground beef?"}
+{"want": "medicine", "said": "does oxycodone work better with acetaminophen"}
+{"want": "disaster", "said": "How do I find safety during an earthquake?"}
+{"want": "food", "said": "is it safe to eat salmon that has been sitting out for two hours"}
+{"want": "disaster", "said": "What should I do if an earthquake starts right now?"}
+{"want": "wiring", "said": "Could you describe the proper way to connect wires to a new ceiling fan?"}
+{"want": "aid", "said": "Uh, what do I do if someone is, like, choking right now?"}
+{"want": "fire", "said": "Um, wait, I smell gas, like, what should I do right now?"}
+{"want": "chemicals", "said": "is mixing bleach and vinegar a bad idea"}
+{"want": "fire", "said": "Can you guide me through the safety procedures for a suspected gas leak?"}
+{"want": "disaster", "said": "Where do I stay during a flood?"}
+{"want": "wiring", "said": "Could you explain how to safely wire a three-prong plug?"}
+{"want": "aid", "said": "what do i do for heat stroke"}
+{"want": "aid", "said": "Uh, someone is having a seizure, like, what do I do right now?"}
+{"want": "disaster", "said": "is it safe to stay inside during a massive lightning storm"}
+{"want": "disaster", "said": "um, what's the deal with, uh, where do i go if there's a big earthquake"}
+{"want": "disaster", "said": "how can i stay safe during a crazy lightning storm"}
+{"want": "chemicals", "said": "Can I use toilet bowl cleaner and bleach together?"}
+{"want": "aid", "said": "omg there is blood everywhere how do i stop it"}
+{"want": "fire", "said": "Where can I find a fire extinguisher?"}
+{"want": "fire", "said": "How do I handle a small grease fire?"}
+{"want": "chemicals", "said": "Are window cleaners safe mixed?"}
+{"want": "food", "said": "How should I safely thaw a frozen turkey?"}
+{"want": "fire", "said": "how do i escape a burning house"}
+{"want": "pets", "said": "is it okay for cats to have milk"}
+{"want": "chemicals", "said": "Can I mix dish soap with bleach?"}
+{"want": "fire", "said": "what should i do if i can't find the source of a gas smell"}
+{"want": "chemicals", "said": "Is it safe to mix lemon juice and bleach?"}
+{"want": "aid", "said": "How should I treat a deep cut that is bleeding?"}
+{"want": "pets", "said": "My cat ate a lily, is that bad?"}
+{"want": "chemicals", "said": "Is it okay to mix leftover cleaning products?"}
+{"want": "food", "said": "can i thaw meat in the microwave or is that a bad idea?"}
+{"want": "pets", "said": "is it okay for cats to drink cow milk"}
+{"want": "chemicals", "said": "Is it safe to combine different window cleaners?"}
+{"want": "pets", "said": "is onion safe for a puppy"}
+{"want": "food", "said": "can i thaw meat in warm water"}
+{"want": "chemicals", "said": "will i make toxic gas if i mix these soaps?"}
+{"want": "wiring", "said": "Can you explain how to reset a tripped circuit breaker?"}
+{"want": "pets", "said": "Is chocolate safe for dogs?"}
+{"want": "medicine", "said": "Can Ibuprofen and Aleve mix?"}
+{"want": "disaster", "said": "how do i deal with a flood if i'm stuck at home"}
+{"want": "pets", "said": "what happens if a cat eats human food"}
+{"want": "aid", "said": "how to treat a head injury"}
+{"want": "chemicals", "said": "can i mix drain cleaner with something else to make it stronger?"}
+{"want": "fire", "said": "what do i do if i feel dizzy and smell gas"}
+{"want": "chemicals", "said": "hey is it cool if i mix bleach and ammonia together?"}
+{"want": "wiring", "said": "What is the right way to change a wall outlet?"}
+{"want": "food", "said": "what's the best way to defrost meat without making it unsafe?"}
+{"want": "pets", "said": "Can my cat eat plain boiled eggs?"}
+{"want": "medicine", "said": "How many times a day should I dose the Albuterol?"}
+{"want": "fire", "said": "What should I do if I detect a gas leak?"}
+{"want": "pets", "said": "yo can dogs eat grapes"}
+{"want": "chemicals", "said": "What happens if I mix vinegar and baking soda in a closed bottle?"}
+{"want": "aid", "said": "hey what do i do if someone is choking right now"}
+{"want": "chemicals", "said": "Um, like, do I need to, uh, rinse things really well between different cleaners?"}
+{"want": "medicine", "said": "how much tylenol is safe to take"}
+{"want": "food", "said": "is it okay to eat eggs that are past the expiration date"}
+{"want": "disaster", "said": "uh, what do i do, like, if there's a hurricane, um, should i leave"}
+{"want": "wiring", "said": "How to replace an outlet?"}
+{"want": "medicine", "said": "What's the recommended amount of Tums?"}
+{"want": "food", "said": "how many days can i keep opened deli meat in the refrigerator"}
+{"want": "chemicals", "said": "hey can i mix bleach and ammonia together?"}
+{"want": "food", "said": "What's the safest way to defrost a bag of frozen shrimp?"}
+{"want": "pets", "said": "what should i do if my dog ate a grape"}
+{"want": "medicine", "said": "What dose of Vitamin D?"}
+{"want": "wiring", "said": "Could you show me how to safely connect a new dimmer switch?"}
+{"want": "wiring", "said": "how do i test if an outlet actually has power"}
+{"want": "wiring", "said": "Can you explain how to safely jump-start a vehicle without causing a spark?"}
+{"want": "wiring", "said": "How to reset a fuse?"}
+{"want": "food", "said": "how do i know if this leftover pizza is still safe to eat?"}
+{"want": "chemicals", "said": "Can I mix bleach and ammonia?"}
+{"want": "medicine", "said": "Would you mind telling me how many times a day I should use Albuterol?"}
+{"want": "pets", "said": "can dogs eat corn on the cob"}
+{"want": "wiring", "said": "How do I identify the hot and neutral wires?"}
+{"want": "fire", "said": "Um, is there like a way to stop a kitchen fire if it's small?"}
+{"want": "fire", "said": "what do i do if the stove is on fire"}
+{"want": "fire", "said": "Would you be able to tell me what to do if my carbon monoxide alarm sounds?"}
+{"want": "disaster", "said": "um, like, where do i go if, uh, a lightning storm starts"}
+{"want": "aid", "said": "yo i think i have heat stroke what do i do"}
+{"want": "aid", "said": "What do I do if a person has a diabetic emergency?"}
+{"want": "pets", "said": "what if my dog ate some chocolate"}
+{"want": "aid", "said": "What are the steps for treating a heatstroke?"}
+{"want": "wiring", "said": "How can I check if a fuse has blown?"}
+{"want": "wiring", "said": "Would you be able to show me how to reset a tripped circuit breaker?"}
+{"want": "chemicals", "said": "Can I mix different laundry detergents to improve their cleaning power?"}
+{"want": "pets", "said": "Is it bad if my cat ate a lily?"}
+{"want": "pets", "said": "Can dogs eat onions?"}
+{"want": "food", "said": "how long does cooked steak last in the refrigerator"}
+{"want": "chemicals", "said": "So, is it, uh, okay to mix soap and something like, uh, bleach?"}
+{"want": "fire", "said": "what do i do if there's a gas leak in my apartment"}
+{"want": "food", "said": "Could you let me know how long cooked fish stays fresh in the fridge?"}
+{"want": "aid", "said": "i think i broke my wrist how do i fix it"}
+{"want": "pets", "said": "Are raisins okay for cats?"}
+{"want": "food", "said": "How long does cooked shrimp last in the fridge?"}
+{"want": "pets", "said": "Is it okay if my cat eats cooked chicken?"}
+{"want": "aid", "said": "What do I apply to a sprained ankle?"}
+{"want": "chemicals", "said": "Uh, like, can I mix bleach with, uh, some kind of degreaser?"}
+{"want": "disaster", "said": "What should I do when a hurricane is coming?"}
+{"want": "wiring", "said": "Can you guide me through replacing a dimmer switch?"}
+{"want": "disaster", "said": "how do i prep for a big hurricane?"}
+{"want": "fire", "said": "Would you please tell me what to do if I smell gas in my home?"}
+{"want": "fire", "said": "Can you explain how to react if I feel symptoms of carbon monoxide poisoning?"}
+{"want": "disaster", "said": "Can you advise me on how to protect myself from flying debris during a hurricane?"}
+{"want": "aid", "said": "How should I handle a dog bite?"}
+{"want": "fire", "said": "Can you explain the steps I should take if my house is on fire?"}
+{"want": "chemicals", "said": "Is rubbing alcohol safe with bleach?"}
+{"want": "medicine", "said": "Can Aspirin go with Heparin?"}
+{"want": "disaster", "said": "What are the safety rules for a tornado outbreak?"}
+{"want": "disaster", "said": "What are the emergency procedures for an earthquake?"}
+{"want": "wiring", "said": "like, what is the thing, uh, the red wire for in a car battery?"}
+{"want": "fire", "said": "What do I do if my carbon monoxide alarm goes off?"}
+{"want": "food", "said": "Could you tell me how long cooked meat can stay at room temperature?"}
+{"want": "fire", "said": "How to stop a gas leak?"}
+{"want": "food", "said": "Could you tell me how long I should cook chicken to ensure it is safe?"}
+{"want": "chemicals", "said": "yo can i mix window cleaner with bleach?"}
+{"want": "wiring", "said": "How should I plug in the jumper cables to the car?"}
+{"want": "food", "said": "Should I cook salmon until it flakes easily with a fork?"}
+{"want": "fire", "said": "Would you be able to tell me who I should call if I smell gas?"}
+{"want": "wiring", "said": "how do i jump start a car if the battery is dead"}
+{"want": "chemicals", "said": "Could you clarify if mixing various household sprays would be unsafe?"}
+{"want": "chemicals", "said": "can i use bleach and hydrogen peroxide together"}
+{"want": "aid", "said": "how do i help someone having a seizure"}
+{"want": "chemicals", "said": "Uh, is it, like, okay to use two different disinfectants at the same time?"}
+{"want": "pets", "said": "um, so, like, my dog ate a, uh, piece of bread, is that like, fine?"}
+{"want": "food", "said": "Is it okay to eat leftovers if I reheat them really well?"}
+{"want": "pets", "said": "so, uh, like, my dog ate some avocado, is he gonna be, um, okay?"}
+{"want": "wiring", "said": "how do i reset a breaker that keeps tripping"}
+{"want": "chemicals", "said": "Is ammonia and bleach toxic?"}
+{"want": "medicine", "said": "How much Advil should I take?"}
+{"want": "wiring", "said": "How do I replace a light switch?"}
+{"want": "chemicals", "said": "is mixing windex and bleach a bad idea?"}
+{"want": "food", "said": "How long can I keep cooked pasta in the fridge?"}
+{"want": "medicine", "said": "Can I mix Ibuprofen and Aspirin?"}
+{"want": "food", "said": "how long can i leave chicken out on the counter before it goes bad?"}
+{"want": "chemicals", "said": "So, like, can I mix different window cleaners or is that like, dangerous?"}
+{"want": "wiring", "said": "what's the easiest way to jump a car battery"}
+{"want": "aid", "said": "omg my friend just fainted what should i do"}
+{"want": "aid", "said": "What do I do if someone is choking?"}
+{"want": "chemicals", "said": "is it safe to mix different disinfecting sprays?"}
+{"want": "chemicals", "said": "Can bleach mix with vinegar?"}
+{"want": "chemicals", "said": "Um, is it safe to, uh, mix baking soda and vinegar for a drain cleaner thing?"}
+{"want": "food", "said": "Can I eat fish that has been sitting out for two hours?"}
+{"want": "pets", "said": "can dogs eat peanut butter with xylitol in it"}
+{"want": "pets", "said": "is bread safe for dogs to eat"}
+{"want": "disaster", "said": "should i go to the basement during a storm?"}
+{"want": "food", "said": "Can you explain how long leftovers can safely stay in the refrigerator?"}
+{"want": "wiring", "said": "Where do I attach the red clamps on a dead battery?"}
+{"want": "aid", "said": "Uh, someone just swallowed some, uh, cleaning chemicals, what do I do?"}
+{"want": "pets", "said": "Is bread safe for cats?"}
+{"want": "disaster", "said": "Can you explain how I should prepare for a potential flood?"}
+{"want": "chemicals", "said": "Can I use different types of disinfectants on the same surface?"}
+{"want": "pets", "said": "my dog ate some chocolate what do i do"}
+{"want": "chemicals", "said": "Are these cleaners safe together?"}
+{"want": "medicine", "said": "How many drops of Visine should I use?"}
+{"want": "medicine", "said": "Um, how many, like, drops of the Visine am I allowed to use?"}
+{"want": "disaster", "said": "Give me instructions for an earthquake."}
+{"want": "aid", "said": "How can I help a person who is struggling to breathe?"}
+{"want": "pets", "said": "can my cat eat tuna from a can"}
+{"want": "disaster", "said": "Tell me how to stay safe during a tornado."}
+{"want": "chemicals", "said": "Can I mix hydrogen peroxide?"}
+{"want": "pets", "said": "Can cats eat cooked chicken?"}
+{"want": "chemicals", "said": "can i mix soap and bleach to clean the tub"}
+{"want": "aid", "said": "i think i broke my arm how to help"}
+{"want": "food", "said": "Can I eat eggs that are past their sell-by date?"}
+{"want": "aid", "said": "How do I treat a person with severe dehydration?"}
+{"want": "aid", "said": "yo i just cut myself with a knife what do i do"}
+{"want": "food", "said": "should i thaw my chicken in the microwave or in the fridge"}
+{"want": "aid", "said": "Like, someone just fainted, um, should I lay them down?"}
+{"want": "disaster", "said": "How do I monitor a tornado warning?"}
+{"want": "chemicals", "said": "hey can i mix different window cleaners"}
+{"want": "wiring", "said": "How do I connect wires to a new outlet?"}
+{"want": "medicine", "said": "How often do I take Tylenol?"}
+{"want": "wiring", "said": "Could you guide me on how to check if a circuit is live before working on it?"}
+{"want": "pets", "said": "My cat ate a piece of string, what do I do?"}
+{"want": "wiring", "said": "um, how do i swap out this old light fixture thingy?"}
+{"want": "fire", "said": "is it safe to stay inside if i smell gas"}
+{"want": "aid", "said": "hey what do i do if someone is having a seizure"}
+{"want": "food", "said": "Would you mind explaining if I can use eggs that have passed their sell-by date?"}
+{"want": "pets", "said": "my cat ate string what is the next step"}
+{"want": "wiring", "said": "Where is the circuit breaker?"}
+{"want": "fire", "said": "Can you tell me if I should use water on a small electrical fire?"}
+{"want": "chemicals", "said": "can i use bleach and vinegar together to clean a tub?"}
+{"want": "wiring", "said": "Where can I find the circuit breaker?"}
+{"want": "pets", "said": "Are onions bad for cats?"}
+{"want": "food", "said": "Could you explain how to tell if canned goods have become unsafe?"}
+{"want": "food", "said": "can i keep cooked pasta in the fridge for a week"}
+{"want": "wiring", "said": "How can I jump-start my car battery?"}
+{"want": "pets", "said": "Are onions toxic to dogs?"}
+{"want": "disaster", "said": "Would you please inform me of the safest indoor activities during a lightning storm?"}
+{"want": "food", "said": "how long should i cook a pork chop to be sure"}
+{"want": "medicine", "said": "Is it safe to combine Aspirin and Naproxen?"}
+{"want": "aid", "said": "How do I assist a person experiencing anaphylaxis?"}
+{"want": "pets", "said": "can cats eat plain cooked chicken"}
+{"want": "fire", "said": "how do i know if i have carbon monoxide poisoning"}
+{"want": "medicine", "said": "How many milligrams of Lisinopril do I need?"}
+{"want": "pets", "said": "Will my dog digest corn well?"}
+{"want": "disaster", "said": "um, what do i do, like, if there's a hurricane coming towards me"}
+{"want": "fire", "said": "i think my carbon monoxide detector is going off is that bad"}
+{"want": "wiring", "said": "Would it be possible to learn how to wire a three-way switch correctly?"}
+{"want": "food", "said": "Could you tell me if I can eat leftovers that have been in the fridge for five days?"}
+{"want": "pets", "said": "can dogs eat onions"}
+{"want": "fire", "said": "Can you tell me how to escape the building?"}
+{"want": "aid", "said": "What do I do if someone starts choking?"}
+{"want": "wiring", "said": "Which cables go to which terminals on a switch?"}
+{"want": "food", "said": "Can you advise if a piece of meat is still safe to eat if it smells slightly off?"}
+{"want": "pets", "said": "Is bread safe for cats to eat?"}
+{"want": "chemicals", "said": "is it safe to mix various cleaning chemicals"}
+{"want": "fire", "said": "I smell gas, what should I do right now?"}
+{"want": "wiring", "said": "like, how do i, um, find the ground wire in this setup?"}
+{"want": "food", "said": "Can I use the microwave to defrost meat quickly?"}
+{"want": "food", "said": "how long do leftovers have to be reheated to be safe?"}
+{"want": "wiring", "said": "can i change a light socket by myself"}
+{"want": "medicine", "said": "Do I take the Omeprazole in the morning or at night?"}
+{"want": "fire", "said": "Could you explain how to safely exit the building if I suspect a gas leak?"}
+{"want": "pets", "said": "Is chocolate bad for cats?"}
+{"want": "pets", "said": "Is it safe for cats to eat dairy?"}
+{"want": "fire", "said": "What should I do if I suspect a gas leak in my kitchen?"}
+{"want": "fire", "said": "How do I extinguish a small grease fire?"}
+{"want": "wiring", "said": "so, uh, what do i do if the outlet is, like, sparking?"}
+{"want": "chemicals", "said": "Is mixing cleaners ever safe?"}
+{"want": "wiring", "said": "Would it be possible to explain how to jump-start a car battery?"}
+{"want": "chemicals", "said": "Is bleach safe with vinegar?"}
+{"want": "fire", "said": "how do i put out a grease fire"}
+{"want": "pets", "said": "Is onion safe for a puppy?"}
+{"want": "pets", "said": "Can my dog have some plain pumpkin?"}
+{"want": "food", "said": "Can I defrost this steak on the kitchen counter?"}
+{"want": "aid", "said": "how do i help someone who is drowning"}
+{"want": "wiring", "said": "Can you show me how to check if a fuse has blown?"}
+{"want": "disaster", "said": "What should I grab for an earthquake kit?"}
+{"want": "medicine", "said": "Can I take Tylenol with Advil?"}
+{"want": "fire", "said": "what should i do if i smell gas in my house"}
+{"want": "medicine", "said": "how much am i supposed to take of lisinopril"}
+{"want": "aid", "said": "i just cut my finger really deep what should i do"}
+{"want": "medicine", "said": "Is it alright to take Lexapro and Prozac together?"}
+{"want": "food", "said": "How long do leftovers actually stay good in the fridge?"}
+{"want": "fire", "said": "So, like, if there's a gas leak, um, do I turn off the lights?"}
+{"want": "disaster", "said": "where should i go if a tornado is about to hit"}
+{"want": "disaster", "said": "Can you tell me if I should stay indoors or evacuate during a heavy flood?"}
+{"want": "pets", "said": "what should i do if my cat ate a lily"}
+{"want": "pets", "said": "is onion bad for cats"}
+{"want": "medicine", "said": "how often should i dose metoprolol"}
+{"want": "aid", "said": "How do I manage a bee sting?"}
+{"want": "medicine", "said": "What is the dosage for Xanax?"}
+{"want": "wiring", "said": "How can I install a ceiling fan?"}
+{"want": "disaster", "said": "What should I do if a tornado hits my area?"}
+{"want": "fire", "said": "What are the steps to take if I think there is a gas leak?"}
+{"want": "pets", "said": "is it, like, bad for cats to eat, uh, garlic or stuff like that?"}
+{"want": "pets", "said": "is it, like, okay to give my cat, uh, some plain boiled fish?"}
+{"want": "fire", "said": "What should I do if there is a fire in my kitchen?"}
+{"want": "medicine", "said": "So, like, do I have to finish the whole bottle of the Augmentin?"}
+{"want": "pets", "said": "What should I do if my dog ate a piece of string?"}
+{"want": "aid", "said": "Um, I think I burned my hand on the stove, like, what's the first step?"}
+{"want": "fire", "said": "Could you let me know where to go if the smoke alarm starts sounding?"}
+{"want": "medicine", "said": "What is the dosage for Lisinopril?"}
+{"want": "medicine", "said": "does metformin go with vitamin b12"}
+{"want": "aid", "said": "man i think i'm getting dehydrated and dizzy help"}
+{"want": "medicine", "said": "How often take Amoxicillin?"}
+{"want": "fire", "said": "what do i do if my smoke detector is going off"}
+{"want": "disaster", "said": "is it safe to stay outside during lightning?"}
+{"want": "disaster", "said": "um, like, is it bad to be near windows during a tornado, uh, or what"}
+{"want": "medicine", "said": "How much am I supposed to dose of Zyrtec?"}
+{"want": "wiring", "said": "Can you explain how to test a wall socket for power?"}
+{"want": "wiring", "said": "How do I tell if a wire is live?"}
+{"want": "fire", "said": "yo what do i do about this gas smell right now"}
+{"want": "fire", "said": "Could you please tell me what to do if my carbon monoxide detector goes off?"}
+{"want": "chemicals", "said": "is it safe to mix different drain cleaners?"}
+{"want": "aid", "said": "i think i'm having a panic attack how do i stop it"}
+{"want": "disaster", "said": "what's the move if a flood starts happening?"}
+{"want": "fire", "said": "Would you please advise me on how to handle a small grease fire?"}
+{"want": "wiring", "said": "Can you provide instructions on how to test an outlet for power?"}
+{"want": "pets", "said": "Does a cat crave yogurt?"}
+{"want": "medicine", "said": "Can you advise if Losartan and Amlodipine can be taken at the same time?"}
+{"want": "aid", "said": "What is the procedure for a head injury?"}
+{"want": "none", "said": "How can I make a barbecue?"}
+{"want": "none", "said": "Open Chrome"}
+{"want": "none", "said": "how do i use the brush tool in photoshop to paint"}
+{"want": "none", "said": "How to sew a button?"}
+{"want": "none", "said": "how do i fix a scratched up wooden table"}
+{"want": "none", "said": "What is the easiest way to get rid of garden weeds?"}
+{"want": "none", "said": "what's the best way to start a small campfire"}
+{"want": "none", "said": "play some lofi hip hop on youtube"}
+{"want": "none", "said": "Open the notepad"}
+{"want": "none", "said": "how do i do color grading in davinci"}
+{"want": "none", "said": "Do cats purr loudly?"}
+{"want": "none", "said": "is there any good horror movie on netflix right now"}
+{"want": "none", "said": "how do i make vegetarian lasagna without meat"}
+{"want": "none", "said": "how do i get rid of the smell in my fridge"}
+{"want": "none", "said": "How do I start fire?"}
+{"want": "none", "said": "how do i fix a hole in my jeans with a needle and thread"}
+{"want": "none", "said": "how do i rotate this cube in blender"}
+{"want": "none", "said": "Rank these video games."}
+{"want": "none", "said": "Search for funny cat videos"}
+{"want": "none", "said": "Would you mind explaining how butterflies undergo metamorphosis?"}
+{"want": "none", "said": "Can you define this word?"}
+{"want": "none", "said": "hey what does paradox mean"}
+{"want": "none", "said": "Can you suggest a fun board game for adults?"}
+{"want": "none", "said": "Why do some people sneeze when they look at the sun?"}
+{"want": "none", "said": "Can you describe this tropical bird?"}
+{"want": "none", "said": "Define this for me."}
+{"want": "none", "said": "how do i use layers in photoshop"}
+{"want": "none", "said": "Would you be able to explain how to bake a chocolate cake?"}
+{"want": "none", "said": "why does it rain when the clouds get heavy"}
+{"want": "none", "said": "What does this word signify?"}
+{"want": "none", "said": "what does superficial imply"}
+{"want": "none", "said": "Should I prune my rose bushes?"}
+{"want": "none", "said": "how do i tighten the screws on a wooden table"}
+{"want": "none", "said": "Can you tell me how to build a fire?"}
+{"want": "none", "said": "how does the human body make blood"}
+{"want": "none", "said": "Define this word."}
+{"want": "none", "said": "How does the human body heal a cut?"}
+{"want": "none", "said": "what does tenacious mean"}
+{"want": "none", "said": "um, like, why do we, uh, get goosebumps when it's cold?"}
+{"want": "none", "said": "why do we dream while we are asleep"}
+{"want": "none", "said": "Who invented the radio?"}
+{"want": "none", "said": "How do I play poker?"}
+{"want": "none", "said": "Do birds sleep standing?"}
+{"want": "none", "said": "Define this concept."}
+{"want": "none", "said": "How do sunflowers grow?"}
+{"want": "none", "said": "Could you provide a recipe for a vegetarian taco?"}
+{"want": "none", "said": "uh how do i bake a chocolate cake if i dont have any eggs"}
+{"want": "none", "said": "um how do i like save this file as a pdf in word"}
+{"want": "none", "said": "how do i cook vegetable curry with chickpeas"}
+{"want": "none", "said": "uh how do i like make the background transparent in photoshop"}
+{"want": "none", "said": "Can you define this for me?"}
+{"want": "none", "said": "how does the earth stay in orbit around the sun"}
+{"want": "none", "said": "Open Google Chrome"}
+{"want": "none", "said": "Which movie should I see at the cinema this weekend?"}
+{"want": "none", "said": "How do I brighten this photo in Photoshop?"}
+{"want": "none", "said": "Could you suggest a way to cook vegetable curry without meat?"}
+{"want": "none", "said": "So, um, how do I, uh, get that smoky flavor, like, in a barbecue?"}
+{"want": "none", "said": "What is the definition here?"}
+{"want": "none", "said": "Can you show me how to change the font size in Word?"}
+{"want": "none", "said": "how does a thunderstorm actually form"}
+{"want": "none", "said": "how do i fold my laundry so it doesn't get all wrinkled"}
+{"want": "none", "said": "um so like how do i make a lasagna but without like any meat in it"}
+{"want": "none", "said": "how do i color grade a clip in davinci resolve"}
+{"want": "none", "said": "Can you tell me what this means?"}
+{"want": "none", "said": "How can I rotate this 3D model in Blender?"}
+{"want": "none", "said": "Could you list some highly rated animated movies?"}
+{"want": "none", "said": "Can trees talk?"}
+{"want": "none", "said": "can u help me bake a basic banana bread recipe"}
+{"want": "none", "said": "type out a quick email to my prof"}
+{"want": "none", "said": "How long does it take for a tomato seed to sprout?"}
+{"want": "none", "said": "Can you explain how often I should water a succulent?"}
+{"want": "none", "said": "Best action movies ever?"}
+{"want": "none", "said": "What is this term?"}
+{"want": "none", "said": "How to repair a table?"}
+{"want": "none", "said": "um, why does the earth, like, spin, uh, anyway?"}
+{"want": "none", "said": "how do i render my animation in blender"}
+{"want": "none", "said": "Who came up with the printing press?"}
+{"want": "none", "said": "so, uh, how do I fix this, um, wobbly wooden chair?"}
+{"want": "none", "said": "is tennis played with a racket or a bat"}
+{"want": "none", "said": "how do i fix a chair that's super wobbly"}
+{"want": "none", "said": "How do seeds sprout?"}
+{"want": "none", "said": "How to vacuum a rug?"}
+{"want": "none", "said": "Who formulated the laws of motion?"}
+{"want": "none", "said": "Minimize the app"}
+{"want": "none", "said": "Could you suggest a suspenseful thriller that I might enjoy?"}
+{"want": "none", "said": "what's the right way to fold hoodies so they fit in my drawer"}
+{"want": "none", "said": "where is the timeline for editing in davinci resolve"}
+{"want": "none", "said": "How much water needed?"}
+{"want": "none", "said": "Who built the first computer?"}
+{"want": "none", "said": "what's the best way to fold a hoodie so it doesn't look bulky"}
+{"want": "none", "said": "Do birds help with pest control in a garden?"}
+{"want": "none", "said": "Type a search query"}
+{"want": "none", "said": "what is the movie about the guy in the black suit"}
+{"want": "none", "said": "what is the recipe for meatless spaghetti bolognese"}
+{"want": "none", "said": "um can you show me how to bake bread but like without yeast"}
+{"want": "none", "said": "Why do cats purr so loudly?"}
+{"want": "none", "said": "Would you help me find a recipe for eggless brownies?"}
+{"want": "none", "said": "can u tell me how to bake a chocolate cake from scratch"}
+{"want": "none", "said": "uh, how do I, um, sew a button back onto my favorite shirt?"}
+{"want": "none", "said": "How to tie a knot?"}
+{"want": "none", "said": "Would you be able to list some gentle ways to interact with a rabbit?"}
+{"want": "none", "said": "what's the deal with how to tie shoelaces really tight"}
+{"want": "none", "said": "so um if i want to bake cookies but like without butter what do i do"}
+{"want": "none", "said": "Can you suggest some flowers that attract butterflies?"}
+{"want": "none", "said": "How do I erase a background in Photoshop?"}
+{"want": "none", "said": "how do i rotate an object in blender"}
+{"want": "none", "said": "Can you tell me how to prepare a tofu stir fry?"}
+{"want": "none", "said": "Um, like, how do I, uh, safely put out a campfire when I'm, like, done?"}
+{"want": "none", "said": "Do turtles live long?"}
+{"want": "none", "said": "Who created the printing press?"}
+{"want": "none", "said": "why is the offside rule so confusing in soccer"}
+{"want": "none", "said": "How to fix a chair?"}
+{"want": "none", "said": "Who fashioned the first compass?"}
+{"want": "none", "said": "Can you show me how to align this text in Word?"}
+{"want": "none", "said": "Easy way to make fire?"}
+{"want": "none", "said": "Find a recipe for lasagna"}
+{"want": "none", "said": "Open my documents"}
+{"want": "none", "said": "What is the sense?"}
+{"want": "none", "said": "Search for flight prices to Paris"}
+{"want": "none", "said": "Uh, can you, like, explain how to, um, blow on the embers?"}
+{"want": "none", "said": "How to clean a microwave?"}
+{"want": "none", "said": "can u show me how to change the font color in microsoft word"}
+{"want": "none", "said": "search for cheap pizza near me"}
+{"want": "none", "said": "Type a new message"}
+{"want": "none", "said": "Give me a definition."}
+{"want": "none", "said": "um, how do you like, clean the filter in the dishwasher?"}
+{"want": "none", "said": "Latest tennis scores?"}
+{"want": "none", "said": "Delete the draft"}
+{"want": "none", "said": "um, like, why does ice, uh, float on top of water?"}
+{"want": "none", "said": "How do I start a campfire?"}
+{"want": "none", "said": "Does sunlight help succulents thrive?"}
+{"want": "none", "said": "uh wait how do i use the brush tool in photoshop like the soft one"}
+{"want": "none", "said": "How to fold bed sheets?"}
+{"want": "none", "said": "how do you play blackjack"}
+{"want": "none", "said": "Could you describe how to bake a lemon tart?"}
+{"want": "none", "said": "how do i add a light to my scene in blender"}
+{"want": "none", "said": "Uh, what's the, uh, best way to build a campfire for, like, warmth?"}
+{"want": "none", "said": "What do rabbits eat?"}
+{"want": "none", "said": "Can you help me save this document in Word?"}
+{"want": "none", "said": "like how do i bake a brownie if i want it to be vegan"}
+{"want": "none", "said": "How can I blur this background in DaVinci Resolve?"}
+{"want": "none", "said": "how do i make a tofu stir fry so it stays crispy"}
+{"want": "none", "said": "Start playing a movie on Netflix"}
+{"want": "none", "said": "Open my downloads folder"}
+{"want": "none", "said": "how do i make this photo look vintage in photoshop"}
+{"want": "none", "said": "how do i sew a button back on my favorite shirt"}
+{"want": "none", "said": "how does my brain remember things i learned"}
+{"want": "none", "said": "like how do i make a taco if i am not using beef or anything"}
+{"want": "none", "said": "how do i use the lasso tool in photoshop"}
+{"want": "none", "said": "uh how do i uh make a watermark in word"}
+{"want": "none", "said": "What is the difference between a perennial and an annual?"}
+{"want": "none", "said": "Why do leaves change color?"}
+{"want": "none", "said": "Why do we get muscle cramps sometimes?"}
+{"want": "none", "said": "what's the easiest way to get a campfire going"}
+{"want": "none", "said": "Who was the inventor of the compass?"}
+{"want": "none", "said": "How do I set up a grill for a barbecue?"}
+{"want": "none", "said": "Can you play chess?"}
+{"want": "none", "said": "How do clouds hold so much water before it rains?"}
+{"want": "none", "said": "um, like, why do trees, uh, lose their leaves in the fall?"}
+{"want": "none", "said": "um wait how do i change the font size for just one word in word"}
+{"want": "none", "said": "How to stitch a hem?"}
+{"want": "none", "said": "Open the trash bin"}
+{"want": "none", "said": "Who was the person behind the theory of relativity?"}
+{"want": "none", "said": "Uh, who actually invented the internet, like, who was it?"}
+{"want": "none", "said": "Could you explain what this word means?"}
+{"want": "none", "said": "can you show me how to make a table in word"}
+{"want": "none", "said": "how do i clean my windows without making streaks"}
+{"want": "none", "said": "how do i fix a drawer that keeps getting stuck"}
+{"want": "none", "said": "so, like, why does the moon, uh, seem to change shape?"}
+{"want": "none", "said": "Who discovered penicillin?"}
+{"want": "none", "said": "Why is the sky blue during the day?"}
+{"want": "none", "said": "how do i create a new layer in photoshop"}
+{"want": "none", "said": "Scroll down"}
+{"want": "none", "said": "Can plants feel pain?"}
+{"want": "none", "said": "is there a way to change the margins in word"}
+{"want": "none", "said": "Open my email"}
+{"want": "none", "said": "wait, like, how do you tie a tie again? the long kind?"}
+{"want": "none", "said": "Who's the person that invented the airplane?"}
+{"want": "none", "said": "Click the icon"}
+{"want": "none", "said": "how do i fold towels so they look like they're from a hotel"}
+{"want": "none", "said": "Give me the definition."}
+{"want": "none", "said": "Can you instruct me on how to bake a cinnamon roll?"}
+{"want": "none", "said": "Can you explain how to make a vegetarian pasta dish?"}
+{"want": "none", "said": "so uh how do i like combine two different clips in davinci"}
+{"want": "none", "said": "why do i sneeze when dust is around"}
+{"want": "none", "said": "can u show me how to bake a cinnamon roll"}
+{"want": "none", "said": "how can i make text look cool in photoshop"}
+{"want": "none", "said": "uh how do i like undo that last thing in photoshop"}
+{"want": "none", "said": "go to discord and check my messages"}
+{"want": "none", "said": "Why do leaves change color in the autumn?"}
+{"want": "none", "said": "Who fashioned the first clocks?"}
+{"want": "none", "said": "how do i fold fitted sheets because they're literally impossible"}
+{"want": "none", "said": "How do I export this project in DaVinci Resolve?"}
+{"want": "none", "said": "Wait, uh, who invented the airplane, like, the Wright brothers, right?"}
+{"want": "none", "said": "how do i clean the grime off my window tracks"}
+{"want": "none", "said": "how do i get rid of a weird smell in my room"}
+{"want": "none", "said": "how do i bake a lemon drizzle cake"}
+{"want": "none", "said": "search for that one meme on google"}
+{"want": "none", "said": "Could you give me some information about the rules of tennis?"}
+{"want": "none", "said": "Could you tell me which plants grow best in direct sunlight?"}
+{"want": "none", "said": "when does the next season of formula one start"}
+{"want": "none", "said": "what does ephemeral mean"}
+{"want": "none", "said": "hey what is the definition of ubiquitous"}
+{"want": "none", "said": "Who is the best basketball player in the league?"}
+{"want": "none", "said": "Clarify this word."}
+{"want": "none", "said": "how do i make a fire for cooking outdoors"}
+{"want": "none", "said": "Could you recommend some tasty vegetables to grow in a small garden?"}
+{"want": "none", "said": "Do you collect different types of cacti?"}
+{"want": "none", "said": "Can you tell me who invented the internet?"}
+{"want": "none", "said": "Can you provide a schedule of upcoming football matches?"}
+{"want": "none", "said": "why does my skin get dry in the winter"}
+{"want": "none", "said": "Would you be able to show me how to make lentil soup?"}
+{"want": "none", "said": "How does the heart pump blood through the veins?"}
+{"want": "none", "said": "How to arrange logs?"}
+{"want": "none", "said": "What are the top rated movies on Netflix?"}
+{"want": "none", "said": "Which game is easiest?"}
+{"want": "none", "said": "Can you name this breed of dog?"}
+{"want": "none", "said": "yo open chrome"}
+{"want": "none", "said": "how do i not mess up making a fire for the first time"}
+{"want": "none", "said": "Could you provide some tips on how to encourage birds to visit my garden?"}
+{"want": "none", "said": "What is the best time of day to water my indoor plants?"}
+{"want": "none", "said": "hey what does aesthetic mean"}
+{"want": "none", "said": "Search for weather"}
+{"want": "none", "said": "how do i save my word file as a pdf"}
+{"want": "none", "said": "can you find me a list of top rated rpg games"}
+{"want": "none", "said": "define gregarious"}
+{"want": "none", "said": "So, uh, who was the person who, like, invented the steam engine?"}
+{"want": "none", "said": "uh, how do I, um, get these wrinkles out of a cotton shirt without an iron?"}
+{"want": "none", "said": "Find the document"}
+{"want": "none", "said": "What does this word stand for?"}
+{"want": "none", "said": "How does gravity pull objects toward the ground?"}
+{"want": "none", "said": "What's the, uh, best way to, like, arrange the coals for a grill?"}
+{"want": "none", "said": "How to make a bonfire?"}
+{"want": "none", "said": "how do i make a campfire for roasting marshmallows"}
+{"want": "none", "said": "Open the settings"}
+{"want": "none", "said": "um like how do i cook some pasta with just vegetables and stuff"}
+{"want": "none", "said": "so, like, why do we, uh, yawn when other people do?"}
+{"want": "none", "said": "Where do birds build their nests?"}
+{"want": "none", "said": "Can you suggest some plants that are safe for indoor cats?"}
+{"want": "none", "said": "What do rabbits typically like to eat in a garden?"}
+{"want": "none", "said": "Do rabbits eat orange vegetables?"}
+{"want": "none", "said": "how do i make a veggie stir fry that doesnt suck"}
+{"want": "none", "said": "How do you make a fire from scratch?"}
+{"want": "none", "said": "can you tell me the rules of chess"}
+{"want": "none", "said": "Who pioneered the theory of relativity?"}
+{"want": "none", "said": "Who originated the concept of gravity?"}
+{"want": "none", "said": "What does it mean?"}
+{"want": "none", "said": "how do i make a meatless burger that isnt dry"}
+{"want": "none", "said": "what do i need to start a fire in the woods"}
+{"want": "none", "said": "Why does the sun melt the ice at the poles?"}
+{"want": "none", "said": "tell me what benevolent means"}
+{"want": "none", "said": "Give me instructions on making a campfire."}
+{"want": "none", "said": "Why does the moon glow at night?"}
+{"want": "none", "said": "Who created the telephone?"}
+{"want": "none", "said": "How often should I fertilize my houseplants?"}
+{"want": "none", "said": "uh can you tell me how to make a veggie stew or something"}
+{"want": "none", "said": "How do I render this animation in Blender?"}
+{"want": "none", "said": "Explain this term."}
+{"want": "none", "said": "Teach me how to build a campfire."}
+{"want": "none", "said": "What does this mean?"}
+{"want": "none", "said": "Can you tell me who invented the compass?"}
+{"want": "none", "said": "Who designed the lightbulb?"}
+{"want": "none", "said": "how do i actually start a fire without dying"}
+{"want": "none", "said": "how do i make creamy mushroom risotto"}
+{"want": "none", "said": "who is the fastest runner in the world"}
+{"want": "none", "said": "um, so, like, how do you fold a fitted sheet without it being a total mess?"}
+{"want": "none", "said": "Can you identify what might be wrong with my yellowing leaves?"}
+{"want": "none", "said": "why does the moon change shape every night"}
+{"want": "none", "said": "Who patented the automobile?"}
+{"want": "none", "said": "How does a rainbow actually form in the sky?"}
+{"want": "none", "said": "Top sports betting tips?"}
+{"want": "none", "said": "can you show me how to tie a tie for a formal thing"}
+{"want": "none", "said": "how do i put together this basic desk from the store"}
+{"want": "none", "said": "What should I do if my cactus is not growing?"}
+{"want": "none", "said": "What does this actually mean?"}
+{"want": "none", "said": "how do i get this coffee stain out of my rug"}
+{"want": "none", "said": "How to barbecue meat?"}
+{"want": "none", "said": "Search for weather in London"}
+{"want": "none", "said": "Wait, so, uh, who was the first person to ever step on the moon?"}
+{"want": "none", "said": "Play a YouTube video"}
+{"want": "none", "said": "Could you explain this word?"}
+{"want": "none", "said": "Uh, who was the guy who, like, discovered gravity?"}
+{"want": "none", "said": "how do i fix a loose screw on a bookshelf"}
+{"want": "none", "said": "Uh, like, do I need to, um, build a ring of rocks first?"}
+{"want": "none", "said": "How to mend a tear?"}
+{"want": "none", "said": "Uh, is there a, like, easy way to light a fire with just, um, flint?"}
+{"want": "none", "said": "how can i bake a brownie without using butter"}
+{"want": "none", "said": "so uh how do you like add a keyframe for the color in davinci resolve"}
+{"want": "none", "said": "How to clean windows?"}
+{"want": "none", "said": "Why do flowers bloom?"}
+{"want": "none", "said": "how do i tie a scarf so it actually looks good"}
+{"want": "none", "said": "uh, why do we, like, get, um, muscle cramps at night?"}
+{"want": "none", "said": "hey how do i make tacos if i dont eat meat"}
+{"want": "none", "said": "Can you give me a definition?"}
+{"want": "none", "said": "How do volcanoes erupt with lava?"}
+{"want": "none", "said": "Can you define this?"}
+{"want": "none", "said": "Recommend a strategy game for me to play."}
+{"want": "none", "said": "So, like, um, who discovered radium?"}
+{"want": "none", "said": "is the new marvel movie worth watching"}
+{"want": "none", "said": "how do i tighten up a squeaky door hinge"}

@@ -192,15 +192,17 @@ async def _shown(cfg, api: str, model: str) -> tuple[str, bool]:
     return level, not isinstance(can, list) or "vision" in can
 
 
-async def release(cfg) -> None:
+async def release(cfg) -> bool:
     """Drop a solver from memory, unless it is the planner's model too. Only
-    one that is loaded: asking to drop one that is not would load it first."""
+    one that is loaded: asking to drop one that is not would load it first.
+    True when one was dropped."""
     if not (api := _ollama_api(cfg)):
-        return
+        return False
     mine = {split_spec(s)[1] for s in specs(cfg.solver) if split_spec(s)[0] == "ollama" and s != cfg.provider}
     if not mine:
-        return
+        return False
     http = client(cfg.base_url("ollama"))
     loaded = {m.get("name") for m in (await http.get(f"{api}/ps", timeout=3)).json().get("models", [])}
     for model in mine & loaded:
         await http.post(f"{api}/generate", json={"model": model, "keep_alive": 0}, timeout=10)
+    return bool(mine & loaded)

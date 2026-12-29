@@ -5,7 +5,7 @@ import TantisCore
 // tantis-client: headless Tantis client. Same stack as the app, no menu-bar UI.
 //
 //   tantis-client connect [--brain URL] [--mode background|dry-run|drive|guide] [--target-app NAME] [--capture screen|app]
-//               [--confirmations on|off] [--fps 4] [--text "task"] [--overlay] [--drive-consent] [--once SECONDS]
+//               [--confirmations on|off] [--fps 4] [--text "task"] [--overlay [--no-buddy] [--filmed yes]] [--drive-consent] [--once SECONDS]
 //               [--tts system|openai|off]
 //               [--live [--live-provider gemini-live:gemini-4-live] [--speak]]
 //   tantis-client act [--mode ...] [--target-app NAME] LINE...      run lines locally (no brain)
@@ -26,7 +26,7 @@ struct Args {
 
     init(_ argv: [String]) {
         var i = 0
-        let flagNames: Set<String> = ["overlay", "drive-consent", "json", "no-capture", "help", "no-ax", "sheet", "in-app-frame", "full-display", "live", "speak", "rect", "no-buddy", "page", "hover"]
+        let flagNames: Set<String> = ["overlay", "drive-consent", "json", "no-capture", "help", "no-ax", "sheet", "in-app-frame", "full-display", "live", "speak", "rect", "no-buddy", "page", "hover", "words", "picture", "light", "demo", "capture", "hold", "navy", "then-autopilot"]
         while i < argv.count {
             let a = argv[i]
             if a.hasPrefix("--") {
@@ -66,6 +66,7 @@ usage: tantis-client <command> [options]
   read          print an element's value
   elements      print the element table the client sends; act on it by id
   page          print a public web page's DOM, scripts run
+  point         look at an app for pointing, or show a mark
   overlay-demo  show the overlay states (companion, bubble, pill, ink)
   draw-shots    render every drawing over FixtureApp offscreen (PNG files)
   doctor       check permissions and displays
@@ -136,6 +137,10 @@ case "elements":
 case "page":
     guard let url = args.positional.first else { fail("page needs a URL") }
     MainActor.assumeIsolated { Probe.read(page: url) }
+case "point":
+    // tantis-client point [--app NAME] [--words] [--picture] [--light] [--out FILE]: one look, as point.query sends it
+    // tantis-client point --mark X,Y,W,H [--label TEXT] [--seconds N]: the ring of an answer
+    Point.run(args)
 case "words":
     // tantis-client words picture.jpg: what text recognition finds in it
     guard let picture = args.positional.first else { fail("words needs a picture") }

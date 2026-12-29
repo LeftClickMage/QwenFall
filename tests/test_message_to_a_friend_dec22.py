@@ -29,6 +29,7 @@ PINNED = button("", 780, 100, 60, 60, label="Nora Lind")  # in the list under th
 
 class Messages(Page):
     _check_chat = loop.Brain._check_chat
+    SEARCH_S = 0.0
 
     def __init__(self, controls, title="Mom, Dad & Nora"):
         super().__init__(TASK, app="Messages", controls=controls)

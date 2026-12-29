@@ -107,8 +107,9 @@ def _without_menus(pieces: list[str]) -> list[str]:
     return out
 
 
-def substance(texts: list[str], searched: str) -> str:
-    """The sentences of a page that are about the subject; "" when it has none. Buttons, tabs, the words of the search and ads are none."""
+def substance(texts: list[str], searched: str, most: int = 0) -> str:
+    """The sentences of a page that are about the subject; "" when it has none. Buttons, tabs, the words of the search and ads are none.
+    `most`: letters, for a model that reads more than the small one."""
     whole, skip, pieces = [], 0, _pieces(texts)
     # "Search instead for", then the words of the search: the page itself begins after them.
     top = max((i + 2 for i, t in enumerate(pieces) if re.fullmatch(r"\W*(?:search instead for|did you mean)\W*", t, re.I)), default=0)
@@ -121,8 +122,8 @@ def substance(texts: list[str], searched: str) -> str:
             whole.append(line)
     whole = list(dict.fromkeys(whole))
     text = "\n".join(whole)
-    if len(text) > READ_CHARS:
-        text = worth_reading(whole, searched) if searched else text[:READ_CHARS]
+    if len(text) > (most or READ_CHARS):
+        text = worth_reading(whole, searched, *([most] if most else [])) if searched else text[: most or READ_CHARS]
     return text if len(text.split()) >= 30 else ""
 
 

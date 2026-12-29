@@ -50,9 +50,9 @@ sign() {
 }
 
 echo "==> swift build -c $CONFIG (TantisApp, FixtureApp, tantis-client)"
-swift build -c "$CONFIG" --product TantisApp
-swift build -c "$CONFIG" --product FixtureApp
-swift build -c "$CONFIG" --product tantis-client
+# All products in one build: asked for one after the other, each switch compiled TantisClient anew (28 December: with
+# nothing changed, TantisApp and then tantis-client both did, every time).
+swift build -c "$CONFIG"
 BIN="$(swift build -c "$CONFIG" --show-bin-path)"
 
 make_app() {

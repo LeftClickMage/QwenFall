@@ -27,10 +27,12 @@ class Model(papers.Model):
     async def stream(self, messages, *, images=(), tools=(), max_tokens=800):
         prompt = messages[-1].content
         own = {"You write a summary": self.summary, "You make an outline": self.outline_of, "You write a review": self.review, "You plan a report": self.plan, "A report about": self.table, "This is a report": self.findings}
+        # A second try stands in the conversation of the first, and a table in that of the sections: their passages are all before it.
+        first, seen = messages[0].content, "\n\n".join(m.content for m in reversed(messages) if m.role == "user") + "\n\n"
         for start, answer in own.items():
-            if prompt.startswith(start) and not self.silent:
+            if (prompt.startswith(start) or len(messages) > 1 and first.startswith(start)) and not self.silent:
                 self.asked.append(prompt)
-                yield answer([(m[1], m[2]) for m in re.finditer(r"(?s)\[(\d+)\] [^\n]*:\n- (.*?)(?=\n\[\d+\]|\n\n)", prompt)], prompt)
+                yield answer([(m[1], m[2]) for m in re.finditer(r"(?s)\[(\d+)\] [^\n]*:\n- (.*?)(?=\n\[\d+\]|\n\n)", seen)], prompt)
                 return
         async for x in super().stream(messages, max_tokens=max_tokens):
             yield x
@@ -185,11 +187,41 @@ def test_a_thin_summary_gets_a_third_try_and_a_short_one_is_not_lost():
     model = Thin(1, turns=2)
     got, _ = made("summary", model)
     assert len(model.tries) == 3 and rr.SHORT_WORDS <= got.words < rr.LEAST_WORDS["summary"] and "Quillfeather" not in str(got)
-    model = Thin(3)
+    model = Thin(3)  # half a page in two tries: the third adds to it
     got, _ = made("summary", model)
-    assert len(model.tries) == 2 and got.words >= rr.LEAST_WORDS["summary"]
+    assert len(model.tries) == 3 and got.words >= 1.8 * rr.LEAST_WORDS["summary"]
     with pytest.raises(rp.PaperError, match="did not give enough for a summary"):
         made("summary", Thin(0))
+
+
+# ------------------------------------------------------------------ fuller, 28 December: "Sony cameras" had one point
+GLUED = [("a.example", "Cameras", "https://a.example/x", None, ["The A7 V has a full-frame sensor with 33MP and shoots 30fps without a blackout in the finder. " + "The body is made of metal and holds two cards for all who work with it. " * 8])]
+
+
+@pytest.mark.parametrize(("said", "stays"), [
+    ("The A7 V has a full-frame sensor with 33 MP and shoots 30 fps [1].", True),
+    ("The A7 V has a full-frame sensor with 61 MP and shoots 30 fps [1].", False),
+    ("The A7 V has a full-frame sensor from ACME with 33 MP [1].", False),
+])  # fmt: skip
+def test_a_unit_that_is_glued_to_its_number(said, stays):
+    assert bool(rp._Judge(rp._pages(GLUED), "Sony cameras").judge(said)) is stays
+
+
+@pytest.mark.parametrize(("new", "other"), [
+    ("High-resolution models are the 50-MP Alpha 1 and the 61-MP Alpha 7R VI.", True),
+    ("The A7R VI delivers 67 MP.", False),  # rounded
+    ("The A7R V delivers 61 MP.", False),  # another model
+    ("The A7R VI shoots 30 fps.", False),  # another unit
+    ("The battery of the A7R VI holds, and 61 MP are what the older one had.", False),  # not said of it
+])  # fmt: skip
+def test_one_model_has_one_number(new, other):
+    assert rp._other_amount(new, ["The line includes the 33-MP A7 V, the 66.8-MP A7R VI and the ZV-E10."]) is other
+
+
+def test_the_same_number_of_the_same_model_is_told_once():
+    before = ["The flagship A1 II provides a 60.1-megapixel stacked sensor, a 30 fps burst and 8K video."]
+    assert rp._amount_told("Sony Alpha 1 II delivers 60.1 MP from a stacked sensor, a 30 fps burst and 8K video.", before)
+    assert not rp._amount_told("Sony Alpha 1 II delivers 60.1 MP and was made in Thailand by hand from titanium and glass.", before)
 
 
 def test_no_hole_where_a_sentence_was_taken_out():

@@ -19,7 +19,7 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>0.11.0</string>
+	<string>0.12.0</string>
 	<key>CFBundleVersion</key>
 	<string>1</string>
 	<key>LSApplicationCategoryType</key>
@@ -46,6 +46,10 @@
 	<string>Tantis copies files from an SD card or USB drive when you ask it to.</string>
 	<key>NSAppleEventsUsageDescription</key>
 	<string>Tantis uses Apple Events to control apps on your Mac when you ask it to.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Tantis reads your calendar when you ask what is on it.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Tantis reads your calendar when you ask what is on it. It changes nothing there.</string>
 	<key>NSAccessibilityUsageDescription</key>
 	<string>Tantis uses Accessibility to press buttons and type in apps for you, and to stop the moment you touch the mouse or keyboard.</string>
 	<key>NSHumanReadableCopyright</key>

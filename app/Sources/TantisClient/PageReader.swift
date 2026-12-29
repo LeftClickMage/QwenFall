@@ -31,7 +31,10 @@ public final class PageReader: NSObject {
     /// Less text than this is still the empty shell.
     var minimumText = 500
     /// How often the length of the text is looked at.
-    var tick: TimeInterval = 0.5
+    var tick: TimeInterval = 0.25
+    /// Google's page of results is whole when it has loaded: in eight reads the text stood from the load on (28 December).
+    /// So long without any change is enough there; once it has changed, `settle`.
+    var resultsSettle: TimeInterval = 0.75
 
     /// The largest HTML, in bytes of UTF-8.
     nonisolated static let maxBytes = 5_000_000
@@ -48,6 +51,7 @@ public final class PageReader: NSObject {
     private var loaded = false
     private var length = -1
     private var stillSince = Date()
+    private var grew = false
     private var looking = false
     private var extracting = false
     /// Tells a late callback of an earlier read from the current one.
@@ -89,6 +93,7 @@ public final class PageReader: NSObject {
         committed = false
         loaded = false
         length = -1
+        grew = false
         looking = false
         extracting = false
 
@@ -152,12 +157,17 @@ public final class PageReader: NSObject {
             self.looking = false
             let now = (try? r.get()) as? Int ?? 0
             if now != self.length {
+                if self.length >= 0 { self.grew = true }
                 self.length = now
                 self.stillSince = Date()
-            } else if now > self.minimumText, Date().timeIntervalSince(self.stillSince) >= self.settle, self.loaded, !self.extracting {
+            } else if now > self.minimumText, Date().timeIntervalSince(self.stillSince) >= self.wait(for: view.url), self.loaded, !self.extracting {
                 self.extract()
             }
         }
+    }
+
+    private func wait(for url: URL?) -> TimeInterval {
+        !grew && url.map(Self.isResults) == true ? resultsSettle : settle
     }
 
     private func extract() {
@@ -178,6 +188,12 @@ public final class PageReader: NSObject {
     }
 
     // MARK: - Rules
+
+    /// Google's page of results, as the brain's lookup asks for it. DuckDuckGo builds its own in the page and went on
+    /// adding to it after the load.
+    nonisolated static func isResults(_ url: URL) -> Bool {
+        url.host()?.lowercased() == "www.google.com" && url.path == "/search"
+    }
 
     /// Why this address is not read; nil = it may be. Only https to a public
     /// host name or address, without a user name, on port 443.
@@ -376,6 +392,7 @@ extension PageReader: WKNavigationDelegate {
         guard webView === view else { return }
         committed = true
         length = -1
+        grew = false
     }
 
     public func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {

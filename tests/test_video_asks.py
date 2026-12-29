@@ -376,8 +376,10 @@ def test_something_else_is_open():
 
 
 def test_an_app_that_cannot_read_the_page():
-    end, page = run("What is this video about?", Model("He talks."), ask="row", reads=False)
+    end, page = run("What does he say about the war?", Model("He talks."), ask="row", reads=False)
     assert page.ran[-2] == 'answer "He talks."' and end
+    end, page = run("What is this video about?", Model("He talks."), ask="row", reads=False)
+    assert end == f'done "{steps.GEMINI_SUMMED}"'  # 28 December: what it is about stays in the panel, like a summary
     end, page = run("Summarize this video", Model("He talks."), ask="row", reads=False)
     assert end == f'done "{steps.GEMINI_SUMMED}"'
 

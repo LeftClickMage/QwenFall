@@ -32,6 +32,10 @@ public final class BuddyModel: ObservableObject {
         public var start: Double
         /// A written answer: it stays long enough to read.
         public var written = false
+        /// Where a looked-up answer was read: small under it.
+        public var sources: [SayEvent.Source] = []
+        /// Its pictures may be loaded: only for an answer that code put together, never for a model's words.
+        public var pictures = false
         /// A question to the user at the end of a task: it stays until they
         /// answer, start something else or swipe it away.
         public var waits = false
@@ -91,6 +95,8 @@ public final class BuddyModel: ObservableObject {
         public var hoverStart: Double?
         /// Autopilot starts when the time is up; every other question ends with no.
         public var autopilot = false
+        /// May it go to a search engine? The task goes on either way.
+        public var lookup = false
         public func remaining(at time: Double) -> Double {
             let paused = pausedFor + (hoverStart.map { time - $0 } ?? 0)
             return max(0, total - (time - start - paused))
@@ -128,11 +134,23 @@ public final class BuddyModel: ObservableObject {
 
     @Published public var state: BuddyState = .idle
     @Published public var labelText: String = ""
-    @Published public private(set) var pose = Pose()
+    /// Not @Published: it is set up to 60 times a second, and mostly nothing on screen reads what changed, so `advance`
+    /// says it by hand (`redraws`). 28 December: the app drew its windows anew 60 times a second with nothing to show,
+    /// 1.8% of a processor core, day and night.
+    public private(set) var pose = Pose()
+    /// The pose the views were last told about, and since when nothing has been moving.
+    private var drawn = Pose()
+    private var movedAt = -Double.infinity
+    /// How long every step still shows after the last movement: what leaves, leaves.
+    static let settles = 1.5
     @Published public var bubble: Bubble?
     @Published public var confirm: Confirm?
     /// The running task has the mouse and keyboard. The session ends it.
     @Published public var autopilot = false
+    /// A Hidden Lookup runs: the task reads pages that nobody sees. The mouse and keyboard stay the user's.
+    @Published public private(set) var lookup = false
+    /// How often a liquid has poured into the corner box and drained out of it (ChatBoxCorner): tests count them.
+    var pours = 0, drains = 0
     /// The dots on the way to a target: behind the companion, or on their own
     /// while Tantis has the mouse. Never before, when nothing may move yet.
     var showsTrail: Bool { visible || autopilot }
@@ -261,6 +279,7 @@ public final class BuddyModel: ObservableObject {
         let own = s == .working && label != "Working" ? label : nil
         newest = running == nil ? nil : [detail, own].lazy.compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }.first { !$0.isEmpty }
         stepActivity(at: Self.now)
+        if s == .listening || s == .paused { endLookup() }
         set(state: s, text: s == .working ? (label.hasPrefix("Copying ") ? String(label.prefix(28)) : "Working") : (s == .idle ? "" : label))
     }
 
@@ -285,7 +304,8 @@ public final class BuddyModel: ObservableObject {
     private func stepTell(at t: Double, entering: Bool) {
         guard let now = tell else { return }
         if let shown = now.shown {
-            if t - shown >= Self.tells { tell = nil }
+            // While it reads out of sight the words stay: dots after them, then the answer, was one change too many.
+            if t - shown >= Self.tells, !lookup { tell = nil }
         } else if sent == nil, t - now.since >= Self.tells {  // behind a reply or a question for too long
             tell = nil
         } else if canTell(box(at: t)) {
@@ -328,11 +348,11 @@ public final class BuddyModel: ObservableObject {
 
     /// A written answer in the corner box. It goes when it has had time to be
     /// read, at the next request or with Esc, but not under the pointer.
-    public func answer(_ text: String) {
+    public func answer(_ text: String, sources: [SayEvent.Source] = [], pictures: Bool = false) {
         copiedAt = nil
         swipe = nil
         pointerOnBox = nil
-        bubble = Bubble(text: text, style: .say, start: Self.now, written: true)
+        bubble = Bubble(text: text, style: .say, start: Self.now, written: true, sources: sources, pictures: pictures)
         Announcer.shared.announce(text)
     }
 
@@ -568,7 +588,7 @@ public final class BuddyModel: ObservableObject {
     /// companion hidden, and only while there is something to say.
     func chatBox(at t: Double) -> ChatBoxContent? {
         var c = box(at: t)
-        if let tell, tell.shown.map({ t - $0 < Self.tells }) ?? true, canTell(c) { c?.tells = true }
+        if let tell, tell.shown.map({ lookup || t - $0 < Self.tells }) ?? true, canTell(c) { c?.tells = true }
         if onDots || c?.tells == true, c?.busy == true { c?.activity = activity }
         return c
     }
@@ -581,10 +601,11 @@ public final class BuddyModel: ObservableObject {
         // Autopilot shows for as long as Tantis has the mouse, whatever else goes on.
         guard !visible else {
             if let done = summary(at: t) { return done }
-            return autopilot ? ChatBoxContent(busy: true, autopilot: true) : nil
+            return autopilot || lookup ? ChatBoxContent(busy: true, autopilot: autopilot, lookup: lookup) : nil
         }
         var c = ChatBoxContent()
         c.autopilot = autopilot
+        c.lookup = lookup
         if let confirm {
             c.confirm = confirm.summary
             c.startsAutopilot = confirm.autopilot
@@ -602,6 +623,9 @@ public final class BuddyModel: ObservableObject {
             c.shown = Speech(b.text, already: b.already).shown(after: t - b.start)
         }
         c.written = bubble?.written == true
+        c.sources = c.written ? bubble?.sources ?? [] : []
+        c.pictures = c.written && bubble?.pictures == true
+        if c.written { c.lookup = false }  // the answer is what it was for, and it is read on clear glass
         let opening = microphoneOpeningSince.map { t - $0 }
         switch shownState {
         case .thinking, .working, .waiting: c.busy = true
@@ -610,9 +634,9 @@ public final class BuddyModel: ObservableObject {
         case .paused: if !rested(at: t), !statusSwiped { c.status = labelText }
         case .done: break
         }
-        if autopilot { c.busy = true }
+        if autopilot || lookup { c.busy = true }
         // What the AI got, before the dots stand for it. An answer, a question or an error does not wait.
-        if let sent, !sent.inside, c.reply == nil, shownState != .error { return ChatBoxContent(words: sent.words, autopilot: autopilot, sent: true) }
+        if let sent, !sent.inside, c.reply == nil, shownState != .error { return ChatBoxContent(words: sent.words, autopilot: autopilot, lookup: lookup, sent: true) }
         // Done in no time: the words still go into the dots.
         if sent != nil, c == ChatBoxContent() { c.busy = true }
         if c.reply != nil { c.status = nil }  // the reply says it in full
@@ -652,6 +676,22 @@ public final class BuddyModel: ObservableObject {
         Announcer.shared.announce("Autopilot is off. You can use the mouse and keyboard.", high: false)
     }
 
+    /// The brain reads pages out of sight from now on.
+    public func beginLookup() {
+        guard !lookup else { return }
+        lookup = true
+        Announcer.shared.announce("Looking it up in a private page. You can keep using the mouse and keyboard. Press Escape twice or the talk keys to stop it.", high: true)
+    }
+
+    public func endLookup() {
+        guard lookup else { return }
+        lookup = false
+        Announcer.shared.announce("Hidden Lookup is over.", high: false)
+    }
+
+    /// Stopped: that says it already.
+    func dropLookup() { lookup = false }
+
     /// The task behind the Autopilot countdown is over or gives way, so it must not start.
     public func withdrawAutopilot() {
         guard let c = confirm, c.autopilot else { return }
@@ -661,7 +701,7 @@ public final class BuddyModel: ObservableObject {
     }
 
     /// Autopilot without a countdown starts at once; every other question waits at least a second.
-    public func requestConfirm(id: String, summary: String, countdown: Double, autopilot: Bool = false) {
+    public func requestConfirm(id: String, summary: String, countdown: Double, autopilot: Bool = false, lookup: Bool = false) {
         if autopilot, countdown <= 0 {
             self.autopilot = true
             onConfirm?(id, true)
@@ -669,7 +709,7 @@ public final class BuddyModel: ObservableObject {
             Announcer.shared.announce("Autopilot is on. Press Escape twice or the talk keys to stop it.", high: true)
             return
         }
-        confirm = Confirm(id: id, summary: summary, total: max(1, countdown), start: Self.now, autopilot: autopilot)
+        confirm = Confirm(id: id, summary: summary, total: max(1, countdown), start: Self.now, autopilot: autopilot, lookup: lookup)
         set(state: .waiting, text: "Waiting for you")
         if autopilot {
             Announcer.shared.announce("Autopilot starts in \(Int(max(1, countdown))) seconds. Press Delete to stop it.", high: true)
@@ -684,7 +724,7 @@ public final class BuddyModel: ObservableObject {
         if approved, c.autopilot { autopilot = true }
         if !approved { cancelPreview() }  // declined or timed out: the previewed line will not run
         onConfirm?(c.id, approved)
-        set(state: approved ? .working : .idle)
+        set(state: approved || c.lookup ? .working : .idle)  // a task goes on without its lookup
     }
 
     /// A question a spoken yes or no can answer. Not the Autopilot one: that hands over the mouse.
@@ -756,6 +796,7 @@ public final class BuddyModel: ObservableObject {
         } else {
             flight = Flight.plan(from: p.tip, to: home, at: Self.now)
         }
+        objectWillChange.send()
         pose = p
         flightRipples = false
     }
@@ -767,6 +808,7 @@ public final class BuddyModel: ObservableObject {
         previewing = false
         flightRipples = true
         if Theme.Motion.reduce {
+            objectWillChange.send()
             pose.tip = target
             flight = nil
             if let then { landing.append((t + 0.15, then)) }
@@ -843,6 +885,8 @@ public final class BuddyModel: ObservableObject {
             velocity = CGPoint(x: velocity.x + ax * dt, y: velocity.y + ay * dt)
             p.tip = CGPoint(x: p.tip.x + velocity.x * dt, y: p.tip.y + velocity.y * dt)
             p.trail = []
+            // A spring never quite arrives: the last twentieth of a point is taken at once, so that it can rest.
+            if hypot(target.x - p.tip.x, target.y - p.tip.y) < 0.05, hypot(velocity.x, velocity.y) < 1 { (p.tip, velocity) = (target, .zero) }
         }
         stepActivity(at: t)
         stepHover(pointer, ours: OwnWindows.pointerIsOurs(pointer))
@@ -854,7 +898,8 @@ public final class BuddyModel: ObservableObject {
         }
         // idle breathing 2 s after the last state change
         if !Theme.Motion.reduce, flight == nil, t - lastStateChange > 2 {
-            p.breath = (1 - cos(2 * .pi * (t - lastStateChange - 2) / Theme.Buddy.breathPeriod)) / 2
+            // In steps of a thirtieth, a twentieth of a point: a picture for every step, not for every frame.
+            p.breath = ((1 - cos(2 * .pi * (t - lastStateChange - 2) / Theme.Buddy.breathPeriod)) * 15).rounded() / 30
         } else {
             p.breath = 0
         }
@@ -889,7 +934,20 @@ public final class BuddyModel: ObservableObject {
         if let h = holdUntil, t >= h { holdUntil = nil; velocity = .zero }
         if let r = ripple, t - r.time > 0.6 { ripple = nil }
         if let b = burstStart, t - b > 0.7 { burstStart = nil }
+        if redraws(p, at: t) { objectWillChange.send() }
         pose = p
+    }
+
+    /// Whether the views would draw something else for this step. While anything with a clock of its own is up, they would;
+    /// else only the companion itself can change, and hidden it cannot be seen to.
+    private func redraws(_ p: Pose, at t: Double) -> Bool {
+        if flight != nil || tracePath != nil || !landing.isEmpty || ripple != nil || burstStart != nil || confirm != nil || bubble != nil
+            || !ink.isEmpty || visible && state != .idle || chatBox(at: t) != nil { movedAt = t }
+        var same = p
+        same.time = drawn.time
+        guard t - movedAt < Self.settles || visible && same != drawn else { return false }
+        drawn = p
+        return true
     }
 }
 

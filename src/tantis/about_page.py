@@ -8,8 +8,9 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from urllib.parse import urlsplit
+from urllib.parse import parse_qsl, urlsplit
 
+from .said_before import points, points_here
 from .wordings import casual, without_reasons
 
 
@@ -83,8 +84,8 @@ _SENTENCE = re.compile(r"(?<!\bmr)(?<!\bmrs)(?<!\bms)(?<!\bdr)(?<!\bst)(?<!\bjr)
 def page_about(request: str) -> PageAbout | None:
     """What one page is to be about, when the whole request asks to open such a page. Several ("websites") are sources.py's."""
     text = " ".join(request.replace("\u2019", "'").split()).rstrip(" .!?")
-    if len(text) > 200 or '"' in text:
-        return None
+    if len(text) > 200 or '"' in text or points(text) or points_here(text):
+        return None  # "... the matte box you recommended": the session has put the name there (said_before.py), or nobody knows it
     # The shortest first: a reason at the end ("... so I can compare") is no part of the topic.
     ways = [way for said in reversed(without_reasons(text)) for way in dict.fromkeys((said, casual(said)))]
     return next(filter(None, map(_read, ways)), None)
@@ -111,10 +112,14 @@ def _read(text: str) -> PageAbout | None:
     return PageAbout(topic, site)
 
 
+# Says where the reader comes from, not which page it is: "example.com/?utm_source=news" is still the front page.
+_FOLLOWS = re.compile(r"(?:utm_\w+|t|ref|ref_src|src|source|gclid|gbraid|wbraid|fbclid|msclkid|srsltid|mc_[ce]id|igshid|_g[al]|hl|lang|locale)$", re.I)
+
+
 def front_page(url: str) -> bool:
     """The first page of a site, in any language: "sony.com/", "sony.com/en-us/"."""
     parts = urlsplit(url)
-    return not parts.query and re.fullmatch(r"/?(?:(?:[a-z]{2}(?:[-_][a-z]{2})?|index\.\w+|home)/?){0,2}", parts.path, re.I) is not None
+    return all(_FOLLOWS.match(k) for k, _ in parse_qsl(parts.query, keep_blank_values=True)) and re.fullmatch(r"/?(?:(?:[a-z]{2}(?:[-_][a-z]{2})?|index\.\w+|home)(?:/|$)){0,2}", parts.path, re.I) is not None
 
 
 def from_site(url: str, site: str) -> bool:

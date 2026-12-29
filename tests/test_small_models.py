@@ -514,7 +514,7 @@ YT = "https://www.youtube.com/results?search_query="
         ("Find the bug in the code on GitHub", None),
         ("Show me how to post on reddit", None),
         ("I have YouTube open. Click on the first video.", None),
-        ("Look up who won the world cup", None),
+        ("Look up who won the world cup", "https://www.google.com/search?q=who+won+the+world+cup"),
         ("Go to problem 5", None),
     ],
 )

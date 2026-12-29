@@ -68,6 +68,30 @@ public struct CaptureOptions: Sendable {
     public init() {}
 }
 
+/// Right after an input, faster pictures until one shows a change. At 4 a second the brain learned of the screen's
+/// answer up to a quarter of a second late, after every step. Only the first change is hurried: what comes after it
+/// arrives at the usual rate, so how long the brain watches for the screen to go quiet stays as it was.
+struct Hurry {
+    static let fps = 20.0
+    /// The longest it lasts, for a screen that does not answer.
+    static let seconds = 0.6
+    private(set) var until: Double?
+    var on: Bool { until != nil }
+
+    /// True when the rate has to be raised now (it was not up already).
+    mutating func begin(at now: Double) -> Bool {
+        defer { until = now + Self.seconds }
+        return until == nil
+    }
+
+    /// True when the usual rate comes back now: something changed, or the time is up.
+    mutating func end(at now: Double, changed: Bool) -> Bool {
+        guard let until, changed || now >= until else { return false }
+        self.until = nil
+        return true
+    }
+}
+
 /// Continuous ScreenCaptureKit capture of one display, change-gated by
 /// SCFrameStatus plus a cheap luma diff, downscaled, JPEG, session-clock
 /// timestamped, with strictly increasing sequence numbers.
@@ -278,7 +302,7 @@ public final class ScreenCapturer: NSObject, SCStreamOutput, SCStreamDelegate {
         if area != fullDisplay {
             cfg.sourceRect = CGRect(x: area.x - fullDisplay.x, y: area.y - fullDisplay.y, width: area.widthPt, height: area.heightPt)
         }
-        cfg.minimumFrameInterval = CMTime(value: 1, timescale: CMTimeScale(max(1, (resting ? options.restingFPS : options.maxFPS).rounded())))
+        cfg.minimumFrameInterval = CMTime(value: 1, timescale: CMTimeScale(max(1, rate.rounded())))
         cfg.pixelFormat = kCVPixelFormatType_32BGRA
         // Without the pointer: it covers the control that was just clicked, and
         // its own movement looked like something the click had done.
@@ -289,6 +313,24 @@ public final class ScreenCapturer: NSObject, SCStreamOutput, SCStreamDelegate {
 
     /// Capture-queue state: the slower rate is on.
     private var resting = false
+    /// Capture-queue state: an input was just posted.
+    var hurried = Hurry()
+    var rate: Double { hurried.on ? max(Hurry.fps, options.maxFPS) : resting ? options.restingFPS : options.maxFPS }
+
+    /// An input was posted: look sooner for what the screen does with it.
+    public func hurry() {
+        queue.async { [weak self] in
+            guard let self, !self.regionPending, let s = self.stream else { return }
+            if self.hurried.begin(at: self.clock.now()) { s.updateConfiguration(self.configuration(for: self.display)) { _ in } }
+            self.queue.asyncAfter(deadline: .now() + Hurry.seconds + 0.02) { [weak self] in self?.calm(changed: false) }
+        }
+    }
+
+    /// Capture queue. A region switch on its way sets the rate itself; the next look comes back to this.
+    private func calm(changed: Bool) {
+        guard !regionPending, hurried.end(at: clock.now(), changed: changed), let s = stream else { return }
+        s.updateConfiguration(configuration(for: display)) { _ in }
+    }
 
     /// Fewer pictures while Tantis waits: each one costs processor time on
     /// this Mac even when no model looks at it. Full rate from the first word.
@@ -456,6 +498,7 @@ public final class ScreenCapturer: NSObject, SCStreamOutput, SCStreamDelegate {
         arrived(at: clock.now())
         guard let pb = sb.imageBuffer else { return }
         refreshRegionIfDue()
+        calm(changed: false)  // the time is up, on a screen that stays still too
         let info = (CMSampleBufferGetSampleAttachmentsArray(sb, createIfNecessary: false) as? [[SCStreamFrameInfo: Any]])?.first
         // This frame's own geometry: masking and mapping never use another config's.
         let displayTime = (info?[.displayTime] as? NSNumber)?.uint64Value
@@ -480,6 +523,7 @@ public final class ScreenCapturer: NSObject, SCStreamOutput, SCStreamDelegate {
         guard let grid else { return }
         let changed = gate.feed(grid, width: w, height: h)
         tiles = changed == nil ? nil : gate.tiles
+        calm(changed: changed != nil)
         if changed != nil || clock.now() - lastSent >= options.heartbeat {
             // An empty rect marks a heartbeat: same picture, nothing to re-check.
             emit(pb, width: w, height: h, changed: changed ?? [], area: area, captured: captured)

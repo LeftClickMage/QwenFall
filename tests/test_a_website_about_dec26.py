@@ -152,7 +152,8 @@ def test_look_alikes(said):
                                   "open a website about exam questions", "open a website about how to text someone back"])  # fmt: skip
 def test_the_topic_is_no_other_job(monkeypatch, said):
     assert not files.about_files(said) and not steps.deletes_comment(said)
-    ran = run(monkeypatch, said)
+    topic = page_about(said).words
+    ran = run(monkeypatch, said, [link(f"All {topic}", "https://pages.example/a/1", 200)])  # 28 December: only a page that names it is opened
     assert opened(ran)[0].startswith("https://www.google.com/search?q=") and len(opened(ran)) == 2, ran
 
 

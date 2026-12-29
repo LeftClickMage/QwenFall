@@ -112,5 +112,24 @@ find|open find|open the find bar|search this page|search the page|search on this
 new note|open a new note|create a new note|start a new note|open up a new note|make me a new note|add a new note|a new note please|open a blank note|new blank note|open notes and make a new note|open a new note in Notes|make a new note in the Notes app|can you make a new note
 = quit Messages
 close Messages|exit Messages|quit the Messages app|close the Messages app|shut down Messages|close out of Messages|quit out of Messages|kill Messages|can you quit Messages|get out of Messages|shut Messages|exit out of Messages|end Messages|stop running Messages|close down Messages
+# 28 December: a command now, dark mode (chores.py, not for a website or a named app); it was among the ones for the model below.
+= turn on dark mode
+Turn on dark mode
+# 28 December: a command now, timers (chores.py, in the app's own process); it was among the ones for the model below.
+= set a timer for 5 minutes
+Set a timer for five minutes
+# 28 December: a command now, reminders (chores.py, into macOS Reminders); it was among the ones for the model below.
+= remind me in 30 minutes to call mom
+Remind me to call mom in 30 minutes
+# 28 December: subscribing is a command now (likes.py, only on YouTube). It was among the ones for the model below,
+# where "Click on the Subscribe button" stays.
+= subscribe to this channel
+Subscribe to this channel
 !
-How do I mute myself on Zoom?|What does pause mean in music?|Write a paragraph about volume|Send Anna a message that says pause the video|What is the volume of a sphere with radius 3?|How many videos has MrBeast posted?|Who is MrBeast?|Turn on dark mode|Turn off Bluetooth|Turn up the brightness|Make the brightness lower|Open the settings and turn on captions|Subscribe to this channel|Leave a comment that says nice video|Close all my tabs except this one|Delete this note|Delete the video|Write an essay about theater|Who invented captions?|Type captions on in the search bar|Reply to this email|What time is it in Tokyo?|Order a pizza|Buy the first item on this page|Download this video|Share this video with Ben|Explain why the sky is blue|Translate this page to Spanish|What is on my screen?|Click on the Subscribe button|Play some music on Spotify|Play chess against me|Set a timer for five minutes|Remind me to call mom in 30 minutes|Set an alarm for 5:00|Find the derivative of x squared|Turn on the subtitles in Netflix settings and make them yellow|What's the newest iPhone?|Put these files in a folder|Rename this file to volume|Read the first paragraph on this page out loud|Thanks|Hello|This is a test|Never mind|Good job|Fill in this form|Log in to my account|Post this on Twitter|Copy the first paragraph into a new note|Look up the weather in Boston|Turn on Do Not Disturb|Change my wallpaper|How do I get out of full screen?|Why is the volume so low on my AirPods?|Add this video to a playlist|Tell Sam the video is too loud|Text mom I'm going to be 30 minutes late|Pay this bill|Sign out of YouTube|Report this video|Turn on wifi|Open the second email|Solve this problem|Do number 7
+How do I mute myself on Zoom?|What does pause mean in music?|Write a paragraph about volume|Send Anna a message that says pause the video|What is the volume of a sphere with radius 3?|How many videos has MrBeast posted?|Who is MrBeast?|Turn off Bluetooth|Turn up the brightness|Make the brightness lower|Open the settings and turn on captions|Leave a comment that says nice video|Close all my tabs except this one|Delete this note|Delete the video|Write an essay about theater|Who invented captions?|Type captions on in the search bar|Reply to this email|What time is it in Tokyo?|Order a pizza|Buy the first item on this page|Download this video|Share this video with Ben|Explain why the sky is blue|Translate this page to Spanish|What is on my screen?|Click on the Subscribe button|Play some music on Spotify|Play chess against me|Set an alarm for 5:00|Find the derivative of x squared|Turn on the subtitles in Netflix settings and make them yellow|What's the newest iPhone?|Put these files in a folder|Rename this file to volume|Read the first paragraph on this page out loud|Thanks|Hello|This is a test|Never mind|Good job|Fill in this form|Log in to my account|Post this on Twitter|Copy the first paragraph into a new note|Turn on Do Not Disturb|Change my wallpaper|How do I get out of full screen?|Why is the volume so low on my AirPods?|Add this video to a playlist|Tell Sam the video is too loud|Text mom I'm going to be 30 minutes late|Pay this bill|Sign out of YouTube|Report this video|Turn on wifi|Open the second email|Solve this problem|Do number 7
+# 28 December, afternoon: "look up ..." is put on the screen, without a model (instant.py).
+= search google for the weather in Boston
+Look up the weather in Boston
+Can you look up the weather in Boston?
+Lookup the weather in Boston
+look the weather in Boston up

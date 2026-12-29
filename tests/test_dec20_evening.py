@@ -105,7 +105,7 @@ def test_messages_search_types_the_name_and_clicks_the_top_conversation(monkeypa
         controls=[button("", 100, 60, 200, 30, role="AXTextField", placeholder="Search")],
     )
     first = asyncio.run(page._find_chat(page.frame))
-    assert first.split("\n")[0].startswith("click ") and first.endswith('press cmd+a\ntype "Jordan Reed"')
+    assert first.split("\n")[0].startswith("click ") and first.endswith('press cmd+a\ntype "Jordan"')  # 28 December: one word; the other may be heard wrong
     page.shown = [
         dict(role="AXStaticText", title="Conversations", x=100, y=110, w=200, h=20, enabled=True),
         dict(role="AXCell", title="Messages with: Jordan Miles Reed", x=100, y=90, w=300, h=30, enabled=True),
@@ -113,7 +113,7 @@ def test_messages_search_types_the_name_and_clicks_the_top_conversation(monkeypa
         dict(role="AXCell", title="Jordan and Casey", x=100, y=175, w=300, h=30, enabled=True),
     ]
     second = asyncio.run(page._find_chat(page.frame))
-    assert second == 'click 153 172 "Jordan Reed"'  # the conversation, not the messages found in it
+    assert second == 'click 153 172 "Jordan Miles Reed"'  # the conversation, not the messages found in it
 
 
 def test_a_held_message_is_sent_once_their_conversation_is_seen_open():

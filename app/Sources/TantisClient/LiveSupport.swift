@@ -309,7 +309,9 @@ public enum AXSearch {
             {
                 let id = facts.identifier, placeholder = facts.placeholder
                 let help = String(facts.help.prefix(ElementContext.nameLimit))
-                var value = n.value ?? ""
+                let asks = Self.fields.contains(role) && layer != "sheet"
+                let state = asks ? n.fieldState : nil
+                var value = (state.map(\.value) ?? n.value) ?? ""
                 if role == "AXStaticText" { value = raised.written(value, of: n) }
                 if role == "AXRadioButton" || role == "AXCheckBox" { title = raised.written(title, of: n) }
                 if seekBar { value = "\(value) of \(n.string(kAXMaxValueAttribute) ?? "")" }
@@ -319,7 +321,6 @@ public enum AXSearch {
                 if named || listsNameless(role) || ElementContext.listsUnnamed(pressable: AXNode.pressRoles.contains(role), help: help, ancestor: ancestor) {
                     let unnamed = title.isEmpty && label.isEmpty && placeholder.isEmpty && help.isEmpty && id.isEmpty
                     if role == "AXStaticText" { texts += 1 }
-                    let asks = Self.fields.contains(role) && layer != "sheet"
                     let group = asks ? groups.around(n, role: role) : AskingGroups.Group()
                     out.append((n, AXElementInfo(role: role, title: title.nilIfEmpty, label: label.nilIfEmpty, placeholder: placeholder.nilIfEmpty,
                                                  id: id.nilIfEmpty, value: value.nilIfEmpty,
@@ -328,8 +329,8 @@ public enum AXSearch {
                                                  help: help.nilIfEmpty, ancestor: unnamed ? ancestor.nilIfEmpty : nil,
                                                  dialog: dialog.nilIfEmpty, layer: layer, selected: selected ? true : nil,
                                                  url: role == "AXLink" ? facts.url : nil,
-                                                 required: asks && (group.required || (n.attr("AXRequired") as? Bool) == true) ? true : nil,
-                                                 invalid: asks && !["false", ""].contains(n.string("AXInvalid") ?? "") ? true : nil,
+                                                 required: asks && (group.required || state?.required == true) ? true : nil,
+                                                 invalid: state?.invalid == true ? true : nil,
                                                  group: group.name.nilIfEmpty, full: full)))
                     if form { inner.list(out.count - 1, page: page, at: frame, text: role == "AXStaticText") }
                 }

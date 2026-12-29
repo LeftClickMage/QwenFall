@@ -69,11 +69,11 @@ from ..websites import (
 )
 from . import cards
 from .aim import _usable, aim, aim_by_task, covers, names_it
-from .answers import FOLLOWS_UP, asks_to_act, chat_with, from_knowledge, is_chat, is_question, is_their_chat, same_name, wants_answer
+from .answers import FOLLOWS_UP, asks_to_act, chat_with, echoes, from_knowledge, is_chat, is_question, is_their_chat, same_name, wants_answer
 from .clean import clean, short_answer, tidy, without_commands
 from .effect import changed, name_of, only_selects, selected_at
 from .eyes import find
-from .forbidden import forbidden
+from .forbidden import LEFT_TO_YOU, dictated, forbidden, password_box
 from .forms import read_fields
 from .look import (
     LOAD_WAIT_S,
@@ -178,6 +178,16 @@ def moves_focus(cmd: Command) -> bool:
     # Every press but plain modifiers: arrows move through a list or a
     # dialog's buttons, Escape closes a sheet, Cmd+N opens a window.
     return v == "press" and not set(a["keys"]) <= MODIFIER_KEYS
+
+
+def shows_nothing(cmd: Command) -> bool:
+    """A line after which no new picture is to be expected: a modifier that is only held, and copying. Waiting for the
+    screen to react to one of these ran into the whole timeout (1.5 s) every time."""
+    if cmd.verb == "copy":
+        return True
+    if cmd.verb == "hold":
+        return cmd.args.get("key") in MODIFIER_KEYS
+    return cmd.verb == "press" and set(cmd.args["keys"]) in ({"cmd", "c"}, {"control", "c"})
 
 
 @dataclass
@@ -390,6 +400,10 @@ SEEK_SCREENS = 20  # looked through for one thing; these scrolls do not use up t
 
 AD_WAIT_S = 20.0  # for an ad before the video to end, or to be skipped by the user
 _PLACEHOLDER = re.compile(r"\W*(?:(?:a |the |your |short |one-line )*summary|<[^<>]*>|\.{3}|…)\W*", re.I)
+
+
+def is_return(cmd: Command) -> bool:
+    return cmd.verb == "press" and cmd.args.get("keys") in (["return"], ["enter"])
 
 
 async def _written(line: str):
@@ -773,6 +787,7 @@ class Brain(Steps):
         self._chat_pick = ("", -1, 0)  # the conversation clicked in the results, how many lines had run then, and the clicks so far
         self._chat_short = False  # nobody in Messages has the full name of the request
         self._chat_line = ("", 0)  # the message that was typed, and how often
+        self._field_was_empty = False  # the message field, before the message was typed
         self._facts_frame: Frame | None = None  # the page with the facts for a message
         self._site: tuple[str, Frame] | None = None  # the site opened for "open X on Safari", and the picture before
         self._card: tuple[str, Frame] | None = None  # what was pressed on a card, and the picture before
@@ -845,6 +860,7 @@ class Brain(Steps):
         self.answer = ""  # the last written answer of this run
         self.before_answer = ""  # the user's last answer before this run: not to be written again
         self._waited_for: float | None = None  # careful: the action already waited for
+        self._unseen: float | None = None  # when the last line was sent, if it was one that shows nothing
 
     def solve_with(self, provider: Provider, max_tokens: int, max_seconds: float) -> None:
         """Another model runs this task (brain/solver.py)."""
@@ -1393,7 +1409,7 @@ class Brain(Steps):
         """`cmd` with the words the user should read: no second thoughts, and
         nothing about the instructions (brain/clean.py). None: as it is."""
         text = str(cmd.args.get("text") or "")
-        if not getattr(self.provider, "brief", False) or not text.strip():
+        if not getattr(self.provider, "brief", False) or not text.strip() or self._password_left:
             return None
         if self._held:  # not "Done" and not "Submitted": it was not
             words = {"b": ("buying anything", "buy it")}.get(self._held[0], ("sending the application", "submit it") if self._held[0] == "s" else ("handing it in", "submit it"))
@@ -1739,6 +1755,22 @@ class Brain(Steps):
                 assessment.cancel()
             cmd, assessment = said, None
             self._log("answer_cleaned", chars=len(said.args["text"]))
+        if cmd.verb in ("answer", "el_answer") and echoes(cmd.args["text"], self.task):
+            # 28 December: the user's own question stood in the bubble, and the task ended as "answered".
+            self._not_run(cmd)
+            if assessment is not None:
+                assessment.cancel()
+            await self.gate.finalize(cmd, Verdict("deny", "that is the question, not an answer"))
+            timing.dispatched_t = self.clock.now()
+            timing.extra["verdict"] = "deny"
+            timing.extra["repeat_skipped"] = True  # nothing was shown, and the run goes on
+            self._said_no = True  # and its `done` with it
+            self.confirmed.append(f"{cmd.as_written} (refused: that is the question, not an answer)")
+            self.feedback.append("That only repeats the user's question, so it was not shown. Answer the question itself.")
+            self.print("  REFUSED: the answer is the question")
+            self._log("answer_echoes")
+            self._finish_timing(timing)
+            return
         clicked_again = any(c is cmd for c in self._skip_lines)  # decided in _turn, which sees the lines after it
         placed = self._placed and cmd.verb in CLICKS  # code has looked already
         looked = cmd if clicked_again or placed else await self._looked(cmd, frame)
@@ -1773,6 +1805,20 @@ class Brain(Steps):
                 if self._pointer_at == (aimed.args["x"], aimed.args["y"]):
                     self._pointer_at = (x, y)
         control = hit[1] if hit is not None else {}
+        if await self._into_password(cmd, frame):
+            self._not_run(cmd)
+            if assessment is not None:
+                assessment.cancel()
+            await self.gate.finalize(cmd, Verdict("deny", "a password is the user's to type"))
+            timing.dispatched_t = self.clock.now()
+            timing.extra["verdict"] = "deny"
+            timing.extra["repeat_skipped"] = True
+            self.confirmed.append("type [redacted] (refused: a password is the user's to type)")
+            self._said_no = self._password_left = True  # nor is Sign In pressed
+            self.print("  REFUSED: a password is the user's to type")
+            self._log("password_left")
+            self._finish_timing(timing)
+            return
         ruled = None if clicked_again else self._ruled_out(cmd, control)
         made_up = self._made_up(cmd, await self._controls_now(frame)) if cmd.verb == "type" and not ruled else ""
         if what := ruled or made_up or ("" if clicked_again or placed else self._unasked(cmd, control) or await self._sends_unasked(cmd, control, frame)):
@@ -1820,6 +1866,7 @@ class Brain(Steps):
             timing.dispatched_t = self.clock.now()
             timing.extra["verdict"] = "deny"
             timing.extra["repeat_skipped"] = True
+            timing.extra["ran_before"] = True  # the text is in from before: what comes after it is this guard's to judge
             if deleted_again:
                 self._redeleted.append(cmd.as_written)
                 why = "it was deleted already, and a second press would delete the next thing"
@@ -2005,6 +2052,7 @@ class Brain(Steps):
             # no-change check is for the last line that succeeded (#263): its
             # post time, seq and change count always describe that one line.
             self._last_dispatch_t = timing.dispatched_t
+            self._unseen = timing.dispatched_t if shows_nothing(cmd) and res.error is None else None
             self._last_dispatch_client_t = res.posted_client_t
             if res.error is None:
                 self._deleted += self._is_delete(cmd)
@@ -2267,7 +2315,9 @@ class Brain(Steps):
             frame = await self._tabs_aside(frame)
         self.stage_doing = ""
         written = (
-            await self._skip_checked(frame)
+            self._leave_password()
+            or await self._skip_checked(frame)
+            or self.video_question is not None and await self._about_video(frame, turn)  # nothing else is to read it
             or await self._work_apply(frame, turn)
             or await self._paper_step()
             or await self._product_step()
@@ -2433,10 +2483,25 @@ class Brain(Steps):
                 await run_line(item)
 
         async def run_line(item: tuple) -> None:
+            nonlocal untyped
             cmd, timing, assessment, plan = item
             if self._hold is not None:
                 await self._hold.wait()  # an overlapped step_done may still end the task
+            if untyped and cmd.verb != "wait":
+                untyped = False
+                if is_return(cmd) and not self._stopping() and not self.refuses(cmd):
+                    # 28 December: Return went into an empty Ask field, and an empty message was sent to Gemini.
+                    assessment.cancel()
+                    self._not_run(cmd)
+                    timing.dispatched_t = self.clock.now()
+                    timing.extra["repeat_skipped"] = True
+                    self._no_return(cmd)
+                    self._finish_timing(timing)
+                    return
+            ran = len(self._ran)
             await self._dispatch(cmd, timing, frame, assessment, plan)
+            if cmd.verb in TEXT_VERBS:
+                untyped = len(self._ran) == ran and not timing.extra.get("ran_before")
             if self.killswitch.stopped or timing.extra.get("skipped"):
                 return  # the lines left in the queue are skipped as interrupted
             if cmd.verb in MUTATING and timing.extra.get("verdict") != "deny":
@@ -2468,10 +2533,13 @@ class Brain(Steps):
         asks_person = False  # the page checks for a person: that is the user's to do
         same = SameLines(self.task, ASKS_MORE_CLICKS.search(self.task) is not None)  # the lines of this reply that only go round
         opened, blind = "", False  # what this reply opened; a later line was aimed at the screen before
+        unread_text = untyped = False  # a `type` line that could not be read, or did not go in: its Return stays unpressed
 
         def handle(parsed: list, now: float, ls: float | None) -> None:
-            nonlocal n_cmds, n_acts, answered, worded, done_queued, opened, blind, asks_person
-            pt = getattr(self.provider, "timing", None)
+            nonlocal n_cmds, n_acts, answered, worded, done_queued, opened, blind, asks_person, unread_text
+            # A line that the brain wrote itself had no model call: the clock of the last one is still there, and History said
+            # of a form's steps that each had waited minutes for the model (28 December: 700 of 2424 steps "over 30 s").
+            pt = None if written else getattr(self.provider, "timing", None)
             headers_t = _mono_to_session(self.clock, getattr(pt, "headers_at", None))
             if any(isinstance(p, Command) and p.verb == "done" for p in parsed) and not (n_acts or answered):
                 parsed = [*self._answer_in("".join(text_parts)), *parsed]
@@ -2486,10 +2554,16 @@ class Brain(Steps):
                     self.feedback.append(f"rejected {p.raw!r}: {p.reason}")
                     self._log("rejected", raw=p.raw, reason=p.reason)
                     self._unread(p)
+                    unread_text = unread_text or p.raw.split()[:1] in (["type"], ["el_type"])
                     blind = blind or getattr(self, "apply_on", False) is True  # what follows was meant for the field that was not clicked
                     continue
                 if blind:
                     continue
+                if unread_text and p.verb != "wait":
+                    unread_text = False
+                    if is_return(p):
+                        self._no_return(p)
+                        continue
                 if (
                     p.verb in CLICKS | {"note", "say"}
                     and getattr(self.provider, "brief", False)
@@ -2521,6 +2595,7 @@ class Brain(Steps):
                 if (
                     p.verb not in REPLY_VERBS | {"open", "scroll"}
                     and not (p.verb in TEXT_VERBS | {"write"} and _long(p.args.get("text", "")))  # shown as the answer
+                    and not written
                     and from_knowledge(self.task)
                     and not self.revising
                 ):
@@ -2672,7 +2747,7 @@ class Brain(Steps):
                         f"Click the field first, then in the same reply write {p.as_written}"
                     )
                     continue
-                if not n_acts and self._unaimed_search(p):
+                if not n_acts and not written and self._unaimed_search(p):
                     blind = True
                     self.print(f"dropped {p.raw}: no field was clicked")
                     self.feedback.append(
@@ -2704,6 +2779,7 @@ class Brain(Steps):
                     p = replace(p, args={**p.args, "browser": where})
                 if p.verb == "open" and not (self.cfg.dry_run or self.cfg.guide):
                     opened = p.as_written
+                p.by_model = not written
                 n_cmds += 1
                 t = ActionTiming(
                     turn=turn,
@@ -2861,6 +2937,26 @@ class Brain(Steps):
         """This turn said something and did nothing else: no action, no wait,
         no pointing or inspecting, no done."""
         return "say" in self._turn_verbs and self._turn_verbs <= {"say", "note", "task"}
+
+    _password_left = False  # the model wanted to type a password: the task ends by saying that it is theirs
+
+    async def _into_password(self, cmd: Command, frame: Frame) -> bool:
+        """Letters of the model's own for a password field. The script of an application never types one."""
+        if self._script is not None or cmd.verb not in ("type", "press"):
+            return False
+        keys = cmd.args.get("keys") if cmd.verb == "press" else None
+        if keys is not None and not (len(keys) > 1 and all(len(k) == 1 for k in keys)):
+            return False
+        if keys is None and dictated(self.task, str(cmd.args.get("text", ""))):
+            return False
+        last = next((c for c in reversed(self._ran) if c.verb in CLICKS and "x" in c.args), None)
+        controls = await self._controls_now(frame) or [] if last is not None else []
+        return password_box(self.resting_focus(), (last.args["x"], last.args["y"]) if last else None, str(last.args.get("name") or "") if last else "", controls)
+
+    def _leave_password(self) -> str:
+        if not self._password_left:
+            return ""
+        return f'answer {quote(LEFT_TO_YOU)}\ndone "The password is yours"'
 
     def _ruled_out(self, cmd: Command, control: dict) -> str | None:
         """What the user said not to do, when this click or key would do it."""
@@ -3490,30 +3586,33 @@ class Brain(Steps):
     def _as_answer(self, cmd: Command) -> Command | None:
         """The `answer` line for a text the model wants to type (or say, which
         shows only a few lines) although the user asked for words, or None. Short texts stay: a search or a
-        field may be a step on the way to the answer."""
+        field may be a step on the way to the answer.
+
+        Only a line a model wrote. What the code types (a question for Gemini, a form, an exam, a resume's path) goes where
+        the code sends it: a list of those jobs here missed one each time a job was added (24 and 28 December)."""
         if (
-            cmd.verb not in ("type", "say")
+            not cmd.by_model
+            or cmd.verb not in ("type", "say")
             or not self.cfg.draw
             or not _long(cmd.args["text"])
             or not (self.revising or wants_answer(self.task))
-            or self._exam is not None
-            and self._exam.via  # the question, on its way into Gemini
-            or self._sheet is not None
-            and self._sheet.stage == "wait"  # the same, from the page's own controls
-            or self._script is not None  # 24 December, 11:33: the path of the resume was shown as an answer, and the window for files stood open
-            or self._form is not None  # their answer to "Why do you want to work here?", on its way into the form
-            and cmd.verb == "type"
         ):
             return None
         shown = parse_line("answer " + quote(cmd.args["text"]))
-        return replace(shown, index=cmd.index, source=cmd.as_written) if isinstance(shown, Command) else None
+        return replace(shown, index=cmd.index, source=cmd.as_written, by_model=True) if isinstance(shown, Command) else None
+
+    def _no_return(self, cmd: Command) -> None:
+        """The Return that belonged to a text which did not go in: not pressed."""
+        self.confirmed.append(f"{cmd.as_written} (skipped: the text before it was not typed)")
+        self.print(f"  SKIPPED {cmd.raw}: its text was not typed")
+        self._log("return_without_text")
 
     def _new_part(self, cmd: Command) -> Command | None:
         """`cmd` without the start an earlier turn already typed (the model
         wrote the whole essay again and went on), or None when it has none."""
         text = cmd.args.get("text", "") if cmd.verb == "type" else ""
-        if not text or not self._typed or copies_asked(self.task) > 1 or self._script is not None:
-            return None  # apply.py: two boxes of a form may begin with the same words
+        if not cmd.by_model or not text or not self._typed or copies_asked(self.task) > 1:
+            return None  # what the code types goes in whole: two boxes of a form may begin with the same words
         for t in reversed(self._typed):
             if not (_long(t.text) and t.cmd.verb == "type" and self._still_there(t, True)):
                 continue
@@ -3694,6 +3793,8 @@ class Brain(Steps):
         timeout = self.cfg.app_response_timeout_s * PACE_TIMEOUT[self.cfg.pace]
         if self._waited_for == t:
             timeout = 0  # careful already waited for this one, after its line
+        elif self._unseen == t:
+            timeout = min(timeout, QUIET_S)  # nothing to see: only time for the app to take it
         changed = await self.ring.wait_change_after(t, timeout, client_t=self._last_dispatch_client_t)
         if self.cfg.pace == "careful" and timeout:
             self._waited_for = t
@@ -4952,7 +5053,18 @@ class Brain(Steps):
             if self._done_summary is not None:
                 summary = self._done_summary
                 acted = self._last_mutating_cmd is not None
-                if (self.cfg.verify_done or acted) and await self._settle():
+                by_code = self._result is not None and self._result.about  # "a website about X": code looked at the page itself
+                if not by_code and (left := await self._only_results()):
+                    # 28 December: "Done", with nothing but Google's results open.
+                    self._log("done_check", ok=False, reason="only a page of results is in front")
+                    self.feedback.append(f"You wrote done, but only a page of search results is open. Open one of the results that is about {left}, then write done.")
+                    if turn < self.cfg.max_turns:
+                        self._done_summary = None
+                        continue
+                    result.status, result.summary = "unverified", f"Only the search for {left} is open, no page about it"
+                    result.error = "model said done with only a page of results in front (no turns left)"
+                    break
+                if not by_code and (self.cfg.verify_done or acted) and await self._settle():
                     # The done turn's own action changed nothing on screen
                     # (public #624): that is not done, whatever the summary says.
                     self.print("done refused: the last action changed nothing on screen")
@@ -4971,7 +5083,7 @@ class Brain(Steps):
                     result.error = "model said done but its last action changed nothing on screen (no turns left)"
                     break
                 # Code's own done after "a website about X": doubted, the model went on by itself (to sony.com).
-                check = self.cfg.verify_done and not (self._result is not None and self._result.about)
+                check = self.cfg.verify_done and not by_code
                 p = await self._verify_done(summary) if check else None
                 result.verified_p = p
                 if check and not self.cfg.dry_run and p is None:

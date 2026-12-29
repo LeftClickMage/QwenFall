@@ -264,7 +264,16 @@ def public(url: str) -> bool:
         found = {row[4][0] for row in socket.getaddrinfo(parts.hostname, 443, type=socket.SOCK_STREAM)}
     except (OSError, UnicodeError):
         return False
-    return bool(found) and all(ipaddress.ip_address(a.split("%")[0]).is_global for a in found)
+    return bool(found) and all(_open_internet(ipaddress.ip_address(a.split("%")[0])) for a in found)
+
+
+_NAT64 = ipaddress.ip_network("64:ff9b::/96")
+
+
+def _open_internet(a: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
+    if a.version == 6 and a in _NAT64:  # an IPv4 address written as IPv6, which counts as one of the open internet
+        a = ipaddress.ip_address(a.packed[-4:])
+    return a.is_global and not a.is_multicast
 
 
 def web_client() -> httpx.AsyncClient:

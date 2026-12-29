@@ -272,9 +272,9 @@ public final class Executor {
                     return ExecOutcome(ok: false, error: "system_prompt: a question of macOS covers that spot", via: "none", planned: planned, cursor: cursor)
                 }
             }
-            let t = clock.now()
+            var t = clock.now()
             do {
-                try postAll(planned, to: .system)
+                t = try postAll(planned, to: .system) ?? t
             } catch {
                 return ExecOutcome(ok: false, error: "\(error)", via: "hid-events", planned: planned, cursor: cursor)
             }
@@ -284,10 +284,16 @@ public final class Executor {
         }
     }
 
-    func postAll(_ evs: [OSEvent], to target: PostTarget) throws {
+    /// Returns when the input itself began: the first press, key or wheel step, after the pointer went there and
+    /// waited. The brain takes a picture from before this for one that cannot show the input's effect, so what only
+    /// the arriving pointer lit up (a hover) is not taken for it.
+    @discardableResult
+    func postAll(_ evs: [OSEvent], to target: PostTarget) throws -> Double? {
+        var began: Double?
         do {
             for e in evs {
                 if case .system = target, let x = e.x, let y = e.y { OwnWindows.willPoint(at: CGPoint(x: x, y: y)) }
+                if began == nil, e.kind != .sleep, e.kind != .mouseMove { began = clock.now() }
                 try poster.post(e, to: target)
                 if e.kind != .sleep { postedCount += 1 }
                 let at = e.x.flatMap { x in e.y.map { CGPoint(x: x, y: $0) } }
@@ -310,6 +316,7 @@ public final class Executor {
             releaseAll()
             throw error
         }
+        return began
     }
 
     func background(_ cmd: Command, planned: [OSEvent], planHeld: HeldState, cursor: CGPoint?, selection: SelectedAll?) -> ExecOutcome {
@@ -365,9 +372,9 @@ public final class Executor {
         }
 
         // Fallback: events to the process; the real pointer stays put.
-        let t = clock.now()
+        var t = clock.now()
         do {
-            try postAll(planned, to: .process(pid))
+            t = try postAll(planned, to: .process(pid)) ?? t
         } catch {
             return fail("\(error)")
         }

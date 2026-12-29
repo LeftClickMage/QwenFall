@@ -16,14 +16,23 @@ Say it the way you would say it to a person. These are examples, not fixed phras
 | **Browser** | "new tab", "reopen the tab I just closed", "open the tab that is playing a video", "open this page in Zen on the left" |
 | **Windows and sound** | "put Notes in the top right corner", "switch to the other window", "volume half" |
 | **YouTube** | "play a MrBeast video", "find a video I haven't watched about sourdough", "skip to where he talks about the price", "list the apps in this video", "play it in picture in picture" |
+| **Questions** | "how do I make a fire" is answered by the model on your Mac; "what's the weather tomorrow" is looked up for you out of sight |
+| **Look up** | "look up penguins" opens the search in your browser, "look up a photo of the Eiffel Tower" shows pictures, "look up a video by ..." finds the video |
+| **Showing you where** | "point out where the render button is", "how do I add a cube in Blender?": it marks the place on the screen, then the next one |
+| **Sharing** | "send this video to Nora", "share this with Nora on messages and do not send", "copy the link at this time" |
+| **Timers and reminders** | "set a timer for 10 minutes", "remind me at 5 to call Nora", "what's on my calendar tomorrow" |
 | **Documents** | "write a report on heat pumps in Word", "make a one-page summary of black holes in Word", "generate a research paper on sleep" |
 | **Product lists** | "a list of the Citizen ProMaster watches with photo, name and price, in Word" |
 | **Files** | "move the essay from Downloads to my Homework folder", "rename these three PDFs to have December 22 at the end", "put it back" |
 | **Questions on a page** | "do questions 3 to 5, but do not submit" |
-| **Job applications** | "apply to this internship with help from Simplify" |
+| **Job applications** | "apply to this", on most application sites, "apply to this internship with help from Simplify". It asks what it does not know, and before it submits |
 | **Anything else** | say what you want: the model looks at the screen and clicks and types, step by step |
 
 Common requests run at once, without a model. The rest takes longer, and how well it goes depends on the model.
+
+### Hidden Lookup
+
+When the model on your Mac is not sure of an answer, or when it changes from day to day, Tantis looks it up in a private page that nobody sees: not signed in, no history, and your browser stays as it is. You can also ask for it by name: "use look up to find how long cold brew rests". A plain "look up ..." opens in your browser instead. It reads a few results and tells you the answer with its sources. The bubble fills with dark purple while it does. Without an internet connection it skips this and answers from the model on your Mac, and says when it could not check something. It asks before each one; to let it look things up by itself, turn off **Ask before using "Hidden Lookup"** in Settings > Safety. Autopilot has the same switch above it. Esc twice stops either.
 
 ### Documents
 
@@ -78,6 +87,7 @@ With git instead: `git clone https://github.com/LeftClickMage/Tantis.git && cd T
 - **Stop:** press Esc twice, or the talk keys.
 - **Answers** show up in the bubble at the top right. Click one to copy it.
 - **Blue bubble:** Tantis is using the mouse and keyboard, so leave them alone. When it turns clear again they are yours, even if Tantis is still writing.
+- **Purple bubble:** Tantis is looking something up. Mouse and keyboard stay yours.
 - **Hands-free:** turn on Live and start with "Tantis, ...".
 
 | Mode | What it does |
@@ -92,6 +102,7 @@ With git instead: `git clone https://github.com/LeftClickMage/Tantis.git && cd T
 - With a model in Ollama and a speech model on your Mac, your screen and your voice stay on your Mac.
 - With a company's model, your screen, the text of the app you are using, and your voice, unless a speech model on your Mac hears it, go to that company while Tantis works for you. Nothing is sent before you click Allow, and the menu bar shows what goes where.
 - It looks at your screen only from the moment you ask for something until 10 seconds after it is done. Private mode shows it one app only.
+- A Hidden Lookup sends the words of your question to Google, or to DuckDuckGo when Google does not answer, and opens the pages it reads. A question that holds a password, a phone number or an address is not sent.
 - Documents, searches and product lists open web pages, as you would in a browser. A document that goes into Google Docs is in your Google account.
 - No telemetry.
 

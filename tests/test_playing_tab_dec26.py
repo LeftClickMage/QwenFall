@@ -327,7 +327,7 @@ class Screen:
                 for t in next(w for w in self.windows if any(t is el for t in w["tabs"]))["tabs"]:
                     t["AXSelected"] = t is el
 
-        def tabs(window):
+        def tabs(window, _gecko):
             return [] if self.compact and not (self.keys % 2 and window is self.el["AXFocusedWindow"]) else window["tabs"]
 
         def key():

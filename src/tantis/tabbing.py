@@ -42,12 +42,13 @@ def main(wanted: str, browser: str, front: str) -> str:
     AS.AXUIElementSetMessagingTimeout(el, 3)
     if (window := _window(el)) is None:
         raise PlacingError(f"{called} shows no window.")
-    tabs, slid = _tabs(window), False
+    gecko = engine(called) == "gecko"
+    tabs, slid = _tabs(window, gecko), False
     _to_front(app, el)
     AS.AXUIElementPerformAction(window, "AXRaise")
-    if not tabs and engine(called) == "gecko" and not _little(window) and _get(el, "AXFrontmost"):
+    if not tabs and gecko and not _little(window) and _get(el, "AXFrontmost"):
         _sidebar_key()  # compact mode: the tabs are not listed until their sidebar shows
-        tabs, slid = _wait(lambda: _tabs(window), 1.5) or [], True
+        tabs, slid = _wait(lambda: _tabs(window, gecko), 1.5) or [], True
         time.sleep(0.25)
     try:
         if (tab := pick(tabs, wanted)) is None:

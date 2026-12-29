@@ -1,5 +1,6 @@
 import NaturalLanguage
 import SwiftUI
+import TantisCore
 
 /// What the corner chat box says. A value, so the box keeps its last words
 /// while it fades out instead of emptying first.
@@ -10,6 +11,11 @@ struct ChatBoxContent: Equatable {
     var reply: String?
     /// `reply` is a written answer: headings and lists, and it scrolls when long.
     var written = false
+    /// Where the answer was looked up: a small line under it, never part of what a click copies.
+    var sources: [SayEvent.Source] = []
+    /// The answer's picture addresses were put there by code, so they may be asked for. Never for
+    /// an address a model wrote: asking for it could carry words out. Nothing sets it yet.
+    var pictures = false
     /// What a finished task did.
     var summary: String?
     /// How many words of `reply` or `summary` are out; nil for all.
@@ -30,6 +36,8 @@ struct ChatBoxContent: Equatable {
     var copied = false
     /// Tantis has the mouse: navy glass.
     var autopilot = false
+    /// A Hidden Lookup runs: violet glass. The mouse stays the user's.
+    var lookup = false
     /// `words` are what was asked, in full, before they go into the dots (`SentWords`).
     var sent = false
     /// A question of a form, with buttons.
@@ -39,12 +47,29 @@ struct ChatBoxContent: Equatable {
     /// clicks would stand in the way of its own clicks under it.
     var copyText: String? { busy || confirm != nil || ask != nil ? nil : reply }
     var takesClicks: Bool { confirm != nil || ask != nil || copyText != nil }
+    /// Autopilot wins over a lookup: its colour says the mouse is not the user's, which matters more.
+    var liquid: Liquid? { autopilot ? .navy : lookup ? .violet : nil }
 
     /// About one line, and no buttons.
     var short: Bool {
         confirm == nil && ask == nil && words.reduce(0) { $0 + $1.count + 1 } + [reply, summary, status, activity].reduce(0) { $0 + ($1?.count ?? 0) } <= 40
             && reply?.contains("\n") != true
     }
+}
+
+/// The liquid in the corner box. It belongs to the corner, not to the box: the dots that take the place of the words are
+/// another box (`turn`), and one with state of its own started empty, so the violet poured in a second time (28 December 2026).
+struct BoxWater: Equatable {
+    /// How much of the box is filled, 0 to 1.
+    var level: CGFloat = 0
+    /// Which: kept while it drains.
+    var liquid = Liquid.navy
+    var emptied = -Double.infinity
+    /// Goes up by one each time water comes in or goes out (Wobble).
+    var wobbles: CGFloat = 0
+
+    /// The box is full of what it says from the start: for a box drawn by itself.
+    static func full(_ liquid: Liquid?) -> BoxWater { BoxWater(level: liquid == nil ? 0 : 1, liquid: liquid ?? .navy) }
 }
 
 /// Places the chat box in the top right corner and fades it in and out.
@@ -85,13 +110,18 @@ struct ChatBoxCorner: View, Equatable {
     @ViewState private var swell: CGFloat = 1
     /// 0 to 1: their way into the dots (IntoDots).
     @ViewState private var gone = 0.0
+    @ViewState private var water = BoxWater()
+    /// How long the liquid takes to leave when an answer takes its place: it is read on clear glass, so it goes quickly.
+    static var clearing: Animation { Theme.Motion.reduce ? Water.flow : .easeInOut(duration: 0.45) }
 
     var body: some View {
         let up = content != nil, inwards = popping && content?.sent != true
         ZStack(alignment: .topTrailing) {
             Color.clear
             if let content {
+                // A box that comes in with a liquid into a dry corner is drawn dry first: then it pours in.
                 ChatBox(content: content, gap: inset.width, under: under.now, stir: stir, taps: taps, edge: model.edge, secondsLeft: secondsLeft,
+                        water: coloured(content.liquid),
                         answer: { model.answerConfirm($0) },
                         pick: { model.pick($0) }, back: { model.askAgain() }, later: { model.putOff() },
                         draft: Binding(get: { model.askDraft }, set: { model.askDraft = $0 }))
@@ -117,6 +147,7 @@ struct ChatBoxCorner: View, Equatable {
         }
         // While words are heard they keep up with the voice; the rest takes its time.
         .animation(content.map { $0.reply == nil && !$0.words.isEmpty } == true ? Theme.Motion.heard : Theme.Motion.soft, value: content)
+        .onChange(of: up ? Wet.box(content?.liquid) : .gone, initial: true) { was, now in pour(was, now, answer: content?.reply != nil) }
         .onChange(of: popping && !inwards) { _, out in
             guard out else { return (swell, gone) = (1, 0) }  // unseen: the dots or an answer are there
             if !Theme.Motion.reduce { withAnimation(.easeOut(duration: SentWords.swell)) { swell = AroundDots.swollen } }
@@ -132,11 +163,44 @@ struct ChatBoxCorner: View, Equatable {
         }
     }
 
+    /// A dry box is already of the colour that will pour into it: set along with the pour, violet came in blue.
+    private func coloured(_ liquid: Liquid?) -> BoxWater {
+        var now = water
+        if let liquid, now.level == 0, BuddyModel.now - now.emptied > Water.seconds { now.liquid = liquid }
+        return now
+    }
+
+    /// No box, or a box and what is in it.
+    enum Wet: Equatable { case gone, box(Liquid?) }
+
+    /// One way in and one way out for each liquid, whatever boxes come and go meanwhile. `answer`: it drains for a reply.
+    private func pour(_ was: Wet, _ now: Wet, answer: Bool) {
+        guard case .box(let liquid) = now else {  // the box goes with what was in it; the next one starts dry
+            water = BoxWater()
+            return
+        }
+        let before: Liquid? = if case .box(let old) = was { old } else { nil }
+        if let liquid {
+            // Into an empty box it comes in its own colour. One that takes the place of another, also of one still
+            // on its way out, turns into it.
+            if water.level == 0, BuddyModel.now - water.emptied > Water.seconds { water.liquid = liquid } else { withAnimation(Water.flow) { water.liquid = liquid } }
+            guard water.level < 1 || before != liquid else { return }
+            if water.level < 1 { model.pours += 1 }
+        } else {
+            guard before != nil else { return }
+            water.emptied = BuddyModel.now
+            model.drains += 1
+        }
+        withAnimation(liquid == nil && answer ? Self.clearing : Water.flow) { water.level = liquid == nil ? 0 : 1 }
+        // A long answer that wobbles as it grows looks unsteady.
+        if liquid != nil || !answer { withAnimation(.linear(duration: Wobble.seconds)) { water.wobbles += 1 } }
+    }
+
     /// The bubble moves while Tantis listens, works or talks, not under an
     /// answer that is being read.
     static func stir(_ c: ChatBoxContent, voice: Double) -> CGFloat {
         if !c.words.isEmpty || c.status == "Listening" || c.status == BuddyModel.startingUp { return 1 + (4 * min(1, voice)).rounded() / 4 }
-        return c.busy || c.shown != nil || c.confirm != nil || c.autopilot ? 1 : 0  // a form's question stands still
+        return c.busy || c.shown != nil || c.confirm != nil || c.liquid != nil ? 1 : 0  // a form's question stands still
     }
 }
 
@@ -160,16 +224,24 @@ struct ChatBox: View, Equatable {
     var later: () -> Void = {}
     var draft: Binding<String> = .constant("")
 
+    init(content: ChatBoxContent, gap: CGFloat = 0, under: Under? = nil, stir: CGFloat = 0, taps: Int = 0, edge: EdgeOffset? = nil, secondsLeft: Int = 0,
+         water: BoxWater? = nil, answer: @escaping (Bool) -> Void = { _ in }, pick: @escaping (String) -> Void = { _ in }, back: @escaping () -> Void = {},
+         later: @escaping () -> Void = {}, draft: Binding<String> = .constant("")) {
+        (self.content, self.gap, self.under, self.stir, self.taps, self.edge, self.secondsLeft) = (content, gap, under, stir, taps, edge, secondsLeft)
+        (self.answer, self.pick, self.back, self.later, self.draft) = (answer, pick, back, later, draft)
+        self.water = water ?? .full(content.liquid)
+    }
+    /// What the corner has in it.
+    var water: BoxWater
+
     static let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
 
     /// Without `answer`: the same question gets the same buttons.
     static func == (a: Self, b: Self) -> Bool {
-        a.content == b.content && a.gap == b.gap && a.under == b.under && a.stir == b.stir && a.taps == b.taps && a.secondsLeft == b.secondsLeft && a.edge === b.edge
+        a.content == b.content && a.gap == b.gap && a.under == b.under && a.stir == b.stir && a.taps == b.taps && a.secondsLeft == b.secondsLeft && a.edge === b.edge && a.water == b.water
     }
-    /// How much of the box is navy, 0 to 1.
-    @ViewState private var level: CGFloat = 0
-    /// Goes up by one each time water comes in or goes out (Wobble).
-    @ViewState private var wobbles: CGFloat = 0
+    private var level: CGFloat { water.level }
+    private var liquid: Liquid { water.liquid }
     /// Goes up by one with each tap (Boing).
     @ViewState private var boings: CGFloat = 0
 
@@ -209,21 +281,17 @@ struct ChatBox: View, Equatable {
                 }
             }
             .clipShape(Self.shape)
-            .modifier(BubbleSkin(water: Water(level: level), under: under, short: content.short, stir: stir, edge: edge, gap: gap))
+            .modifier(BubbleSkin(water: Water(level: level), liquid: liquid, under: under, short: content.short, reading: content.written && !content.short, stir: stir, edge: edge, gap: gap))
             .background(alignment: .trailing) {
                 Pour(level: Theme.Motion.reduce ? 0 : level)
-                    .fill(Theme.Palette.navy.opacity(Water.depth))
+                    .fill(liquid.color.opacity(liquid.depth))
                     .frame(width: gap)
                     .offset(x: gap)
                     .allowsHitTesting(false)
             }
-            .modifier(Wobble(turns: wobbles).ignoredByLayout())
+            .modifier(Wobble(turns: water.wobbles).ignoredByLayout())
             .modifier(Boing(turns: boings).ignoredByLayout())
             .onChange(of: taps) { withAnimation(.linear(duration: Boing.seconds)) { boings += 1 } }
-            .onChange(of: content.autopilot, initial: true) { was, on in
-                withAnimation(Water.flow) { level = on ? 1 : 0 }
-                if on || was { withAnimation(.linear(duration: Wobble.seconds)) { wobbles += 1 } }
-            }
             .accessibilityElement(children: .contain)
     }
 
@@ -250,7 +318,9 @@ struct ChatBox: View, Equatable {
             if let ask = content.ask {
                 FormAsk(ask: ask, pick: pick, back: back, later: later, draft: draft).id(ask.number).transition(.inTurn)
             }
-            if content.busy { DotsToWords(activity: content.activity, tells: content.tells) }
+            if content.busy {
+                DotsToWords(activity: content.activity, tells: content.tells)
+            }
         }
         .geometryGroup()
         .padding(.horizontal, 13)
@@ -264,12 +334,12 @@ struct ChatBox: View, Equatable {
     }
 
     /// The whole answer, up to 380 x 440 pt, then it scrolls. A short one
-    /// is an ordinary line.
+    /// is an ordinary line. Where it was looked up stands under it (AnswerView).
     @ViewBuilder func written(_ text: String) -> some View {
-        if text.count <= 120, !text.contains("\n") {
+        if content.sources.isEmpty, text.count <= 120, !text.contains("\n"), !text.contains("![") {
             spoken(text)
         } else {
-            WrittenWords(text: text, shown: content.shown ?? .max).equatable()
+            WrittenWords(text: text, shown: content.shown ?? .max, sources: content.sources, pictures: content.pictures).equatable()
         }
     }
 
@@ -392,19 +462,15 @@ struct SpokenWords: View, Equatable {
 struct WrittenWords: View, Equatable {
     let text: String
     let shown: Int
+    var sources: [SayEvent.Source] = []
+    var pictures = false
 
     var body: some View {
-        let blocks = AnswerCard(text: text, icon: nil, accent: Theme.Palette.ink).spoken(shown)
-        HugUpTo(width: 380, height: 440) {
-            ViewThatFits(in: .vertical) {
-                blocks
-                ScrollView(.vertical) { blocks }.scrollIndicators(.never)
-            }
-        }
-        .geometryGroup()
-        .environment(\.layoutDirection, SpokenWords.rightToLeft(text) ? .rightToLeft : .leftToRight)
-        .environment(\.openURL, OpenURLAction { _ in .discarded })
-        .transition(.asymmetric(insertion: .identity, removal: .opacity.animation(.easeOut(duration: 0.08))))
+        AnswerView(text: text, shown: shown, sources: sources, pictures: pictures)
+            .geometryGroup()
+            .environment(\.layoutDirection, SpokenWords.rightToLeft(text) ? .rightToLeft : .leftToRight)
+            .environment(\.openURL, OpenURLAction { _ in .discarded })
+            .transition(.asymmetric(insertion: .identity, removal: .opacity.animation(.easeOut(duration: 0.08))))
     }
 }
 

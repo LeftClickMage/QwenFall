@@ -72,7 +72,8 @@ _KEYS = {
     "cmd+t": "Opening a new tab", "cmd+shift+t": "Reopening the last tab", "cmd+w": "Closing the tab", "cmd+l": "Going to the address bar",
     "cmd+r": "Reloading the page", "cmd+f": "Searching the page", "cmd+c": "Copying", "cmd+x": "Cutting", "cmd+v": "Pasting", "cmd+z": "Undoing",
     "cmd+shift+z": "Redoing", "cmd+a": "Selecting everything", "cmd+s": "Saving", "cmd+p": "Opening the print window", "cmd+tab": "Switching apps",
-    "cmd+space": "Opening Spotlight", "cmd+[": "Going back", "cmd+]": "Going forward", "cmd+left": "Going back", "cmd+right": "Going forward",
+    "cmd+space": "Opening Spotlight", "cmd+y": "Opening the history", "cmd+shift+h": "Opening the history", "cmd+alt+r": "Switching reader view", "cmd+shift+r": "Switching reader view",
+    "cmd+shift+3": "Taking a screenshot", "cmd+shift+4": "Choosing what to capture", "cmd+ctrl+q": "Locking the screen", "cmd+[": "Going back", "cmd+]": "Going forward", "cmd+left": "Going back", "cmd+right": "Going forward",
     "ctrl+tab": "Switching tabs", "ctrl+shift+tab": "Switching tabs", "cmd+up": "Going to the top", "cmd+down": "Going to the bottom",
     "pageup": "Scrolling", "pagedown": "Scrolling", "home": "Going to the top", "end": "Going to the bottom", "cmd+=": "Zooming in", "cmd+-": "Zooming out",
 }  # fmt: skip
@@ -116,6 +117,9 @@ _VIDEO = {
     "theater": "Turning theater mode on", "theater_off": "Turning theater mode off", "next": "Going to the next video", "restart": "Starting the video again",
     "faster": "Speeding the video up", "slower": "Slowing the video down", "skip_ad": "Skipping the ad",
     "like": "Liking the video", "dislike": "Disliking the video", "unlike": "Taking the like back", "undislike": "Taking the dislike back",
+    "subscribe": "Subscribing",
+    "chapter_next": "Going to the next chapter", "chapter_previous": "Going back a chapter", "miniplayer": "Opening the mini player",
+    "miniplayer_off": "Leaving the mini player", "autoplay_on": "Turning autoplay on", "autoplay_off": "Turning autoplay off",
 }  # fmt: skip
 _INSTANT = {
     "volume": "Changing the volume", "place": "Moving the window", "close": "Closing the window", "pass": "Opening the page in another browser",

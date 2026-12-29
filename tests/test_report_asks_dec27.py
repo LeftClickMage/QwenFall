@@ -149,6 +149,8 @@ def test_not_read(said):
 # and white papers, which are reports now.
 # Since "write a summary of X" is a document (the owner: what is typed up goes into Word), these are read too:
 REPORTS = {
+    "Write a report on the best local AI models.", "write a report on black holes in Word",  # look-alikes of "use local AI", and reports
+    "I need a brief outline of the second chapter.",  # said beside "next chapter" of a video, and an outline all the same
     "Write a summary of Stoicism", "Write a brief on genetics", "Draft a summary of the latest economic trends",
     "write a brief overview of the lifecycle of a star", "write a summary of the plot of the great gatsby",
     "Would you be able to write a brief summary of the current trends in renewable energy?",
@@ -166,7 +168,7 @@ REPORTS = {
 def test_earlier_wordings_are_not_read():
     said = []
     for f in sorted((Path(__file__).parent / "data").iterdir()):
-        if f.name == "doc_wordings_dec27.jsonl":
+        if f.name in ("doc_wordings_dec27.jsonl", "any_words_dec28.jsonl"):
             continue  # these are asks for documents
         for line in f.read_text(encoding="utf-8").splitlines():
             if f.suffix == ".jsonl" and line.strip():

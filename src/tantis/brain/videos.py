@@ -18,7 +18,7 @@ from urllib.parse import quote_plus
 from PIL import Image, ImageChops, ImageStat
 
 from ..types import Frame
-from ..wordings import casual, named_video, not_playing, their_video, trimmed, wants_play, without_reasons
+from ..wordings import by_name, casual, named_video, not_playing, their_video, trimmed, wants_play, without_reasons
 from .look import _ask
 from .views import Views, views_for
 
@@ -138,7 +138,7 @@ _NAMED_VIDEO = re.compile(
 )
 _VIDEO_BY = re.compile(
     r".*\b(?:videos?|vids?)\s+(?:by|from|of)\s+(?P<name>\S.*?)"
-    r"(?:\s+(?:on youtube|that|which|posted|uploaded|published|made|released|from|he|she|they|was|were|is|and|to)\b.*)?[\s,.]*$",
+    r"(?:\s+(?:on youtube|that|which|posted|uploaded|published|made|released|from|he|she|they|was|were|is|and|to)\b.*)?[\s,.?!]*$",
     re.I | re.S,
 )
 _THEN_BY = re.compile(r"\s*(?:by|from|of)\s+(?P<name>\S.*?)(?=\s+(?:and|on|then|to)\b|[,?!]|\.(?:\s|$)|$)", re.I)
@@ -264,16 +264,54 @@ _WHERE = re.compile(rf"\s+(?i:on|in|using|with)\s+{_BROWSER}(?=[\s.,!?]*(?:$|\b(
 _CHANNEL_CALLED = re.compile(r"\b(?i:(?:the|a)\s+(?:youtube\s+)?channel(?:\s+(?:called|named))?)\s+(?=@?[A-Z])(?!I\b)@?")
 
 
+_LOOKUP = re.compile(r"\blook-?up(?=\s+(?!and\b|or\b|to\b|table)\S)", re.I)
+_LOOK_IT_UP = re.compile(r"\blook\s+(?P<what>(?:an?|the|one|some|\S+'s|his|her|their)\s[^,.;?!]*?\b(?:videos?|vids?)\b[^,.;?!]*?)\s+up\b", re.I)
+_PULLS_UP = re.compile(r"\b(?:look|pull|bring)\s+up\b(?!.*\b(?:find|show|list|see if|videos|vids)\b)", re.I | re.S)
+
+
+def _look_up(task: str) -> str:
+    """ "Look up a video by MrBeast" for "lookup a video by MrBeast" and "look a video by MrBeast up"."""
+    return _LOOK_IT_UP.sub(r"look up \g<what>", _LOOKUP.sub("look up", task))
+
+
 def hunt_for(task: str) -> Hunt | None:
     """What to look for, when the request is for a video of some age; else None."""
+    task = _look_up(task)
+    hunt = _which_hunt(task)
+    # The owner, 28 December: a video that is looked up is pulled up, not only found on its page. "A video by MrBeast" is so already.
+    if hunt is not None and not hunt.plays and (hunt.name or hunt.here) and _PULLS_UP.search(task) and not _NOT_OPENED.search(task) and only_plays(task):
+        hunt.plays = True
+    return hunt
+
+
+def _which_hunt(task: str) -> Hunt | None:
     # Not part of a name: "from Marques Brownlee please", "of MrBeast on Zen", "of the channel Tom Scott".
     task = _CHANNEL_CALLED.sub("", _WHERE.sub("", _UMS.sub("", _UMS.sub("", " ".join(task.split())))))
+    task = by_name(task)
     if not _looked_up(task) and (plain := their_video(task)):
         hunt = _hunt_for(plain)
         if hunt is not None and not hunt.name:
-            hunt.here = True
+            if someone := _someone_named(task):
+                hunt.name, hunt.someones = someone, True
+            else:
+                hunt.here = True
             return hunt
     return _hunt_for(task)
+
+
+_NAMED_PERSON = re.compile(
+    r"\b(?i:by|from|do you know|you know|(?:called|named)|i (?:really )?(?:love|like)|(?:big )?fan of)\s+(?i:the\s+(?:you\s?tuber|creator|streamer|channel)\s+)?(?P<by>(?:(?i:mr|mrs|ms|dr)\.?\s*)?[A-Z][\w&-]*(?:\s+(?!I\b)[A-Z\d][\w&-]*){0,3})(?!')"
+    r"|\b(?P<own>(?:(?i:mr|mrs|ms|dr)\.?\s+)?[A-Z][\w&-]*(?:\s+[A-Z\d][\w&-]*){0,3})(?:'s|(?<=s)')\s+(?i:you\s?tube\s+)?(?i:channel|page|videos?|vids?)\b"
+)
+
+
+def _someone_named(task: str) -> str:
+    """Whoever is named in a request about "his" videos: then it is not the channel on the screen that is meant."""
+    for m in _NAMED_PERSON.finditer(task.replace("\u2019", "'")):
+        name = " ".join((m["by"] or m["own"]).split())
+        if not re.fullmatch(rf"(?i:you ?tube(?:rs?)?|creators?|streamers?|uploaders?|channels?|guy|man|woman|person|dude|this|that|the|his|her|their|my|here|there|now|today|yesterday|last .*)|{_BROWSER}", name):
+            return name
+    return ""
 
 
 def _hunt_for(task: str) -> Hunt | None:
@@ -399,7 +437,7 @@ SEARCH_PROMPT = (
 def pick_for(task: str) -> Hunt | None:
     """ "Play the first video on this page", "find me a funny video to watch on
     YouTube": after the right click the 4B clicked on for 25 s (19 December)."""
-    said = " ".join(task.replace("\u2019", "'").split()).strip(" .,!?")
+    said = " ".join(_look_up(task.replace("\u2019", "'")).split()).strip(" .,!?")
     said = re.sub(r"\b(?:uh|um)[\s,]+|[\s,]+please$", "", said, flags=re.I)
     if len(said) > 160 or _NOT_YOUTUBE.search(said):
         return None
@@ -494,7 +532,7 @@ def _a_name(x: str) -> str:
 def _worded(task: str) -> list[str]:
     """The ways to read it: as it is, without what it is for ("so I can laugh"), without small talk before it."""
     out: list[str] = []
-    for said in without_reasons(" ".join(task.replace("\u2019", "'").split()), whole=True):
+    for said in without_reasons(" ".join(_look_up(task.replace("\u2019", "'")).split()), whole=True):
         plain = said if re.match(r"like (?:an?|the|this|that|one|his|her|their)\b", said, re.I) else casual(said)  # "like a video": the button
         for one in (_bare(said), _bare(plain)):
             if one and one not in out:

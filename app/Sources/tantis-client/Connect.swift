@@ -50,6 +50,8 @@ enum Connect {
         if args.flags.contains("overlay") {
             let o = OverlayController()
             o.show()
+            if args.flags.contains("no-buddy") { o.model.visible = false }  // the corner box, as in the app
+            if args.options["filmed"] == "yes" { o.setVisibleToCapture(true) }  // tests only: the model sees it too
             overlay = o
         }
         let s = ClientSession(config: cfg, overlay: overlay)

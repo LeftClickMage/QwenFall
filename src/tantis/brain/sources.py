@@ -13,6 +13,8 @@ from dataclasses import dataclass, field
 from datetime import date
 from urllib.parse import urlsplit
 
+from ..plain_words import ordinary
+from ..websites import of_an_engine
 from .cards import name_of, stems
 from .look import _ask
 from .source_dates import changes, other_model, out_since, prompt_note, stale_words
@@ -20,6 +22,7 @@ from .source_dates import changes, other_model, out_since, prompt_note, stale_wo
 USUAL, MOST = 3, 5  # websites to quote
 SPARE = 3  # more are opened when some do not answer
 READ_CHARS = 5200  # of one page, for a small model
+LONG = 12_000  # ... for a report, which gpt-oss writes. 28 December: at 5,200, eight pages gave it 7,000 words in all
 LOAD_S = 9.0
 LEAST_TEXT = 300  # letters: less is a page that is loading, or hides its text
 
@@ -108,7 +111,7 @@ def result_links(controls: list[dict]) -> list[Source]:
         url, name = str(el.get("url") or ""), " ".join(name_of(el).split())
         parts = urlsplit(url)
         host = (parts.hostname or "").removeprefix("www.")
-        if parts.scheme not in ("http", "https") or not host or _NO_PAGE.search(host) or _AD.search(name) or "/aclk" in url or parts.path.lower().endswith((".pdf", ".doc", ".docx", ".zip")):
+        if parts.scheme not in ("http", "https") or not host or _NO_PAGE.search(host) or of_an_engine(url) or _AD.search(name) or "/aclk" in url or parts.path.lower().endswith((".pdf", ".doc", ".docx", ".zip")):
             continue
         title = re.split(r"\s+(?:https?://|www\.)|\s+\u203a", name)[0].strip()
         if len(re.findall(r"[^\W\d_]", title)) < 6 or host in hosts or len(url) > 1500 or re.fullmatch(r"\W*(?:read more|more|translate this page|cached|jump to.*)\W*", title, re.I):
@@ -116,6 +119,42 @@ def result_links(controls: list[dict]) -> list[Source]:
         hosts.add(host)
         out.append(Source(title[:160], url))
     return out
+
+
+def _names_there(words: str, *said: str) -> tuple[list[str], list[str]]:
+    """(the parts of the name in `words`, those that a title or an address has)."""
+    there, run = stems(" ".join(said)), re.sub(r"[\W_]+", "", " ".join(said).lower())
+    parts = [w for w in re.findall(r"[^\W_]+(?:-[^\W_]*\d[^\W_]*)*", words) if (w[:1].isupper() or re.search(r"\d", w)) and stems(w)]  # not "The"
+    has = lambda w: w.split("-")[0].lower() in run if _code(w) else bool(stems(w) & there) or len(w) > 2 and w.lower() in run  # noqa: E731  ("corvoframe.example")
+    return parts, [w for w in parts if has(w)]
+
+
+def _code(word: str) -> bool:
+    return len(re.findall(r"\d", word)) >= 3 and len(word) >= 5 and re.search(r"[A-Za-z]", word) is not None
+
+
+def bears_out(words: str, *said: str) -> bool:
+    """Whether a page's title or address (`said`) shows that it is about `words`. A name has to be there: half of its words, half
+    of those that are no English ("Orvane Automatic" is not every automatic watch), and each model number ("AirPot 9 review" for
+    the Halden AirPot 9). A long part number ("KX0151-88B") may be left out, not be another one. Without a name, half of the words."""
+    names, has = _names_there(words, *said)
+    if names:
+        numbers = [w for w in names if re.search(r"\d", w) and not _code(w)]
+        codes = [w for w in names if _code(w)]
+        shapes = {re.sub(r"\d", "0", re.sub(r"[a-z]", "a", w.split("-")[0].lower())) for w in codes}
+        other = [w for w in re.findall(r"[^\W_]+", " ".join(said)) if re.sub(r"\d", "0", re.sub(r"[a-z]", "a", w.lower())) in shapes]
+        rare = [w for w in names if not re.search(r"\d", w) and not ordinary(w)]
+        rest = [w for w in names if w not in codes]
+        if any(w not in has for w in numbers) or codes and other and not set(codes) & set(has):
+            return False
+        return 2 * sum(w in has for w in rare) >= len(rare) and (not rare or rare[-1] in has) and (2 * sum(w in has for w in rest) >= len(rest) if rest else set(codes) <= set(has))
+    want, there, run = stems(words), stems(" ".join(said)), re.sub(r"[\W_]+", "", " ".join(said).lower())
+    return not want or 2 * sum(w in there or len(w) > 2 and w in run for w in want) >= len(want)
+
+
+def says_most(words: str, *said: str) -> int:
+    """How many parts of the name a title or an address has: the page of the very model before one about all of them."""
+    return len(_names_there(words, *said)[1])
 
 
 ORDER_PROMPT = """The user asked: "{task}"
@@ -178,11 +217,11 @@ def tells_little(lines: list[str]) -> bool:
     return len(facts) < 10
 
 
-def worth_reading(texts: list[str], subject: str) -> str:
-    """The parts of a page that are about the subject, in their order, as much as a small model reads."""
+def worth_reading(texts: list[str], subject: str, most: int = READ_CHARS) -> str:
+    """The parts of a page that are about the subject, in their order, `most` letters: as much as a small model reads."""
     lines, want = paragraphs(texts), stems(subject)
     share = [len(want & stems(line)) + (len(line) > 80) + bool(re.search(r"\b(?:is|are|means|refers to|called|defined)\b", line)) for line in lines]
-    left, keep = READ_CHARS, set()
+    left, keep = most, set()
     for i in sorted(range(len(lines)), key=lambda i: (-share[i], i)):
         if not want & stems(lines[i]) or left <= 0:
             continue
@@ -190,7 +229,7 @@ def worth_reading(texts: list[str], subject: str) -> str:
             if j < len(lines) and j not in keep and len(lines[j]) > 25:
                 keep.add(j)
                 left -= len(lines[j])
-    return "\n".join(lines[i][:900] for i in sorted(keep))[: READ_CHARS + 900]
+    return "\n".join(lines[i][:900] for i in sorted(keep))[: most + 900]
 
 
 QUOTE_PROMPT = """The user asked: "{task}"

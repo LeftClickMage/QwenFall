@@ -455,16 +455,33 @@ def _from_dock(app_el):
     return down[0]
 
 
-def _tabs(el, depth: int = 6) -> list:
-    """The tabs that the window shows; none when it has no row of them."""
+def _first_row(el, depth: int = 6) -> list:
+    """The tabs of the first group that has any."""
     kids = _get(el, "AXChildren") or []
     if tabs := [k for k in kids if _get(k, "AXSubrole") == "AXTabButton"]:
         return tabs
     if depth:
         for k in kids[:40]:
-            if _get(k, "AXRole") != "AXWebArea" and (tabs := _tabs(k, depth - 1)):
+            if _get(k, "AXRole") != "AXWebArea" and (tabs := _first_row(k, depth - 1)):
                 return tabs
     return []
+
+
+def _every_tab(el, depth: int = 9) -> list:
+    """Every tab of the window, group after group. 28 December, live: Zen has the pinned ones in a group of their own, 9 of 41,
+    and with the first group only the other 32 were not there: not by name, not as the one that plays, not to be moved."""
+    out = []
+    for kid in _get(el, "AXChildren") or []:
+        if _get(kid, "AXSubrole") == "AXTabButton":
+            out.append(kid)
+        elif depth and _get(kid, "AXRole") != "AXWebArea":
+            out += _every_tab(kid, depth - 1)
+    return out
+
+
+def _tabs(window, gecko: bool) -> list:
+    """The tabs that the window shows; none when it has no row of them. Safari and Chrome have them all in one row."""
+    return _every_tab(window) if gecko else _first_row(window)
 
 
 def _pinned(tab) -> bool:
@@ -558,7 +575,7 @@ def _own_window(app, app_el, window, name: str):
         for menu in _get(_get(app_el, "AXMenuBar"), "AXChildren") or []:
             for sub in _get(menu, "AXChildren") or []:
                 item = item or _titled(_get(sub, "AXChildren"), "move tab to new window", "MoveTabToNewWindow")  # "... new private window" in one
-    tabs = _tabs(window)
+    tabs = _tabs(window, gecko)
     if gecko and not tabs:
         if _little(window):
             return window
@@ -568,7 +585,7 @@ def _own_window(app, app_el, window, name: str):
             raise PlacingError(f"{name} did not come to the front. Click its window, then say it again.")  # another app would get the key
         AS.AXUIElementPerformAction(window, "AXRaise")
         _sidebar_key()
-        tabs, slid_out = _wait(lambda: _tabs(window), 1.5) or [], True
+        tabs, slid_out = _wait(lambda: _tabs(window, gecko), 1.5) or [], True
         time.sleep(0.25)  # it slides in
 
     def slide_back():

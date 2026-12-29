@@ -52,16 +52,19 @@ _NOT_FORM = re.compile(
     r"\b(?:apply (?:the |a |an )?(?:filter|effect|preset|lut|changes?|style|theme|settings?|update|discount|coupon|code|formula|patch|transition|grade|color)|cover letter|essay|e-?mail|letter|can i (?:still )?apply|do i|did i|is it|spreadsheet|sheet|excel|formula|cells?|column|shape|bucket|write (?:me )?(?:a|an|the)\b(?! (?:answer|name))|folder|(?<!on )(?<!my )files?|find (?:me )?(?:a|an|some)|search|look (?:up|for)|google|youtube|video|quiz|exam|test|homework|exercises?|problems?|questions?(?! (?:on|in|of) (?:this|the|my) (?:job |internship )?(?:form|application))|worksheet|should i|how (?:do|can|to)|what(?:'s| is| are)|when|why)\b",
     re.I,
 )
-_STARTS = re.compile(r"\W*(?:easy apply|quick apply|apply(?: now| here| online| for (?:this )?(?:job|position|internship))?|start (?:my |your )?application|continue (?:to )?(?:my |your |the )?application|begin(?: application)?)\W*", re.I)
+_STARTS = re.compile(r"\W*(?:easy apply|quick apply|apply(?: now| here| online| for (?:this )?(?:job|position|internship)(?: online| now| today)?)?|start (?:my |your )?application|continue (?:to )?(?:my |your |the )?application|begin(?: application)?)\W*", re.I)
 _BY_HAND = re.compile(r"\W*(?:apply manually|enter (?:it )?manually|fill (?:out|in) manually|manual(?:ly)?(?: entry)?)\W*", re.I)
-_ONWARDS = re.compile(r"\W*(?:save (?:and|&) (?:continue|next)|continue(?: to (?:my |your |the )?application)?|next(?: (?:step|page|section))?|save & continue|proceed|go to next(?: \w+)?)\W*", re.I)
-_SENDS = re.compile(r"\W*(?:submit(?: (?:my |your |the )?(?:application|form|now))?|send(?: application)?|finish(?: application)?|apply|complete(?: application)?|agree (?:and|&) submit|sign (?:and|&) submit|register|create account|sign up)\W*", re.I)
+_ONWARDS = re.compile(r"\W*(?:save (?:and|&) (?:continue|next)|continue(?: to (?:my |your |the )?application)?|next(?: (?:step|page|section))?|save & continue|proceed|go to next(?: \w+)?|submit profile|save (?:and|&) proceed|continue applying)\W*", re.I)
+_SENDS = re.compile(r"\W*(?:submit(?: (?:my |your |the )?(?:application|form|now))?|send(?: application)?|finish(?: application)?|apply|complete(?: application)?|(?:agree|accept|certify) (?:and|&) submit|sign (?:and|&) submit|register|create account|sign up)\W*", re.I)
 _SIGN_IN = re.compile(r"\W*(?:sign in|log ?in|create account|sign in with .*|forgot (?:your )?password\??)\W*", re.I)
 _REQUIRED = re.compile(r"[*\u2731\uff0a]|\brequired\b", re.I)
 _STARS = ("*", "\u2731", "\uff0a")
-_EMPTY = re.compile(r"\W*(?:select(?: one| an? \w+|\.\.\.)?|please select|choose(?: one| an? \w+)?|none selected|--+|)\W*", re.I)
+_CROSSES = ("\u00d7", "\u2715", "\u2716")  # the mark that takes back what was picked is no choice
+# 28 December: "No Selection" begins with "No": an empty list passed for the answer No, and was left empty.
+_EMPTY = re.compile(r"\W*(?:select(?: one| an? \w+|\.\.\.)?|please select|choose(?: one| an? \w+)?|none selected|no selection|nothing selected|not specified|make (?:a|your) selection|--+|)\W*", re.I)
 _LINE = re.compile(r"\s*([-=~*\u2013\u2014])\1{11,}\s*")
 _AGREES = re.compile(r"\b(?:agree|consent|terms|conditions|certify|acknowledge|authorize|privacy|accurate|understand|accept|signature)\b", re.I)
+_SIGNS = re.compile(r"\bsignature\b(?! (?:date|style))|\b(?:e-?)?sign(?:ed)? (?:here|below|by|your name)\b", re.I)
 _COMPLAINS = re.compile(r"\b(?:errors?|is required|are required|required field|invalid|not valid|enter a valid|must (?:be|have|enter|select|answer)|please (?:enter|select|answer|correct|fix|fill|complete|provide)|can'?t be (?:blank|empty)|cannot be (?:blank|empty)|missing)\b", re.I)
 _ATTACH = re.compile(r"\W*(?:select files?|choose files?|upload(?: (?:a |your )?(?:file|resume|cv|resume/cv))?|attach(?: \w+)?|browse)\W*", re.I)
 _SEARCHES = re.compile(r"\b(?:search|address and search|find in page)\b", re.I)
@@ -156,21 +159,20 @@ def _above(el: dict, texts: list[dict], controls: list[dict] = ()) -> str:
     that one's (22 December: "No", for the sponsorship above it, was typed into the box for the salary)."""
     between = [o for o in controls if o is not el and o["x"] < el["x"] + el["w"] and o["x"] + o["w"] > el["x"] and _mid(o)[1] < el["y"]]
     best, near, at = "", 70, 0
+    # The cheap tests of place go first: a whole page has hundreds of lines, and each field asks all of them.
     for t in texts:
         gap = el["y"] - (t["y"] + t["h"])
-        if _text(t) in _STARS:
-            continue
-        if -4 <= gap < near and t["x"] < el["x"] + min(el["w"], 260) and t["x"] + t["w"] > el["x"] - 30 and not any(_mid(o)[1] > _mid(t)[1] and not _same_row(o, t) for o in between):
+        if -4 <= gap < near and t["x"] < el["x"] + min(el["w"], 260) and t["x"] + t["w"] > el["x"] - 30 and _text(t) not in _STARS and not any(_mid(o)[1] > _mid(t)[1] and not _same_row(o, t) for o in between):
             best, near, at = _text(t), gap, t["x"]
-    left = [t for t in texts if _same_row(t, el) and t["x"] + t["w"] <= el["x"] + 4 and el["x"] - t["x"] - t["w"] < 520 and _text(t) not in _STARS and not _is_choice(t, controls)]
+    left = [t for t in texts if t["x"] + t["w"] <= el["x"] + 4 and el["x"] - t["x"] - t["w"] < 520 and _same_row(t, el) and _text(t) not in _STARS and not _is_choice(t, controls)]
     beside = [o for o in controls if o is not el and _same_row(o, el) and o["x"] < el["x"]]
     left = [t for t in left if el["x"] - t["x"] - t["w"] < 240 or not any(t["x"] < o["x"] for o in beside)]
     if left and (not best or abs(at - el["x"]) > 30 or near > 14):  # a table: its label is in the row, not above
         t = max(left, key=lambda t: t["x"])
-        star = any(_text(s) in _STARS and _same_row(s, el) and 0 <= s["x"] - t["x"] - t["w"] < 12 for s in texts)
+        star = any(0 <= s["x"] - t["x"] - t["w"] < 12 and _same_row(s, el) and _text(s) in _STARS for s in texts)
         return _text(t) + (" *" if star else "")
     if best:
-        star = next((True for t in texts if _text(t) in _STARS and 0 <= el["y"] - t["y"] - t["h"] < 60), False)
+        star = next((True for t in texts if 0 <= el["y"] - t["y"] - t["h"] < 60 and _text(t) in _STARS), False)
         return best + (" *" if star and "*" not in best else "")
     return ""
 
@@ -219,7 +221,7 @@ _ABOUT_OTHERS = (
     rf"(?:(?:professional|personal|employment|character|academic|business)? ?references?|emergency contacts?|(?:direct |previous |current )?(?:supervisor|manager)|parents?(?: ?(?:/|or|and) ?(?:legal )?guardians?)?|(?:legal )?guardian|next of kin|spouse|dependents?"
     rf"|(?:faculty|academic) advis[oe]r|recommend(?:er|ation)s?|referr(?:er|al)|high school|secondary (?:school|education))(?: (?:information|details|contact(?: information)?|education))?{_NTH}"
 )
-_ABOUT_THEM = r"(?:my |your )?(?:(?:personal|contact|basic|candidate|applicant|general|additional|other|profile) (?:information|info|details|questions)|legal name|about you|(?<=my )(?:experience|information)|application questions|(?:voluntary|self)[- ].*|eligibility.*|work authori[sz]ation|skills.*|languages|websites?.*|social (?:network|media).*|links|resume.*|r\u00e9sum\u00e9.*|demographic.*|equal .*|availability|certifications?.*)"
+_ABOUT_THEM = r"(?:my |your )?(?:(?:personal|contact|basic|candidate|applicant|general|additional|other|profile) (?:information|info|details|questions)|legal name|about you|(?<=my )(?:experience|information)|application questions|(?:voluntary|self)[- ].*|eligibility.*|work authori[sz]ation|skills.*|languages|websites?.*|on the web|web presence|online (?:presence|profiles)|message to .*|documents|attachments|links?.*|social (?:network|media).*|links|resume.*|r\u00e9sum\u00e9.*|demographic.*|equal .*|availability|certifications?.*)"
 _HEADINGS = {kind: re.compile(rf"\W*(?:{rx})\W*", re.I) for kind, rx in (("others", _ABOUT_OTHERS), ("jobs", _ABOUT_JOBS), ("schools", _ABOUT_SCHOOLS), ("them", _ABOUT_THEM))}
 _PLACE_KINDS = {"address", "address 2", "city", "county", "state", "zip code", "country", "phone", "phone type", "phone country", "phone extension", "email", "full name", "first name", "last name", "start date", "website"}
 _NOT_THEIRS = {"jobs": _PLACE_KINDS | {"salary", "graduation date"}, "schools": _PLACE_KINDS}
@@ -250,7 +252,9 @@ def by_section(fields: list[Field], heads: list[tuple[int, str, str]], before: t
         said, about = next(((s, k) for y, s, k in reversed(heads) if y < f.el["y"]), before)
         if about in ("", "them") or f.kind == "check" or re.search(r"\byou(?:r|rs)?\b", f.label, re.I):
             continue
-        asked = details.kind_of(f.asks.split("|")[0] if f.asks else f.whole or f.label)
+        name = f.asks.split("|")[0] if f.asks else f.whole or f.label
+        # "Start Year" of a job is a piece of its own date, not of the day the user can start.
+        asked = details.kind_of(name) or details.kind_of(details.in_parts(name)[0])
         if about == "others" or asked in _NOT_THEIRS[about]:
             if about == "schools" and asked == "graduation date":
                 continue
@@ -286,7 +290,7 @@ def _picked(el: dict, texts: list[dict], label: str) -> str:
                 continue
             low = details.clean_label(said).lower()
             inside = el["y"] - 2 <= _mid(t)[1] <= el["y"] + el["h"] + 2 and t["x"] >= el["x"] - 2  # "Machine Learning", picked for "Which of these (Machine Learning, ...)?"
-            if said not in _STARS and low != asked and not (len(low) > 14 and low in asked and not inside):
+            if said not in _STARS and said not in _CROSSES and low != asked and not (len(low) > 14 and low in asked and not inside):
                 return said
     return ""
 
@@ -336,8 +340,36 @@ def _as_list(el: dict, texts: list[dict]) -> dict:
     return {**el, "role": "AXPopUpButton", "value": re.sub(r"\s*\brequired\W*$", "", said[1], flags=re.I).strip(), "own_list": True}
 
 
+# 28 December: a plain box for a file is one button in the browser, named "Resume * Browse\u2026 No file selected.".
+_FILE_BOX = re.compile(r".*?(?:\bBrowse(?:\u2026|\.\.\.)|\bChoose Files?\b)\s*(?P<has>No files? (?:selected|chosen)\.?|[^/]*\.(?:pdf|docx?|rtf|txt|odt|pages|jpe?g|png))\s*", re.I)
+
+
+# Safari tells less: the button is named after what is in it, "no file selected" or the file, and says the same as value.
+_SAFARI_EMPTY = re.compile(r"no files? selected\.?", re.I)
+_SAFARI_HAS = re.compile(r"[^/]+\.(?:pdf|docx?|rtf|txt|odt|pages)", re.I)
+
+
+def file_boxes(controls: list[dict]) -> list[dict]:
+    """Each as the button that it is, and the name of the chosen file as a text of the page."""
+    out = []
+    for el in controls:
+        name = " ".join(str(el.get("label") or el.get("title") or "").split()) if el.get("role") == "AXButton" else ""
+        if m := _FILE_BOX.fullmatch(name):
+            has = m["has"]
+        elif _SAFARI_EMPTY.fullmatch(name) or el.get("value") == name and _SAFARI_HAS.fullmatch(name):
+            has = name
+        else:
+            out.append(el)
+            continue
+        out.append({**el, "title": "Browse\u2026", "label": "", "value": ""})
+        if not has.lower().startswith("no "):
+            out.append({**el, "role": "AXStaticText", "title": "", "label": "", "value": has})
+    return out
+
+
 def with_lists(controls: list[dict]) -> list[dict]:
-    """The same controls, with the lists of a page that look like buttons told as lists."""
+    """The same controls, with the lists of a page that look like buttons told as lists and its boxes for files as buttons."""
+    controls = file_boxes(controls)
     texts = [el for el in controls if el.get("role") == "AXStaticText" and _text(el) and all(isinstance(el.get(k), int) for k in ("x", "y", "w", "h"))]
     return [_as_list(el, texts) if all(isinstance(el.get(k), int) for k in ("x", "y", "w", "h")) else el for el in controls]
 
@@ -437,7 +469,8 @@ def read_fields(controls: list[dict], width: int, height: int) -> list[Field]:
             # "Year" in the box, under "Start Date": the piece is its name, and the line above it that of the date (`_pieces`).
             if not named and (piece := next((_text(t) for t in _inside(el, texts) if _PIECE.fullmatch(_text(t))), "")):
                 over = piece
-            label = over or named
+            # 28 December: the code beside a phone number has its own name, and the words above it are the number's.
+            label = named if details.kind_of(named) == "phone country" else over or named
             if not value:  # Workday: "State Select One Required" is all in its name
                 value = re.sub(r"\brequired\b|\*", "", named, flags=re.I).strip()
                 asked = details.clean_label(over)
@@ -782,6 +815,10 @@ class FormSteps(Stages):
             if f.value.strip():
                 w.seen.add(f.key)
                 w.kept += 1
+                continue
+            if f.kind == "text" and _SIGNS.search(f.label) and details.clean_label(f.label).lower() not in (self.form_details or {}):
+                w.seen.add(f.key)  # 28 December: their name was typed into "Signature"; only when they gave it for this very box
+                self._form_missing(w, f, "yours to sign")
                 continue
             value = f.answer(self.form_details or {})
             if not value:

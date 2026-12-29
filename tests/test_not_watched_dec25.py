@@ -141,7 +141,7 @@ def test_without_the_wish_the_first_one_is_played(monkeypatch):
 
 
 def test_the_session_keeps_what_it_played_only_with_memory_on():
-    s = SimpleNamespace(memory="on", played=[], _history=[], history=[], clock=SimpleNamespace(now=lambda: 0), mode="drive", user_tasks=set(), last_answer=None)
+    s = SimpleNamespace(memory="on", played=[], _history=[], history=[], clock=SimpleNamespace(now=lambda: 0), mode="drive", user_tasks=set(), last_answer=None, answers=[], read_on=())
     t = SimpleNamespace(title="x", id=1)
     for said in ("Playing: Frogs of the Amazon", "Playing the first video", "Opened the page"):
         Session.remember(s, t, said)

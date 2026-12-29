@@ -40,6 +40,14 @@ import Testing
         #expect(!reader.isReading)
     }
 
+    @Test func onlyASearchResultPageIsTakenSooner() {
+        #expect(PageReader.isResults(URL(string: "https://www.google.com/search?hl=en&q=kettle")!))
+        for url in ["https://www.google.com/maps", "https://duckduckgo.com/?kl=us-en&q=kettle", "https://example.com/search?q=kettle", "https://www.google.com.example.com/search?q=1"] {
+            #expect(!PageReader.isResults(URL(string: url)!), "\(url)")
+        }
+        #expect(PageReader().resultsSettle < PageReader().settle)
+    }
+
     @Test func aRefusingSiteIsAnError() {
         #expect(PageReader.refusal(status: 403) == "status 403")
         #expect(PageReader.refusal(status: 503) == "status 503")

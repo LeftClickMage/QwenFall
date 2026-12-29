@@ -17,8 +17,10 @@ from difflib import SequenceMatcher
 from statistics import median
 
 from .. import wordings
+from ..brain import ask_panel
 from ..instant import _PLEASE_SUFFIX, _POLITE
 from ..types import Frame
+from .in_short import without_cards
 from .look import _ask, _or_nothing
 from .prompt import _OLD_NOTE, _WRITES
 
@@ -160,10 +162,27 @@ class VideoAsk:
     moved: bool = False  # the page was scrolled on the way to the transcript
     said: list = field(default_factory=list)  # the transcript, once it is read
     ups: int = 0  # scrolls back to the player
+    reading: object = None  # the model's answer from the transcript, asked for while the page goes back up
+    jumps: int = 0  # scrolls straight to the transcript's button, by where the page says it is
+    button_at: int = 10**6  # ... and where that was before the last of them
     thing: str = ""  # "the secret code": looked for word for word first
     late: bool = False  # "at the end of the video": looked for from there
     about: str = ""  # what its maker wrote under it
     sends: str = ""  # who was to get it as well: that is not done, and said
+    shown: bool = False  # the address in front is that of a video
+    named: bool = False  # the user said to use the Ask panel: nothing else will do
+    brings: int = 0  # scrolls that brought Ask's button or field into view, by where the page says it is
+    stood: int = 10**6  # where that was before the last of them
+
+    # A command with others around it (video_chain.py), and a fact that the video does not tell (thing_asks.py).
+    first: list = field(default_factory=list)  # commands before the skip
+    then: list = field(default_factory=list)  # ... and after it
+    by: object = None  # the skip by a time, of a kind "chain"
+    muted: bool = False  # the player's sound was turned off a moment ago
+    naming: object = None  # the panel is asked for the name of the thing of this Fact
+    panel_said: str = ""  # what it had said to the question itself
+    address: str = ""  # of the video
+    found: tuple = ()  # (Fact, name) that is to be looked up in the next turn
 
     def unsent(self) -> str:
         return f" I did not send it to {self.sends}." if self.sends else ""
@@ -200,6 +219,12 @@ def points_to_transcript(said: str) -> bool:
 def video_ask(task: str) -> VideoAsk | None:
     """What `task` wants to know about a video. Whether one is open is for the
     page to say: "summarize this" can be about anything."""
+    task = ask_panel.without_look_up(task)
+    if (what := ask_panel.named(task)) is not None:
+        found = (video_ask(what) if what else None) or VideoAsk("question", _asked(re.sub(r"^(?=(?:if|whether|about|the|his|her|this|that|their)\b)", "tell me ", what, flags=re.I)) if what else "")
+        found.named, found.after = ask_panel.by_name(task), False
+        found.loose = not found.named  # "ask Gemini ...", without a video, is for its website
+        return found
     who, rest = sends_to(task)
     found = _video_ask(rest)
     if not found or found.kind == "question" and not found.note:  # a list is asked for as it was said
@@ -364,6 +389,11 @@ def to_skip(text: str) -> str:
     if not bare or bare.lower() in ("the", "a", "an") or len(bare.split()) > 9 or _PLACE.search(bare) or _NO_THING.match(what) or _OTHER.search(what):
         return ""
     return f"skip to {what}" if bare != what or re.match(r"[\w.-]+(?:\s[\w.-]+)?'s?\s", what) else f"skip to the {what}"
+
+
+def question_for(said: str) -> VideoAsk:
+    """Any question at all, for the Ask panel of the video that is open."""
+    return VideoAsk("question", _asked(ask_panel.bare(said)))
 
 
 def _asked(asks: str) -> str:
@@ -536,15 +566,18 @@ def gemini_answer(texts: list[str], question: str, before: list[str]) -> str:
             if out:
                 break
             continue
-        if there[text] <= old[text] and len(text) > 2:
+        if there[text] <= old[text] and (len(text) > 2 or not out):
             known += 1
-            if out and known >= 3:
-                break  # the rest of the page
+            if known >= 3:
+                # The rest of the page, also when nothing has come yet: the answer stands right under the question. 28 December:
+                # while Gemini was at it, "5M", the views of a suggested video far below, was told as its answer.
+                break
             continue
         known = 0
         out.append(text)
         if sum(map(len, out)) > 3000:
             break
+    out = without_cards(out)
     said = re.sub(r"\s+([,.;:!?)])", r"\1", " ".join(_listed(out)))
     # Gemini's times are buttons, not text: "(0:12 - 1:40)" reads "( -)".
     said = re.sub(r"\s*\((?:[\s,;\-\u2013\u2014]|and|to)*\)", "", said)
@@ -799,6 +832,5 @@ GEMINI_PROMPT = """The screenshot shows a YouTube page with a panel where the us
 
 async def read_answer(provider, frame: Frame, question: str) -> str:
     """The answer in the panel as the model sees it, when the app cannot read the page."""
-    return _or_nothing(
-        await _ask(provider, GEMINI_PROMPT.format(question=question), frame, 400, 25.0, lines=True), 1600
-    )
+    said = _or_nothing(await _ask(provider, GEMINI_PROMPT.format(question=question), frame, 400, 25.0, lines=True), 1600)
+    return "\n".join(without_cards([line.strip() for line in said.split("\n") if line.strip()]))

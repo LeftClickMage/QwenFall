@@ -27,7 +27,7 @@ def zen(monkeypatch, names, compact=False, browser="Zen", stuck=False):
         keys["zen"] += 1
     for n, f in dict(_app=lambda *a:
         app, _get=lambda el, k: el.get(k), _little=lambda w: False, _sidebar_key=key, _window=lambda e: window,
-                     _tabs=lambda w: tabs if not compact or keys["zen"] % 2 else [], _to_front=lambda *a: None,
+                     _tabs=lambda w, gecko: tabs if not compact or keys["zen"] % 2 else [], _to_front=lambda *a: None,
                      _wait=lambda f, s: f()).items():
         monkeypatch.setattr(tabbing, n, f)
     monkeypatch.setattr(tabbing.time, "sleep", lambda s: None)

@@ -221,6 +221,9 @@ class Command:
     # The line as the model wrote it, when `raw` was rewritten (coordinates
     # converted from the model's grid). Shown back to that model.
     source: str | None = None
+    # A model wrote this line in the reply to a turn. False for what the code wrote, which is never read as something else
+    # (28 December: the code's own question for YouTube's Ask field was shown as the answer). `replace` keeps it.
+    by_model: bool = field(default=False, compare=False)
 
     def summary(self) -> str:
         return self.raw

@@ -21,6 +21,8 @@ public struct SessionConfig {
     public var confirmCountdown: Double = 10
     /// How long the user has to stop Autopilot before it starts. 0: at once.
     public var autopilotDelay: Double = 0
+    /// Settings > Safety: ask before a Hidden Lookup. Off: it is answered with yes at once.
+    public var askBeforeLookup = false
     public var capture = CaptureOptions()
     /// Private mode with a target app: frames, element tables, AX answers and
     /// the reported frontmost app stay limited to that app.
@@ -118,6 +120,7 @@ public final class ClientSession {
     public var confirmCountdown: Double
     /// The delay before Autopilot, copied from `config` for the same reason.
     public var autopilotDelay: Double
+    public var askBeforeLookup: Bool
     /// Live voice playback, copied from `config` so turning spoken replies off
     /// in Settings silences the session that is already open.
     public var speakLive: Bool { didSet { if oldValue, !speakLive { voice.flush() } } }
@@ -146,6 +149,8 @@ public final class ClientSession {
     private var sharesMouse: Bool { config.mode == .drive && overlay != nil }
     /// The user handed the mouse to this task ("Enter Autopilot?").
     var autopilot: Bool { overlay?.model.autopilot == true }
+    /// The task reads pages that nobody sees ("Hidden Lookup").
+    var lookingUp: Bool { overlay?.model.lookup == true }
     /// This task has typed, pressed or opened something.
     private var acted = false
     /// The task only writes now, and presses nothing more: whatever the user
@@ -156,7 +161,9 @@ public final class ClientSession {
     /// but Esc twice and the talk keys (`talkStarted`) does. Before that the pointer is the user's: moving and
     /// scrolling are fine, and so are clicking and typing until the task has
     /// acted, when they could mix with its own. Esc always stops it.
+    /// In a Hidden Lookup the task touches nothing, so only Esc twice and the talk keys stop it.
     func allows(_ input: ObservedInput) -> Bool {
+        if lookingUp { return true }
         guard sharesMouse else { return false }
         if autopilot || handsFree { return true }
         switch input.kind {
@@ -228,6 +235,8 @@ public final class ClientSession {
     var lastFocus: (role: String, title: String, context: String)?
     var lastFocusAfter: String?  // the last command run when `lastFocus` was read
     var lastRanCmd: String?  // cmd_id of the last command this client finished
+    /// The rings around things that were asked for (PointMarks.swift).
+    let points = PointMarks()
     var seenCmds = SeenCommands()  // each cmd_id runs once per session
     var readingFocus = false
     var stateTimer: Timer?
@@ -248,6 +257,7 @@ public final class ClientSession {
         self.config = config
         confirmCountdown = config.confirmCountdown
         autopilotDelay = config.autopilotDelay
+        askBeforeLookup = config.askBeforeLookup
         speakLive = config.speakLive
         self.overlay = overlay
         executor = Executor(mode: config.mode, targetApp: config.targetApp, clock: clock)
@@ -289,6 +299,9 @@ public final class ClientSession {
     /// Esc twice still stops everything.
     func escapePressed() {
         stopSpeaking()
+        // The brain goes on to the next step by itself: it is told that the user is done with being shown.
+        if points.showing || points.watching { send(EventType.pointEvent, PointEvent(id: points.id, kind: "dismiss", x: 0, y: 0)) }
+        points.clear()
         overlay?.model.dismissAnswer()
         overlay?.model.clearInk()
         overlay?.drawing.store.clear(byUser: true)
@@ -299,8 +312,11 @@ public final class ClientSession {
         var c = Tantis.capabilities
         if overlay != nil {
             c.append("draw")
+            c.append("point")
             c.append("ask.choices")
             if config.mode == .drive { c.append("autopilot") }
+            if Tantis.capabilities.contains("page.read") { c.append("lookup") }  // `PageReader` does the looking
+            if !config.isPrivate { c.append("calendar") }  // `CalendarReader`: the app asks macOS, not a headless client
             if config.drawingsVisible && config.captureMode == .screen && !config.isPrivate { c.append("draw.visible") }
         }
         return c
@@ -373,6 +389,7 @@ public final class ClientSession {
 
     public func close() {
         stopped = true
+        points.clear()
         connection.onEvent = nil
         connection.onOpen = nil
         connection.onClose = nil
@@ -689,8 +706,7 @@ public final class ClientSession {
     // MARK: - Outgoing
 
     func send<T: Encodable>(_ type: String, _ payload: T) {
-        guard let data = try? JSONValue.from(payload) else { return }
-        connection.send(Envelope(type: type, session: sessionID, ts: clock.now(), data: data))
+        connection.send(type, session: sessionID, ts: clock.now(), payload: payload)
     }
 
     public func resumeInput() {
@@ -852,6 +868,9 @@ public final class ClientSession {
             }
         }
     }
+
+    /// Answers `calendar.query`; a test puts its own here, so that nothing asks macOS.
+    var readCalendar: (CalendarQuery, @escaping @Sendable (CalendarResult) -> Void) -> Void = CalendarReader.read
 
     /// Reads web pages out of sight for `page.read`; nil until the first one.
     var pageReader: PageReader?
@@ -1070,6 +1089,7 @@ public final class ClientSession {
                 // After a stop the overlay already says so; a label sent
                 // before the brain heard of it must not bring the dots back.
                 if !stopped { overlay?.model.setLabel(l.label, detail: l.detail) }
+                if let on = l.lookup, !stopped { if on { overlay?.model.beginLookup() } else { overlay?.model.endLookup() } }
                 if l.hands_free == true, !stopped {
                     handsFree = true
                     overlay?.model.endAutopilot()
@@ -1106,9 +1126,10 @@ public final class ClientSession {
         case EventType.inkDraw:
             if !yielding, let i = try? env.payload(InkDraw.self) { ink(i) }
         case EventType.say:
-            if !yielding, let s = try? env.payload(SayEvent.self) { say(s.text) }
+            if !yielding, let s = try? env.payload(SayEvent.self) { say(s) }
         case EventType.taskUpdated:
             if let t = try? env.payload(TaskUpdated.self) {
+                if t.state == "done", !yielding { overlay?.model.endLookup() }
                 if t.state == "done", !yielding, overlay?.model.state != .error {
                     overlay?.model.set(state: .done)
                     if let text = t.summary, !stopped { overlay?.model.finish(text) }
@@ -1123,6 +1144,16 @@ public final class ClientSession {
             }
         case EventType.axQuery:
             if let q = try? env.payload(AXQuery.self) { answerAX(q) }
+        case EventType.calendarQuery:
+            if let q = try? env.payload(CalendarQuery.self), capabilities.contains("calendar") {
+                readCalendar(q) { [weak self] result in
+                    DispatchQueue.main.async { self?.send(EventType.calendarResult, result) }
+                }
+            }
+        case EventType.pointQuery:
+            if let q = try? env.payload(PointQuery.self) { answerPoint(q) }
+        case EventType.pointShow:
+            if !yielding, let s = try? env.payload(PointShow.self) { showPoints(s) }
         case EventType.pageRead:
             if let p = try? env.payload(PageRead.self) { answerPage(p) }
         case EventType.liveState:
@@ -1154,6 +1185,7 @@ public final class ClientSession {
                     events.log("error of the stopped request: \(e.code)")
                     return
                 }
+                if e.code != "bad_event" { overlay?.model.endLookup() }  // a request it refused while busy: the lookup goes on
                 // A plain line that fits; the app puts the whole reason in the answer card.
                 overlay?.model.showError(CompanionNotice.error(code: e.code, message: e.message).short)
                 events.error(e)
@@ -1191,11 +1223,18 @@ public final class ClientSession {
     }
 
     func confirm(_ r: ConfirmRequest) {
+        let lookup = r.lookup == true
+        if lookup, !askBeforeLookup {
+            events.log("Hidden Lookup: allowed, as Settings say")
+            send(EventType.confirmReply, ConfirmReply(confirmID: r.confirm_id, approved: true))
+            if overlay?.model.state == .waiting { overlay?.model.set(state: .working) }  // nothing is asked
+            return
+        }
         if let o = overlay {
             let autopilot = r.autopilot == true
-            o.model.requestConfirm(id: r.confirm_id, summary: r.summary,
+            o.model.requestConfirm(id: r.confirm_id, summary: r.summary,  // of a lookup: what would be searched for
                                    countdown: autopilot ? autopilotDelay : Self.confirmWait(requested: r.countdown_s, limit: confirmCountdown),
-                                   autopilot: autopilot)
+                                   autopilot: autopilot, lookup: lookup)
         } else {
             let ok = config.autoConfirm ?? false
             events.log("confirmation \(ok ? "approved" : "denied") by --confirm policy")
@@ -1220,6 +1259,21 @@ public final class ClientSession {
         overlay?.model.say(text)
         if live == nil, !stopped { speaker?.speak(text) }
         events.say(text)
+    }
+
+    /// The same from the brain, which may be a written answer with its sources. Those are not read aloud.
+    func say(_ s: SayEvent) {
+        // A list sent as a plain line would be run together into one paragraph.
+        guard s.written == true || s.sources?.isEmpty == false || s.text.contains("\n- ") else { return say(s.text) }
+        overlay?.model.answer(s.text, sources: s.sources ?? [])
+        if live == nil, !stopped { speaker?.speak(s.text) }
+        events.say(Self.kept(s))
+    }
+
+    /// What the menu bar's history keeps: there the sites are a last line of the text.
+    static func kept(_ s: SayEvent) -> String {
+        let names = (s.sources ?? []).map(\.name)
+        return names.isEmpty ? s.text : s.text + "\n\nFrom \(names.formatted(.list(type: .and).locale(Locale(identifier: "en_US"))))."
     }
 
     /// Where ink may land: the target app's windows (the process the capture
@@ -1470,9 +1524,15 @@ public final class ClientSession {
             self.executor.openIn = nil
             DispatchQueue.main.async {
                 guard self.generation == ticket else { return }
+                self.hurry(after: command, out)
                 self.finish(cmd, out)
             }
         }
+    }
+
+    /// After an input that was really posted, the screen's answer is looked for sooner (`ScreenCapturer.hurry`).
+    func hurry(after command: Command, _ out: ExecOutcome) {
+        if out.ok, command.isMutating, out.via != "dry-run" { capturer?.hurry() }
     }
 
     /// What the brain gets for one command: `error` and `observed` only,
@@ -1501,6 +1561,7 @@ public final class ClientSession {
                     return
                 }
                 if out.ok, command.isShow { self.show(command, mapping: mapping, outcome: out) }
+                self.hurry(after: command, out)
                 self.finish(cmd, out)
             }
         }
@@ -1547,6 +1608,7 @@ public final class ClientSession {
 
     public func userStop() {
         stopped = true
+        points.clear()
         // First what the user sees: `halt` waits for the command that is running.
         overlay?.model.set(state: .paused, text: "Stopped")
         halt(nack: .escape)
@@ -1586,6 +1648,7 @@ public final class ClientSession {
         planning = false
         overlay?.model.withdrawAutopilot()  // it would start by itself
         overlay?.model.autopilot = false
+        overlay?.model.dropLookup()
         handsFree = false
         overlay?.model.running = nil
         overlay?.model.cancelPreview()  // nothing previewed runs after a stop

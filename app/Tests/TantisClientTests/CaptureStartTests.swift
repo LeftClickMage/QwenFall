@@ -214,7 +214,7 @@ import TantisCore
         session.beginCapture = { _ in tries += 1; throw NSError(domain: "test", code: 1) }
         session.look()
         session.paceCapture(connected: true)
-        let until = Date().addingTimeInterval(3)
+        let until = Date().addingTimeInterval(15)  // nothing waits here but the main thread, which the other tests keep busy (3 to 5 s)
         while errors.isEmpty, Date() < until { try await Task.sleep(nanoseconds: 5_000_000) }
         #expect(tries == 4 && errors == ["Screen capture failed. Try reconnecting."])
         session.beginCapture = { _ in }

@@ -361,18 +361,23 @@ public final class OverlayController {
         }
     }
 
-    /// Without marks the window comes and goes with what Tantis has to show.
-    /// True when this step can be left out: every step draws the window again,
-    /// so with nothing to show ten a second are enough for the model's clocks.
+    /// True when this step can be left out: with nothing to show ten a second are enough for the model's clocks, and the
+    /// rest (pointer, clicks, drawings) has nothing to act on. Every tick asks, so what comes up is stepped at once.
+    /// Without marks the window also comes and goes with what Tantis has to show.
     func rest(now t: Double = BuddyModel.now) -> Bool {
-        if Self.needsWindow(model, at: t) { lastNeeded = t }
+        if Self.needsWindow(model, at: t) || marks && hasMarks { lastNeeded = t }
         let needed = t - lastNeeded < Self.leaving
-        for p in panels where p.isVisible != needed {
+        for p in panels where !marks && p.isVisible != needed {
             if needed { p.orderFrontRegardless() } else { p.orderOut(nil) }
         }
         guard !needed, model.flight == nil, model.landing.isEmpty else { resting = 0; return false }
         resting = (resting + 1) % 6
         return resting != 0
+    }
+
+    /// Something on the screen, or a click to route: the whole step is needed.
+    private var hasMarks: Bool {
+        !model.ink.isEmpty || model.ripple != nil || model.pillRect != nil || swept != nil || !drawing.store.items.isEmpty
     }
 
     /// Just inside the part of the screen the menu bar and the Dock leave free.
@@ -388,7 +393,7 @@ public final class OverlayController {
     }
 
     func step() {
-        if !marks, rest() { return }
+        if rest() { return }
         let pointer = Displays.pointer
         model.advance(pointer: pointer)
         drawing.step(pointer: pointer, now: model.pose.time)

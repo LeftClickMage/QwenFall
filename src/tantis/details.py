@@ -8,6 +8,7 @@ a line. Only code reads it; no model and no log gets it.
 
 from __future__ import annotations
 
+import os
 import re
 import time
 from pathlib import Path
@@ -57,11 +58,11 @@ KINDS: list[tuple[str, str]] = [
     ("first name", r"(?:legal )?(?:first|given) name(?:s|\(s\))?|forename"),
     ("last name", r"(?:legal )?(?:last|family) name(?:s|\(s\))?|surname"),
     ("full name", r"(?:your |full |legal )*name|signature|full legal name"),
-    ("email", r"(?:confirm |your )?e-?mail(?: address)?"),
+    ("email", r"(?:(?:confirm|retype|re-?type|re-?enter|verify|repeat) (?:your )?|your |personal )?e-?mail(?: address)?"),
     ("phone type", r"(?:phone|device) (?:device )?type|type of phone"),
     ("phone country", r"country (?:phone )?code|phone country.*"),
     ("phone extension", r"(?:phone )?ext(?:ension)?"),
-    ("phone", r"(?:mobile|cell|home|contact|your|primary)? ?(?:phone|telephone|cell|mobile)(?: ?number| ?no)?"),
+    ("phone", r"(?:mobile|cell|home|contact|your|primary)? ?(?:phone|telephone|cell|mobile)(?: ?number| ?no)?|(?:primary|contact|daytime) (?:contact )?number"),
     ("address 2", r"(?:street )?address(?: line)? ?(?:2|two)|apartment.*|apt.*|suite.*|unit"),
     ("address", r"(?:street |home |mailing |current )?address(?: line)?(?: ?(?:1|one))?|street"),
     ("city", r"(?:city|town)(?: ?/ ?town)?|(?:current )?location(?: ?\(city\))?|(?:what )?city (?:do )?you (?:live|are based) in"
@@ -316,7 +317,37 @@ def load(data_dir: str, memory: str = "") -> dict[str, str]:
             found |= read(file.read_text(encoding="utf-8", errors="replace"))
     except OSError:
         pass
+    return _healed(found)
+
+
+def _healed(found: dict[str, str]) -> dict[str, str]:
+    """A line for a resume that names no file at all counts as not there. 28 December: "Apply with simplify" had been
+    written down as their resume, over the name of the file. The plain one is then the file that stands beside their
+    others and is named like them, when there is just one such file."""
+    for key in [k for k in found if k == RESUME or k.startswith(RESUME + " for ")]:
+        value = found[key]
+        if "/" in value or value.startswith("~") or re.search(r"\.(?:pdf|docx?|rtf|txt|pages|odt)\b", value, re.I):
+            continue
+        del found[key]
+        if key == RESUME and (usual := _beside_the_others(found)):
+            found[key] = usual
     return found
+
+
+def _beside_the_others(found: dict[str, str]) -> str:
+    try:
+        others = [Path(v).expanduser() for k, v in found.items() if k.startswith(RESUME + " for ")]
+        others = [p for p in others if p.is_file()]
+        if len(others) < 2 or len({p.parent for p in others}) > 1:
+            return ""
+        names = [p.name for p in others]
+        begin, end = os.path.commonprefix(names), os.path.commonprefix([n[::-1] for n in names])[::-1]
+        if len(begin) < 4 or len(end) <= len(others[0].suffix):
+            return ""
+        same = [p for p in others[0].parent.iterdir() if p.is_file() and p.name.startswith(begin) and p.name.endswith(end) and p.name not in names and not re.search(r"cover|transcript", p.name, re.I)]
+        return str(same[0]) if len(same) == 1 else ""
+    except OSError:
+        return ""
 
 
 def make_file(data_dir: str) -> Path | None:
@@ -682,6 +713,8 @@ def value_for(label: str, details: dict[str, str]) -> str:
         return ""  # they said that it is a mobile
     if kind in details:
         return details[kind]
+    if kind == "phone country":
+        return details.get("country", "")  # "+1", of the country where they live
     full = details.get("full name", "").split()
     if kind == "full name" and details.get("first name") and details.get("last name"):
         return f"{details['first name']} {details['last name']}"

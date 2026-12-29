@@ -218,7 +218,8 @@ def test_what_ask_says_is_not_in_the_video_is_not_looked_for(monkeypatch):
     """The owner: "if the ask panel says explicitly "not in video" don't go looking through the transcript"."""
     page = reading(monkeypatch, [FIELD], ["Title", COSTS, "The video does not mention how much a transistor costs.", FOOT, "What does the video say about datasheets?"], "moment", COSTS)
     line = turn(page)
-    assert line.startswith('answer "That is not in this video.') and "how much a transistor costs." in line and "datasheets" not in line
+    # 28 December: short, the panel has the rest.
+    assert line.startswith('answer "That is not in this video, YouTube') and "datasheets" not in line
     assert page._asks.stage == "over" and not page.pictures and page.now[0] < 4
 
 

@@ -40,6 +40,7 @@ from ..platforms import resolve_platform
 from ..safety.gate import MODIFIER_KEYS, SafetyGate, Verdict, _unside
 from ..tasks.routines import Recording
 from ..websites import google_search, results_address, website
+from . import locally
 
 
 def target(cmd, frame):
@@ -214,6 +215,9 @@ class WireGate(SafetyGate):
             else (verdict.reason if verdict.reason.startswith("the focused element") else "")
         )
         what = f"{cmd.raw} ({target})" if target else describe_command(cmd)
+        b = getattr(s, "planning", None)
+        if cmd.verb == "press" and "return" in cmd.args.get("keys", ()) and getattr(b, "_chat_find", "") == "sent" and b._chat_pick[0]:
+            what = f"{what}, which sends it to {b._chat_pick[0]}"  # the name as it is written: it may have been heard wrong
         task = s.tasks.get(s.current) if s.current is not None else None
         s.asking = (key, task.title if task else "")  # a spoken "yes" answers it too (Session.answers_question)
         try:
@@ -365,6 +369,16 @@ class WireSink(Executor):
         return ExecResult(cmd, posted_t=s.clock.now(), opened_app=window.app)
 
     async def execute(self, cmd, frame):
+        trail = getattr(self.s, "trail", None)
+        if trail is None or not (link := trail.link(cmd)):
+            return await self._execute(cmd, frame)
+        await self.s.before_page()  # a page to read: closed again afterwards (tidying.py)
+        done = await self._execute(cmd, frame)
+        if done.error is None:
+            self.s.page_opened(link, str(cmd.args.get("browser") or ""))
+        return done
+
+    async def _execute(self, cmd, frame):
         s = self.s
         if self.scripted and not s.scripted_ok(s.mode):
             return ExecResult(cmd, error="dry_run_only")
@@ -382,6 +396,8 @@ class WireSink(Executor):
                 s.last_scroll = (s.clock.now(), cmd.args["dx"], cmd.args["dy"])
             return res
         s.validate_mode(s.mode)
+        if locally.searches(s, cmd):
+            return ExecResult(cmd, error="the user asked to stay off the web: do not search, say what you know")
         if cmd.verb == "open" and s.mode == "drive" and not s.target_app and (tab := self._as_a_tab(cmd)):
             self.tells(cmd)
             self.to_an_address = True  # its Return goes there

@@ -207,12 +207,20 @@ final class AppState: ObservableObject {
             captureChanged(oldValue != confirmRisky)
         }
     }
-    /// Count down before Autopilot starts. Offered while Tantis asks nothing else.
+    /// "Ask before using Autopilot": count down before it starts (default on).
     @Published var waitBeforeAutopilot: Bool {
         didSet { defaults.set(waitBeforeAutopilot, forKey: "waitBeforeAutopilot"); session?.autopilotDelay = autopilotDelay }
     }
     /// Seconds, the same as a confirmation waits; 0 starts Autopilot at once.
-    var autopilotDelay: Double { !confirmRisky && waitBeforeAutopilot ? Double(countdown) : 0 }
+    var autopilotDelay: Double { waitBeforeAutopilot ? Double(countdown) : 0 }
+    /// Ask before a "Hidden Lookup" (default on). Off: it looks things up by itself.
+    @Published var askBeforeLookup: Bool {
+        didSet {
+            if askBeforeLookup != oldValue, refused({ askBeforeLookup = oldValue }) { return }
+            defaults.set(askBeforeLookup, forKey: "askBeforeLookup")
+            session?.askBeforeLookup = askBeforeLookup
+        }
+    }
     @Published var countdown: Int {
         didSet {
             let clamped = min(10, max(1, countdown))
@@ -530,7 +538,8 @@ final class AppState: ObservableObject {
         model = d.string(forKey: "model") ?? BrainLaunch.provider(named: d.string(forKey: "provider") ?? BrainLaunch.localName).defaultModel
         driveConsent = d.bool(forKey: "driveConsent")
         confirmRisky = d.object(forKey: "confirmRisky") as? Bool ?? true
-        waitBeforeAutopilot = d.bool(forKey: "waitBeforeAutopilot")  // off unless turned on
+        waitBeforeAutopilot = d.object(forKey: "waitBeforeAutopilot") as? Bool ?? true
+        askBeforeLookup = d.object(forKey: "askBeforeLookup") as? Bool ?? true
         let storedCountdown = d.object(forKey: "countdown") as? Int ?? 3
         countdown = min(10, max(1, storedCountdown))
         showBuddy = d.object(forKey: "showBuddy") as? Bool ?? true
@@ -888,6 +897,7 @@ final class AppState: ObservableObject {
         cfg.pace = Pace(speed: speed)
         cfg.confirmCountdown = Double(countdown)
         cfg.autopilotDelay = autopilotDelay
+        cfg.askBeforeLookup = askBeforeLookup
         cfg.captureEnabled = disclosureAccepted
         cfg.captureOnDemand = true
         cfg.pointerTolerance = pointerTolerance

@@ -424,6 +424,25 @@ struct NoteCard: View {
     }
 }
 
+/// What was worked out from a value before, for the last few hundred values.
+final class Remembered<Key: Hashable, Value>: @unchecked Sendable {
+    private let lock = NSLock()
+    private var kept: [Key: Value] = [:]
+    let limit: Int
+
+    init(limit: Int = 400) { self.limit = limit }
+
+    func value(_ key: Key, _ make: () -> Value) -> Value {
+        if let had = lock.withLock({ kept[key] }) { return had }
+        let new = make()
+        lock.withLock {
+            if kept.count >= limit { kept.removeAll(keepingCapacity: true) }
+            kept[key] = new
+        }
+        return new
+    }
+}
+
 /// The written answer: headings, steps, lists and code; scrolls when long;
 /// Copy and close at the top. A click on the card dismisses it.
 struct AnswerCard: View {
@@ -469,90 +488,56 @@ struct AnswerCard: View {
     }
 
     var blocks: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            ForEach(Array(AnswerBlock.parse(text).enumerated()), id: \.offset) { _, b in block(b) }
-        }
-        .padding(.horizontal, 14)
-        .padding(.top, 4)
-        .padding(.bottom, 14)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        AnswerBody(blocks: AnswerBlock.parse(text), accent: accent)
+            .padding(.horizontal, 14)
+            .padding(.top, 4)
+            .padding(.bottom, 14)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// The first `count` words, for the chat box, as wide as they need.
-    func spoken(_ count: Int) -> some View {
-        var card = self
-        card.wordByWord = true
-        return VStack(alignment: .leading, spacing: 8) {
-            ForEach(Array(Self.first(count, of: AnswerBlock.parse(text)).enumerated()), id: \.offset) { _, b in card.block(b.0, b.1) }
-        }
+    /// `pictures`: see AnswerImages; never for addresses a model wrote.
+    func spoken(_ count: Int, pictures: Bool = false) -> some View {
+        AnswerBody(blocks: AnswerBlock.parse(text), count: count, accent: accent, wordByWord: true, pictures: pictures)
     }
 
-    /// Code and lines come whole. Cutting between words can split **bold
-    /// words**, so a cut is made after the markdown is read (`words`).
+    /// Code, tables, pictures and lines come whole. Cutting between words can split
+    /// **bold words**, so a cut is made after the markdown is read (`words`).
     static func first(_ count: Int, of blocks: [AnswerBlock]) -> [(AnswerBlock, Int)] {
         var left = count, out: [(AnswerBlock, Int)] = []
         for b in blocks where left > 0 {
             out.append((b, left))
             switch b {
-            case .heading(_, let t), .paragraph(let t), .bullet(let t), .numbered(_, let t): left -= words(attributed(t)).count
-            case .code, .rule: left -= 1
+            case .heading(_, let t), .paragraph(let t), .bullet(let t), .subbullet(let t), .numbered(_, let t): left -= words(attributed(t)).count
+            case .code, .table, .image, .rule: left -= 1
             }
         }
         return out
     }
 
     static func words(_ s: AttributedString) -> [AttributedString] {
-        s.characters.split(whereSeparator: \.isWhitespace).map { AttributedString(s[$0.startIndex..<$0.endIndex]) }
-    }
-
-    @ViewBuilder func inline(_ s: String, _ count: Int = .max) -> some View {
-        if wordByWord {
-            WordFlow(width: 380, maxHeight: .infinity) {
-                ForEach(Array(Self.words(Self.attributed(s)).prefix(count).enumerated()), id: \.offset) { _, word in
-                    Text(word).transition(.asymmetric(insertion: .word, removal: .identity))
-                }
-            }
-        } else {
-            Text(Self.attributed(s))
-        }
+        split.value(s) { s.characters.split(whereSeparator: \.isWhitespace).map { AttributedString(s[$0.startIndex..<$0.endIndex]) } }
     }
 
     /// Bold, italic and code from inline markdown, never a live link: a
     /// `[text](url)` or `<url>` becomes plain text, so nothing on the card
     /// opens a page in one click past the gate (the model wrote it).
-    static func attributed(_ s: String) -> AttributedString {
-        var md = (try? AttributedString(markdown: s, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
-            ?? AttributedString(s)
+    /// A sign that is no markdown ("~$4,000", "5*3") is drawn as it is.
+    static func attributed(_ s: String) -> AttributedString { read.value(s) { markdown(s) } }
+
+    /// An answer comes in over some 60 steps, and each drew every block of it anew: the same markdown, read and cut into
+    /// words hundreds of times over (28 December: 12 ms of the main thread a step for a long answer).
+    private static let read = Remembered<String, AttributedString>(), split = Remembered<AttributedString, [AttributedString]>()
+
+    private static func markdown(_ s: String) -> AttributedString {
+        let kept = AnswerRepair.keepSigns(s)
+        var md = (try? AttributedString(markdown: kept, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
+            ?? AttributedString(kept)
+        if kept != s {
+            md = md.runs.reduce(into: AttributedString()) { $0 += AttributedString(AnswerRepair.putBack(String(md[$1.range].characters)), attributes: $1.attributes) }
+        }
         let linked = md.runs.filter { $0.link != nil }.map(\.range)
         for r in linked { md[r].link = nil }
         return md
-    }
-
-    @ViewBuilder func block(_ b: AnswerBlock, _ count: Int = .max) -> some View {
-        switch b {
-        case .heading(let level, let t):
-            inline(t, count).font(.system(size: level == 1 ? 15 : 13.5, weight: .semibold)).foregroundStyle(Theme.Palette.ink)
-                .padding(.top, 2)
-        case .paragraph(let t):
-            inline(t, count).font(.system(size: 13)).foregroundStyle(Theme.Palette.ink).fixedSize(horizontal: false, vertical: true)
-        case .bullet(let t):
-            HStack(alignment: .firstTextBaseline, spacing: 7) {
-                Circle().fill(accent).frame(width: 5, height: 5).alignmentGuide(.firstTextBaseline) { $0[.bottom] - 1 }
-                inline(t, count).font(.system(size: 13)).foregroundStyle(Theme.Palette.ink).fixedSize(horizontal: false, vertical: true)
-            }
-        case .numbered(let n, let t):
-            HStack(alignment: .firstTextBaseline, spacing: 7) {
-                Text("\(n)").font(.system(size: 11, weight: .bold, design: wordByWord ? .default : .rounded)).foregroundStyle(Theme.Palette.surface)
-                    .frame(width: 18, height: 18).background(Circle().fill(accent))
-                inline(t, count).font(.system(size: 13)).foregroundStyle(Theme.Palette.ink).fixedSize(horizontal: false, vertical: true)
-            }
-        case .code(let t):
-            Text(t).font(Theme.Typography.mono).foregroundStyle(Theme.Palette.ink)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(8)
-                .background(RoundedRectangle(cornerRadius: 6).fill(Theme.Palette.surfaceSunken))
-        case .rule:
-            Divider()
-        }
     }
 }

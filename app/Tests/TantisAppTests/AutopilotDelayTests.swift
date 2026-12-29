@@ -1,20 +1,16 @@
 import Testing
 @testable import TantisApp
 
-/// Autopilot starts at once, unless Tantis asks nothing else and the user
-/// turned the delay on: then it waits as long as a confirmation does.
+/// "Ask before using Autopilot": on unless turned off, whatever else Tantis asks; it waits as long as a confirmation does.
 @MainActor
-@Test func autopilotWaitsOnlyWhenAskingIsOffAndTheDelayIsOn() {
+@Test func autopilotWaitsUnlessThatIsTurnedOff() {
     let s = testState()
     s.countdown = 4
-    #expect(s.confirmRisky && !s.waitBeforeAutopilot && s.autopilotDelay == 0)
-    s.waitBeforeAutopilot = true
-    #expect(s.autopilotDelay == 0)  // asking is on, so the option is not offered
+    #expect(s.confirmRisky && s.waitBeforeAutopilot && s.autopilotDelay == 4)
     s.confirmRisky = false
     #expect(s.autopilotDelay == 4)
     s.countdown = 7
-    #expect(s.autopilotDelay == 7)
     #expect(AppState(store: s.defaults).autopilotDelay == 7)  // kept
     s.waitBeforeAutopilot = false
-    #expect(s.autopilotDelay == 0)
+    #expect(s.autopilotDelay == 0 && AppState(store: s.defaults).autopilotDelay == 0)
 }

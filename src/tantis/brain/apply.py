@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import asyncio
 import re
+import sys
 import time
 from contextlib import suppress
 from dataclasses import dataclass, field, replace
@@ -23,10 +24,10 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from .. import details
-from ..commands import quote
+from ..commands import NORM1000, quote
 from ..live.resolve import TEXT_ROLES
 from ..types import Frame
-from . import forms, sight
+from . import anyform, forms, mail_check, sight
 from .aim import _usable
 from .cards import name_of
 from .choices import by_meaning, by_what_they_are, office, offices_in, plain_question, says_itself, wants_office, yes_or_no
@@ -38,11 +39,17 @@ from .stages import Stages, say_stage
 
 TURNS, LONGEST_S = 1500, 2700.0
 AUTOFILL_S, QUIET_S = 150.0, 3.0  # the longest that Simplify may take; how long nothing changes once it is done
+TOGETHER = 8  # boxes in one reply
+# Never typed together with others: what takes a list, a calendar or a secret, by its words.
+_ASIDE = re.compile(r"\b(?:date|mm ?/|yyyy|search|select|location|city|school|university|password|passcode|security code|verification)\b", re.I)
+FRESH_S = 0.5  # for so long a reading of the page serves once more, when nothing was done since (`look`)
 REVIEW_S = 1.2  # ... on a page that has nothing to fill in, only the last button
 STALE_S = 5.0  # ... when its panel still says what it said of the page before: only the fields tell that it is at work
 SEEN_DONE_S = 1.5  # ... when it was seen at work, and then said so: that is no "complete" of the page before
 PULLS = {"Zen": 0.35, "Firefox": 0.35}  # how far a page goes for one pixel of the wheel; what is measured is kept here
-MAIL_S, HUMAN_S = 240.0, 150.0
+MAIL_S, HUMAN_S = 180.0, 150.0
+# How long the open inbox is watched before the other places are looked at, how long each, and when it is loaded anew, once
+ELSEWHERE_S, THERE_S, RELOAD_S = 40.0, 6.0, 90.0
 PAGES, WALKS, SCREENS = 25, 4, 45
 _INPUTS = frozenset({"AXTextField", "AXTextArea", "AXComboBox", "AXCheckBox", "AXRadioButton", "AXPopUpButton", "AXSearchField", "AXSlider"})
 _WORKDAY = ("My Information", "My Experience", "Application Questions", "Voluntary Disclosures", "Self Identify", "Review")
@@ -201,7 +208,6 @@ _EXISTS = re.compile(r"\b(?:already (?:exists|in use|registered|taken|been used)
 _ANYBODY = re.compile(r"^\d+$|^enus$|^(?:my)?(?:workday|greenhouse|rippling|lever|ashby\w*|icims|smartrecruiters|taleo|oracle\w*|jobvite|successfactors|paycom|paylocity|paychex|dayforce|bamboohr|ultipro)|^(?:jobs?|careers?|apply|application|boards?|external|internal|manually|applymanually|login|signin|candidate|recruiting|hiring|talent|company|intern(?:ship)?s?|students?|localhost|http)$|careers?site$")
 _MAKES = re.compile(r"\W*(?:create (?:an )?account|register|sign up)\W*", re.I)
 _GOES_IN = re.compile(r"\W*(?:sign ?in|log ?in)\W*", re.I)
-_FOLDER = re.compile(r"^(?:inbox|junk(?: e-?mail)?|spam|other|jobs?|careers?|internships?|applications?)\b", re.I)
 _RESEND = re.compile(r"\W*(?:re-?send|send (?:it |the (?:e-?mail|link) )?again|request (?:a )?new)\b.{0,40}", re.I)
 _PASSWORD = re.compile(r"\W*(?:password|verify new password|confirm password|new password)\W*", re.I)
 _MORE_STARTS = re.compile(r"\W*(?:apply (?:to|for) (?:this )?(?:job|role|position|internship)|apply on company (?:site|website)|i'?m interested|continue with(?: my)? base resume|continue without (?:a )?cover letter|apply manually|start (?:your|my|new)? ?application|autofill with resume)\W*", re.I)
@@ -239,6 +245,7 @@ _OTHER_FILE = re.compile(r"\W*(?:cover letter|transcript|portfolio|writing sampl
 # further down. What is put in there shows up below, so it was put in there four times.
 _READS_IT = re.compile(r"\bauto-?\s?fill|\bpre-?fill|\bpars(?:e|ing)\b", re.I)
 _PUTS_FILE = re.compile(r"\W*(?:select (?:a )?files?|choose (?:a )?files?|upload(?: (?:a |your )?(?:file|resume|r\u00e9sum\u00e9|cv|resume/cv))?|attach(?: (?:a |your )?(?:file|resume|r\u00e9sum\u00e9|cv|resume/cv))?|browse(?: files?)?|add (?:a )?(?:file|resume)|replace(?: (?:file|resume))?|drop or select.*|from device)\W*", re.I)
+_TAKES_ANOTHER = re.compile(r"\W*(?:upload|attach) (?:a |your )?(?:cover letter|transcript|portfolio|writing sample|document|attachment|photo)\W*", re.I)
 _TAKES_OFF = re.compile(r"\b(?:remove|delete|clear|trash|discard|x)\b|^[\u00d7\u2715\u2716]$", re.I)
 _LOADING = re.compile(r"\b(?:parsing|uploading|processing|analy[sz]ing) (?:the |your )?(?:r\u00e9sum\u00e9|resume|file|document)?|\buploading\b", re.I)
 _JOB_WORDS = re.compile(r"\b(?:intern(?:ship)?s?|engineer\w*|developer|analyst|assistant|associate|designer|co-?op|specialist|manager|editor|scientist|technician|coordinator|producer|summer 20\d\d)\b", re.I)
@@ -449,6 +456,25 @@ def every_way(f: Field, ways: list[str]) -> list[str]:
     return list(dict.fromkeys(x for w in ways for x in (w, *other_words(w, f.asks or f.label))))
 
 
+_LEVEL = re.compile(
+    r"\W*(?:(?P<bachelor>bachelor'?s?|b\.? ?(?:s\.?c?|a|eng)\.?)|(?P<master>master'?s?|m\.? ?(?:s\.?c?|a|eng)\.?)|(?P<associate>associate'?s?|a\.? ?(?:a|s)\.?))"
+    r"(?: degree)?(?: (?:of|in) (?P<branch>science|arts))?(?: degree)?(?: ?\([\w. ]{1,8}\))?\W*", re.I)  # fmt: skip
+
+
+def degree_level(said: str) -> tuple[str, str] | None:
+    """ "Bachelor", "Bachelors", "B.S.", "Bachelor's Degree": the level, and science or arts where it says so."""
+    if (m := _LEVEL.fullmatch(said.replace("\u2019", "'"))) is None:
+        return None
+    level = next(k for k in ("bachelor", "master", "associate") if m[k])
+    short = re.sub(r"[^a-z]", "", m[level].lower())
+    return level, (m["branch"] or {"bs": "science", "bsc": "science", "ms": "science", "msc": "science", "as": "science", "ba": "arts", "ma": "arts", "aa": "arts"}.get(short, "")).lower()
+
+
+def same_level(a: str, b: str) -> bool:
+    x, y = degree_level(a), degree_level(b)
+    return x is not None and y is not None and x[0] == y[0] and (not x[1] or not y[1] or x[1] == y[1])
+
+
 def agrees(f: Field, ways: list[str]) -> bool:
     """The field says one of these already, written its own way."""
     value, kind = f.value.strip(), _kind(f)
@@ -460,6 +486,10 @@ def agrees(f: Field, ways: list[str]) -> bool:
         if any(place_fits(w, value) for w in ways):
             return True
         return f.kind == "popup" and (any(state_fits(w, value) for w in ways) or "," not in value and by_meaning(f.asks or f.label, ways, [value], f.known) == 0)
+    if kind == "city" and "," in value and (mine := _state(f.known.get("state", ""))) and any((s := _state(p.strip())) and s != mine for p in value.split(",")[1:]):
+        return False  # "Lakewood, Ohio" begins like theirs, and is another town
+    if kind == "degree" and any(same_level(value, w) for w in ways):
+        return True  # 28 December: "Bachelor" is the right one for "Bachelor's Degree"
     digits = re.sub(r"\D", "", value)
     if kind == "phone":
         return any(digits[-10:] == re.sub(r"\D", "", w)[-10:] for w in ways)
@@ -503,6 +533,14 @@ def pick(f: Field, ways: list[str], names: list[str], whole: bool = True) -> int
             return i
         return by_meaning(f.asks or f.label, ways, names, f.known)  # a list of countries under "Current location"
     i = next((i for x in every_way(f, ways) if (i := pick_option(x, names)) is not None), None)
+    if i is None and _kind(f) == "city" and (state := f.known.get("state")):
+        # 28 December: "Lakewood" is four lines of a list of places; the one in their state is theirs.
+        i = next((i for w in ways if "," not in w for i, n in enumerate(names) if "," in n and place_fits(f"{w}, {state}", n) and any(_state(p) for p in n.split(",")[1:])), None)
+    if i is None and whole and _kind(f) == "degree":
+        hits = [i for w in ways for i, n in enumerate(names) if same_level(w, n)]
+        exact = [i for i in hits for w in ways if degree_level(names[i]) == degree_level(w)]
+        if exact or len(set(hits)) == 1:
+            return (exact or hits)[0]
     if i is None and whole:
         i = by_meaning(f.asks or f.label, ways, names, f.known)
         if i is not None and len(names) > 9 and re.match(r"\W*other\b", names[i], re.I):
@@ -522,6 +560,23 @@ def boxes_to_tick(ways: list[str], names: list[str]) -> list[int] | None:
             return sorted(set(hit))
     whole = one_of(ways, names)
     return None if whole is None else [whole]
+
+
+_VOLUNTARY = ("gender", "ethnicity", "veteran", "disability")
+
+
+def declines(f: Field) -> list[str]:
+    """28 December, the owner's rule for every site: a voluntary question about gender, race, veteran or disability status
+    that their file says nothing of gets "I prefer not to say", where the form offers it, and no other answer."""
+    if f.others or f.whole or f.kind not in ("popup", "radio", "checks") or details.kind_of(f.asks or f.label) not in _VOLUNTARY and details.kind_of(plain_question(f.asks or f.label)) not in _VOLUNTARY:
+        return []
+    return forms.other_words(details.DECLINED, f.asks or f.label)
+
+
+def before_the_next(f: Field, page: Page, names: list[str]) -> list[str]:
+    """28 December, Safari: under "S, M, L, XL" the titles of the next two questions were told as two more lines."""
+    under = {said for x in page.fields if x.el.get("y", 0) > f.el.get("y", 0) and len(said := details.clean_label(x.label).lower()) > 14}
+    return names[: next((i for i, n in enumerate(names) if details.clean_label(n).lower() in under), len(names))]
 
 
 def several(said: str) -> bool:
@@ -557,9 +612,23 @@ def update_notice(controls: list[dict]) -> dict | None:
     return next((el for el in over if el.get("role") == "AXButton" and _usable(el) and re.fullmatch(r"dismiss|not now|later", name_of({**el, "value": ""}), re.I)), None)
 
 
+# 28 December, other systems: a banner over the foot of the form took the page for itself, and nothing was filled in.
+_COOKIES = re.compile(r"\bcookies\b", re.I)
+_NO_COOKIES = re.compile(r"(?:reject|decline|refuse|deny)(?: all)?(?: (?:optional |non-essential )?cookies)?|(?:accept |allow |use )?(?:only )?(?:strictly )?(?:necessary|essential)(?: cookies)?(?: only)?|continue without accepting", re.I)
+_EXPIRED = re.compile(r"\b(?:session (?:has )?(?:expired|timed out|ended)|you (?:have been|were) (?:signed|logged) out)\b", re.I)
+
+
+def cookie_refusal(controls: list[dict]) -> dict | None:
+    """The button of a cookie banner that lets the fewest in. One that only accepts is left alone."""
+    texts = [el for el in controls if el.get("role") == "AXStaticText" and isinstance(el.get("y"), int) and _COOKIES.search(_text(el))]
+    return next((el for el in controls if texts and el.get("role") == "AXButton" and _usable(el) and _NO_COOKIES.fullmatch(name_of({**el, "value": ""}))
+                 and any(el.get("layer") == t.get("layer") and -80 < el["y"] - t["y"] < 260 for t in texts)), None)  # fmt: skip
+
+
 def other_resume(files: list[dict], want: str) -> dict | None:
     """The file to take away: a resume that is not theirs. Beside the right one a transcript may stay."""
     wrong = [t for t in files if not same_file(_text(t), want)]
+    wrong = [t for t in wrong if not re.search(r"cover.?letter|transcript", _text(t), re.I)]
     named = next((t for t in wrong if re.search(r"resume|r\u00e9sum\u00e9|curriculum|(?<![a-z])cv(?![a-z])", _text(t), re.I)), None)
     return named or (wrong[0] if len(wrong) == 1 == len(files) else None)
 
@@ -583,6 +652,8 @@ def takes_away(shown: dict, files: list[dict], controls: list[dict]) -> dict | N
             rank = 1 if names_it else 3
         elif 0 < down <= 40 and re.search(r"\b(?:remove|delete|trash)\b", name, re.I) and not any(0 < t["y"] - shown["y"] and abs(_mid(t)[1] - _mid(el)[1]) < down for t in others):
             rank = 2
+        elif not name and 0 < down <= 40 and el["w"] <= 48 and el["x"] >= shown["x"] + shown["w"] and not any(0 < t["y"] - shown["y"] <= down + 20 for t in others):
+            rank = 4  # a bin without a name, in the middle of a row of several lines
         else:
             continue
         found.append((rank, abs(down), abs(el["x"] - shown["x"] - shown["w"]), len(found), el))
@@ -697,6 +768,8 @@ class Left:
     abroad: bool = False  # the job is in another country than the user
     mailed: float = 0.0
     mails: int = 0  # how many mails of this company were there when one was opened
+    mail_site: str = ""  # the page that waits for its mail: "go on" goes on from the mail then
+    mail_since: float = 0.0  # when the account was made: an older mail is not the one
     resent: int = 0
     asked: float = 0.0  # when a code was asked for: only a mail that came after it has the right one
     codes: int = 0
@@ -704,6 +777,8 @@ class Left:
     cleared: bool = False  # the jobs that the site made from the resume are gone (history.py)
     jobs_done: bool = False  # and the user's own are in
     signed: list[str] = field(default_factory=list)  # the declarations that were ticked (declare.py)
+    blank: dict[str, None] = field(default_factory=dict)  # what was not required and stays empty: named at the end
+    named: list[str] = field(default_factory=list)  # those of them that have no box, and got the user's name typed under them
 
 
 @dataclass
@@ -738,7 +813,9 @@ class Application(WorkHistory, Declarations):
         self.offered: dict[str, list[str]] = {}
         self.taken: dict[tuple[str, str], str] = {}  # the line that was picked for an answer: "Other" for May 2029
         self.by_simplify: dict[str, str] = {}
+        self.unread: dict[str, str] = {}  # date boxes that were typed and cannot be read back
         self.seen: set[str] = set()
+        self.pressed_blind: dict[str, str] = {}  # of two buttons that do not say which one is down (anyform.py)
         self.touched = False
         self.starts: dict[tuple[str, str], int] = {}  # how often a button that begins the application was pressed
         self.pages = 0
@@ -770,6 +847,7 @@ class Application(WorkHistory, Declarations):
         if self.out is not None and not self.out.done():
             self.out.set_result("\n".join(lines))
         frame = await self.back
+        self.changed_since += 1
         if any(line.startswith("scroll") for line in lines):
             self.page_turned = time.monotonic()
         return frame
@@ -821,6 +899,7 @@ class Application(WorkHistory, Declarations):
     async def rest(self, seconds: float) -> None:
         if self.b._stopping():
             raise Ended("", "stopped")
+        self.changed_since += 1
         await asyncio.sleep(seconds)
 
     async def controls(self, frame: Frame) -> list[dict]:
@@ -828,12 +907,13 @@ class Application(WorkHistory, Declarations):
         files comes without its files."""
         b, self.page_now = self.b, []
         b._reading = None
+        self.changed_since += 1
         if getattr(b, "whole_page", None) is None:
-            return without_newsletter(await b._controls_now(frame) or [])
+            return forms.file_boxes(without_newsletter(await b._controls_now(frame) or []))
         with suppress(Exception):
             # A grey button counts as one, as in the reads without `form`; only `pass_on` waits for its colour.
             self.page_now = [{k: v for k, v in el.items() if k != "enabled"} | {"grey": True} if el.get("enabled") is False and not el.get("layer") == "sheet" else el for el in await b.whole_page(frame) or []]
-            self.page_now = without_newsletter(self.on_top(self.page_now))
+            self.page_now = forms.file_boxes(without_newsletter(self.on_top(self.page_now)))
         wins = b._windows()
         roof, floor = (max(0, wins[0][1]), min(frame.height, wins[0][1] + wins[0][3])) if wins else (0, frame.height)
         out = []
@@ -862,17 +942,47 @@ class Application(WorkHistory, Declarations):
         """ "Step 2 of 8", as the page says it."""
         return next((t.lower() for t in map(_text, self.page_now) if _STEP.fullmatch(t)), "")
 
+    changed_since = 0  # counts what makes the last reading old: a line that ran, a wait, another look at the controls
+    stood: tuple | None = None  # the controls that `wheel` saw stand still, for the reading right after it
+    last_read: tuple | None = None  # (the count, the picture, when, the page) of the last reading
+
+    async def look(self) -> Page:
+        """The page as `read` gave it, where nothing was done or waited for since: else read now. A long form takes a while
+        to be read, and each box was read three or four times over with nothing pressed in between."""
+        if self.last_read is not None:
+            count, frame, when, page = self.last_read
+            if count == self.changed_since and frame is self.frame() and time.monotonic() - when < FRESH_S:
+                return page
+        return await self.read()
+
     async def read(self) -> Page:
         """The page as it is now."""
+        page = await self.read_anew()
+        self.last_read = self.changed_since, self.frame(), time.monotonic(), page
+        return page
+
+    async def read_anew(self) -> Page:
         b = self.b
         frame = self.frame()
-        controls = await self.controls(frame)
+        if self.stood is not None and self.stood[0] == self.changed_since and self.stood[1] is frame:
+            controls = self.stood[2]
+        else:
+            controls = await self.controls(frame)
+        self.stood = None
         if self.notices < 3 and (away := update_notice(controls)) is not None:
             self.notices += 1
             await self.click(away, "Dismiss the browser's update notice")
             await self.rest(0.6)  # the column of tabs slides away
             frame = self.frame()
             controls = await self.controls(frame)
+        if (no := cookie_refusal(controls)) is not None:
+            if self.out is not None and self.notices < 3:
+                self.notices += 1
+                await self.click(no, name_of({**no, "value": ""}))
+                await self.rest(0.6)
+                controls = await self.controls(frame)
+            elif no.get("layer"):  # the look before the script starts, where nothing can be pressed: what lies under the banner
+                controls = [el for el in controls if el.get("layer") != no["layer"]]
         self.hangs = browsers_own(controls)
         if self.hangs:
             controls = [el for el in controls if el.get("layer") not in ("menu", "popover")]
@@ -889,7 +999,7 @@ class Application(WorkHistory, Declarations):
         form = without_tabs(page, wins[0] if wins else None)
         fields, _ = await b._fields_of(form, frame)
         self.lines_read |= {_text(el) for el in page if el.get("role") == "AXStaticText"}
-        fields = grouped(fields, form)
+        fields = anyform.more(grouped(fields, form), form, self.pressed_blind)
         for f in fields:
             f.known = self.known
         self.same_names(fields)
@@ -899,7 +1009,7 @@ class Application(WorkHistory, Declarations):
             page = sorted([*page, *more], key=lambda el: (el.get("layer") in ("dialog", "sheet"), el["y"] if isinstance(el.get("y"), int) else 0))
             self.page_now = [*self.page_now, *more]
             fields, _ = await b._fields_of(without_tabs(page, wins[0] if wins else None), frame)
-            fields = grouped(fields, page)
+            fields = anyform.more(grouped(fields, page), page, self.pressed_blind)
             for f in fields:
                 f.known = self.known
         return Page(frame, page, fields, panel, url)
@@ -943,15 +1053,17 @@ class Application(WorkHistory, Declarations):
     async def survey(self) -> tuple[Page, int] | None:
         """The whole form in one look, as if the window were as tall as the page, and how much lower everything stands in it
         than on the screen. None: this client or this page cannot be read like that."""
-        b = self.b
+        b, self.no_survey = self.b, "no whole page"
         if getattr(b, "whole_page", None) is None:
             return None
-        now = await self.read()
+        now = await self.look()
         if self.left.hidden and self.left.hidden == urlsplit(now.url).netloc:
+            self.no_survey = "read from the picture"
             return None  # what is scrolled away is in no picture
         wins = b._windows()
         every = [el for el in self.page_now if all(isinstance(el.get(k), int) for k in ("x", "y", "w", "h"))]
         if not every or any(el.get("layer") in ("dialog", "sheet") for el in every):
+            self.no_survey = "a dialog on the page" if every else "no whole page"
             return None
         every = forms.with_lists(await b._whole([el for el in every if not el.get("layer")]))
         if len(wins) > 1:
@@ -968,13 +1080,14 @@ class Application(WorkHistory, Declarations):
         page = [{**el, "y": el["y"] + lower} for el in every]
         frame = Tall(now.frame.width, height)
         fields, _ = await b._fields_of(page, frame)
-        fields = grouped(fields, page)
+        fields = anyform.more(grouped(fields, page), page, self.pressed_blind)
         for f in fields:
             f.known = self.known
         self.same_names(fields)
         self.schooling = any(_kind(f) == "school" for f in fields) and not any(re.search(r"\b(?:company|employer|job title)\b", f.label, re.I) for f in fields)
         return Page(frame, page, fields, now.panel, now.url), lower
 
+    no_survey = ""  # why the whole page could not be read the last time: for the log of a walk screen by screen
     schooling = False  # the only dates on this page are those of a school
 
     async def address(self) -> str:
@@ -1012,7 +1125,7 @@ class Application(WorkHistory, Declarations):
 
     async def scroll(self, dy: int) -> bool:
         """False: the page was at its end already."""
-        before = (await self.read()).controls
+        before = (await self.look()).controls
         was = forms._places(before)
         await self.do(self.b._scroll(dy))
         end = time.monotonic() + 1.2
@@ -1042,14 +1155,20 @@ class Application(WorkHistory, Declarations):
 
     # -------------------------------------------------------------- the script
     async def run(self) -> None:
+        if getattr(self.b, "resume_only", False):
+            await self.replace_resume()
         still, shut = 0, False
+        if self.left.mail_site:
+            await self.after_the_mail()
         for _ in range(120):
-            page = await self.read()
+            page = await self.look()
             kind = self.kind_of(page)
             self.b._log("apply_page", kind=kind, fields=len(page.fields), panel=page.panel.said[:120], url=urlsplit(page.url).netloc)
             if self.picker(page):  # left open: a click would go into it
                 await self.shut()
                 continue
+            if any(_EXPIRED.search(_text(el)) for el in page.controls if el.get("layer") in ("dialog", "sheet") and el.get("role") == "AXStaticText"):
+                self.end("The site says that your session ran out. Sign in again, then say: go on.", "Signed out")
             if kind == "sent":
                 self.over_and_sent()
             if kind == "human":
@@ -1201,6 +1320,8 @@ class Application(WorkHistory, Declarations):
             rows.append(f"I corrected or added: {', '.join(names[:25])}.")
         if self.by_simplify:
             rows.append("Answered by Simplify, not from your file:\n" + "\n".join(f"- {k}: {v[:140]}" for k, v in list(self.by_simplify.items())[:12]))
+        if self.left.blank:
+            rows.append(self.left_empty().strip())
         raise Ended("\n\n".join(rows), "The application is sent", sent=True)
 
     # -------------------------------------------------------------- from the job to the form
@@ -1309,8 +1430,8 @@ class Application(WorkHistory, Declarations):
         if not self.pages and not page.fields and re.search(r"united states|\busa?\b|america", self.known.get("country", "united states"), re.I):
             heads = [t for t in map(_text, page.texts) if len(t) < 90]
             self.left.abroad = any(_ABROAD.search(t) for t in heads[:40]) and not any(_AT_HOME.search(t) for t in heads)
-        if not self.left.resume:
-            self.left.resume = details.resume_for(self.left.job, self.known, self.b.task)
+        if not self.left.resume or not Path(self.left.resume).expanduser().is_file():
+            self.left.resume = details.resume_for(self.left.job, self.known, self.b.task) or self.left.resume
 
     # -------------------------------------------------------------- Simplify
     def standing(self, page: Page) -> tuple:
@@ -1395,6 +1516,64 @@ class Application(WorkHistory, Declarations):
         return named and not page.fields and self.button(page, _SENDS) is not None and not any(
             el.get("role") in _INPUTS and not el.get("layer") and isinstance(el.get("x"), int) and el["x"] < edge for el in self.page_now)
 
+    async def at_the_last_step(self) -> bool:
+        """Only the button that sends it is left: "Review", or "Submit application", with nothing on the whole page to
+        fill in and no place that takes a resume."""
+        page = await self.look()
+        button = self.button(page, _SENDS)
+        if page.fields or button is None and not any(re.match(r"\W*(?:current step \d+ of \d+\W*)?review\b", t, re.I) for t in self.all_texts()):
+            return False
+        if (seen := await self.survey()) is None:
+            return False
+        page = seen[0]
+        place, button = self.place_of_resume(page), self.button(page, _SENDS)
+        if page.fields or button is None or place is not None and place[2]:
+            return False
+        sends = re.fullmatch(r"\W*submit (?:(?:my|your|the) )?application\W*", name_of({**button, "value": ""}), re.I) is not None
+        return self.only_to_send(page) or sends and not any(el.get("role") in _INPUTS and not el.get("layer") for el in aside(self.page_now)[0])
+
+    async def replace_resume(self) -> None:
+        """ "Replace the old resume with my new one", with a form in front: the other file is taken away, theirs is put
+        there, and nothing else on the page is touched. The owner: this is what it is for, so nothing is asked."""
+        page = await self.read()
+        self.note_job(page)
+        self.left.resume = details.resume_for(self.left.job, self.known, self.b.task) or self.left.resume
+        if not self.left.resume:
+            self.ask({"Resume": ("I do not know which file is your resume", [], True)})
+        want, was = Path(self.left.resume).expanduser(), self.left.simplify
+        if not want.is_file():
+            self.ask({"Resume": (f"the file {want.name} is not there", [], True)})
+        self.left.simplify = False  # asked for by itself: Simplify has nothing to do with it
+        self.open, self.failed, self.seen, self.at_end = {}, {}, set(), False
+        await self.tells("Replacing the resume")
+        try:
+            whole = await self.survey() is not None
+            if not whole:
+                await self.top()
+            for _ in range(SCREENS):
+                if "resume" in self.seen or "Resume" in self.open or self.b._stopping():
+                    break
+                if whole:
+                    if (seen := await self.survey()) is None:
+                        whole = False  # it cannot be read at once any more: screen by screen from here
+                        continue
+                    page, lower = seen
+                    if (at := self.resume_waits(page)) is None or not await self.bring(at, lower):
+                        break
+                    if not await self.file(await self.look()):
+                        break
+                elif not await self.file(await self.look()) and not await self.scroll(self.b._stride(680)):
+                    break
+        finally:
+            self.left.simplify = was
+        if why := self.open.get("Resume", ("",))[0]:
+            self.end(f"I could not replace the resume: {why}.".replace("..", "."), "Resume not replaced")
+        if self.attached:
+            self.end(f"The resume is replaced: {quote(want.name)} is attached now.", "Resume replaced")
+        if "resume" in self.seen:
+            self.end(f"Your resume {quote(want.name)} is attached already.", "Resume attached")
+        self.end("I see no place for a resume on this page that I can get at.", "Resume not replaced")
+
     async def been_here(self) -> bool:
         """This page was filled in by an earlier run: the user's own resume is there, and Simplify only ever puts its own.
         25 December: each "Apply with Simplify" on one page filled it in anew, and the resume was swapped again (12 s)."""
@@ -1427,7 +1606,13 @@ class Application(WorkHistory, Declarations):
         self.note_job(page)
         if not self.stage:
             await self.tells(self.applying())
+        if await self.at_the_last_step():
+            # 28 December: on the last page it asked for the resume once more, and turned the page 30 times.
+            self.open = {}
+            return await self.onwards()
         page = await self.simplify(page)
+        await self.open_school()
+        self.read_out = set()
         self.open = {}
         self.failed = {}
         for walk in range(WALKS):
@@ -1453,18 +1638,48 @@ class Application(WorkHistory, Declarations):
             self.ask(needs)
         await self.onwards()
 
+    opened_school: set[str] = frozenset()
+
+    async def open_school(self) -> None:
+        """28 December: a section for the school that is empty until "Add" is pressed. Once on a page, when their file has a
+        school and the whole page has no box for one."""
+        if not self.known.get("school") or (seen := await self.survey()) is None:
+            return
+        key = self.page_key(seen[0])
+        if key in self.opened_school or any(_kind(f) == "school" for f in seen[0].fields) or self.adds_school() is None:
+            return
+        school = self.known["school"].lower()
+        if self.entries() or any(school in _text(el).lower() for el in seen[0].texts):
+            return  # the schools are listed already, each with its buttons
+        self.opened_school = self.opened_school | {key}
+        if await self._press(self.adds_school):
+            self.b._log("apply_school_opened")
+            self.touched = True
+            await self.rest(0.6)
+
     async def walk(self) -> None:
         """Every field of the page, made to say what it should: all of them are read at once, and the page is moved only to
         those that need something. Screen by screen, from its top to its end, where that cannot be done."""
         if await self.by_survey():
             return
+        self.b._log("apply_screen_walk", why=self.no_survey or "a field was lost three times")
         await self.top()
         self.at_end = False
         for _ in range(SCREENS):
             await self.screen()
             if self.at_end or self.b._stopping():
                 return
-            self.at_end = not await self.scroll(self.b._stride(680))
+            self.at_end = not await self.scroll(self.stride())
+
+    def stride(self) -> int:
+        """How far the wheel goes to the next screen. Zen moves 35 pixels for 100 of it, so 680 was a quarter of a window
+        and a page took 27 turns (28 December). Where that is known, two thirds of the window: what is in the last third
+        comes by once more."""
+        pull = PULLS.get(self.browser())
+        if pull is None or pull >= 0.9:
+            return self.b._stride(680)
+        roof, floor = self.b._seen(self.frame())
+        return round(0.65 * (floor - roof) / pull)
 
     async def by_survey(self) -> bool:
         """24 December: Simplify had filled in all but three boxes, and the page was turned 45 times to look at them. False:
@@ -1479,10 +1694,20 @@ class Application(WorkHistory, Declarations):
             if (at := self.resume_waits(page)) is not None:
                 tries = self.failed.get("resume at", 0)
                 self.failed["resume at"] = tries + 1
-                if tries < 6 and await self.bring(at, lower) and await self.file(await self.read()):
+                here = await self.look() if tries < 6 and await self.bring(at, lower) else None
+                if here is not None and await self.file(here):
                     continue
-                self.seen.add("resume")
-                self.open.setdefault("Resume", (UNATTACHED, [], True))
+                # 28 December, 17:58 and 18:04: "I could not attach it", and nothing had been pressed. The right file may be
+                # there by now; or its place is at the lower edge of the window, and the page goes no further.
+                if "resume" not in self.seen and tries < 2:
+                    await self.rest(0.5)
+                    continue
+                if "resume" not in self.seen:
+                    self.seen.add("resume")
+                    self.open.setdefault("Resume", (UNATTACHED, [], True))
+                if self.open.get("Resume", ("",))[0] == UNATTACHED:
+                    self.why_not_attached(here, tries)
+                continue
             todo = None
             for f in page.fields:
                 key = self.key(f)
@@ -1509,9 +1734,19 @@ class Application(WorkHistory, Declarations):
                     return False  # another way to find it: screen by screen
                 await self.rest(0.4)
                 continue
+            if await self.together(f, here):
+                continue
             self.seen |= {key, self.key(here)}
-            await self.field(here, await self.read())
+            await self.field(here, await self.look())
         return True
+
+    def why_not_attached(self, page: Page | None, tries: int) -> None:
+        """One line for the log. 28 December, on a site of SuccessFactors: "I could not attach it", and nothing said why."""
+        place = self.place_of_resume(page) if page is not None else None
+        _, files, puts = place or (None, [], [])
+        said = ", ".join(f"{el.get('role')} {name_of(el)[:30]!r} at {el.get('x')},{el.get('y')}" for el in puts[:4]) or "none"
+        where = "found" if place else "not found" if page is not None else "not brought into view"
+        print(f"resume not attached: try {tries + 1}, its place {where}, {len(files)} file(s) there, buttons: {said}", file=sys.stderr, flush=True)
 
     def at_rest(self, f: Field) -> bool:
         """Whether `field` will press nothing for this one."""
@@ -1520,6 +1755,8 @@ class Application(WorkHistory, Declarations):
             return True
         if self.declares(f):
             return not self.signs(f)
+        if f.el.get("signature") and not f.value and not self.may_sign().lower().startswith("y"):
+            return True  # theirs to type: `field` only writes that down
         if f.kind == "check":
             return not re.match(r"no\b", ways[0], re.I) if f.value and ways else bool(f.value) or not ways
         if not ways and f.options and not f.value.strip():
@@ -1529,8 +1766,10 @@ class Application(WorkHistory, Declarations):
             return not follows(asks) and by_what_they_are(asks, names, self.known) is None and not self.offices(f, names) and not details.asks_consent(asks, names)
         if not ways:  # an empty one: its choices are looked at, or it follows from the question before
             return bool(f.value.strip()) or (f.kind == "text" or not f.required and not f.options) and not follows(f.asks or f.label)
-        if self.failed.get(self.key(f), 0) >= 2:
+        if self.failed.get(self.key(f), 0) >= 2 or self.key(f) in self.unread:
             return True
+        if (self.key(f), ways[0]) in self.read_out and f.value.strip():
+            return True  # its list was read to the end and has no such line: it is asked about, where it stands
         if f.kind == "checks":
             want = self.to_tick(f, ways)
             return self.taken.get((self.key(f), ways[0])) == _BELOW or want is not None and all(is_on(el) == (i in want) for i, (_, el) in enumerate(f.options))
@@ -1560,7 +1799,7 @@ class Application(WorkHistory, Declarations):
         last = max((o["y"] + o["h"] for _, o in f.options), default=el["y"]) - lower if f is not None else y  # a place above the window is no tall one
         tall, was, turned, before = max(el["h"], last - y), y, 0, []
         for go in range(7):
-            page = await self.read()
+            page = await self.look()
             roof, floor = self.b._seen(page.frame)
             shown = floor - roof
             same = [x for x in self.page_now if not x.get("layer") and isinstance(x.get("y"), int) and (x.get("role") == el.get("role") or el.get("own_list")) and abs(x["x"] - el["x"]) < 8 and (name_of({**x, "value": ""}) or _text(x))[:110] == name[:110]]
@@ -1575,7 +1814,10 @@ class Application(WorkHistory, Declarations):
             stuck = go > 0 and abs(moved) <= 8
             y = now
             low = 0.62 if f is not None and f.kind == "popup" else 0.8  # room for its list
-            if now >= roof + 0.14 * shown and (now + min(tall, 0.6 * shown) <= roof + low * shown or stuck and now + el["h"] < floor - 8):
+            # Where a turn would put it, and only too tall for the room that was wanted: to turn the wheel by nothing is a
+            # step that moves nothing (-3, 3 and 0 pixels in a form of 28 December).
+            there = stuck or abs(now - roof - 0.3 * shown) <= 8
+            if now >= roof + 0.14 * shown and (now + min(tall, 0.6 * shown) <= roof + low * shown or there and now + el["h"] < floor - 8):
                 if f is None:
                     return el
                 near = [x for x in page.fields if abs(x.el["y"] - now) < 12 and abs(x.el["x"] - el["x"]) < 8] or [x for x in page.fields if self.key(x) == self.key(f) and abs(x.el["y"] - now) < 60]
@@ -1592,9 +1834,10 @@ class Application(WorkHistory, Declarations):
         before, end = None, time.monotonic() + 1.5
         while time.monotonic() < end:
             frame = self.frame()
-            await self.controls(frame)
+            controls = await self.controls(frame)
             now = [el["y"] for el in self.page_now if isinstance(el.get("y"), int)][:40]
             if now and now == before:
+                self.stood = self.changed_since, frame, controls  # the reading that follows need not ask for them once more
                 return
             before = now
             await self.rest(0.07)
@@ -1611,10 +1854,209 @@ class Application(WorkHistory, Declarations):
             return None
         return min((*files, *puts), key=lambda el: el["y"], default=head)
 
+    # -------------------------------------------------------------- several boxes in one reply
+    alone: set[str] = frozenset()  # did not take what was sent with others: one at a time from then on
+
+    def of_a_batch(self, f: Field) -> list[str]:
+        """What may go to this box in one reply with others, [] when it is to have its own turn: nothing may open at it
+        while it is filled, nothing may hang on it, and what it says must be readable afterwards."""
+        el, key, hint = f.el, self.key(f), f"{f.label} {f.hint}"
+        if (not f.name or key in self.seen or key in self.alone or key in self.unread or key in self.doubted or self.failed.get(key)
+                or f.hint == _BELOW or f.others or el.get("grey") or el.get("seen") or el.get("own_list") or el.get("blind") or el.get("signature") or el.get("layer")):  # fmt: skip
+            return []
+        asks = f.asks or f.label
+        if follows(asks) or _ELSE_OTHER.search(asks.replace("\u2019", "'")) or self.declares(f) or details.asks_consent(asks, [n for n, _ in f.options]):
+            return []
+        ways = self.ways(f)
+        if not ways or (key, ways[0]) in self.read_out or f.kind != "checks" and self.is_right(f, ways):
+            return []
+        if f.kind == "check":
+            return ways if not f.value and re.match(r"y|agree|tick|check|ok|sure", ways[0], re.I) else []
+        if f.kind == "radio":
+            i = pick(f, ways, [n for n, _ in f.options])
+            return ways if i is not None else []
+        if f.kind == "checks":
+            return ways if not self.goes_on(f) and self.to_tick(f, ways) else []
+        # A box to type in: none that suggests (a place, a school, an address), none with a calendar, no code or secret.
+        if f.kind != "text" or el.get("role") not in ("AXTextField", "AXTextArea") or _is_place(f, ways) or _kind(f) in ("school", "address"):
+            return []
+        value = ways[0]
+        if "\n" in value or "\t" in value or len(value) >= (500 if el.get("role") == "AXTextArea" else 120) or _ASIDE.search(hint):
+            return []
+        return [] if details.whole_date(value) or details.date_part(value, "month") and details.date_part(value, "year") else ways
+
+    def to_click(self, f: Field, ways: list[str]) -> list[dict]:
+        """What is pressed for it."""
+        if f.kind == "radio":
+            return [f.options[pick(f, ways, [n for n, _ in f.options])][1]]
+        if f.kind == "checks":
+            want = self.to_tick(f, ways)
+            return [el for i, (_, el) in enumerate(f.options) if is_on(el) != (i in want)]
+        return [f.el]
+
+    def in_one_go(self, fields: list[Field], first: Field, lower: int, window: Page) -> list[tuple[Field, list[str]]]:
+        """The boxes from `first` on that stand wholly in the window and may be filled together. It ends at the first
+        one that needs something of another kind: that may change what comes after it."""
+        roof, floor = self.b._seen(window.frame)
+        bar = self.button(window, _ONWARDS, _SENDS)
+        under = bar["y"] - 12 if bar is not None and bar["y"] > 0.8 * floor else floor - 0.08 * (floor - roof)
+        stands = [(el.get("role"), el["x"], el["y"]) for el in self.page_now if not el.get("layer") and all(isinstance(el.get(k), int) for k in ("x", "y"))]
+
+        def placed(el: dict) -> dict | None:
+            y = el["y"] - lower
+            if y < roof + 0.1 * (floor - roof) or y + el["h"] > under:
+                return None
+            there = any(role == el.get("role") and abs(x - el["x"]) < 4 and abs(was - y) < 4 for role, x, was in stands)
+            return {**el, "y": y} if there else None
+
+        out: list[tuple[Field, list[str]]] = []
+        start = next((i for i, x in enumerate(fields) if x is first), None)
+        for f in fields[start:] if start is not None else []:
+            if self.key(f) in self.seen or self.at_rest(f):
+                continue
+            ways = self.of_a_batch(f)
+            here = replace(f, el=placed(f.el), options=[(n, placed(el)) for n, el in f.options]) if ways else None
+            if here is None or here.el is None or any(el is None for _, el in here.options) or len(out) >= TOGETHER:
+                break
+            out.append((here, ways))
+        return out
+
+    @staticmethod
+    def held(page: list[dict]) -> dict[tuple, list[dict]]:
+        """Everything on the whole page that holds an answer, by what it is called and where in its row it stands."""
+        out: dict[tuple, list[dict]] = {}
+        for el in sorted((el for el in page if el.get("role") in _INPUTS and not el.get("layer") and all(isinstance(el.get(k), int) for k in ("x", "y", "w", "h"))), key=lambda el: (el["y"], el["x"])):
+            name = str(el.get("title") or el.get("label") or "")
+            out.setdefault((el["role"], name, el["x"]), []).append(el)
+        return out
+
+    async def together(self, f: Field, here: Field) -> bool:
+        """Fills this box and those under it that are just as plain in one reply, reads the page once, and checks each as
+        by itself. A reply of its own for each cost 2.2 s a box; so did each tick of a row. False: there is only one thing
+        to press."""
+        if (seen := await self.survey()) is None:  # the page as it stands now: `bring` may have turned it
+            return False
+        page, lower = seen
+        window = await self.look()
+        if self.hangs or any(el.get("layer") in ("menu", "popover", "dialog", "sheet") for el in window.controls):
+            return False
+        key = self.key(f)
+        first = next((x for x in page.fields if self.key(x) == key and abs(x.el["y"] - lower - here.el["y"]) < 12), None)
+        batch = self.in_one_go(page.fields, first, lower, window) if first is not None else []
+        if sum(len(self.to_click(*t)) for t in batch) < 2:
+            return False  # one thing to press: its own turn is as quick
+        before = self.held(self.page_now)
+        # Each box by what it is called and which of that name it is: its place on the page may not be the same afterwards.
+        where = {(el["role"], el["x"], el["y"]): (k, i) for k, els in before.items() for i, el in enumerate(els)}
+        # From the lowest up: a line that comes or goes under a box ("This field is required") moves only what is done
+        # already, and the list that a browser opens under a box never lies over the next one.
+        batch.sort(key=lambda t: (max(el["y"] for el in self.to_click(*t)), t[0].el["x"]), reverse=True)
+        lines, typed, meant = [], [], {}
+        for n, (x, ways) in enumerate(batch):
+            label = details.clean_label(x.label)
+            if x.kind == "text":
+                typed.append(ways[0])
+                lines += [self.b._click(*_mid(x.el), self.frame(), label or "it"), *(["press cmd+a"] if x.value else []), f"type {quote(ways[0])}"]
+                if n == len(batch) - 1 and x.el.get("role") == "AXTextField":
+                    lines.append("press tab")  # out of the last box: nothing of the browser's stays open over the page
+            else:
+                if x.kind == "radio":
+                    self.taken[self.key(x), ways[0]] = x.options[pick(x, ways, [n for n, _ in x.options])][0].strip()
+                for el in self.to_click(x, ways):
+                    name = next((n for n, o in x.options if o is el), "") or label
+                    lines.append(self.b._click(*_mid(el), self.frame(), name or "it"))
+            for el in (*self.to_click(x, ways), *(o for _, o in x.options)):
+                if at := where.get((el.get("role"), el["x"], el["y"])):
+                    meant[at] = ways[0] if x.kind == "text" else None
+        self.b._log("apply_together", boxes=len(batch), lines=len(lines))
+        await self.do(*lines)
+        if self.b._stopping():
+            return True
+        await self.read()
+        after = self.held(self.page_now)
+
+        def find(el: dict) -> dict | None:
+            at = where.get((el.get("role"), el["x"], el["y"]))
+            there = after.get(at[0], []) if at else []
+            if at and len(there) == len(before[at[0]]):
+                return there[at[1]]
+            return min((o for o in there if abs(o["y"] - el["y"]) < 60), key=lambda o: abs(o["y"] - el["y"]), default=None)
+
+        done: list[str] = []
+        for x, ways in batch:
+            els = [find(el) for _, el in x.options] if x.options else [find(x.el)]
+            if any(el is None for el in els):
+                right = False
+            elif x.kind == "text":
+                got = replace(x, el=els[0], value=str(els[0].get("value") or ""))
+                right = agrees(got, ways)
+            elif x.kind == "check":
+                right = is_on(els[0])
+            else:
+                got = replace(x, options=[(n, el) for (n, _), el in zip(x.options, els, strict=True)], value=next((n for (n, _), el in zip(x.options, els, strict=True) if is_on(el)), ""))
+                right = self.is_right(got, ways) if x.kind == "radio" else [i for i, el in enumerate(els) if is_on(el)] == sorted(self.to_tick(x, ways))
+            self.b._log("apply_field", label=x.name[:80], kind=x.kind, ok=right, together=True)
+            if right:
+                self.seen.add(self.key(x))
+                self.touched = True
+                done.append(x.name)
+                self.open.pop(x.name, None)
+            else:
+                self.alone = self.alone | {self.key(x)}  # it goes the old way, by itself
+        self.left.changed += reversed(done)  # in the order of the page, for what is said of it at the end
+        await self.gone_astray(before, after, typed, meant)
+        return True
+
+    async def gone_astray(self, before: dict, after: dict, typed: list[str], meant: dict[tuple, str | None]) -> None:
+        """Whether a box that nothing was meant for says something new: a page that moved between the reading and the
+        typing. Words of ours are taken out again, a tick is taken back; what cannot be is asked about, never sent."""
+        bare = lambda v: re.sub(r"[^a-z0-9]", "", str(v or "").lower())  # noqa: E731
+        ours = [bare(v) for v in typed]
+        astray = []
+        for k, els in after.items():
+            was = before.get(k, [])
+            same = len(was) == len(els)
+            ours_here = [v for at, v in meant.items() if at[0] == k]  # for when one of this name came or went
+            for i, el in enumerate(els):
+                if same and (k, i) in meant or not same and str(el.get("value") or "") in ours_here:
+                    continue
+                old = was[i] if same else None
+                new = str(el.get("value") or "")
+                at = k, i  # by its place in its row, which holds when the page is turned
+                if old is not None and new == str(old.get("value") or ""):
+                    continue
+                if el["role"] in ("AXCheckBox", "AXRadioButton"):
+                    if old is not None and is_on(old) != is_on(el):
+                        astray.append((at, el, old))
+                    continue
+                # One of ours, alone or after what stood there, cut short by the box or with "+1" before it. Not a line that
+                # the site puts together itself ("Sam Rivers" out of the two names).
+                said, had = bare(new), bare((old or {}).get("value"))
+                if len(said) >= 2 and new not in [str(o.get("value") or "") for o in was] and any(v and (said.endswith(v) and said[: -len(v)] in ("", had, "1") or len(said) >= 3 and v.startswith(said)) for v in ours):
+                    astray.append((at, el, old))
+        for (k, i), el, old in astray:
+            name = k[1] or "a box"
+            self.b._log("apply_astray", label=name[:80], role=k[0])
+            back = str((old or {}).get("value") or "")
+            done = False
+            if el["role"] != "AXRadioButton" and el["role"] not in forms.POPUPS and await self.bring(el, 0) is not None:
+                await self.read()  # `bring` may have turned the page: where it stands now
+                if len(there := self.held(self.page_now).get(k, [])) > i:
+                    if el["role"] == "AXCheckBox":
+                        await self.click(there[i], name)
+                    else:
+                        await self.click(there[i], name, "press cmd+a", f"type {quote(back)}" if back else "press delete", "press tab")
+                    await self.read()
+                    now = self.held(self.page_now).get(k, [])
+                    done = len(now) > i and (is_on(now[i]) == is_on(old or {}) if el["role"] == "AXCheckBox" else str(now[i].get("value") or "") == back)
+            if not done:
+                self.open[f"{details.clean_label(name)} (changed by mistake)"] = (f"it says {quote(str(el.get('value') or '')[:60])}, which was not meant for it. Put it right, then say: go on", [], True)
+            self.touched = True
+
     async def screen(self) -> None:
         """Every field that is on the screen now. After each change the page is read again: it may show new questions."""
         for _ in range(60):
-            page = await self.read()
+            page = await self.look()
             if await self.file(page):
                 continue
             todo = next((f for f in page.fields if self.key(f) not in self.seen and self.reachable(f, page) and not (f.hint == _BELOW and self.met(f))), None)
@@ -1657,7 +2099,9 @@ class Application(WorkHistory, Declarations):
         if (year := details.school_year(f.asks or f.label, self.known)) and f.kind in ("popup", "radio", "text"):
             return year
         plain = plain_question(f.asks or f.label)
-        return self.ways_of(replace(f, asks=plain)) if plain and not f.others and not f.whole else []
+        if out := self.ways_of(replace(f, asks=plain)) if plain and not f.others and not f.whole else []:
+            return out
+        return declines(f)
 
     def ways_of(self, f: Field) -> list[str]:
         if about_applying(f.asks or f.label, self.left.company):
@@ -1745,15 +2189,53 @@ class Application(WorkHistory, Declarations):
         none = next((n for n in names if re.match(r"\W*(?:n/?a|not applicable|none|does not apply)\b", n, re.I)), "")
         return [none] if none else ["N/A", "Not applicable"] if not names and f.kind == "popup" else None
 
+    def note_blank(self, fields: list[Field]) -> None:
+        """28 December: "Link to your resume or portfolio" stayed empty, and nothing was said of it. A box to tick that
+        stays unticked is an answer, and "If yes, ..." after a No asks for nothing."""
+        for f in fields:
+            if not f.name or f.kind == "check" or f.required or follows(f.asks or f.label) or self.key(f) in self.unread:
+                continue
+            if f.value.strip():
+                self.left.blank.pop(f.name, None)
+            elif f.name not in self.left.changed and not self.declares(f) and not self.ways(f):
+                self.left.blank[f.name] = None
+
+    def note_blank_files(self, page: Page) -> None:
+        """A place for another file (a cover letter, a transcript) that has none: no file of theirs is put there."""
+        boxes = [el for el in page.controls if isinstance(el.get("y"), int) and not el.get("layer")]
+        takes = [el for el in boxes if el.get("role") in ("AXButton", "AXGroup") and (_PUTS_FILE.fullmatch(n := name_of({**el, "value": ""})) or _TAKES_ANOTHER.fullmatch(n))]
+        texts = [el for el in boxes if el.get("role") == "AXStaticText"]
+        for head in texts:
+            if not _OTHER_FILE.fullmatch(said := _text(head).rstrip(" *:")) or _FILE.search(said):
+                continue
+            under = [el for el in takes if 0 <= el["y"] - head["y"] <= 120]
+            if under and not any(_FILE.search(_text(t)) and head["y"] <= t["y"] <= under[0]["y"] + 120 for t in texts):
+                self.left.blank[said] = None
+
+    def left_empty(self) -> str:
+        """For the closing message: the names of what stayed empty, a few of them where there are many."""
+        names = [quote(n if len(n) <= 60 else n[:60].rsplit(" ", 1)[0] + " ...") for n in self.left.blank]
+        if not names:
+            return ""
+        more = f" and {len(names) - 6} more" if len(names) > 7 else ""
+        return f" Left empty, as nothing asks for it and I have no answer: {', '.join(names[:6] if more else names)}{more}."
+
     async def one_field(self, f: Field, page: Page) -> None:
         name = f.name
         if not name:
             return
+        self.note_blank_files(page)  # seen here: the last look at a long page has only its end
+        if (said := f.el.get("signature")) and not f.value:
+            if not self.may_sign().lower().startswith("y"):
+                return self.left_to_sign(said)
+            self.left.signed.append(said)
+            self.left.named.append(said)
         ways = self.ways(f)
         if f.kind == "check":
             return await self.tick(f, ways)
         if not ways:
             if not f.value.strip():
+                self.note_blank([f])
                 self.still_open(f, "")
                 why, offers, needed = self.open.get(name, ("", [], False))
                 if f.kind == "popup" and needed and not offers and not f.searches:
@@ -1781,10 +2263,10 @@ class Application(WorkHistory, Declarations):
                     self.open.pop(name, None)
             if not ways:
                 return
-        if f.kind != "checks" and self.is_right(f, ways) or self.taken.get((self.key(f), ways[0])) == _BELOW:
+        if self.key(f) in self.unread or f.kind != "checks" and self.is_right(f, ways) or self.taken.get((self.key(f), ways[0])) == _BELOW:
             self.open.pop(name, None)
             return
-        if self.failed.get(self.key(f), 0) >= 2:
+        if self.failed.get(self.key(f), 0) >= 2 or (self.key(f), ways[0]) in self.read_out:
             if not f.value.strip():
                 self.still_open(f, f"{quote(ways[0])} is not one of its choices" if self.offered.get(f.name) else f"I could not enter {quote(ways[0])}")
             else:
@@ -1809,7 +2291,13 @@ class Application(WorkHistory, Declarations):
         else:
             self.failed[self.key(f)] = self.failed.get(self.key(f), 0) + 1
             self.touched = self.touched or self.failed[self.key(f)] < 2
-            if not f.value.strip():
+            if not f.value.strip() and ways == declines(f):
+                self.failed[self.key(f)] = 2  # it has no "prefer not to say": theirs to answer, where the form insists
+                self.still_open(f, "")
+                if f.kind == "popup" and self.open[f.name][2] and not self.open[f.name][1]:
+                    now = await self.again(f, 0.3) or f
+                    self.open[f.name] = ("", await self.offers(now, await self.read()), True)
+            elif not f.value.strip():
                 self.still_open(f, f"{quote(ways[0])} is not one of its choices" if f.kind != "text" else f"I could not enter {quote(ways[0])}")
                 if f.kind == "popup" and self.failed[self.key(f)] > 1 and not f.searches and not _is_place(f, ways):
                     now = await self.again(f, 0.3) or f  # else the user is asked for a choice, and is not told which there are
@@ -1831,7 +2319,7 @@ class Application(WorkHistory, Declarations):
         _, shown = await self.whole_list(f, [_NONE], page.controls, shown)
         lines = self.of_the_list(f, shown)
         if len(lines) > 3:
-            names = await self.to_its_end(f, lines)
+            names = before_the_next(f, page, await self.to_its_end(f, lines))
             await self.do("press escape")
             await self.rest(0.3)
             await self.back_to(f)
@@ -1839,7 +2327,7 @@ class Application(WorkHistory, Declarations):
             return self.offered[f.name]
         await self.do("press escape")
         await self.rest(0.3)
-        names = self.choices(lines)
+        names = before_the_next(f, page, self.choices(lines))
         self.offered[f.name] = names if 1 <= len(names) <= 14 else []
         return self.offered[f.name]
 
@@ -1941,7 +2429,9 @@ class Application(WorkHistory, Declarations):
         suggests = place or _kind(f) in ("school", "address")  # by the site itself: read before the box is left
         # Out of the box with Tab: what the browser would offer to a name or a city then never opens over the next box.
         leaves = calendar or not suggests and f.el.get("role") == "AXTextField" and len(value) < 120
-        await self.click(f.el, details.clean_label(f.label), *(["press cmd+a"] if f.value else []), f"type {quote(value)}", *(["press tab"] if leaves else []))
+        # 28 December: a part of a date ("month" of a date box) takes one key at a time. "06" sent as one went nowhere in Zen, and as the year 2 in Safari.
+        keys = list(value) if f.el.get("role") == forms.NUMBER and value.isdigit() and len(value) <= 4 else [value]
+        await self.click(f.el, details.clean_label(f.label), *(["press cmd+a"] if f.value else []), *(f"type {quote(k)}" for k in keys), *(["press tab"] if leaves else []))
         if suggests:
             i, shown = await self.lines(f, ways, was, 4.0 if place else 1.0)
             if i is not None:
@@ -1952,6 +2442,9 @@ class Application(WorkHistory, Declarations):
                 await self.close_own()
                 await self.do("press tab")
         now = await self.again(f, 1.5, lambda x: agrees(x, [value, *ways]))
+        if now is not None and len(keys) > 1 and str(now.el.get("value")).lower() == "nan":
+            self.unread[self.key(f)] = now.name  # Zen says "nan" of a date box before and after: typed, and said to be checked
+            return True
         return now is not None and (agrees(now, ways) or not place and agrees(now, [value]) or place and now.value.strip().lower() == value.lower())
 
     async def lines(self, f: Field, ways: list[str], before: list[dict], seconds: float) -> tuple[int | None, list[dict]]:
@@ -2025,11 +2518,15 @@ class Application(WorkHistory, Declarations):
                     edge = el["y"] + (el["h"] if way > 0 else 0)
         return sorted(out, key=lambda el: el["y"])
 
+    read_out: set[tuple] = frozenset()  # lists that were read to their end, and do not have the answer
+
     async def turn_list(self, f: Field, ways: list[str], before: list[dict], shown: list[dict], most: int = 50) -> tuple[int | None, list[dict]]:
         """A long list shows ten lines or so: the wheel over it brings up the others."""
         turned = back = moves = False  # at its end: once more from its top
         self.worth = min(1.0, max(0.45, self.pull))  # what the wheel is worth on a page of this browser, to begin with
         await self.wheel_is_free()
+        ends: set[str] = set()  # the lines in sight at the end that was reached first
+        had_seen: set[str] = set()  # and those that came by since
         first = [name_of(el).lower() for el in shown]
         way = -1 if len(first) > 3 and first == sorted(first) and ways[0].lower() < first[0] else 1  # by the alphabet it stands higher up
         for _ in range(most):
@@ -2047,6 +2544,10 @@ class Application(WorkHistory, Declarations):
                 await self.rest(0.3)  # it glides on for a moment
                 return await self.lines(f, ways, before, 0.6)
             same = [name_of(el) for el in shown] == names
+            if turned:
+                had_seen |= {name_of(el) for el in shown}
+                if not shown and ends <= had_seen and ends:
+                    self.has_no_such_line(f, ways)  # it went out of sight past the lines where it had ended the other way
             if back and not moves:
                 if same:
                     break
@@ -2057,10 +2558,18 @@ class Application(WorkHistory, Declarations):
             if ended:
                 way = 1
             if ended and turned:
+                self.has_no_such_line(f, ways)
                 break
+            if ended:
+                ends = set(names)
             back = ended
             turned = turned or ended
         return None, shown
+
+    def has_no_such_line(self, f: Field, ways: list[str]) -> None:
+        """Its list was read from one end to the other and has no such line: the second time it would be the same 20 turns
+        (28 December, twice 55 s of one application). Also a list that is searched: the same letters bring the same lines."""
+        self.read_out = self.read_out | {(self.key(f), ways[0])}
 
     def is_right(self, f: Field, ways: list[str]) -> bool:
         """It says the answer, or the line that was picked for that answer when the whole list was there to see:
@@ -2126,6 +2635,9 @@ class Application(WorkHistory, Declarations):
                     if now is not None and agrees(now, ways):
                         return True
                     await self.rest(0.7)  # else the next letters are added to these
+            if i is None and not box and not (f.el.get("own_list") or lines_only) and len(shown) >= 5:
+                # 28 December, Safari: the words arrive as one key, which moves no list, and only the lines in sight are told.
+                i, shown = await self.turn_list(f, ways, was, self.beside(f.el, shown) or shown)
         year = details.date_part(ways[0], "year")
         if i is None and box and year in tries and not any(year in name_of(el) for el in shown):
             for word in ("Not Listed", "Other"):  # the list ends in 2028, and its last line is for the others
@@ -2158,7 +2670,7 @@ class Application(WorkHistory, Declarations):
         if now is not None and self.is_right(now, ways):
             return True
         names = {name_of(el) for el in shown}
-        still = {name_of(el) for el in (await self.read()).controls} & names
+        still = {name_of(el) for el in (await self.look()).controls} & names
         if len(names) > 1 and len(still) == len(names):  # the list is open yet: the next press would go through it
             await self.do("press escape")
             await self.rest(0.3)
@@ -2201,7 +2713,14 @@ class Application(WorkHistory, Declarations):
             return False
         self.taken[self.key(f), ways[0]] = f.options[i][0].strip()
         await self.click(f.options[i][1], f.options[i][0])
+        if f.el.get("blind"):
+            self.pressed_blind[f.key] = f.options[i][0]
         now = await self.again(f, 1.2, lambda x: self.is_right(x, ways))
+        el = f.options[i][1]
+        if (now is None or not self.is_right(now, ways)) and el.get("role") == "AXRadioButton" and el["w"] > 1.5 * el["h"]:
+            # 28 December, Safari: circle and name are one element, and the middle of "No" is the gap between the two.
+            await self.click({**el, "w": el["h"]}, f.options[i][0])
+            now = await self.again(f, 1.2, lambda x: self.is_right(x, ways))
         return now is not None and self.is_right(now, ways)
 
     def to_tick(self, f: Field, ways: list[str]) -> list[int] | None:
@@ -2356,7 +2875,9 @@ class Application(WorkHistory, Declarations):
             self.open["Resume"] = (self.beside_it(shown) if there else UNATTACHED, [], True)
             return False
         row = min((*files, *puts), key=lambda el: el["y"], default=None)
-        if row is not None and not self.at_end and row["y"] + max(row["h"], 14) > self.b._seen(page.frame)[1] - 0.05 * page.frame.height:
+        # Brought here by `by_survey`, and tried before: there is no next screen. In view is what counts then.
+        last = self.at_end or self.failed.get("resume at", 0) > 1 and row is not None and _mid(row)[1] < self.b._seen(page.frame)[1] - 6
+        if row is not None and not last and row["y"] + max(row["h"], 14) > self.b._seen(page.frame)[1] - 0.05 * page.frame.height:
             return False  # half under the edge of the window: a click there does nothing. The next screen has it
         if self.left.simplify and (page.panel.busy or self.standing(page) != self.left_at) and await self.settled(2.3 * QUIET_S if self.left_at is None else SEEN_DONE_S):
             return True  # it was still at work: a file put in now is lost, and the button has moved
@@ -2402,6 +2923,8 @@ class Application(WorkHistory, Declarations):
     async def attach(self, put: dict, path: Path) -> bool:
         """Through the browser's own window for files: its address line takes the path."""
         step = self.step_of()
+        done = lambda p: sum("successfully uploaded" in _text(t).lower() for t in p.texts)  # noqa: E731
+        had = done(await self.look())
         await self.click(put, name_of(put) or "attach a file")
         opened, page = await self.until(self.picker, 6, 0.3)
         if not opened:
@@ -2452,7 +2975,7 @@ class Application(WorkHistory, Declarations):
             await self.shut()
             return False
         # A step that asks for nothing but the resume goes on by itself, and the file's name is seen nowhere.
-        there, page = await self.until(lambda p: (any(same_file(_text(t), str(path)) for t in p.texts) or step and self.step_of() not in ("", step)) and not _LOADING.search(p.said), 40)
+        there, page = await self.until(lambda p: (any(same_file(_text(t), str(path)) for t in p.texts) or done(p) > had or step and self.step_of() not in ("", step)) and not _LOADING.search(p.said), 40)
         # What the site reads out of the resume, it types into the form: wait until that is over.
         was, since, reads = page.values(), time.monotonic(), False
         while time.monotonic() - since < (2.0 if reads or getattr(self.b, "whole_page", None) is None else 1.0):
@@ -2485,7 +3008,7 @@ class Application(WorkHistory, Declarations):
                 return go  # "Don't have an account yet? Create Account" under "Continue To Application"
             return sends if sends is not None and (go is None or sends["y"] >= go["y"]) else go
 
-        page = await self.read()
+        page = await self.look()
         el = last_of(page)
         if el is None and (seen := await self.survey()) is not None and (far := last_of(seen[0])) is not None and await self.bring(far, seen[1]):
             page = await self.read()
@@ -2512,12 +3035,23 @@ class Application(WorkHistory, Declarations):
             self.began += 1
             await self.start(page)  # nothing was filled in, as nothing is asked: the application begins here
             return
-        if last and self.left.signed:
-            raise Ended(self.signed(name), "Ready to send")
-        if last and self.unsigned:
-            raise Ended(f"Everything is filled in but the declarations, which I left to you, as you said. Tick them if you agree. The last step, {quote(name)}, is yours.", "Ready to send")
-        if last and not details.may_send(self.known):
-            raise Ended(f"Everything is filled in. The last step, {quote(name)}, is yours: read it over first.", "Ready to send")
+        # "Submit Profile" is a step on the systems that have it, but not one to take over a signature or an open declaration.
+        ends = last or re.fullmatch(r"\W*submit profile\W*", name, re.I) is not None
+        if (here_now := await self.look()) is not None:
+            self.note_blank(here_now.fields)
+            self.note_blank_files(here_now)
+        if ends and self.left.signed:
+            raise Ended(self.signed(name) + (f"\n\n{self.left_empty().strip()}" if self.left.blank else ""), "Ready to send")
+        if ends and self.unsigned:
+            raise Ended(f"Everything is filled in but the declarations, which I left to you, as you said. Tick them if you agree.{self.left_empty()} The last step, {quote(name)}, is yours.", "Ready to send")
+        if last and (self.unread or not details.may_send(self.known)):  # a date that was not read back is not sent for them
+            out = [quote(n[:60]) for n, (why, _, _) in self.open.items() if why.startswith("I could not enter") or why.endswith("is not one of its choices")]
+            done = f"Everything is filled in but {', '.join(out)}, which I could not enter." if out else "Everything is filled in."
+            if self.unread:
+                done += f" I typed {', '.join(dict.fromkeys(quote(n[:60]) for n in self.unread.values()))}, but cannot read it back on this page: look at it."
+            if self.left.blank and not out:
+                done = "I filled in all that I have an answer for." + done.removeprefix("Everything is filled in.")
+            raise Ended(f"{done}{self.left_empty()} The last step, {quote(name)}, is yours: read it over first.", "Ready to send")
         was, url, texts, keys = page.look, page.url, self.lines_read | self.all_texts(), {f.key for f in page.fields}
         self.left.page = url
         step, self.said_before = self.step_name() or self.step_of(), page.panel.said
@@ -2675,7 +3209,7 @@ class Application(WorkHistory, Declarations):
             was = page.look
             await self.click(once)
             await self.until(lambda p: p.look != was, 8)
-            self.left.mailed, self.left.account = 0.0, 1
+            self.left.mailed, self.left.account, self.left.mail_since = 0.0, 1, time.time()
             return await self.mail(await self.read())
         if _EXISTS.search(page.said) and (into := self.button(page, _GOES_IN)) is not None and self.left.account < 4:
             was = page.look
@@ -2695,6 +3229,7 @@ class Application(WorkHistory, Declarations):
         if el is not None:
             if makes is not None:
                 await self.tells("Making the account")
+                self.left.mail_since = time.time()
             await self.click(el)
             gone = lambda p: p.url != url or not any(_PASSWORD.fullmatch(details.clean_label(_text(t))) for t in p.texts)  # noqa: E731
             await self.until(lambda p: p.panel.done or gone(p) or _CONFIRM_MAIL.search(p.said) is not None, 45)
@@ -2722,15 +3257,19 @@ class Application(WorkHistory, Declarations):
             page = await self.read()
 
     # -------------------------------------------------------------- the mail
-    async def open_mail(self, wanted: re.Pattern, site: str, since: float) -> Page:
-        """The user's mailbox in a new tab, and in it the newest mail that `wanted` fits."""
-        mailbox = self.known.get("mail page") or self.known.get("mailbox") or "https://outlook.cloud.microsoft/mail/"
-        await self.do(f"open {quote(mailbox)}")
-        host = urlsplit(mailbox).netloc
-        await self.until(lambda p: urlsplit(p.url).netloc == host or "outlook" in p.url, 20)
-        began = loaded = looked = time.monotonic()
-        end, been, tried, old = began + MAIL_S, set(), set(), None
-        while time.monotonic() < end:
+    async def open_mail(self, wanted: re.Pattern, site: str, since: float, here: bool = False) -> Page:
+        """The user's mailbox in a new tab, and in it the newest mail that `wanted` fits. `here`: it is in front already."""
+        if not here:
+            mailbox = self.known.get("mail page") or self.known.get("mailbox") or "https://outlook.cloud.microsoft/mail/"
+            await self.do(f"open {quote(mailbox)}")
+            host = urlsplit(mailbox).netloc
+            await self.until(lambda p: urlsplit(p.url).netloc == host or "outlook" in p.url, 20)
+        began = time.monotonic()
+        tried, old = set(), None
+        # 28 December: folders were pressed in circles and the page loaded again every 12 s. The inbox that is open is
+        # watched; the other places are looked at once, and it is loaded anew once.
+        places, at, moved, reloaded, looked_at = ["other", "junk", "jobs"], "", began, False, []
+        while time.monotonic() - began < MAIL_S:
             page = await self.read()
             if re.search(r"\b(?:enter password|pick an account|sign in to your account)\b", page.said, re.I):
                 raise Ended("Your mailbox wants you to sign in. Do that, open the mail that confirms your account, then say: go on.", "Your mailbox needs you")
@@ -2741,31 +3280,44 @@ class Application(WorkHistory, Declarations):
                 fits = [el for el in self.mail_lines(page, wanted) if (self.nobodys(name_of(el)) or self.left.asked and re.search(r"\bunread\b", name_of(el), re.I) and self.came_after(el, page)) and name_of(el) not in tried]
                 old = {name_of(el) for el in fits} if old is None else old
                 row = next((el for el in fits if name_of(el) not in old or self.left.asked or time.monotonic() - began > 30), None)
-            if row is not None:
+            if row is not None and name_of(row) not in tried:
                 tried.add(name_of(row))
                 self.opened = row
                 await self.click(row, name_of(row)[:60])
                 codes = _CODE_MAIL if sure or self.left.asked else self.never
-                ok, shown = await self.until(lambda p, codes=codes: self.link(p, site) is not None or codes.search(p.said) is not None, 12 if sure else 6)
+                there = lambda p, codes=codes: self.link(p, site) is not None or mail_check.written_link(p.controls, lambda u: self.confirms(u, site)) != "" or codes.search(p.said) is not None  # noqa: E731
+                ok, shown = await self.until(there, 12 if sure else 6)
                 if ok or sure:
                     return shown
                 continue
-            if time.monotonic() - looked > 5:  # it may be in another folder: the inbox, the junk, one that a rule fills
-                folders = [el for el in page.controls if el.get("role") in ("AXRow", "AXCell", "AXButton", "AXRadioButton", "AXStaticText") and _usable(el) and _mid(el)[0] < 0.25 * page.frame.width and _FOLDER.match(name_of(el)) and _FOLDER.match(name_of(el))[0].lower() not in been]
-                if folders:
-                    el = min(folders, key=lambda el: ([k for k, rx in enumerate(("inbox", "junk", "other", "")) if name_of(el).lower().startswith(rx)][0], el["y"]))
-                    been.add(_FOLDER.match(name_of(el))[0].lower())
+            now = time.monotonic()
+            if now - began > ELSEWHERE_S and now - moved > THERE_S:
+                el = None
+                while places and el is None:
+                    which = places.pop(0)
+                    el = mail_check.place(page.controls, which, page.frame.width, name_of)
+                if el is not None:
+                    looked_at.append({"other": "Other", "junk": "Junk", "jobs": quote(name_of(el).split()[0])}[which])
+                    at = which
+                elif at and (el := mail_check.place(page.controls, "inbox", page.frame.width, name_of) or self.focused(page)) is not None:
+                    at = ""  # back to where new mail comes in
+                if el is not None:
                     await self.click(el, name_of(el)[:40])
-                    looked = time.monotonic()
+                    moved = time.monotonic()
                     await self.rest(1.0)
                     continue
-                been = set()
-                looked = time.monotonic()
-            if time.monotonic() - loaded > 12:
+            if not at and not reloaded and now - began > RELOAD_S:
+                reloaded = True
                 await self.do("press cmd+r")
-                loaded = time.monotonic()
             await self.rest(1.5)
-        raise Ended("The mail that confirms your account has not come. When it is there, open its link, then say: go on.", "The mail has not come")
+        after = f" that came after {mail_check.at(since)}" if since else ""
+        what = "with the code" if wanted is _CODE_MAIL else "about confirming your account"
+        also = f", and once in {', '.join(looked_at)}" if looked_at else ""
+        raise Ended(f"I watched your inbox{also}, for a mail {what}{after}, and saw none from this application. When it is there, open it, then say: go on.", "The mail has not come")
+
+    def focused(self, page: Page) -> dict | None:
+        """The tab beside "Other"."""
+        return next((el for el in page.controls if el.get("role") in ("AXRadioButton", "AXButton", "AXStaticText") and re.fullmatch(r"Focused\b.{0,12}", name_of(el))), None)
 
     never = re.compile(r"(?!)")
 
@@ -2789,7 +3341,20 @@ class Application(WorkHistory, Declarations):
         # A line that names its sender itself is taken at its word; only a bare subject is read with what is beside it.
         mine = [el for el in rows if el.get("role") != "AXStaticText" or len(name_of(el)) > 12]
         mine = [el for el in mine if self.came_after(el, page)]
-        mine = [el for el in mine if any(w in plain(name_of(el) if "@" in name_of(el) or len(name_of(el)) > 70 else near(el)) for w in who)]
+        since = self.left.mail_since if not self.left.asked else 0.0
+        if since:  # an account was made just now: an older mail has a link that is used up or another's
+            mine = [el for el in mine if mail_check.received(name_of(el), since, time.time()) is not False]
+        named = [el for el in mine if any(w in plain(mail_check.without_strangers(name_of(el) if "@" in name_of(el) or len(name_of(el)) > 70 else near(el), site)) for w in who)]
+        # 28 December: the system writes in the company's name, <tenant>@otp.workday.com. Such a line says when it came; the
+        # list stands left of the open mail.
+        since = self.left.asked or since or time.time() - 1800
+        for el in mine:
+            line = name_of(el)
+            if "@" not in line:  # the sender and the time are texts of their own, on the lines of this row
+                line += " " + " ".join(_text(t) for t in page.texts if abs(_mid(t)[1] - _mid(el)[1]) < 40 and abs(t["x"] - el["x"]) < 300)
+            if el not in named and el["x"] < 0.45 * page.frame.width and mail_check.of_this_site(line, site, _ANYBODY) and mail_check.received(line, since, time.time()):
+                named.append(el)
+        mine = sorted(named, key=lambda el: el["y"])
         spots: list[dict] = []  # a line of the list, and the texts in it, are one mail
         for el in mine:
             if not spots or el["y"] >= spots[-1]["y"] + max(30, spots[-1]["h"] - 6):
@@ -2826,36 +3391,70 @@ class Application(WorkHistory, Declarations):
         out = [re.sub(r"[^a-z0-9]", "", p.lower()) for p in (*parts, self.left.company)]
         return [p for p in dict.fromkeys(out) if len(p) >= 4 and not _ANYBODY.search(p)]
 
+    def confirms(self, url: str, site: str) -> bool:
+        """This address leads to the site of this application, to confirm something there."""
+        host = urlsplit(site).netloc.lower()
+        u = urlsplit(details.behind_safelinks(url))
+        h = u.netloc.lower()
+        same = h == host or h.split(".")[-2:] == host.split(".")[-2:] and h.split(".")[0] == host.split(".")[0]
+        return u.scheme == "https" and same and re.search(r"activat|verif|confirm|token|valid", details.behind_safelinks(url), re.I) is not None
+
     def link(self, page: Page, site: str) -> dict | None:
         """The link of the mail that leads to the site of this application, and to nowhere else."""
-        host = urlsplit(site).netloc.lower()
-        same = lambda h: h == host or h.split(".")[-2:] == host.split(".")[-2:] and h.split(".")[0] == host.split(".")[0]  # noqa: E731
         for el in page.controls:
-            if el.get("role") != "AXLink" or not _usable(el) or not (url := el.get("url")):
-                continue
-            to = details.behind_safelinks(url)
-            if same(urlsplit(to).netloc.lower()) and re.search(r"activat|verif|confirm|token|valid", to, re.I):
+            if el.get("role") == "AXLink" and _usable(el) and (url := el.get("url")) and self.confirms(url, site):
                 return el
         return None
 
-    async def mail(self, page: Page) -> None:
+    async def mail(self, page: Page, site: str = "", here: bool = False) -> None:
         """The link that confirms the account. It opens a page of the same site, where it goes on."""
-        site = page.url
+        site = site or page.url
+        self.left.mail_site = site
         self.b._log("apply_mail", host=urlsplit(site).netloc)
         await self.tells("Looking for the mail that confirms it")
-        shown = await self.open_mail(re.compile(r"\b(?:verify|confirm|activate|validate)\b.{0,40}\b(?:account|e-?mail|address|registration)\b", re.I), site, self.left.mailed)
-        el = self.link(shown, site)
-        if el is None:
+        shown = await self.open_mail(re.compile(r"\b(?:verify|confirm|activate|validate)\b.{0,40}\b(?:account|e-?mail|address|registration)\b", re.I), site, self.left.mail_since, here)
+        if not await self.follow(shown, site):
             raise Ended("I found the mail, but no link in it that leads to the site of this application. Look at it yourself, then say: go on.", "The mail needs you")
-        self.left.mailed, self.left.mails = time.time(), self.found
+        self.left.mails = self.found
+
+    async def follow(self, shown: Page, site: str) -> bool:
+        """Opens the link of the mail that is shown. False: it has none that leads to this application."""
+        el = self.link(shown, site)
+        written = "" if el is not None else mail_check.written_link(shown.controls, lambda u: self.confirms(u, site))
+        if el is None and not written:
+            return False
+        self.left.mailed = time.time()
         host = urlsplit(site).netloc
         await self.tells("Confirming the account")
-        await self.click(el, "the link that confirms the account")
-        ok, page = await self.until(lambda p: urlsplit(p.url).netloc == host and "mail" not in p.url, 25)
+        if el is not None:
+            await self.click(el, "the link that confirms the account")
+        else:  # plain text: it is typed into a new tab, whole ("open" takes no address this long); the space keeps the browser from completing it
+            await self.do("press cmd+t", "type " + quote(written + " "), "press return")
+        ok, _ = await self.until(lambda p: urlsplit(p.url).netloc == host and "mail" not in p.url, 25)
         if not ok:
             raise Ended("I opened the link of the mail, but the site did not come up. Have a look, then say: go on.", "The page needs you")
         await self.rest(2.0)
+        self.left.mail_site = ""
         self.left.filled.clear()
+        return True
+
+    async def after_the_mail(self) -> None:
+        """ "Go on" after it stopped at the mail: from where the user is now. With the mail open, its link is opened."""
+        site, page = self.left.mail_site, await self.read()
+        verified = mail_check.says_verified(getattr(self.b, "task", "") or "")
+        on_site = urlsplit(page.url).netloc == urlsplit(site).netloc
+        if not on_site and not verified and await self.follow(page, site):
+            return
+        if on_site or verified:  # they did it: back to the application, which goes on by itself from here
+            self.left.mail_site, self.left.mailed = "", time.time() if verified else self.left.mailed
+            self.left.filled.clear()
+            if not on_site:
+                await self.do("press cmd+t", "type " + quote(site + " "), "press return")
+                await self.until(lambda p: urlsplit(p.url).netloc == urlsplit(site).netloc, 25)
+                await self.rest(2.0)
+            return
+        in_mail = re.search(r"outlook|mail\.|/mail\b", page.url) is not None
+        await self.mail(page, site, here=in_mail)
 
     async def send_code(self, page: Page) -> None:
         """ "To verify your email address, we will send a 6-digit code": the button that sends it."""
@@ -2916,6 +3515,7 @@ class ApplySteps(Stages):
     """Part of Brain (loop.py): runs the script above, one bunch of lines at a turn."""
 
     apply_on = False  # set by the session: this request, or the answer to a question of it
+    resume_only = False  # "replace the old resume with my new one": that, and nothing else of the application
     apply_left: Left | None = None  # what the last run of the same application left behind
     apply_sent = False
     apply_plain = False  # the request did not name Simplify: without a job or a form here it is one for the model
@@ -2924,14 +3524,26 @@ class ApplySteps(Stages):
     _script: Application | None = None
     _script_task: asyncio.Task | None = None
 
+    def _leads_shared(self) -> bool:
+        """`_leads`, but for the table of a shared app."""
+        return bool(
+            not (self.cfg.dry_run or self.cfg.guide) and getattr(self.provider, "brief", False)
+            and self.space == NORM1000 and self.eyes is not None and self.controls is not None
+        )  # fmt: skip
+
     async def _work_apply(self, frame: Frame, turn: int) -> str:
         if not self.apply_on or self._form is not None and self._form.stage == "over":
             return ""
         s = self._script
         if s is None:
-            if turn != 1 or self.form_details is None or not self._leads():
+            # 28 December, Private mode: the table of the shared app's controls is for the model. The script reads those
+            # controls itself, and the client tells none of another app, so it leads there too (run live with Zen).
+            if turn != 1 or self.form_details is None or not (self._leads() or self.table is not None and self._leads_shared()):
                 return ""
             s = Application(self, self.apply_left)
+            if self.resume_only and (seen := await s.survey()) is not None and s.place_of_resume(seen[0]) is None:
+                self.apply_on = False  # no form that takes a resume is in front: one for the model
+                return ""
             if self.apply_plain:
                 await self._does("Looking at the page")
                 if self.apply_left is None:

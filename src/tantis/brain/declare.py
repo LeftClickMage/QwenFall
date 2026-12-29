@@ -52,6 +52,14 @@ class Declarations:
             self.declared.append(f.hint)
             self.open[question(self.left.company)] = ("each has a box under it" + (f", and they are about {', '.join(about)}" if about else "") + ". Read them first. The last button stays yours.", ["Yes", "No"], True)
 
+    def left_to_sign(self, said: str) -> None:
+        """A box for their name under a declaration, with no box to tick: the same question (anyform.signatures)."""
+        self.unsigned = True
+        if _YOURS.search(said) is None and self.left.company and not self.may_sign():
+            self.open[question(self.left.company)] = ("the box for your name there is a signature. Read what is over it first. The last button stays yours.", ["Yes", "No"], True)
+        else:
+            self.open[said[:150]] = ("this signature is yours: read it and sign it yourself, then say: go on", [], True)
+
     declared: list[str] = []
     unsigned = False  # a declaration of this page is open: the application is not sent like that
 
@@ -59,4 +67,6 @@ class Declarations:
         """What to say at the last button, when declarations were ticked."""
         rows = "\n".join(f"- {quote(t if len(t) < 130 else t[:130].rsplit(' ', 1)[0] + ' ...')}" for t in dict.fromkeys(self.left.signed))
         many = "one declaration" if len(self.left.signed) == 1 else f"{len(self.left.signed)} declarations"
-        return f"Everything is filled in. I ticked {many} for you:\n\n{rows}\n\nRead them and the rest over. {quote(name)} is yours, as it signs them."
+        # 28 December, Taleo: a text and a box for the name, and "I ticked one declaration" was said of it.
+        did = "typed your name as the signature under" if set(self.left.signed) <= set(self.left.named) else "ticked"
+        return f"Everything is filled in. I {did} {many} for you:\n\n{rows}\n\nRead them and the rest over. {quote(name)} is yours, as it signs them."

@@ -122,7 +122,12 @@ def again(page, *names):
     assert first.endswith('type "Nora"') and page._chat_short
     page._chat_clicked = False  # that click was on the search field
     page.shown = [SEARCH, FIELD, *results(*names)]
-    return page.turn()
+    said = page.turn()
+    while "\ntype " in said:  # 28 December: other beginnings of the name are searched before it asks
+        page._chat_clicked = False
+        page.shown = [SEARCH, FIELD]
+        said = page.turn()
+    return said
 
 
 def test_a_longer_name_only_when_somebody_has_it():

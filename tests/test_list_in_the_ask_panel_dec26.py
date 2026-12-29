@@ -57,6 +57,8 @@ def test_the_whole_list_is_shown_or_noted(monkeypatch, note):
     page = reading(monkeypatch, [], (panel(10)), "question", ASKED, before=BEFORE, note=note)
     page._does, page.gate = nothing, None
     lines = asyncio.run(page._about_video(page.frame, 5))
-    assert all(n in lines for n in NAMES), lines
-    assert ("press cmd+n" in lines and "10 iPhone apps" in lines) if note else 'done "answered"' in lines
+    if note:
+        assert all(n in lines for n in NAMES) and "press cmd+n" in lines and "10 iPhone apps" in lines, lines
+    else:  # 28 December, the owner: a list stays in the panel, the bubble is no copy of it, and the page stays there
+        assert lines == f'done "{steps.GEMINI_ANSWERED}"'
     assert all(n in page.kept_text for n in NAMES)

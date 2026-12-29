@@ -19,6 +19,7 @@ from dataclasses import dataclass
 
 from .doc_orders import restated
 from .product_asks import list_ask, product_ask
+from .report_loosely import read as _loosely
 from .research_asks import _APP, _FIRST, asks
 from .wordings import casual, plain_ask, trimmed, without_ums
 
@@ -71,7 +72,7 @@ _HOLDER = re.compile(
 _SIZE = r"(?:\d{1,2}|one|two|three|four|five|a|single)"
 _MODIFIER = (
     rf"(?:short|brief|detailed|quick|full|long|little|good|nice|great|solid|proper|professional|formal|thorough|in-depth|comprehensive|extensive|complete|simple|new|concise|well[\s-]written|informative|school|written|whole|really|very"
-    rf"|status|comparison|summary|{_SIZE}[\s-]page(?:d)?|multi[\s-]page|half[\s-]page)"
+    rf"|status|comparison|summary|{_SIZE}(?:\s+(?:to|or)\s+{_SIZE})?[\s-]page(?:d)?|multi[\s-]page|half[\s-]page|(?:\d{{1,2}},?\d{{3}}|\d{{3}}|(?:one|two|three|four|five|six|seven|eight|nine|twelve|fifteen|eighteen|twenty[\s-]five)\s+(?:hundred|thousand))[\s-]words?)"
 )
 # The owner's words for each kind (27 December). These mean a document to make, with no more said:
 _TALK = r"(?:of|for)\s+(?:a|an)\s+(?:(?:short|long|\d{1,2}[\s-]minute)\s+)?(?:essay|talk|speech|presentation|lecture|article|book|(?:research\s+)?paper)\s+(?:on|about)\b"
@@ -94,13 +95,14 @@ _HEAD = re.compile(
     re.I,
 )
 # Between "report" and its topic: how long, for whom, with what.
-_PAGES = rf"(?:(?:about|around|roughly|at\s+least)\s+)?(?:{_SIZE}(?:\s+(?:to|or)\s+{_SIZE})?[\s-]pages?(?:\s+(?:long|or\s+so))?)"
-_COUNT = r"(?:\d{1,5}|one|two|three|four|five|six|seven|eight|nine|ten|twenty|a\s+few|a\s+couple\s+of|a\s+hundred|five\s+hundred)"
-_LENGTH = rf"(?:(?:in|about|around|roughly|under|at\s+most|at\s+least|no\s+more\s+than)\s+){{0,2}}{_COUNT}[\s-](?:words|sentences?|paragraphs?|lines|bullet(?:\s*points?|s))(?:\s+(?:long|max|or\s+(?:less|so)))?"
+_PAGES = rf"(?:(?:about|around|roughly|at\s+least)\s+)?(?:{_SIZE}(?:\s+(?:to|or)\s+{_SIZE})?[\s-]pages?(?:\s+(?:long|in\s+length|or\s+so))?)"
+_COUNT = r"(?:\d{1,2},\d{3}|\d{1,5}|(?:one|two|three|four|five|six|seven|eight|nine|twelve|fifteen)\s+(?:hundred|thousand)|one|two|three|four|five|six|seven|eight|nine|ten|twenty|a\s+few|a\s+couple\s+of|a\s+hundred|five\s+hundred)"
+_LENGTH = rf"(?:(?:in|about|around|roughly|under|at\s+most|at\s+least|no\s+more\s+than)\s+){{0,2}}{_COUNT}[\s-](?:words|sentences?|paragraphs?|lines|bullet(?:\s*points?|s))(?:\s+(?:long|in\s+length|max|or\s+(?:less|so)))?"
 _AUDIENCE = r"for\s+(?:(?:my|our|the|a|an)\s+(?:[\w'-]+\s+){0,2}?(?:class|course|homework|assignment|project|presentation|teacher|professor|school|job|work|boss|team|meeting)|school|class|work|homework|me|us)"
 _EXTRAS = r"(?:(?:some|a\s+few|a\s+couple\s+of|lots\s+of|many|several|multiple|different|real|good|proper|reliable|web)\s+)*(?:pictures?|photos?|images?|sources|citations|references|websites|web\s+pages|sections|headings)"
 _FORM = (
     rf"(?:(?:that\s+is|that's|which\s+is|it\s+should\s+be|make\s+it|keep\s+it|and\s+make\s+it)\s+(?:(?:short|brief|detailed|concise|simple|long|thorough)|{_PAGES}|{_LENGTH}|a\s+page)(?:\s+long)?"
+    rf"|(?:with|at|of|and)\s+(?:a\s+(?:total\s+)?(?:length|size|word\s+count)\s+of\s+)?(?:{_PAGES}|{_LENGTH}|{_MODIFIER}(?<=words))(?:\s+(?:in\s+length|in\s+total|total))?"
     rf"|(?:that\s+is\s+|that's\s+|in\s+)?{_PAGES}(?!\s+of\b)|{_LENGTH}(?!\s+of\b)|(?:in\s+)?(?:great(?:er)?\s+|more\s+|full\s+)?(?:detail|depth)"
     rf"|(?:and\s+)?(?:with|including|include|add|cite|use|using|from|based\s+on)\s+{_EXTRAS}(?:\s+(?:and|,)\s*{_EXTRAS})?(?:\s+(?:in|with)\s+it)?"
     rf"|(?:and\s+)?(?:save|type\s+up|write\s+up)\s+(?:it|that)|{_AUDIENCE}|please|thanks?(?:\s+you)?|online|on\s+the\s+(?:web|internet))"
@@ -124,6 +126,35 @@ _TOPIC_FIRST = re.compile(
     re.I,
 )
 
+# ------------------------------------------------------------------ how long
+PAGE = 430  # words of a page of a report, with its box, its table and its sources; the last page is not full
+_NUMBERS = {"a": 1, "an": 1, "one": 1, "single": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
+_N = rf"(?:\d{{1,2}}|{'|'.join(_NUMBERS)})"
+_IN_PAGES = re.compile(rf"\b(?P<half>half(?:\s+a)?)[\s-]page\b|\b(?:(?P<from>{_N})\s*(?:to|or|-|\u2013)\s*)?(?P<to>{_N})[\s-](?:full\s+)?page[ds]?\b(?!\s+(?:on|about)\b)", re.I)
+_IN_COUNTED = re.compile(r"\b(?:(?P<n>\d{1,2}(?:,?\d{3})|\d{2,4})|(?P<said>(?:a|one|two|three|four|five|six|seven|eight|nine|fifteen|twelve)\s+(?:hundred|thousand)))[\s-]words?\b", re.I)
+_SHORT_ONE = re.compile(r"\b(?:short|brief|quick|concise|little|small)\b", re.I)
+_LONG_ONE = re.compile(r"\b(?:long(?:er)?|lengthy|detailed|in[\s-]depth|comprehensive|extensive|exhaustive|massive|huge|thorough|multi[\s-]page|(?:great(?:er)?|more|full)\s+(?:detail|depth))\b", re.I)
+
+
+def asked_words(text: str, subject: str = "") -> int:
+    """How long the document is to be, in words: "a two-page report", "in 800 words", "a short report". 0 when nothing is said of it.
+    What stands in the topic does not count: "a report on short stories"."""
+    said = " ".join(text.replace("\u2019", "'").split())
+    if subject:
+        said = re.sub(re.escape(subject), " ", said, flags=re.I)
+    if m := _IN_COUNTED.search(said):
+        if m["n"]:
+            return int(m["n"].replace(",", ""))
+        n, unit = m["said"].lower().split()
+        return {**_NUMBERS, "twelve": 12, "fifteen": 15}[n] * (100 if unit == "hundred" else 1000)
+    if m := _IN_PAGES.search(said) or subject and _IN_PAGES.search(re.sub(r"\s+(?:on|about)\b", " ", said)):
+        if m["half"]:
+            return PAGE // 2
+        low, high = (int(x) if x.isdigit() else _NUMBERS[x.lower()] for x in (m["from"] or m["to"], m["to"]))
+        return max(PAGE // 2, round((low + high) / 2 * PAGE) - 100)
+    return PAGE - 30 if _SHORT_ONE.search(said) else 4 * PAGE if _LONG_ONE.search(said) else 0
+
+
 # ------------------------------------------------------------ writing or asking
 # The owner's line: a verb of writing or making means a document; giving, telling and summarizing mean an answer. Not
 # "type" alone: that goes where the keyboard is.
@@ -135,7 +166,7 @@ _WRITE_ORDER = re.compile(rf"^(?:(?:{_APP})[\s,]+(?:and\s+)?)?{_LEADS}{_WRITING}
 _A_LINE = re.compile(r"\bsentences?\b|\bin\s+(?:a|one)\s+line\b", re.I)  # so short that it is told
 # "Write a document about black holes", "type up something about black holes": no word for a kind, so a report.
 _A_DOCUMENT = re.compile(
-    rf"^{_LEADS}(?:(?:write|make|create|generate|prepare|produce|compose|draft|compile|type\s+up|write\s+up|put\s+together)(?:\s+(?:me|us))?(?:\s+(?:up|out|together))?\s+(?:a|an)\s+(?:(?:new|blank|short|quick|detailed|little|brief|full|whole)\s+)*(?:(?P<app>{_AN_APP})\s+)?(?P<doc>doc(?:ument)?)"
+    rf"^{_LEADS}(?:(?:write|make|create|generate|prepare|produce|compose|draft|compile|type\s+up|write\s+up|put\s+together)(?:\s+(?:me|us))?(?:\s+(?:up|out|together))?\s+(?:a|an)\s+(?:(?:blank|{_MODIFIER})\s+)*(?:(?P<app>{_AN_APP})\s+)?(?P<doc>doc(?:ument)?)"
     r"|(?:type|write)\s+(?:up|out)(?:\s+(?:me|us))?\s+(?:something|a\s+page|a\s+few\s+paragraphs|(?:some\s+)?info(?:rmation)?))\s+about\s+(?P<topic>\S.*)$",
     re.I,
 )
@@ -237,7 +268,7 @@ def _made(head: re.Match, said: str, into: str, document: bool, writes: bool) ->
     if head["app"]:
         into, document = into or _app(head["app"]), True
     document = document or bool(head["doc"]) or re.search(r"\bdoc", said[: head.end()], re.I) is not None
-    if head["everyday"] and not document and (not writes or _A_LINE.search(said) or re.match(r"(?:an?\s+)?google\b", head["before"], re.I)):
+    if head["everyday"] and not document and (not writes or _A_LINE.search(said) or re.match(r"(?:an?\s+)?google\b", head.groupdict().get("before") or "", re.I)):
         return None
     word = head["plain"] or head["everyday"]
     return next((kind for kind, rx in _KINDS if rx.match(word)), "summary"), into
@@ -277,6 +308,35 @@ def _no_kind_said(said: str, into: str) -> ReportAsk | None:
     return ReportAsk("report", subject, into or _app(m["app"] or ""))
 
 
+# "Write five pages about coral reefs", "a four page document on ...", "800 words on the Panama Canal": how much and on what, and no
+# word for a kind that is known. "Make a page about ..." may be a web page, and an essay is the user's own (writing.py).
+_WORD_COUNT = r"(?:\d{1,2},?\d{3}|\d{2,3}|(?:a|one|two|three|four|five|six|seven|eight|nine|twelve|fifteen)\s+(?:hundred|thousand))[\s-]words?"
+_SOME_PAGES = re.compile(
+    rf"^{_LEADS}(?:(?:(?:write|draft|compose|produce|generate|prepare|craft|develop|provide|construct|assemble|design|do|make|create|give|get|have|need|want|type(?:\s+(?:up|out))|put\s+together|work\s+up)(?:\s+(?:me|us|up|out|together))*)\s+)?"
+    rf"(?:about\s+|around\s+|roughly\s+|like\s+|maybe\s+)?(?:(?:a|an)\s+(?:(?:full|whole|single|good|nice|quick|short|detailed)\s+)?)?(?P<size>(?:{_N}[\s-]pages?|{_WORD_COUNT})(?:[\s-]long)?)(?:\s+(?:written|typed))?"
+    rf"(?:\s+(?:of|worth\s+of)\s+(?:text|writing|content|information|info))?(?:\s+(?:(?:{_MODIFIER})\s+)*(?:report|doc(?:ument)?|text|piece|thing|study|write[\s-]?up))?"
+    r"(?:\s+(?:about|on|regarding|covering|concerning|describing|detailing|explaining)\s+(?:the\s+(?:topic|subject)\s+of\s+)?|\s+(?:study|summary|overview|account|analysis|description|rundown|discussion)\s+(?:of|on)\s+|\s+(?=(?:brief\s+|short\s+)?history\s+of\s))(?P<topic>\S.*)$", re.I)  # fmt: skip
+_A_PAGE_WRITTEN = re.compile(rf"^{_LEADS}(?:write|draft|compose|produce|generate|prepare|type\s+(?:up|out)|write\s+up)\b", re.I)
+
+
+def _pages_on(said: str) -> ReportAsk | None:
+    m = _SOME_PAGES.match(said)
+    if m and re.match(r"(?:a\s+)?page", m["size"], re.I) and not _A_PAGE_WRITTEN.match(said):
+        return None
+    subject = _subject(m["topic"]) if m else ""
+    return ReportAsk("report", subject, "") if subject else None
+
+
+def _in_any_words(text: str) -> ReportAsk | None:
+    """ "Heat pump report, one page please." """
+    if not (found := _loosely(text)) or not (subject := _subject(found[1])):
+        return None
+    before = re.compile(rf"(?:{_NO_TOPIC})(?![\w'-])", re.I)
+    if re.search(rf"{re.escape(found[1])}\s+{re.escape(found[0])}", text, re.I) and any(before.fullmatch(w) for w in subject.split()):
+        return None  # "a one page weather report"
+    return ReportAsk(next((kind for kind, rx in _KINDS if rx.match(found[0])), "summary" if re.match("summ|over", found[0], re.I) else "report"), subject)
+
+
 def _typed_up(text: str, said: str) -> ReportAsk | None:
     """ "Research black holes and type it up"."""
     if re.search(r"research", text, re.I) and (found := asks(text)) and found.written:
@@ -303,7 +363,7 @@ def report_ask(text: str) -> ReportAsk | None:
     said = re.sub(r"([,.;:!?])(?:\s*[,.;:!?])+", r"\1", " ".join(text.replace("\u2019", "'").split()))
     if re.search(r"research|\b(?:type|write)\b.*\bup\b", said, re.I) and (found := _typed_up(said, trimmed(plain_ask(without_ums(said))))):
         return found
-    if not re.search(r"\bdoc|\b(?:type|write)\s+(?:up|out|me\s+up)\b|report|briefing|write[\s-]?up|summar|overview|pager|synopsis|recap|abstract|digest|run[\s-]?down|brief|outline|sheet|points|guide|primer|paper|case|account|analysis|review|assessment|finding|evaluation|critique|apprais|pros|strengths|skeleton|structure|look|dive|break", text, re.I):
+    if not re.search(r"\bdoc|\b(?:type|write)\s+(?:up|out|me\s+up)\b|report|briefing|write[\s-]?up|summar|overview|pager|synopsis|recap|abstract|digest|run[\s-]?down|brief|outline|sheet|points|guide|primer|paper|case|account|analysis|review|assessment|finding|evaluation|critique|apprais|pros|strengths|skeleton|structure|look|dive|break|\b(?:pages?|words?)\b", text, re.I):
         return None
     said = " ".join(_UM.sub("", without_ums(said)).split())
     said = trimmed(plain_ask(casual(said)))
@@ -312,6 +372,8 @@ def report_ask(text: str) -> ReportAsk | None:
     # A verb of writing counts only where nothing else is found, and as it was said: restated() says "write" for "give me" too.
     if not (found := _either(said, plain, False)) and _WRITE_ORDER.match(said):
         found = _either(said, plain, True)
+    if not found:
+        found = _pages_on(said) or _in_any_words(text)
     if not found:
         return None
     # Papers and lists of products have their own forms.

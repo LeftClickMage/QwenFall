@@ -144,9 +144,13 @@ def google_search(words: str) -> str:
     return "https://www.google.com/search?q=" + quote_plus(said[:SEARCH_CHARS])
 
 
+def picture_search(words: str) -> str:
+    return google_search(words) + "&udm=2"
+
+
 _NAMES = "|".join(re.escape(n) for n in sorted(_SITES, key=len, reverse=True))
 _LOOK_UP = re.compile(
-    r"\b(?:look(?:ing)?\s+(?:up|for)|search(?:\s+up)?)\s+"
+    r"\b(?:look(?:ing)?\s+(?:up|for)|look-?up|search(?:\s+up)?)\s+"
     rf"(?:(?:(?:on\s+)?(?:{_NAMES})\s+)?for\s+)?(.+?)"
     rf"(?:\s+(?:on|in)\s+(?:{_NAMES}))?[\s.!?]*$",
     re.I | re.S,
@@ -198,6 +202,28 @@ def is_results(address: str) -> bool:
     )
 
 
+_ENGINE = re.compile(r"(?:^|\.)(?:google|bing|duckduckgo|yahoo|ecosia|startpage|qwant|kagi|yandex|baidu|mojeek|swisscows|dogpile|aol|ask|search\.brave)\.[a-z]{2,3}(?:\.[a-z]{2})?$", re.I)
+_ENGINE_PATHS = re.compile(r"/?(?:(?:[a-z]{2,3}/)?(?:do/|sp/|web/)?(?:search|results?|html|lite|web|images|news|videos|maps|settings|preferences|account|advanced_search|webhp|imghp)?/?|(?:y|d)\.js|l/?|aclk|aclick|url|sorry/.*|pagead/.*|ck/a)", re.I)
+
+
+def of_an_engine(address: str) -> bool:
+    """A search engine's own start page, results or settings, or an advertisement on its way: never a page about something.
+    28 December: DuckDuckGo's start page ("duckduckgo.com/?t=ffab", the logo over its results) was opened as "a website about"
+    a matte box."""
+    parts = urlsplit(address)
+    if re.search(r"(?:^|\.)(?:googleadservices|doubleclick|googlesyndication|adservice\.google)\.", parts.hostname or "", re.I):
+        return True
+    return bool(_ENGINE.search(parts.hostname or "") and (_ENGINE_PATHS.fullmatch(parts.path or "/") or is_results(address)))
+
+
+def searched_for(address: str) -> str | None:
+    """The words in the address of any page of results, Google's too."""
+    parts = urlsplit(address)
+    if re.search(r"(?:^|\.)google\.", parts.hostname or ""):
+        return next(iter(parse_qs(parts.query).get("q") or ()), None)
+    return searched_in(address)
+
+
 # Where a site shows the results for the words that follow.
 _RESULTS = {
     "youtube.com": "https://www.youtube.com/results?search_query=",
@@ -242,7 +268,7 @@ _SITE = (
 )
 _ASK = r"(?:(?:can|could|would|will) you |please |now |just |i want (?:you )?to |i(?:'d| would) like (?:you )?to )*"
 _GO = r"(?:open|go (?:on )?to|go on|pull up|bring up|get on|launch|load|head to)(?: up)?"
-_FIND = r"(?:look(?:ing)? (?:up|for)|search(?: up| for)?|find(?: me)?|pull up|bring up|show me|get me)"
+_FIND = r"(?:look(?:ing)? (?:up|for)|look-?up|search(?: up| for)?|find(?: me)?|pull up|bring up|show me|get me)"
 _NEXT = r"[\s,.;!?]*(?:and then |and |then )?"
 _SITE_SEARCHES = [
     re.compile(p, re.I)
