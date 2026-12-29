@@ -161,8 +161,8 @@ def may_reword(text: str) -> bool:
     )
 
 
-def read_by_a_rule(text: str, lists: bool = True) -> bool:
-    """The code steps of the brain, or its own small questions, take it from here."""
+def read_by_a_rule(text: str, lists: bool = True, lookups: bool = True) -> bool:
+    """The code steps of the brain, or its own small questions, take it from here. `lookups=False`: "search for X" alone is none."""
     from .about_page import page_about
     from .brain.answers import is_chat, wants_lookup
     from .brain.exam import exam_request
@@ -178,7 +178,7 @@ def read_by_a_rule(text: str, lists: bool = True) -> bool:
     from .research_asks import asks
 
     text = without_the_wish(text) or text
-    looked_up = wants_lookup(text) and (lists or not list_restated(text))  # "Look up the ... and put them in Word" is a list
+    looked_up = lookups and wants_lookup(text) and (lists or not list_restated(text))  # "Look up the ... and put them in Word" is a list
     hunt = hunt_for(text)
     return bool(
         hunt is not None and (hunt.name or hunt.here or page_is_here(text))

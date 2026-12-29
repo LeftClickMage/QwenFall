@@ -12,7 +12,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 from .commands import command_element, element_name
 from .fronting import OPENS, site_name
-from .websites import _SITES, searched_in
+from .websites import _SITES, ENGINES, engine_of, engine_words, searched_in
 
 LONGEST = 48
 BEGIN = "Working out what to do"
@@ -60,6 +60,8 @@ def _to_open(text: str) -> str:
         parts = urlsplit(text)
         if re.search(r"(?:^|\.)google\.", parts.hostname or "") and (words := parse_qs(parts.query).get("q")):
             return short(f"Searching Google for {words[0]}")
+        if words := engine_words(text):
+            return short(f"Searching {ENGINES[engine_of(text)][0]} for {words}")
         if words := searched_in(text):
             return short(f"Searching {there} for {words}")
         return short(f"Opening {there}") if there else "Opening a page"

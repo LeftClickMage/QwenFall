@@ -34,7 +34,7 @@ from urllib.robotparser import RobotFileParser
 import httpx
 from PIL import Image
 
-from .. import documents, fronting
+from .. import documents, fronting, search_engine
 from ..commands import quote
 from ..instant import is_browser
 from ..product_asks import ProductAsk
@@ -904,7 +904,7 @@ class ProductSteps(Stages):
             return ""
         if w.stage == "search":
             w.stage = "results"
-            await self._does(f"Searching Google for {w.ask.subject}")
+            await self._does(f"Searching {search_engine.name_for(self)} for {w.ask.subject}")
             self._fresh_step()
             return f"open {quote(google_search(w.ask.subject))}"
         if w.stage == "open":

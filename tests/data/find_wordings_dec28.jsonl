@@ -1,0 +1,1296 @@
+{"want": "find", "said": "yo can you find some noise cancelling headphones for me", "half": "tune"}
+{"want": "find", "said": "hey find me some noise cancelling headphones", "half": "tune"}
+{"want": "find", "said": "can you look up some noise cancelling headphones", "half": "tune"}
+{"want": "find", "said": "search for some noise cancelling headphones please", "half": "tune"}
+{"want": "find", "said": "yo grab me some noise cancelling headphones from the web", "half": "tune"}
+{"want": "find", "said": "find some noise cancelling headphones for me real quick", "half": "tune"}
+{"want": "find", "said": "can you track down some noise cancelling headphones", "half": "tune"}
+{"want": "find", "said": "yo find some good noise cancelling headphones", "half": "tune"}
+{"want": "find", "said": "search for some noise cancelling headphones online", "half": "tune"}
+{"want": "find", "said": "find me some noise cancelling headphones to buy", "half": "tune"}
+{"want": "find", "said": "hey check for some noise cancelling headphones", "half": "tune"}
+{"want": "find", "said": "can you hunt down some noise cancelling headphones", "half": "tune"}
+{"want": "find", "said": "get me some noise cancelling headphones from the site", "half": "tune"}
+{"want": "find", "said": "find some noise cancelling headphones for me", "half": "tune"}
+{"want": "find", "said": "search for noise cancelling headphones", "half": "tune"}
+{"want": "find", "said": "yo look for some noise cancelling headphones", "half": "tune"}
+{"want": "find", "said": "can you find some noise cancelling headphones for me bro", "half": "tune"}
+{"want": "none", "said": "Dig up some articles on this and draft a summary", "half": "tune"}
+{"want": "none", "said": "Scour the web for info and put together a briefing", "half": "tune"}
+{"want": "none", "said": "Hunt down some papers and compose a review", "half": "tune"}
+{"want": "none", "said": "Track down a few references and write an overview", "half": "tune"}
+{"want": "none", "said": "Gather some data and prepare a breakdown", "half": "tune"}
+{"want": "none", "said": "Search for materials and outline a report", "half": "tune"}
+{"want": "none", "said": "Pull some facts together and create a write-up", "half": "tune"}
+{"want": "none", "said": "Snag some sources and cook up a report", "half": "tune"}
+{"want": "none", "said": "Locate some texts and construct a study", "half": "tune"}
+{"want": "none", "said": "Pick out some evidence and build a summary", "half": "tune"}
+{"want": "none", "said": "Find some documentation and craft a report", "half": "tune"}
+{"want": "none", "said": "Collect some intelligence and pen a report", "half": "tune"}
+{"want": "none", "said": "Grab some snippets and fashion a report", "half": "tune"}
+{"want": "none", "said": "Retrieve some files and produce a report", "half": "tune"}
+{"want": "none", "said": "Seek out information and render a report", "half": "tune"}
+{"want": "none", "said": "Hunt for citations and format a report", "half": "tune"}
+{"want": "none", "said": "Scout for sources and develop a report", "half": "tune"}
+{"want": "find", "said": "Hey, can you find me a chocolate chip cookie recipe?", "half": "tune"}
+{"want": "find", "said": "Find a recipe for chocolate chip cookies for me.", "half": "tune"}
+{"want": "find", "said": "Yo, look up a chocolate chip cookie recipe.", "half": "tune"}
+{"want": "find", "said": "Can you grab me a chocolate chip cookie recipe?", "half": "tune"}
+{"want": "find", "said": "Search for a chocolate chip cookie recipe.", "half": "tune"}
+{"want": "find", "said": "I need a chocolate chip cookie recipe, can you find one?", "half": "tune"}
+{"want": "find", "said": "Find a good chocolate chip cookie recipe.", "half": "tune"}
+{"want": "find", "said": "Search for some chocolate chip cookie recipes.", "half": "tune"}
+{"want": "find", "said": "Can you find a chocolate chip cookie recipe real quick?", "half": "tune"}
+{"want": "find", "said": "Get me a chocolate chip cookie recipe.", "half": "tune"}
+{"want": "find", "said": "Show me a chocolate chip cookie recipe.", "half": "tune"}
+{"want": "find", "said": "Find a recipe for chocolate chip cookies online.", "half": "tune"}
+{"want": "find", "said": "Can you hunt down a chocolate chip cookie recipe?", "half": "tune"}
+{"want": "find", "said": "Find me a recipe for chocolate chip cookies.", "half": "tune"}
+{"want": "find", "said": "I'm looking for a chocolate chip cookie recipe.", "half": "tune"}
+{"want": "find", "said": "Check if there's a chocolate chip cookie recipe you can find.", "half": "tune"}
+{"want": "find", "said": "Find a chocolate chip cookie recipe for me please.", "half": "tune"}
+{"want": "none", "said": "Play some jazz music", "half": "tune"}
+{"want": "none", "said": "Find a comedy movie for me", "half": "tune"}
+{"want": "none", "said": "Put on that one song by Taylor Swift", "half": "tune"}
+{"want": "none", "said": "Show me some funny cat videos", "half": "tune"}
+{"want": "none", "said": "Find a horror movie to watch", "half": "tune"}
+{"want": "none", "said": "Play some lo-fi beats", "half": "tune"}
+{"want": "none", "said": "Search for the latest action movies", "half": "tune"}
+{"want": "none", "said": "Play my favorite pop song", "half": "tune"}
+{"want": "none", "said": "Find a documentary about space", "half": "tune"}
+{"want": "none", "said": "Start playing some classical music", "half": "tune"}
+{"want": "none", "said": "Can you find a movie on Netflix", "half": "tune"}
+{"want": "none", "said": "Look up a music video for Drake", "half": "tune"}
+{"want": "none", "said": "I want to watch a cartoon", "half": "tune"}
+{"want": "none", "said": "Play some calming nature sounds", "half": "tune"}
+{"want": "none", "said": "Find a thriller movie", "half": "tune"}
+{"want": "none", "said": "Find that song that goes like this", "half": "tune"}
+{"want": "none", "said": "Play a movie for a rainy day", "half": "tune"}
+{"want": "none", "said": "Search for some upbeat songs", "half": "tune"}
+{"want": "none", "said": "Find entry level marketing internships", "half": "tune"}
+{"want": "none", "said": "Show me remote software roles", "half": "tune"}
+{"want": "none", "said": "Search for junior data analyst jobs", "half": "tune"}
+{"want": "none", "said": "List summer engineering internships", "half": "tune"}
+{"want": "none", "said": "Find part time accounting roles", "half": "tune"}
+{"want": "none", "said": "Find freelance graphic design jobs", "half": "tune"}
+{"want": "none", "said": "Show me local retail openings", "half": "tune"}
+{"want": "none", "said": "Find entry level sales positions", "half": "tune"}
+{"want": "none", "said": "Search for remote customer service", "half": "tune"}
+{"want": "none", "said": "Find marketing assistant openings", "half": "tune"}
+{"want": "none", "said": "List junior developer job postings", "half": "tune"}
+{"want": "none", "said": "Find social media internships near me", "half": "tune"}
+{"want": "none", "said": "Show me entry level HR roles", "half": "tune"}
+{"want": "none", "said": "Search for biotechnology internships", "half": "tune"}
+{"want": "none", "said": "Find seasonal warehouse job openings", "half": "tune"}
+{"want": "none", "said": "List coding bootcamp graduate roles", "half": "tune"}
+{"want": "none", "said": "Find assistant project manager jobs", "half": "tune"}
+{"want": "none", "said": "Show me junior analyst roles", "half": "tune"}
+{"want": "find", "said": "Find me a free sans serif font.", "half": "tune"}
+{"want": "find", "said": "Look for a sans serif font that is free to use.", "half": "tune"}
+{"want": "find", "said": "Search for some free sans serif fonts.", "half": "tune"}
+{"want": "find", "said": "Can you find a sans serif font for free?", "half": "tune"}
+{"want": "find", "said": "Show me some free sans serif fonts.", "half": "tune"}
+{"want": "find", "said": "Can you locate a free sans serif font for me?", "half": "tune"}
+{"want": "find", "said": "Find a font that is sans serif and free.", "half": "tune"}
+{"want": "find", "said": "I am looking for a free sans serif font.", "half": "tune"}
+{"want": "find", "said": "Find me a free sans serif typeface.", "half": "tune"}
+{"want": "find", "said": "Help me find a free sans serif font.", "half": "tune"}
+{"want": "find", "said": "Can you pick out a free sans serif font?", "half": "tune"}
+{"want": "find", "said": "Please find a free sans serif font.", "half": "tune"}
+{"want": "find", "said": "I want to find a free sans serif font.", "half": "tune"}
+{"want": "find", "said": "Find a sans serif font that I can get for free.", "half": "tune"}
+{"want": "find", "said": "Search for a free sans serif font online.", "half": "tune"}
+{"want": "find", "said": "Find some noise cancelling headphones for me.", "half": "tune"}
+{"want": "find", "said": "Can you look for noise cancelling headphones?", "half": "tune"}
+{"want": "find", "said": "Search for noise cancelling headphones.", "half": "tune"}
+{"want": "find", "said": "I need to find some noise cancelling headphones.", "half": "tune"}
+{"want": "find", "said": "Show me some noise cancelling headphones.", "half": "tune"}
+{"want": "find", "said": "Please find noise cancelling headphones.", "half": "tune"}
+{"want": "find", "said": "Help me find noise cancelling headphones.", "half": "tune"}
+{"want": "find", "said": "Look up some noise cancelling headphones.", "half": "tune"}
+{"want": "find", "said": "Get me some noise cancelling headphones.", "half": "tune"}
+{"want": "find", "said": "Find a pair of noise cancelling headphones.", "half": "tune"}
+{"want": "find", "said": "I am looking for noise cancelling headphones.", "half": "tune"}
+{"want": "find", "said": "Find me some noise cancelling headphones to buy.", "half": "tune"}
+{"want": "find", "said": "See if you can find noise cancelling headphones.", "half": "tune"}
+{"want": "find", "said": "Check for noise cancelling headphones.", "half": "tune"}
+{"want": "find", "said": "Can you locate some noise cancelling headphones?", "half": "tune"}
+{"want": "find", "said": "Find some noise cancelling headphones available for purchase.", "half": "tune"}
+{"want": "find", "said": "Search for noise cancelling headphones online.", "half": "tune"}
+{"want": "find", "said": "Find some noise cancelling headphones for sale.", "half": "tune"}
+{"want": "find", "said": "Could you find a thrift store near Fairview College?", "half": "tune"}
+{"want": "find", "said": "Would you find a thrift store near Fairview College for me?", "half": "tune"}
+{"want": "find", "said": "Can you find a thrift store near Fairview College?", "half": "tune"}
+{"want": "find", "said": "Could you locate a thrift store near Fairview College?", "half": "tune"}
+{"want": "find", "said": "Would you be able to find a thrift store near Fairview College?", "half": "tune"}
+{"want": "find", "said": "Can you please locate a thrift store near Fairview College?", "half": "tune"}
+{"want": "find", "said": "Could you search for a thrift store near Fairview College?", "half": "tune"}
+{"want": "find", "said": "Would you please find a thrift store near Fairview College?", "half": "tune"}
+{"want": "find", "said": "Could you look for a thrift store near Fairview College?", "half": "tune"}
+{"want": "find", "said": "Would you show me a thrift store near Fairview College?", "half": "tune"}
+{"want": "find", "said": "Can you show me a thrift store near Fairview College?", "half": "tune"}
+{"want": "find", "said": "Would you find me a thrift store near Fairview College?", "half": "tune"}
+{"want": "find", "said": "Could you search for a thrift store near Fairview College for me?", "half": "tune"}
+{"want": "find", "said": "Would you assist me in finding a thrift store near Fairview College?", "half": "tune"}
+{"want": "find", "said": "Can you help me find a thrift store near Fairview College?", "half": "tune"}
+{"want": "find", "said": "Um, can you like find me a SmallRig cage for a Sony FX3?", "half": "tune"}
+{"want": "find", "said": "Uh, could you search for a SmallRig cage for a Sony FX3?", "half": "tune"}
+{"want": "find", "said": "So, like, find a SmallRig cage for a Sony FX3 for me.", "half": "tune"}
+{"want": "find", "said": "Um, I need, uh, a SmallRig cage for a Sony FX3, can you look that up?", "half": "tune"}
+{"want": "find", "said": "Hey, uh, can you find a SmallRig cage for a Sony FX3 somewhere?", "half": "tune"}
+{"want": "find", "said": "Like, could you look up a SmallRig cage for a Sony FX3?", "half": "tune"}
+{"want": "find", "said": "Um, search for, uh, a SmallRig cage for a Sony FX3 please.", "half": "tune"}
+{"want": "find", "said": "So, uh, can you find a SmallRig cage for a Sony FX3?", "half": "tune"}
+{"want": "find", "said": "Uh, I'm looking for, like, a SmallRig cage for a Sony FX3.", "half": "tune"}
+{"want": "find", "said": "Um, would you, uh, find a SmallRig cage for a Sony FX3?", "half": "tune"}
+{"want": "find", "said": "Like, um, find a SmallRig cage for a Sony FX3, would you?", "half": "tune"}
+{"want": "find", "said": "Uh, can you get me, like, a SmallRig cage for a Sony FX3?", "half": "tune"}
+{"want": "find", "said": "So, uh, find a SmallRig cage for a Sony FX3 for me.", "half": "tune"}
+{"want": "find", "said": "Um, like, search for a SmallRig cage for a Sony FX3.", "half": "tune"}
+{"want": "find", "said": "Uh, find, um, a SmallRig cage for a Sony FX3.", "half": "tune"}
+{"want": "find", "said": "Like, uh, can you find a SmallRig cage for a Sony FX3?", "half": "tune"}
+{"want": "find", "said": "So, like, a SmallRig cage for a Sony FX3, can you find it?", "half": "tune"}
+{"want": "none", "said": "um, so like who actually discovered penicillin?", "half": "tune"}
+{"want": "none", "said": "uh, how much does, uh, a gallon of milk cost these days?", "half": "tune"}
+{"want": "none", "said": "wait, like when was the, uh, Magna Carta signed?", "half": "tune"}
+{"want": "none", "said": "so, um, why do cats, like, purr when they're happy?", "half": "tune"}
+{"want": "none", "said": "uh, how much is, uh, the population of Tokyo right now?", "half": "tune"}
+{"want": "none", "said": "um, like, who was the first person to, uh, walk on the moon?", "half": "tune"}
+{"want": "none", "said": "so, uh, why is the sky, like, blue?", "half": "tune"}
+{"want": "none", "said": "um, how much is, uh, a liter of gasoline?", "half": "tune"}
+{"want": "none", "said": "uh, when did, like, the internet actually start?", "half": "tune"}
+{"want": "none", "said": "so, um, who wrote, uh, the Great Gatsby?", "half": "tune"}
+{"want": "none", "said": "uh, like, how much is the, uh, tax in New York?", "half": "tune"}
+{"want": "none", "said": "um, why is, uh, salt used to melt ice?", "half": "tune"}
+{"want": "none", "said": "uh, when is the, like, next solar eclipse?", "half": "tune"}
+{"want": "none", "said": "so, um, how much is, uh, a standard parking meter?", "half": "tune"}
+{"want": "none", "said": "uh, who is, like, the fastest runner in the world?", "half": "tune"}
+{"want": "none", "said": "um, why do, uh, leaves change color in the fall?", "half": "tune"}
+{"want": "none", "said": "so, like, when was the, uh, Eiffel Tower built?", "half": "tune"}
+{"want": "none", "said": "uh, how much is, um, the Earth's circumference?", "half": "tune"}
+{"want": "find", "said": "Find a blue rain jacket", "half": "tune"}
+{"want": "find", "said": "Search for a blue rain jacket", "half": "tune"}
+{"want": "find", "said": "Look for a blue rain jacket", "half": "tune"}
+{"want": "find", "said": "Locate a blue rain jacket", "half": "tune"}
+{"want": "find", "said": "Track down a blue rain jacket", "half": "tune"}
+{"want": "find", "said": "Hunt for a blue rain jacket", "half": "tune"}
+{"want": "find", "said": "Pick out a blue rain jacket", "half": "tune"}
+{"want": "find", "said": "Scout for a blue rain jacket", "half": "tune"}
+{"want": "find", "said": "Grab a blue rain jacket", "half": "tune"}
+{"want": "find", "said": "Fetch a blue rain jacket", "half": "tune"}
+{"want": "find", "said": "Retrieve a blue rain jacket", "half": "tune"}
+{"want": "find", "said": "Get me a blue rain jacket", "half": "tune"}
+{"want": "find", "said": "Source a blue rain jacket", "half": "tune"}
+{"want": "find", "said": "Browse for a blue rain jacket", "half": "tune"}
+{"want": "find", "said": "Search for a Canon C70 user manual", "half": "tune"}
+{"want": "find", "said": "Find a user manual for the Canon C70", "half": "tune"}
+{"want": "find", "said": "Locate a Canon C70 user manual", "half": "tune"}
+{"want": "find", "said": "Retrieve a user manual for the Canon C70", "half": "tune"}
+{"want": "find", "said": "Get a Canon C70 user manual", "half": "tune"}
+{"want": "find", "said": "Track down a Canon C70 user manual", "half": "tune"}
+{"want": "find", "said": "Hunt for a Canon C70 user manual", "half": "tune"}
+{"want": "find", "said": "Look up a Canon C70 user manual", "half": "tune"}
+{"want": "find", "said": "Grab a Canon C70 user manual", "half": "tune"}
+{"want": "find", "said": "Fetch a Canon C70 user manual", "half": "tune"}
+{"want": "find", "said": "Scout for a Canon C70 user manual", "half": "tune"}
+{"want": "find", "said": "Dig up a Canon C70 user manual", "half": "tune"}
+{"want": "find", "said": "Seek out a Canon C70 user manual", "half": "tune"}
+{"want": "find", "said": "Hunt down a Canon C70 user manual", "half": "tune"}
+{"want": "find", "said": "Hunt for the Canon C70 user manual", "half": "tune"}
+{"want": "find", "said": "Search out a Canon C70 user manual", "half": "tune"}
+{"want": "find", "said": "hey can you find me a blue rain jacket", "half": "tune"}
+{"want": "find", "said": "look for a blue rain jacket for me", "half": "tune"}
+{"want": "find", "said": "yo find a blue rain jacket", "half": "tune"}
+{"want": "find", "said": "can you grab me a blue rain jacket", "half": "tune"}
+{"want": "find", "said": "find a blue rain jacket somewhere", "half": "tune"}
+{"want": "find", "said": "search up a blue rain jacket", "half": "tune"}
+{"want": "find", "said": "find a blue rain jacket real quick", "half": "tune"}
+{"want": "find", "said": "can you track down a blue rain jacket", "half": "tune"}
+{"want": "find", "said": "look up a blue rain jacket", "half": "tune"}
+{"want": "find", "said": "find me a blue rain jacket online", "half": "tune"}
+{"want": "find", "said": "search for a blue rain jacket please", "half": "tune"}
+{"want": "find", "said": "go find a blue rain jacket", "half": "tune"}
+{"want": "find", "said": "can you find a blue rain jacket for me", "half": "tune"}
+{"want": "find", "said": "find me a blue rain jacket", "half": "tune"}
+{"want": "find", "said": "get me a blue rain jacket please", "half": "tune"}
+{"want": "find", "said": "Find a used copy of Dune", "half": "tune"}
+{"want": "find", "said": "Search for pre-owned Dune", "half": "tune"}
+{"want": "find", "said": "Locate a secondhand Dune", "half": "tune"}
+{"want": "find", "said": "Look for used Dune books", "half": "tune"}
+{"want": "find", "said": "Find Dune for sale used", "half": "tune"}
+{"want": "find", "said": "Check for used Dune copies", "half": "tune"}
+{"want": "find", "said": "Search for pre-owned Dune books", "half": "tune"}
+{"want": "find", "said": "Get me a used Dune", "half": "tune"}
+{"want": "find", "said": "Hunt for a used Dune", "half": "tune"}
+{"want": "find", "said": "Find some used Dune", "half": "tune"}
+{"want": "find", "said": "Look for used Dune copies", "half": "tune"}
+{"want": "find", "said": "Find Dune second hand", "half": "tune"}
+{"want": "find", "said": "Seek out used Dune", "half": "tune"}
+{"want": "find", "said": "Find a used Dune book", "half": "tune"}
+{"want": "find", "said": "Track down used Dune", "half": "tune"}
+{"want": "find", "said": "Search for used Dune", "half": "tune"}
+{"want": "find", "said": "Find used Dune online", "half": "tune"}
+{"want": "find", "said": "Find used Dune copies online", "half": "tune"}
+{"want": "find", "said": "Could you please find tickets for a Indianapolis Colts game?", "half": "tune"}
+{"want": "find", "said": "Would you be able to look for Indianapolis Colts game tickets?", "half": "tune"}
+{"want": "find", "said": "Can you please search for tickets to an Indianapolis Colts game?", "half": "tune"}
+{"want": "find", "said": "Could you find some tickets for an Indianapolis Colts game for me?", "half": "tune"}
+{"want": "find", "said": "Would you please locate tickets for an Indianapolis Colts game?", "half": "tune"}
+{"want": "find", "said": "Could you please look up Indianapolis Colts game tickets?", "half": "tune"}
+{"want": "find", "said": "Would you find some Indianapolis Colts game tickets for me?", "half": "tune"}
+{"want": "find", "said": "Can you search the web for Indianapolis Colts game tickets?", "half": "tune"}
+{"want": "find", "said": "Could you please check for Indianapolis Colts game tickets?", "half": "tune"}
+{"want": "find", "said": "Would you be able to find Indianapolis Colts game tickets?", "half": "tune"}
+{"want": "find", "said": "Can you find tickets for the Indianapolis Colts?", "half": "tune"}
+{"want": "find", "said": "Could you please find me tickets to see the Indianapolis Colts play?", "half": "tune"}
+{"want": "find", "said": "Would you mind finding Indianapolis Colts game tickets?", "half": "tune"}
+{"want": "find", "said": "Can you please find availability for Indianapolis Colts game tickets?", "half": "tune"}
+{"want": "find", "said": "Could you look for any available Indianapolis Colts game tickets?", "half": "tune"}
+{"want": "find", "said": "Would you please find tickets to an upcoming Indianapolis Colts game?", "half": "tune"}
+{"want": "find", "said": "Can you find tickets to an Indianapolis Colts football game?", "half": "tune"}
+{"want": "find", "said": "Um, can you like find me a USB-C to HDMI adapter?", "half": "tune"}
+{"want": "find", "said": "So, like, could you look for a USB-C to HDMI adapter?", "half": "tune"}
+{"want": "find", "said": "Um, hey, can you search for a USB-C to HDMI adapter?", "half": "tune"}
+{"want": "find", "said": "Uh, find me a USB-C to HDMI adapter, please.", "half": "tune"}
+{"want": "find", "said": "Like, can you see if there is a USB-C to HDMI adapter available?", "half": "tune"}
+{"want": "find", "said": "Um, I'm looking for a USB-C to HDMI adapter, can you find one?", "half": "tune"}
+{"want": "find", "said": "Uh, could you, like, locate a USB-C to HDMI adapter for me?", "half": "tune"}
+{"want": "find", "said": "So, um, find a USB-C to HDMI adapter for me, okay?", "half": "tune"}
+{"want": "find", "said": "Uh, can you get me a USB-C to HDMI adapter?", "half": "tune"}
+{"want": "find", "said": "Like, um, search for a USB-C to HDMI adapter somewhere.", "half": "tune"}
+{"want": "find", "said": "Um, like, find a USB-C to HDMI adapter for me to buy.", "half": "tune"}
+{"want": "find", "said": "Uh, could you maybe find a USB-C to HDMI adapter?", "half": "tune"}
+{"want": "find", "said": "So, like, can you find a USB-C to HDMI adapter?", "half": "tune"}
+{"want": "find", "said": "Um, search for a USB-C to HDMI adapter, would you?", "half": "tune"}
+{"want": "find", "said": "Uh, like, help me find a USB-C to HDMI adapter.", "half": "tune"}
+{"want": "find", "said": "Um, can you find, uh, a USB-C to HDMI adapter?", "half": "tune"}
+{"want": "find", "said": "Could you please find a replacement battery for a Dyson V8?", "half": "tune"}
+{"want": "find", "said": "Would you be able to locate a replacement battery for a Dyson V8?", "half": "tune"}
+{"want": "find", "said": "Can you please search for a replacement battery for a Dyson V8?", "half": "tune"}
+{"want": "find", "said": "Could you find me a replacement battery for a Dyson V8?", "half": "tune"}
+{"want": "find", "said": "Would you mind searching for a replacement battery for a Dyson V8?", "half": "tune"}
+{"want": "find", "said": "Can you help me find a replacement battery for a Dyson V8?", "half": "tune"}
+{"want": "find", "said": "Could you look for a replacement battery for a Dyson V8 for me?", "half": "tune"}
+{"want": "find", "said": "Would it be possible to find a replacement battery for a Dyson V8?", "half": "tune"}
+{"want": "find", "said": "Can you see if you can find a replacement battery for a Dyson V8?", "half": "tune"}
+{"want": "find", "said": "Could you please track down a replacement battery for a Dyson V8?", "half": "tune"}
+{"want": "find", "said": "Would you please find a replacement battery for a Dyson V8?", "half": "tune"}
+{"want": "find", "said": "Could you please assist me in finding a replacement battery for a Dyson V8?", "half": "tune"}
+{"want": "find", "said": "Would you be so kind as to find a replacement battery for a Dyson V8?", "half": "tune"}
+{"want": "find", "said": "Can you find a listing for a replacement battery for a Dyson V8?", "half": "tune"}
+{"want": "find", "said": "Would you find a replacement battery for a Dyson V8?", "half": "tune"}
+{"want": "find", "said": "Can you please locate a replacement battery for a Dyson V8?", "half": "tune"}
+{"want": "none", "said": "um, can you find that, uh, the part about the pricing?", "half": "tune"}
+{"want": "none", "said": "wait, like, where is the button for the contact us thing?", "half": "tune"}
+{"want": "none", "said": "uh, look for the, um, word something about shipping policies?", "half": "tune"}
+{"want": "none", "said": "so, like, can you find the link for the, uh, terms and conditions?", "half": "tune"}
+{"want": "none", "said": "okay, um, find the section where they talk about, uh, the refund?", "half": "tune"}
+{"want": "none", "said": "hey, uh, find the, um, little link at the bottom for privacy?", "half": "tune"}
+{"want": "none", "said": "um, can you like, find where it says the, uh, deadline?", "half": "tune"}
+{"want": "none", "said": "let's see, uh, where is the, um, menu for the settings?", "half": "tune"}
+{"want": "none", "said": "actually, uh, can you find the, like, FAQ section?", "half": "tune"}
+{"want": "none", "said": "um, I need, uh, the part that mentions the, like, discount code?", "half": "tune"}
+{"want": "none", "said": "uh, search for the, um, word basically anywhere on this page?", "half": "tune"}
+{"want": "none", "said": "so, like, can you find the, uh, subscribe button?", "half": "tune"}
+{"want": "none", "said": "wait, um, where is the, uh, sidebar with the links?", "half": "tune"}
+{"want": "none", "said": "uh, can you find the, um, section about the, like, features?", "half": "tune"}
+{"want": "none", "said": "let me see, uh, can you find the, um, login page link?", "half": "tune"}
+{"want": "none", "said": "um, like, find the, uh, heading that says overview?", "half": "tune"}
+{"want": "none", "said": "uh, can you, like, find the, um, social media icons?", "half": "tune"}
+{"want": "none", "said": "okay, so, uh, find the, um, text about the, like, subscription?", "half": "tune"}
+{"want": "none", "said": "um, can you like find me the cheapest headphones or whatever", "half": "tune"}
+{"want": "none", "said": "uh, let me see, what's the best rated coffee maker right now", "half": "tune"}
+{"want": "none", "said": "so, uh, like, find the most affordable air fryer you can", "half": "tune"}
+{"want": "none", "said": "um, I need, uh, the best deals on a new laptop, like, today", "half": "tune"}
+{"want": "none", "said": "so, like, what's the absolute cheapest way to get a gaming mouse", "half": "tune"}
+{"want": "none", "said": "uh, can you find, um, the best quality wireless earbuds for the money", "half": "tune"}
+{"want": "none", "said": "it's like, uh, I want the cheapest electric kettle, you know", "half": "tune"}
+{"want": "none", "said": "um, find me, like, the top rated vacuum cleaner for pet hair", "half": "tune"}
+{"want": "none", "said": "so, uh, what's the best budget smartphone out there right now", "half": "tune"}
+{"want": "none", "said": "um, let's see, uh, find the best price for a cordless drill", "half": "tune"}
+{"want": "none", "said": "like, uh, find me the cheapest way to buy a mountain bike", "half": "tune"}
+{"want": "none", "said": "uh, I'm looking for, um, the highest rated moisturizer, like, for dry skin", "half": "tune"}
+{"want": "none", "said": "so, uh, what is the best deal on a pair of running shoes", "half": "tune"}
+{"want": "none", "said": "um, can you, like, find the most inexpensive blender?", "half": "tune"}
+{"want": "none", "said": "uh, so, like, what's the best smart watch for, um, fitness tracking", "half": "tune"}
+{"want": "none", "said": "um, I need, uh, the cheapest flight to, like, New York", "half": "tune"}
+{"want": "none", "said": "so, uh, find me the best value for a 4k monitor", "half": "tune"}
+{"want": "none", "said": "like, um, what is the best deal on a microwave right now", "half": "tune"}
+{"want": "none", "said": "um, can you find that, uh, email from last week about the, like, project?", "half": "tune"}
+{"want": "none", "said": "uh, hey, find me that note I wrote about, um, the grocery list?", "half": "tune"}
+{"want": "none", "said": "so, like, where is that text message from, uh, Sarah about dinner?", "half": "tune"}
+{"want": "none", "said": "find, um, that one email, uh, with the attachment, like, the invoice?", "half": "tune"}
+{"want": "none", "said": "wait, uh, can you look for a note about, um, the idea for the garden?", "half": "tune"}
+{"want": "none", "said": "so, uh, find that text, like, from Mom, um, about the weekend?", "half": "tune"}
+{"want": "none", "said": "um, I need to find, uh, that email from, like, the landlord?", "half": "tune"}
+{"want": "none", "said": "can you, uh, look for a note where I, um, wrote down the, like, password?", "half": "tune"}
+{"want": "none", "said": "uh, find the, um, text from Mike, like, about the game?", "half": "tune"}
+{"want": "none", "said": "is there, uh, an email from, um, the bank, like, about my account?", "half": "tune"}
+{"want": "none", "said": "um, let's see, uh, find that note about, like, the hiking trail?", "half": "tune"}
+{"want": "none", "said": "so, uh, find that, um, text message, like, from my brother?", "half": "tune"}
+{"want": "none", "said": "uh, can you search for, um, the email about, like, the meeting tomorrow?", "half": "tune"}
+{"want": "none", "said": "wait, uh, find that, um, note I made about, like, the book list?", "half": "tune"}
+{"want": "none", "said": "um, look for the, uh, text from, like, Jen, um, regarding the trip?", "half": "tune"}
+{"want": "none", "said": "can you, uh, find the, like, email I got, um, yesterday?", "half": "tune"}
+{"want": "none", "said": "so, uh, find that note, um, about the, like, recipe?", "half": "tune"}
+{"want": "none", "said": "uh, find the, um, text from, like, Dave, uh, about the car?", "half": "tune"}
+{"want": "find", "said": "Search for a used copy of Dune", "half": "tune"}
+{"want": "find", "said": "Locate a pre-owned copy of Dune", "half": "tune"}
+{"want": "find", "said": "Find a secondhand copy of Dune", "half": "tune"}
+{"want": "find", "said": "Look for a used copy of Dune", "half": "tune"}
+{"want": "find", "said": "Hunt down a used copy of Dune", "half": "tune"}
+{"want": "find", "said": "Track down a used copy of Dune", "half": "tune"}
+{"want": "find", "said": "Scour for a used copy of Dune", "half": "tune"}
+{"want": "find", "said": "Grab a used copy of Dune", "half": "tune"}
+{"want": "find", "said": "Hunt for a used copy of Dune", "half": "tune"}
+{"want": "find", "said": "Retrieve a used copy of Dune", "half": "tune"}
+{"want": "find", "said": "Browse for a used copy of Dune", "half": "tune"}
+{"want": "find", "said": "Seek out a used copy of Dune", "half": "tune"}
+{"want": "find", "said": "find a user manual for a Canon C70", "half": "tune"}
+{"want": "find", "said": "can you find a user manual for the Canon C70", "half": "tune"}
+{"want": "find", "said": "get me the user manual for a Canon C70", "half": "tune"}
+{"want": "find", "said": "search for the Canon C70 user manual", "half": "tune"}
+{"want": "find", "said": "look up the user manual for a Canon C70", "half": "tune"}
+{"want": "find", "said": "find the canon c70 user manual for me", "half": "tune"}
+{"want": "find", "said": "locate the user manual for a Canon C70", "half": "tune"}
+{"want": "find", "said": "retrieve the Canon C70 user manual", "half": "tune"}
+{"want": "find", "said": "show me the user manual for a Canon C70", "half": "tune"}
+{"want": "find", "said": "find the instruction manual for a Canon C70", "half": "tune"}
+{"want": "find", "said": "find the canon c70 user manual please", "half": "tune"}
+{"want": "find", "said": "search the web for a Canon C70 user manual", "half": "tune"}
+{"want": "find", "said": "i am looking for the Canon C70 user manual", "half": "tune"}
+{"want": "find", "said": "find the user manual for the canon c70 camera", "half": "tune"}
+{"want": "find", "said": "Find a thrift store near Fairview.", "half": "tune"}
+{"want": "find", "said": "Search for a thrift store in the Fairview area.", "half": "tune"}
+{"want": "find", "said": "I need to find a thrift store near Fairview.", "half": "tune"}
+{"want": "find", "said": "Show me some thrift stores near Fairview.", "half": "tune"}
+{"want": "find", "said": "Look up thrift stores near Fairview.", "half": "tune"}
+{"want": "find", "said": "Can you find a thrift store near Fairview?", "half": "tune"}
+{"want": "find", "said": "Locate a thrift store near Fairview.", "half": "tune"}
+{"want": "find", "said": "Find me a thrift store close to Fairview.", "half": "tune"}
+{"want": "find", "said": "Show me thrift stores around Fairview.", "half": "tune"}
+{"want": "find", "said": "Find a local thrift store near Fairview.", "half": "tune"}
+{"want": "find", "said": "Search for thrift stores around the Fairview campus.", "half": "tune"}
+{"want": "find", "said": "Find a chocolate chip cookie recipe", "half": "tune"}
+{"want": "find", "said": "Search for a chocolate chip cookie recipe", "half": "tune"}
+{"want": "find", "said": "Look up a chocolate chip cookie recipe", "half": "tune"}
+{"want": "find", "said": "Get me a chocolate chip cookie recipe", "half": "tune"}
+{"want": "find", "said": "Locate a chocolate chip cookie recipe", "half": "tune"}
+{"want": "find", "said": "Retrieve a chocolate chip cookie recipe", "half": "tune"}
+{"want": "find", "said": "Grab a chocolate chip cookie recipe", "half": "tune"}
+{"want": "find", "said": "Fetch a chocolate chip cookie recipe", "half": "tune"}
+{"want": "find", "said": "Hunt for a chocolate chip cookie recipe", "half": "tune"}
+{"want": "find", "said": "Track down a chocolate chip cookie recipe", "half": "tune"}
+{"want": "find", "said": "Show me a chocolate chip cookie recipe", "half": "tune"}
+{"want": "find", "said": "Pick out a chocolate chip cookie recipe", "half": "tune"}
+{"want": "find", "said": "Hunt down a chocolate chip cookie recipe", "half": "tune"}
+{"want": "find", "said": "Locate a plumber in Lakewood", "half": "tune"}
+{"want": "find", "said": "Find a plumber in Lakewood", "half": "tune"}
+{"want": "find", "said": "Search for a plumber in Lakewood", "half": "tune"}
+{"want": "find", "said": "Look for a plumber in Lakewood", "half": "tune"}
+{"want": "find", "said": "Get me a plumber in Lakewood", "half": "tune"}
+{"want": "find", "said": "Track down a plumber in Lakewood", "half": "tune"}
+{"want": "find", "said": "Pick out a plumber in Lakewood", "half": "tune"}
+{"want": "find", "said": "Retrieve a plumber in Lakewood", "half": "tune"}
+{"want": "find", "said": "Hunt for a plumber in Lakewood", "half": "tune"}
+{"want": "find", "said": "Fetch a plumber in Lakewood", "half": "tune"}
+{"want": "none", "said": "where is the export button?", "half": "tune"}
+{"want": "none", "said": "how do i find the settings menu?", "half": "tune"}
+{"want": "none", "said": "where can i change the theme?", "half": "tune"}
+{"want": "none", "said": "can u help me find the tools tab?", "half": "tune"}
+{"want": "none", "said": "where's the save button hiding?", "half": "tune"}
+{"want": "none", "said": "how do i get to the preferences?", "half": "tune"}
+{"want": "none", "said": "where is the filter tool at?", "half": "tune"}
+{"want": "none", "said": "where do i go to edit the view?", "half": "tune"}
+{"want": "none", "said": "how do i open the sidebar menu?", "half": "tune"}
+{"want": "none", "said": "where is the help icon?", "half": "tune"}
+{"want": "none", "said": "where's the gear icon for settings?", "half": "tune"}
+{"want": "none", "said": "can u find the search bar for me?", "half": "tune"}
+{"want": "none", "said": "where do i click to add a new layer?", "half": "tune"}
+{"want": "none", "said": "how do i get to the layout options?", "half": "tune"}
+{"want": "none", "said": "where is the zoom tool?", "half": "tune"}
+{"want": "none", "said": "where can i find the font settings?", "half": "tune"}
+{"want": "none", "said": "how do i access the advanced tools?", "half": "tune"}
+{"want": "none", "said": "where's the profile menu?", "half": "tune"}
+{"want": "none", "said": "Fix this bug in my code", "half": "tune"}
+{"want": "none", "said": "Explain this math problem", "half": "tune"}
+{"want": "none", "said": "Find the error in this script", "half": "tune"}
+{"want": "none", "said": "Solve this homework question", "half": "tune"}
+{"want": "none", "said": "Why is this code failing", "half": "tune"}
+{"want": "none", "said": "Debug this function for me", "half": "tune"}
+{"want": "none", "said": "Check my logic here", "half": "tune"}
+{"want": "none", "said": "Where is the mistake", "half": "tune"}
+{"want": "none", "said": "Help me solve this equation", "half": "tune"}
+{"want": "none", "said": "Correct my syntax errors", "half": "tune"}
+{"want": "none", "said": "Explain this concept simply", "half": "tune"}
+{"want": "none", "said": "Find the typo in this", "half": "tune"}
+{"want": "none", "said": "How do I fix this", "half": "tune"}
+{"want": "none", "said": "Run a check on this code", "half": "tune"}
+{"want": "none", "said": "What is wrong with this", "half": "tune"}
+{"want": "none", "said": "Identify the logical error", "half": "tune"}
+{"want": "none", "said": "Complete this assignment for me", "half": "tune"}
+{"want": "none", "said": "Analyze this piece of code", "half": "tune"}
+{"want": "none", "said": "Could you find my open browser tab?", "half": "tune"}
+{"want": "none", "said": "Would you be able to locate an open window for me?", "half": "tune"}
+{"want": "none", "said": "Can you show me which tabs I currently have open?", "half": "tune"}
+{"want": "none", "said": "Could you help me find a specific website I have open?", "half": "tune"}
+{"want": "none", "said": "Would you mind searching through my active windows?", "half": "tune"}
+{"want": "none", "said": "Can you tell me which tab is currently displaying a news article?", "half": "tune"}
+{"want": "none", "said": "Could you identify the window I was using earlier?", "half": "tune"}
+{"want": "none", "said": "Would it be possible to locate my open browser session?", "half": "tune"}
+{"want": "none", "said": "Can you find that tab I left open a moment ago?", "half": "tune"}
+{"want": "none", "said": "Could you please search my open tabs for a specific page?", "half": "tune"}
+{"want": "none", "said": "Would you be able to pinpoint the window I am looking for?", "half": "tune"}
+{"want": "none", "said": "Can you assist me in finding an open browser window?", "half": "tune"}
+{"want": "none", "said": "Could you help me track down an open tab?", "half": "tune"}
+{"want": "none", "said": "Would you be able to show me all my currently open windows?", "half": "tune"}
+{"want": "none", "said": "Can you find the tab that contains my shopping cart?", "half": "tune"}
+{"want": "none", "said": "Could you locate the window where my email is open?", "half": "tune"}
+{"want": "none", "said": "Would you mind finding my active browser tab for me?", "half": "tune"}
+{"want": "none", "said": "Can you help me identify which window is currently open?", "half": "tune"}
+{"want": "none", "said": "Find my budget spreadsheet", "half": "tune"}
+{"want": "none", "said": "Where did I save that cat photo?", "half": "tune"}
+{"want": "none", "said": "Show me the folder with my tax documents", "half": "tune"}
+{"want": "none", "said": "I need to find the project proposal pdf", "half": "tune"}
+{"want": "none", "said": "Can you locate my resume?", "half": "tune"}
+{"want": "none", "said": "Look for a document called meeting notes", "half": "tune"}
+{"want": "none", "said": "Search for my travel itinerary", "half": "tune"}
+{"want": "none", "said": "Find the folder named Work Projects", "half": "tune"}
+{"want": "none", "said": "Show me the script I wrote yesterday", "half": "tune"}
+{"want": "none", "said": "Where is my download folder?", "half": "tune"}
+{"want": "none", "said": "Find that receipt I saved last week", "half": "tune"}
+{"want": "none", "said": "I'm looking for my lecture notes", "half": "tune"}
+{"want": "none", "said": "Get me my vacation planning document", "half": "tune"}
+{"want": "none", "said": "Search for the file named draft one", "half": "tune"}
+{"want": "none", "said": "Show me my recent screenshots", "half": "tune"}
+{"want": "none", "said": "Find the folder for my music collection", "half": "tune"}
+{"want": "none", "said": "Locate the excel sheet for expenses", "half": "tune"}
+{"want": "find", "said": "Find me a black standing desk.", "half": "tune"}
+{"want": "find", "said": "Search for a black standing desk.", "half": "tune"}
+{"want": "find", "said": "Can you look for a black standing desk?", "half": "tune"}
+{"want": "find", "said": "I need to find a black standing desk.", "half": "tune"}
+{"want": "find", "said": "Show me some black standing desks.", "half": "tune"}
+{"want": "find", "said": "Look up a black standing desk for me.", "half": "tune"}
+{"want": "find", "said": "Find a black standing desk for sale.", "half": "tune"}
+{"want": "find", "said": "I am looking for a black standing desk.", "half": "tune"}
+{"want": "find", "said": "Find a black standing desk available to buy.", "half": "tune"}
+{"want": "find", "said": "Get me some options for a black standing desk.", "half": "tune"}
+{"want": "find", "said": "Please find a black standing desk.", "half": "tune"}
+{"want": "find", "said": "Search the web for a black standing desk.", "half": "tune"}
+{"want": "find", "said": "Can you locate a black standing desk?", "half": "tune"}
+{"want": "find", "said": "See if you can find a black standing desk.", "half": "tune"}
+{"want": "find", "said": "Find a black standing desk online.", "half": "tune"}
+{"want": "find", "said": "Find a black standing desk for me to buy.", "half": "tune"}
+{"want": "find", "said": "Help me find a black standing desk.", "half": "tune"}
+{"want": "find", "said": "Search for black standing desks.", "half": "tune"}
+{"want": "find", "said": "Find Indianapolis Colts tickets", "half": "tune"}
+{"want": "find", "said": "Search for Colts game tickets", "half": "tune"}
+{"want": "find", "said": "Find tickets for Colts games", "half": "tune"}
+{"want": "find", "said": "Look up Colts game tickets", "half": "tune"}
+{"want": "find", "said": "Find tickets for the Indianapolis Colts", "half": "tune"}
+{"want": "find", "said": "Search for Indianapolis Colts tickets", "half": "tune"}
+{"want": "find", "said": "Find upcoming Colts tickets", "half": "tune"}
+{"want": "find", "said": "Locate Colts game tickets", "half": "tune"}
+{"want": "find", "said": "Find Colts football tickets", "half": "tune"}
+{"want": "find", "said": "Show me Colts tickets online", "half": "tune"}
+{"want": "find", "said": "Find Colts tickets for me", "half": "tune"}
+{"want": "find", "said": "Find tickets to Colts games", "half": "tune"}
+{"want": "find", "said": "Look for Colts tickets", "half": "tune"}
+{"want": "find", "said": "Um, can you like find me a black standing desk?", "half": "tune"}
+{"want": "find", "said": "Uh, I need to find a black standing desk, somewhere.", "half": "tune"}
+{"want": "find", "said": "So, like, look for a black standing desk for me.", "half": "tune"}
+{"want": "find", "said": "Um, could you find a black standing desk?", "half": "tune"}
+{"want": "find", "said": "Uh, search for a black standing desk, please.", "half": "tune"}
+{"want": "find", "said": "Like, can you see if there is a black standing desk?", "half": "tune"}
+{"want": "find", "said": "Um, I'm looking for a black standing desk, can you find one?", "half": "tune"}
+{"want": "find", "said": "Uh, find a black standing desk, uh, on a site or something.", "half": "tune"}
+{"want": "find", "said": "So, um, find a black standing desk for me.", "half": "tune"}
+{"want": "find", "said": "Like, search up a black standing desk.", "half": "tune"}
+{"want": "find", "said": "Uh, can you get me a black standing desk?", "half": "tune"}
+{"want": "find", "said": "Um, find a black standing desk, like, right now.", "half": "tune"}
+{"want": "find", "said": "Uh, look up a black standing desk.", "half": "tune"}
+{"want": "find", "said": "So, like, find a black standing desk online.", "half": "tune"}
+{"want": "find", "said": "Uh, find me a black standing desk, like, fast.", "half": "tune"}
+{"want": "find", "said": "Like, can you find a black standing desk on a shop?", "half": "tune"}
+{"want": "find", "said": "Um, find a black standing desk, uh, please.", "half": "tune"}
+{"want": "find", "said": "Could you please find a SmallRig cage for a Sony FX3?", "half": "tune"}
+{"want": "find", "said": "Would you mind looking for a SmallRig cage for a Sony FX3?", "half": "tune"}
+{"want": "find", "said": "Can you please locate a SmallRig cage for a Sony FX3?", "half": "tune"}
+{"want": "find", "said": "Could you search for a SmallRig cage for a Sony FX3?", "half": "tune"}
+{"want": "find", "said": "Would you be able to find a SmallRig cage for a Sony FX3?", "half": "tune"}
+{"want": "find", "said": "Can you find me a SmallRig cage for a Sony FX3?", "half": "tune"}
+{"want": "find", "said": "Could you please see if you can find a SmallRig cage for a Sony FX3?", "half": "tune"}
+{"want": "find", "said": "Would you please look up a SmallRig cage for a Sony FX3?", "half": "tune"}
+{"want": "find", "said": "Can you help me find a SmallRig cage for a Sony FX3?", "half": "tune"}
+{"want": "find", "said": "Could you assist me in finding a SmallRig cage for a Sony FX3?", "half": "tune"}
+{"want": "find", "said": "Would it be possible to find a SmallRig cage for a Sony FX3?", "half": "tune"}
+{"want": "find", "said": "Can you please track down a SmallRig cage for a Sony FX3?", "half": "tune"}
+{"want": "find", "said": "Could you kindly find a SmallRig cage for a Sony FX3?", "half": "tune"}
+{"want": "find", "said": "Would you find a SmallRig cage for a Sony FX3 for me?", "half": "tune"}
+{"want": "find", "said": "Could you please check for a SmallRig cage for a Sony FX3?", "half": "tune"}
+{"want": "find", "said": "Would you mind searching for a SmallRig cage for a Sony FX3?", "half": "tune"}
+{"want": "find", "said": "Can you please locate a SmallRig cage for a Sony FX3 for me?", "half": "tune"}
+{"want": "none", "said": "Check my availability for later today", "half": "tune"}
+{"want": "none", "said": "Spot my next meeting", "half": "tune"}
+{"want": "none", "said": "Locate a gap in my schedule", "half": "tune"}
+{"want": "none", "said": "Reveal my upcoming appointment", "half": "tune"}
+{"want": "none", "said": "Scan my calendar for free slots", "half": "tune"}
+{"want": "none", "said": "Show me when I am free", "half": "tune"}
+{"want": "none", "said": "Identify my next event", "half": "tune"}
+{"want": "none", "said": "Find an open window in my agenda", "half": "tune"}
+{"want": "none", "said": "Watch for my next scheduled task", "half": "tune"}
+{"want": "none", "said": "Browse my calendar for open time", "half": "tune"}
+{"want": "none", "said": "Display my next engagement", "half": "tune"}
+{"want": "none", "said": "Track down my next event", "half": "tune"}
+{"want": "none", "said": "View my availability for this afternoon", "half": "tune"}
+{"want": "none", "said": "Detect an empty space in my plan", "half": "tune"}
+{"want": "none", "said": "Highlight my next booking", "half": "tune"}
+{"want": "none", "said": "Search for a break in my day", "half": "tune"}
+{"want": "none", "said": "Fetch my next calendar entry", "half": "tune"}
+{"want": "none", "said": "Pick out my next appointment", "half": "tune"}
+{"want": "find", "said": "find a replacement battery for a dyson v8", "half": "tune"}
+{"want": "find", "said": "search for a dyson v8 replacement battery", "half": "tune"}
+{"want": "find", "said": "look up a replacement battery for a dyson v8", "half": "tune"}
+{"want": "find", "said": "get me a replacement battery for a dyson v8", "half": "tune"}
+{"want": "find", "said": "can you find a replacement battery for a dyson v8", "half": "tune"}
+{"want": "find", "said": "locate a replacement battery for a dyson v8", "half": "tune"}
+{"want": "find", "said": "i am looking for a replacement battery for a dyson v8", "half": "tune"}
+{"want": "find", "said": "show me a replacement battery for a dyson v8", "half": "tune"}
+{"want": "find", "said": "help me find a replacement battery for a dyson v8", "half": "tune"}
+{"want": "find", "said": "find a dyson v8 replacement battery for me", "half": "tune"}
+{"want": "find", "said": "check for a replacement battery for a dyson v8", "half": "tune"}
+{"want": "find", "said": "search online for a replacement battery for a dyson v8", "half": "tune"}
+{"want": "find", "said": "find a replacement battery for a dyson v8 to purchase", "half": "tune"}
+{"want": "find", "said": "can you find me a free sans serif font", "half": "tune"}
+{"want": "find", "said": "hey find a sans serif font that i can get for free", "half": "tune"}
+{"want": "find", "said": "look for a free sans serif font for me", "half": "tune"}
+{"want": "find", "said": "yo find a free sans serif font", "half": "tune"}
+{"want": "find", "said": "can you grab me a free sans serif font", "half": "tune"}
+{"want": "find", "said": "search for a free sans serif font", "half": "tune"}
+{"want": "find", "said": "find some free sans serif fonts", "half": "tune"}
+{"want": "find", "said": "find me some free sans serif font options", "half": "tune"}
+{"want": "find", "said": "find a free sans serif font i can use", "half": "tune"}
+{"want": "find", "said": "look up a free sans serif font", "half": "tune"}
+{"want": "find", "said": "search for a free sans serif font somewhere", "half": "tune"}
+{"want": "find", "said": "can you find a free sans serif font for my project", "half": "tune"}
+{"want": "find", "said": "find a free sans serif font i can download", "half": "tune"}
+{"want": "find", "said": "find me a free sans serif font", "half": "tune"}
+{"want": "find", "said": "look for a free sans serif font to download", "half": "tune"}
+{"want": "find", "said": "get me a free sans serif font", "half": "tune"}
+{"want": "find", "said": "find me a sans serif font that is free", "half": "tune"}
+{"want": "find", "said": "search for a free sans serif font online", "half": "tune"}
+{"want": "find", "said": "Um, can you find a plumber in Lakewood?", "half": "tune"}
+{"want": "find", "said": "Uh, like, could you look up a plumber in Lakewood?", "half": "tune"}
+{"want": "find", "said": "So, uh, find me a plumber in Lakewood, please.", "half": "tune"}
+{"want": "find", "said": "Can you, um, search for a plumber in Lakewood?", "half": "tune"}
+{"want": "find", "said": "Uh, like, find a plumber located in Lakewood.", "half": "tune"}
+{"want": "find", "said": "Um, see if you can find a plumber in Lakewood.", "half": "tune"}
+{"want": "find", "said": "Could you, uh, get me a plumber in Lakewood?", "half": "tune"}
+{"want": "find", "said": "Wait, um, find a plumber in Lakewood for me.", "half": "tune"}
+{"want": "find", "said": "Uh, like, find me some plumber in Lakewood.", "half": "tune"}
+{"want": "find", "said": "Can you, um, locate a plumber in Lakewood?", "half": "tune"}
+{"want": "find", "said": "So, uh, let me find a plumber in Lakewood.", "half": "tune"}
+{"want": "find", "said": "Uh, like, I need to find a plumber in Lakewood.", "half": "tune"}
+{"want": "find", "said": "Uh, like, search for a plumber in Lakewood right now.", "half": "tune"}
+{"want": "find", "said": "Can you, um, track down a plumber in Lakewood?", "half": "tune"}
+{"want": "find", "said": "Uh, like, find me a plumber around Lakewood.", "half": "tune"}
+{"want": "find", "said": "Um, I need to find a plumber in Lakewood.", "half": "tune"}
+{"want": "none", "said": "uh, can you find like that recipe for lemon pasta and then just put it in a new note for me", "half": "tune"}
+{"want": "none", "said": "um, look up the weather in Tokyo for next week and then, uh, email it to my sister", "half": "tune"}
+{"want": "none", "said": "find me some, uh, cheap flights to Denver and then like save the details in a doc", "half": "tune"}
+{"want": "none", "said": "can you find that one article about, um, space telescopes and then send the link to Mark", "half": "tune"}
+{"want": "none", "said": "hey, look up the best rated coffee shops in Seattle and then, uh, add them to my to-do list", "half": "tune"}
+{"want": "none", "said": "search for, like, some good exercises for back pain and then put them in a calendar reminder", "half": "tune"}
+{"want": "none", "said": "um, find me a tutorial on how to knit a scarf and then, uh, email the link to Sarah", "half": "tune"}
+{"want": "none", "said": "could you find the specs for the new iPhone and then, like, compare them with the old one", "half": "tune"}
+{"want": "none", "said": "uh, search for some cool interior design ideas and then, um, save them to my favorites", "half": "tune"}
+{"want": "none", "said": "find a good way to get rid of red wine stains and then, uh, write it down in my notes", "half": "tune"}
+{"want": "none", "said": "can you find, like, the latest news about NASA and then, um, send a summary to my group chat", "half": "tune"}
+{"want": "none", "said": "um, find some high protein breakfast ideas and then, like, make a shopping list from them", "half": "tune"}
+{"want": "none", "said": "search for the movie times at the theater and then, uh, text the schedule to Ben", "half": "tune"}
+{"want": "none", "said": "find that, uh, song I was telling you about and then, like, add it to my chill playlist", "half": "tune"}
+{"want": "none", "said": "could you find the best hiking trails in Oregon and then, um, put them in a map for me", "half": "tune"}
+{"want": "none", "said": "uh, look up the meaning of this word and then, like, write a sentence with it in a note", "half": "tune"}
+{"want": "none", "said": "find some, um, easy dinner recipes and then, uh, compare the calorie counts for me", "half": "tune"}
+{"want": "find", "said": "find an arri microfiber cloth", "half": "tune"}
+{"want": "find", "said": "search for an arri microfiber cloth", "half": "tune"}
+{"want": "find", "said": "get me an arri microfiber cloth", "half": "tune"}
+{"want": "find", "said": "look up an arri microfiber cloth", "half": "tune"}
+{"want": "find", "said": "show me an arri microfiber cloth", "half": "tune"}
+{"want": "find", "said": "i am looking for an arri microfiber cloth", "half": "tune"}
+{"want": "find", "said": "can you find an arri microfiber cloth", "half": "tune"}
+{"want": "find", "said": "find an arri microfiber cloth for sale", "half": "tune"}
+{"want": "find", "said": "check for an arri microfiber cloth", "half": "tune"}
+{"want": "find", "said": "locate an arri microfiber cloth", "half": "tune"}
+{"want": "find", "said": "find an arri microfiber cloth availability", "half": "tune"}
+{"want": "find", "said": "find an arri microfiber cloth price", "half": "tune"}
+{"want": "find", "said": "find an arri microfiber cloth online", "half": "tune"}
+{"want": "find", "said": "Find a USB-C to HDMI adapter", "half": "tune"}
+{"want": "find", "said": "Search for USB-C to HDMI adapters", "half": "tune"}
+{"want": "find", "said": "Get me a USB-C to HDMI adapter", "half": "tune"}
+{"want": "find", "said": "Find USB-C to HDMI adapter deals", "half": "tune"}
+{"want": "find", "said": "Locate a USB-C to HDMI adapter", "half": "tune"}
+{"want": "find", "said": "Find USB-C to HDMI adapter listings", "half": "tune"}
+{"want": "find", "said": "Look for USB-C to HDMI adapters", "half": "tune"}
+{"want": "find", "said": "Find a USB-C to HDMI adapter online", "half": "tune"}
+{"want": "find", "said": "Find USB-C to HDMI adapter availability", "half": "tune"}
+{"want": "find", "said": "Track down USB-C to HDMI adapters", "half": "tune"}
+{"want": "find", "said": "Find USB-C to HDMI adapter prices", "half": "tune"}
+{"want": "find", "said": "Find USB-C to HDMI adapter shops", "half": "tune"}
+{"want": "find", "said": "Search for USB-C to HDMI adapter", "half": "tune"}
+{"want": "find", "said": "Find some USB-C to HDMI adapters", "half": "tune"}
+{"want": "find", "said": "Could you find an ARRI microfiber cloth for me?", "half": "tune"}
+{"want": "find", "said": "Would you please locate an ARRI microfiber cloth?", "half": "tune"}
+{"want": "find", "said": "Can you search for an ARRI microfiber cloth?", "half": "tune"}
+{"want": "find", "said": "Could you look up an ARRI microfiber cloth?", "half": "tune"}
+{"want": "find", "said": "Would you be able to find an ARRI microfiber cloth?", "half": "tune"}
+{"want": "find", "said": "Can you see if there is an ARRI microfiber cloth available?", "half": "tune"}
+{"want": "find", "said": "Could you track down an ARRI microfiber cloth?", "half": "tune"}
+{"want": "find", "said": "Would you mind finding an ARRI microfiber cloth?", "half": "tune"}
+{"want": "find", "said": "Can you assist me in finding an ARRI microfiber cloth?", "half": "tune"}
+{"want": "find", "said": "Could you check for an ARRI microfiber cloth?", "half": "tune"}
+{"want": "find", "said": "Would you find an ARRI microfiber cloth for me, please?", "half": "tune"}
+{"want": "find", "said": "Can you locate an ARRI microfiber cloth somewhere?", "half": "tune"}
+{"want": "find", "said": "Would it be possible to find an ARRI microfiber cloth?", "half": "tune"}
+{"want": "find", "said": "Can you see if you can find an ARRI microfiber cloth?", "half": "tune"}
+{"want": "find", "said": "Could you hunt for an ARRI microfiber cloth?", "half": "tune"}
+{"want": "find", "said": "Would you please search for an ARRI microfiber cloth?", "half": "tune"}
+{"want": "find", "said": "Can you help me find an ARRI microfiber cloth?", "half": "tune"}
+{"want": "none", "said": "find the part where the car crashes", "half": "tune"}
+{"want": "none", "said": "when does the dog jump over the fence", "half": "tune"}
+{"want": "none", "said": "show me the moment the actor smiles", "half": "tune"}
+{"want": "none", "said": "skip to the scene with the big explosion", "half": "tune"}
+{"want": "none", "said": "find the part where they start dancing", "half": "tune"}
+{"want": "none", "said": "when do the lights go out", "half": "tune"}
+{"want": "none", "said": "can you find the scene where the cake falls", "half": "tune"}
+{"want": "none", "said": "show me when the rain starts", "half": "tune"}
+{"want": "none", "said": "find the bit where the music gets loud", "half": "tune"}
+{"want": "none", "said": "at what point does the winner get announced", "half": "tune"}
+{"want": "none", "said": "show me the clip of the sunset", "half": "tune"}
+{"want": "none", "said": "find the moment the baby laughs", "half": "tune"}
+{"want": "none", "said": "when does the man in the red hat appear", "half": "tune"}
+{"want": "none", "said": "skip to the part with the fireworks", "half": "tune"}
+{"want": "none", "said": "find the scene where they enter the cave", "half": "tune"}
+{"want": "none", "said": "show me the part where the cat runs away", "half": "tune"}
+{"want": "none", "said": "when do they reveal the secret", "half": "tune"}
+{"want": "none", "said": "find the clip of the trophy ceremony", "half": "tune"}
+{"want": "none", "said": "yo where did he say that thing about the exam", "half": "held"}
+{"want": "none", "said": "can u find the part where they talk about the essay", "half": "held"}
+{"want": "none", "said": "skip to when the teacher shows the slides", "half": "held"}
+{"want": "none", "said": "find that clip where the guy trips", "half": "held"}
+{"want": "none", "said": "yo jump to the part with the cat", "half": "held"}
+{"want": "none", "said": "when does the music start playing again", "half": "held"}
+{"want": "none", "said": "find the bit where they explain the formula", "half": "held"}
+{"want": "none", "said": "yo skip ahead to the part about the deadline", "half": "held"}
+{"want": "none", "said": "can u find where the lecture gets interrupted", "half": "held"}
+{"want": "none", "said": "rewind to when she mentions the textbook", "half": "held"}
+{"want": "none", "said": "yo find that meme they showed on screen", "half": "held"}
+{"want": "none", "said": "where was that specific quote again", "half": "held"}
+{"want": "none", "said": "jump to the part where the demo happens", "half": "held"}
+{"want": "none", "said": "can u find the moment they mention the quiz", "half": "held"}
+{"want": "none", "said": "yo skip to the end of the presentation", "half": "held"}
+{"want": "none", "said": "find the part where the screen turns red", "half": "held"}
+{"want": "none", "said": "where did he talk about the project guidelines", "half": "held"}
+{"want": "none", "said": "can u find the clip of the experiment starting", "half": "held"}
+{"want": "find", "said": "Could you please find a memory card reader for me?", "half": "held"}
+{"want": "find", "said": "Would you please locate a memory card reader?", "half": "held"}
+{"want": "find", "said": "Can you please search for a memory card reader?", "half": "held"}
+{"want": "find", "said": "Would you be able to find a memory card reader?", "half": "held"}
+{"want": "find", "said": "Can you look for a memory card reader?", "half": "held"}
+{"want": "find", "said": "Could you please show me some memory card readers?", "half": "held"}
+{"want": "find", "said": "Would you please look up a memory card reader?", "half": "held"}
+{"want": "find", "said": "Can you find a memory card reader available for purchase?", "half": "held"}
+{"want": "find", "said": "Could you please see if there is a memory card reader available?", "half": "held"}
+{"want": "find", "said": "Would you mind finding a memory card reader?", "half": "held"}
+{"want": "find", "said": "Can you please track down a memory card reader?", "half": "held"}
+{"want": "find", "said": "Would you please search for a memory card reader online?", "half": "held"}
+{"want": "find", "said": "Can you please find a memory card reader for sale?", "half": "held"}
+{"want": "find", "said": "Could you please find me a memory card reader?", "half": "held"}
+{"want": "find", "said": "Would you please help me find a memory card reader?", "half": "held"}
+{"want": "find", "said": "Can you please find a listing for a memory card reader?", "half": "held"}
+{"want": "find", "said": "Find me a vegan lasagna recipe.", "half": "held"}
+{"want": "find", "said": "Can you look up a recipe for vegan lasagna?", "half": "held"}
+{"want": "find", "said": "Search for a vegan lasagna recipe.", "half": "held"}
+{"want": "find", "said": "Find a recipe for making vegan lasagna.", "half": "held"}
+{"want": "find", "said": "Get me a vegan lasagna recipe.", "half": "held"}
+{"want": "find", "said": "Look for a recipe for vegan lasagna.", "half": "held"}
+{"want": "find", "said": "Search for vegan lasagna recipes.", "half": "held"}
+{"want": "find", "said": "Find a recipe for some vegan lasagna.", "half": "held"}
+{"want": "find", "said": "Please find a vegan lasagna recipe.", "half": "held"}
+{"want": "find", "said": "I am looking for a vegan lasagna recipe.", "half": "held"}
+{"want": "find", "said": "Find a recipe for a vegan lasagna.", "half": "held"}
+{"want": "find", "said": "Get me a recipe for vegan lasagna.", "half": "held"}
+{"want": "find", "said": "Search for a recipe for vegan lasagna.", "half": "held"}
+{"want": "find", "said": "Find a Tilta follow focus", "half": "held"}
+{"want": "find", "said": "Search for Tilta follow focus", "half": "held"}
+{"want": "find", "said": "Locate a Tilta follow focus", "half": "held"}
+{"want": "find", "said": "Get me a Tilta follow focus", "half": "held"}
+{"want": "find", "said": "Look up Tilta follow focus", "half": "held"}
+{"want": "find", "said": "Find Tilta follow focus availability", "half": "held"}
+{"want": "find", "said": "Track down Tilta follow focus", "half": "held"}
+{"want": "find", "said": "Find a Tilta follow focus deal", "half": "held"}
+{"want": "find", "said": "Find Tilta follow focus for sale", "half": "held"}
+{"want": "find", "said": "find a printable calendar", "half": "held"}
+{"want": "find", "said": "find me a printable calendar", "half": "held"}
+{"want": "find", "said": "get me a printable calendar", "half": "held"}
+{"want": "find", "said": "show me a printable calendar", "half": "held"}
+{"want": "find", "said": "search for a printable calendar", "half": "held"}
+{"want": "find", "said": "can you find a printable calendar", "half": "held"}
+{"want": "find", "said": "look for a printable calendar", "half": "held"}
+{"want": "find", "said": "find a calendar i can print", "half": "held"}
+{"want": "find", "said": "search for a calendar to print", "half": "held"}
+{"want": "find", "said": "find a calendar for printing", "half": "held"}
+{"want": "find", "said": "locate a printable calendar", "half": "held"}
+{"want": "find", "said": "find a calendar for me to print", "half": "held"}
+{"want": "find", "said": "find a printable calendar for me", "half": "held"}
+{"want": "find", "said": "i want to find a printable calendar", "half": "held"}
+{"want": "find", "said": "search for a calendar i can print out", "half": "held"}
+{"want": "none", "said": "What is wrong with this code?", "half": "held"}
+{"want": "none", "said": "Can you help me with this math problem?", "half": "held"}
+{"want": "none", "said": "Why am I getting an error here?", "half": "held"}
+{"want": "none", "said": "Find the mistake in this equation.", "half": "held"}
+{"want": "none", "said": "Does this look right to you?", "half": "held"}
+{"want": "none", "said": "Can you explain how to solve this?", "half": "held"}
+{"want": "none", "said": "Tell me what is wrong with this line.", "half": "held"}
+{"want": "none", "said": "Fix this bug for me.", "half": "held"}
+{"want": "none", "said": "Is there an error in my reasoning here?", "half": "held"}
+{"want": "none", "said": "Check my work for any mistakes.", "half": "held"}
+{"want": "none", "said": "What am I doing wrong in this assignment?", "half": "held"}
+{"want": "none", "said": "Help me figure out this question.", "half": "held"}
+{"want": "none", "said": "Can you debug this script?", "half": "held"}
+{"want": "none", "said": "Where is the error in this code?", "half": "held"}
+{"want": "none", "said": "Help me find the answer to this.", "half": "held"}
+{"want": "none", "said": "Please check this homework for me.", "half": "held"}
+{"want": "none", "said": "Why is this code not working?", "half": "held"}
+{"want": "none", "said": "Tell me the correct answer for this.", "half": "held"}
+{"want": "find", "said": "Could you please find a lens cap for a Sigma 24-70mm lens?", "half": "held"}
+{"want": "find", "said": "Would you mind searching for a Sigma 24-70mm lens cap for me?", "half": "held"}
+{"want": "find", "said": "Can you locate a lens cap for a Sigma 24-70mm lens?", "half": "held"}
+{"want": "find", "said": "Could you look for a Sigma 24-70mm lens cap?", "half": "held"}
+{"want": "find", "said": "Would it be possible to find a lens cap for a Sigma 24-70mm lens?", "half": "held"}
+{"want": "find", "said": "Can you see if there is a Sigma 24-70mm lens cap available?", "half": "held"}
+{"want": "find", "said": "Could you please track down a lens cap for a Sigma 24-70mm lens?", "half": "held"}
+{"want": "find", "said": "Would you be able to find a Sigma 24-70mm lens cap?", "half": "held"}
+{"want": "find", "said": "Can you help me find a Sigma 24-70mm lens cap?", "half": "held"}
+{"want": "find", "said": "Could you search for a Sigma 24-70mm lens cap?", "half": "held"}
+{"want": "find", "said": "Can you find me a Sigma 24-70mm lens cap?", "half": "held"}
+{"want": "find", "said": "Could you assist me in finding a Sigma 24-70mm lens cap?", "half": "held"}
+{"want": "find", "said": "Would you find a lens cap for a Sigma 24-70mm lens for me?", "half": "held"}
+{"want": "find", "said": "Can you check for a Sigma 24-70mm lens cap?", "half": "held"}
+{"want": "find", "said": "Would you mind finding a Sigma 24-70mm lens cap?", "half": "held"}
+{"want": "find", "said": "Can you please find a Sigma 24-70mm lens cap?", "half": "held"}
+{"want": "none", "said": "um, can you find that email about the, uh, the hiking trip?", "half": "held"}
+{"want": "none", "said": "like, find me that text from Sarah, uh, the one from yesterday?", "half": "held"}
+{"want": "none", "said": "uh, hey, can you look for a note I wrote about, um, the grocery list?", "half": "held"}
+{"want": "none", "said": "find that, uh, email from the boss about the, um, the meeting thing?", "half": "held"}
+{"want": "none", "said": "um, let me see, uh, that text message where I said, like, the thing about dinner?", "half": "held"}
+{"want": "none", "said": "uh, find my note about, um, the book I wanted to read?", "half": "held"}
+{"want": "none", "said": "can you, uh, look for that email about the, um, the flight details?", "half": "held"}
+{"want": "none", "said": "like, search for, uh, that text from Mike, um, about the car?", "half": "held"}
+{"want": "none", "said": "um, find that note I made about, uh, the gift idea?", "half": "held"}
+{"want": "none", "said": "uh, where is that, um, email with the, like, attachment?", "half": "held"}
+{"want": "none", "said": "can you find, uh, that text about the, um, the party on Friday?", "half": "held"}
+{"want": "none", "said": "like, uh, find that note I wrote about, um, the project idea?", "half": "held"}
+{"want": "none", "said": "um, uh, find that email from last week, the one about, like, the budget?", "half": "held"}
+{"want": "none", "said": "hey, uh, find that, um, text from Mom?", "half": "held"}
+{"want": "none", "said": "uh, search for, um, the note with the, like, password in it?", "half": "held"}
+{"want": "none", "said": "um, can you find that, uh, email about the, um, the apartment?", "half": "held"}
+{"want": "none", "said": "like, uh, find the text message where I, um, mentioned the time?", "half": "held"}
+{"want": "none", "said": "uh, find my note about, um, the stuff for the, like, presentation?", "half": "held"}
+{"want": "find", "said": "Um, can you find me some wool hiking socks?", "half": "held"}
+{"want": "find", "said": "Uh, I need to find some wool hiking socks, like, somewhere.", "half": "held"}
+{"want": "find", "said": "So, like, can you look for some wool hiking socks?", "half": "held"}
+{"want": "find", "said": "Um, could you find some wool hiking socks for me?", "half": "held"}
+{"want": "find", "said": "Like, um, find some wool hiking socks, please?", "half": "held"}
+{"want": "find", "said": "Uh, can you search for some wool hiking socks?", "half": "held"}
+{"want": "find", "said": "So, uh, find me some wool hiking socks.", "half": "held"}
+{"want": "find", "said": "Uh, can you, like, look up some wool hiking socks?", "half": "held"}
+{"want": "find", "said": "Um, I'm looking for, uh, some wool hiking socks.", "half": "held"}
+{"want": "find", "said": "Like, can you, um, find some wool hiking socks?", "half": "held"}
+{"want": "find", "said": "Uh, I need to find, uh, some wool hiking socks.", "half": "held"}
+{"want": "find", "said": "So, um, look for some wool hiking socks, can you?", "half": "held"}
+{"want": "find", "said": "Uh, find some, like, wool hiking socks.", "half": "held"}
+{"want": "find", "said": "Um, can you check for some wool hiking socks?", "half": "held"}
+{"want": "find", "said": "Like, uh, find me some wool hiking socks.", "half": "held"}
+{"want": "find", "said": "Um, could you, uh, find some wool hiking socks?", "half": "held"}
+{"want": "find", "said": "find a hotel in boston", "half": "held"}
+{"want": "find", "said": "search for hotels in boston", "half": "held"}
+{"want": "find", "said": "look for a hotel in boston", "half": "held"}
+{"want": "find", "said": "find me a hotel in boston", "half": "held"}
+{"want": "find", "said": "locate a hotel in boston", "half": "held"}
+{"want": "find", "said": "find some hotels in boston", "half": "held"}
+{"want": "find", "said": "get me a hotel in boston", "half": "held"}
+{"want": "find", "said": "i want to find a hotel in boston", "half": "held"}
+{"want": "find", "said": "find a place to stay in boston", "half": "held"}
+{"want": "find", "said": "find a boston hotel", "half": "held"}
+{"want": "find", "said": "look up hotels in boston", "half": "held"}
+{"want": "find", "said": "search for a place in boston", "half": "held"}
+{"want": "find", "said": "find me some lodging in boston", "half": "held"}
+{"want": "find", "said": "check for hotels in boston", "half": "held"}
+{"want": "find", "said": "Um, can you like, find me a pair of white sneakers?", "half": "held"}
+{"want": "find", "said": "Uh, could you search for some white sneakers?", "half": "held"}
+{"want": "find", "said": "Like, find some white sneakers for me, please.", "half": "held"}
+{"want": "find", "said": "Um, I need to find some white sneakers, uh, somewhere.", "half": "held"}
+{"want": "find", "said": "Could you, uh, look up some white sneakers?", "half": "held"}
+{"want": "find", "said": "So, like, can you find some white sneakers?", "half": "held"}
+{"want": "find", "said": "Uh, I'm looking for a pair of white sneakers, um, if you can.", "half": "held"}
+{"want": "find", "said": "Like, find a pair of white sneakers, uh, would you?", "half": "held"}
+{"want": "find", "said": "Um, search for white sneakers, like, right now.", "half": "held"}
+{"want": "find", "said": "Uh, can you see if you can find white sneakers?", "half": "held"}
+{"want": "find", "said": "Um, uh, look for a pair of white sneakers.", "half": "held"}
+{"want": "find", "said": "Uh, find me some white sneakers, like, please.", "half": "held"}
+{"want": "find", "said": "Um, could you find a pair of white sneakers, uh?", "half": "held"}
+{"want": "find", "said": "Like, can you get me some white sneakers?", "half": "held"}
+{"want": "find", "said": "Uh, search for a pair of white sneakers, um, okay?", "half": "held"}
+{"want": "find", "said": "So, uh, find some white sneakers, like, for me.", "half": "held"}
+{"want": "find", "said": "can you find me a Lego Millennium Falcon", "half": "held"}
+{"want": "find", "said": "yo find me a Lego Millennium Falcon", "half": "held"}
+{"want": "find", "said": "look up a Lego Millennium Falcon for me", "half": "held"}
+{"want": "find", "said": "can you track down a Lego Millennium Falcon", "half": "held"}
+{"want": "find", "said": "search for a Lego Millennium Falcon", "half": "held"}
+{"want": "find", "said": "yo go find a Lego Millennium Falcon", "half": "held"}
+{"want": "find", "said": "find a Lego Millennium Falcon real quick", "half": "held"}
+{"want": "find", "said": "see if you can find a Lego Millennium Falcon", "half": "held"}
+{"want": "find", "said": "can you hunt down a Lego Millennium Falcon", "half": "held"}
+{"want": "find", "said": "search up a Lego Millennium Falcon", "half": "held"}
+{"want": "find", "said": "check if there is a Lego Millennium Falcon out there", "half": "held"}
+{"want": "find", "said": "find a Lego Millennium Falcon for me please", "half": "held"}
+{"want": "find", "said": "look for a Lego Millennium Falcon", "half": "held"}
+{"want": "find", "said": "can you locate a Lego Millennium Falcon", "half": "held"}
+{"want": "find", "said": "get me a link for a Lego Millennium Falcon", "half": "held"}
+{"want": "find", "said": "Find me a piano teacher in New Jersey.", "half": "held"}
+{"want": "find", "said": "Search for a piano teacher in New Jersey.", "half": "held"}
+{"want": "find", "said": "Look up piano teachers in New Jersey.", "half": "held"}
+{"want": "find", "said": "Can you find a piano teacher in New Jersey?", "half": "held"}
+{"want": "find", "said": "Help me find a piano teacher in New Jersey.", "half": "held"}
+{"want": "find", "said": "I am looking for a piano teacher in New Jersey.", "half": "held"}
+{"want": "find", "said": "Locate a piano teacher in New Jersey for me.", "half": "held"}
+{"want": "find", "said": "Please find a piano teacher in New Jersey.", "half": "held"}
+{"want": "find", "said": "Find a list of piano teachers in New Jersey.", "half": "held"}
+{"want": "find", "said": "See if you can find a piano teacher in New Jersey.", "half": "held"}
+{"want": "find", "said": "Get me some info on a piano teacher in New Jersey.", "half": "held"}
+{"want": "find", "said": "Find a vegan lasagna recipe", "half": "held"}
+{"want": "find", "said": "Search for vegan lasagna recipes", "half": "held"}
+{"want": "find", "said": "Get a vegan lasagna recipe", "half": "held"}
+{"want": "find", "said": "Find vegan lasagna recipes online", "half": "held"}
+{"want": "find", "said": "Find some vegan lasagna recipes", "half": "held"}
+{"want": "find", "said": "Look up vegan lasagna recipes", "half": "held"}
+{"want": "find", "said": "Find me vegan lasagna recipes", "half": "held"}
+{"want": "find", "said": "Find a vegan lasagna recipe now", "half": "held"}
+{"want": "find", "said": "Look for vegan lasagna recipes", "half": "held"}
+{"want": "find", "said": "Find a vegan lasagna recipe please", "half": "held"}
+{"want": "find", "said": "Search for vegan lasagna recipes now", "half": "held"}
+{"want": "none", "said": "where is the settings button", "half": "held"}
+{"want": "none", "said": "find the export tool", "half": "held"}
+{"want": "none", "said": "how do i find the save icon", "half": "held"}
+{"want": "none", "said": "show me the preferences window", "half": "held"}
+{"want": "none", "said": "where is the dark mode setting", "half": "held"}
+{"want": "none", "said": "find the filter tool", "half": "held"}
+{"want": "none", "said": "search for the help menu", "half": "held"}
+{"want": "none", "said": "locate the user profile icon", "half": "held"}
+{"want": "none", "said": "where can i change the language", "half": "held"}
+{"want": "none", "said": "find the tools sidebar", "half": "held"}
+{"want": "none", "said": "show me the edit menu", "half": "held"}
+{"want": "none", "said": "where is the print button", "half": "held"}
+{"want": "none", "said": "find the layout settings", "half": "held"}
+{"want": "none", "said": "search for the advanced options", "half": "held"}
+{"want": "none", "said": "locate the tools bar", "half": "held"}
+{"want": "none", "said": "where is the search icon", "half": "held"}
+{"want": "none", "said": "show me the view menu", "half": "held"}
+{"want": "none", "said": "yo find that tab i left open earlier", "half": "held"}
+{"want": "none", "said": "where did i put that website i was looking at", "half": "held"}
+{"want": "none", "said": "can u find that one window i have hidden somewhere", "half": "held"}
+{"want": "none", "said": "help me find that tab i was just on", "half": "held"}
+{"want": "none", "said": "find that page i had open a sec ago", "half": "held"}
+{"want": "none", "said": "can u track down that tab i lost", "half": "held"}
+{"want": "none", "said": "where's that one site i was reading?", "half": "held"}
+{"want": "none", "said": "yo find my open browser window", "half": "held"}
+{"want": "none", "said": "can u find that tab i can't see anymore", "half": "held"}
+{"want": "none", "said": "i lost my tab find it for me", "half": "held"}
+{"want": "none", "said": "where's that window i had open?", "half": "held"}
+{"want": "none", "said": "find that website i was just browsing", "half": "held"}
+{"want": "none", "said": "search for my open tab real quick", "half": "held"}
+{"want": "none", "said": "can u find that page i had open?", "half": "held"}
+{"want": "none", "said": "help me find my lost tab", "half": "held"}
+{"want": "none", "said": "where did that window go?", "half": "held"}
+{"want": "none", "said": "find that site i was on a minute ago", "half": "held"}
+{"want": "none", "said": "find my open tab please", "half": "held"}
+{"want": "find", "said": "find a repair guide for a nintendo switch", "half": "held"}
+{"want": "find", "said": "search for a nintendo switch repair guide", "half": "held"}
+{"want": "find", "said": "get me a nintendo switch repair guide", "half": "held"}
+{"want": "find", "said": "look up a nintendo switch repair guide", "half": "held"}
+{"want": "find", "said": "find some instructions on how to repair a nintendo switch", "half": "held"}
+{"want": "find", "said": "show me a nintendo switch repair guide", "half": "held"}
+{"want": "find", "said": "find a manual to repair a nintendo switch", "half": "held"}
+{"want": "find", "said": "locate a nintendo switch repair guide", "half": "held"}
+{"want": "find", "said": "i am looking for a nintendo switch repair guide", "half": "held"}
+{"want": "find", "said": "can you find a nintendo switch repair guide", "half": "held"}
+{"want": "find", "said": "search for nintendo switch repair instructions", "half": "held"}
+{"want": "find", "said": "find a guide for fixing a nintendo switch", "half": "held"}
+{"want": "find", "said": "find a nintendo switch repair manual", "half": "held"}
+{"want": "find", "said": "search for a how to repair a nintendo switch guide", "half": "held"}
+{"want": "none", "said": "find a recipe for lasagna and add it to my grocery list", "half": "held"}
+{"want": "none", "said": "look up the weather in london and text it to my mom", "half": "held"}
+{"want": "none", "said": "find a cool hoodie on amazon and put the link in my notes", "half": "held"}
+{"want": "none", "said": "search for a summary of the great gatsby and email it to my study group", "half": "held"}
+{"want": "none", "said": "find a tutorial on how to solve quadratic equations and save it to my desktop", "half": "held"}
+{"want": "none", "said": "get some facts about black holes and put them in a new doc", "half": "held"}
+{"want": "none", "said": "search for cheap flights to japan and send the details to my best friend", "half": "held"}
+{"want": "none", "said": "find a playlist for studying and add it to my favorites", "half": "held"}
+{"want": "none", "said": "look up the meaning of serendipity and write it in my journal", "half": "held"}
+{"want": "none", "said": "find a movie review for dune and send it to my brother", "half": "held"}
+{"want": "none", "said": "search for a list of easy dinner ideas and put them in a note", "half": "held"}
+{"want": "none", "said": "find a video of a sunset and send the link to my girlfriend", "half": "held"}
+{"want": "none", "said": "look up the history of basketball and write a summary in my notes app", "half": "held"}
+{"want": "none", "said": "find some cool wallpapers for my laptop and save them to a folder", "half": "held"}
+{"want": "none", "said": "search for a tutorial on coding in python and email it to myself", "half": "held"}
+{"want": "none", "said": "find a news article about space and add the link to my reading list", "half": "held"}
+{"want": "none", "said": "look up the lyrics to that new song and put them in a notepad", "half": "held"}
+{"want": "none", "said": "find a map of central park and send the location to my friend", "half": "held"}
+{"want": "none", "said": "uh, can you like, find some stuff about quantum computing and maybe write a report?", "half": "held"}
+{"want": "none", "said": "um, so i need, like, some sources on the renaissance and then a summary of it all.", "half": "held"}
+{"want": "none", "said": "hey, uh, could you look up some info on climate change and like, put it into a report for me?", "half": "held"}
+{"want": "none", "said": "so, um, like, find a few articles about black holes and then, uh, write a paper?", "half": "held"}
+{"want": "none", "said": "can you, uh, grab some sources on the history of jazz and then, like, write me a report?", "half": "held"}
+{"want": "none", "said": "um, i need you to, like, find some data on inflation and then, uh, write a report about it.", "half": "held"}
+{"want": "none", "said": "hey, so, like, find some sources about artificial intelligence and, um, write a report?", "half": "held"}
+{"want": "none", "said": "uh, can you, like, search for stuff on the industrial revolution and then, uh, write a report?", "half": "held"}
+{"want": "none", "said": "um, i was thinking, like, could you find some info on photosynthesis and write a report?", "half": "held"}
+{"want": "none", "said": "so, uh, like, find me some things to read about Mars and then, um, write a report?", "half": "held"}
+{"want": "none", "said": "can you, uh, find some sources on the roman empire and then, like, write a report?", "half": "held"}
+{"want": "none", "said": "um, like, could you find some stuff on deep sea creatures and, uh, write a report?", "half": "held"}
+{"want": "none", "said": "hey, uh, find me some articles about the stock market and then, like, write a report?", "half": "held"}
+{"want": "none", "said": "so, um, can you, like, find some info on meditation and write a report about it?", "half": "held"}
+{"want": "none", "said": "uh, i need, like, some sources on global warming and then, um, write a report?", "half": "held"}
+{"want": "none", "said": "can you, like, find some stuff on the olympics and then, uh, write a report?", "half": "held"}
+{"want": "none", "said": "um, so, like, find some sources on ancient egypt and then, uh, write a report?", "half": "held"}
+{"want": "none", "said": "hey, uh, could you look up some things about bees and, like, write a report?", "half": "held"}
+{"want": "none", "said": "um, like, who is the current prime minister of, uh, Canada?", "half": "held"}
+{"want": "none", "said": "so, how much is, like, a gallon of milk right now?", "half": "held"}
+{"want": "none", "said": "uh, when was, like, the first moon landing exactly?", "half": "held"}
+{"want": "none", "said": "can you tell me, um, why is the sky, uh, blue?", "half": "held"}
+{"want": "none", "said": "like, how much does a, uh, standard postage stamp cost?", "half": "held"}
+{"want": "none", "said": "um, who was the, uh, person who invented the lightbulb?", "half": "held"}
+{"want": "none", "said": "so, uh, when does the, like, next solar eclipse happen?", "half": "held"}
+{"want": "none", "said": "uh, why do, like, cats purr so much?", "half": "held"}
+{"want": "none", "said": "um, how much is, like, the population of Tokyo?", "half": "held"}
+{"want": "none", "said": "so, like, who directed that, uh, movie Oppenheimer?", "half": "held"}
+{"want": "none", "said": "uh, when is, like, the deadline for, um, tax returns?", "half": "held"}
+{"want": "none", "said": "like, why is, uh, salt used for, um, melting ice?", "half": "held"}
+{"want": "none", "said": "um, how much is, like, a gram of, uh, gold?", "half": "held"}
+{"want": "none", "said": "so, uh, who wrote, like, the play Romeo and Juliet?", "half": "held"}
+{"want": "none", "said": "um, when did, like, the internet, uh, become a thing?", "half": "held"}
+{"want": "none", "said": "uh, why is, like, coffee so, um, popular?", "half": "held"}
+{"want": "none", "said": "so, how much is, like, the distance to, uh, Mars?", "half": "held"}
+{"want": "none", "said": "um, who is, like, the fastest, uh, person in the world?", "half": "held"}
+{"want": "find", "said": "Could you please find a hotel in Boston for me?", "half": "held"}
+{"want": "find", "said": "Would you please look for a hotel in Boston?", "half": "held"}
+{"want": "find", "said": "Can you find a hotel in Boston?", "half": "held"}
+{"want": "find", "said": "Could you please search for a hotel in Boston?", "half": "held"}
+{"want": "find", "said": "Would you be able to find a hotel in Boston?", "half": "held"}
+{"want": "find", "said": "Can you please look up a hotel in Boston?", "half": "held"}
+{"want": "find", "said": "Could you please locate a hotel in Boston?", "half": "held"}
+{"want": "find", "said": "Would you please find some hotels in Boston?", "half": "held"}
+{"want": "find", "said": "Can you please search for hotels in Boston?", "half": "held"}
+{"want": "find", "said": "Could you please find me a hotel in Boston?", "half": "held"}
+{"want": "find", "said": "Would you mind finding a hotel in Boston?", "half": "held"}
+{"want": "find", "said": "Can you please check for a hotel in Boston?", "half": "held"}
+{"want": "find", "said": "Could you find a list of hotels in Boston?", "half": "held"}
+{"want": "find", "said": "Would you please see if there is a hotel in Boston?", "half": "held"}
+{"want": "find", "said": "Can you please find me some hotel options in Boston?", "half": "held"}
+{"want": "find", "said": "Could you please show me a hotel in Boston?", "half": "held"}
+{"want": "find", "said": "Would you be able to search for a hotel in Boston?", "half": "held"}
+{"want": "find", "said": "Can you please look for available hotels in Boston?", "half": "held"}
+{"want": "find", "said": "Could you find some wool hiking socks for me?", "half": "held"}
+{"want": "find", "said": "Would you please look for some wool hiking socks?", "half": "held"}
+{"want": "find", "said": "Can you search for some wool hiking socks?", "half": "held"}
+{"want": "find", "said": "Could you locate some wool hiking socks?", "half": "held"}
+{"want": "find", "said": "Would you be able to find some wool hiking socks?", "half": "held"}
+{"want": "find", "said": "Can you see if you can find some wool hiking socks?", "half": "held"}
+{"want": "find", "said": "Could you help me find some wool hiking socks?", "half": "held"}
+{"want": "find", "said": "Would you mind finding some wool hiking socks?", "half": "held"}
+{"want": "find", "said": "Can you track down some wool hiking socks?", "half": "held"}
+{"want": "find", "said": "Could you please find some wool hiking socks?", "half": "held"}
+{"want": "find", "said": "Would it be possible to find some wool hiking socks?", "half": "held"}
+{"want": "find", "said": "Can you please look up some wool hiking socks?", "half": "held"}
+{"want": "find", "said": "Could you find me some wool hiking socks?", "half": "held"}
+{"want": "find", "said": "Would you search for some wool hiking socks for me?", "half": "held"}
+{"want": "find", "said": "Could you please search for some wool hiking socks?", "half": "held"}
+{"want": "find", "said": "Would you please find some wool hiking socks?", "half": "held"}
+{"want": "find", "said": "Can you find some wool hiking socks?", "half": "held"}
+{"want": "none", "said": "when am i free next?", "half": "held"}
+{"want": "none", "said": "what's my next thing?", "half": "held"}
+{"want": "none", "said": "yo, what's on my schedule?", "half": "held"}
+{"want": "none", "said": "got any free time today?", "half": "held"}
+{"want": "none", "said": "when's my next event?", "half": "held"}
+{"want": "none", "said": "check if i've got anything coming up soon", "half": "held"}
+{"want": "none", "said": "am i busy right now?", "half": "held"}
+{"want": "none", "said": "what am i doing next?", "half": "held"}
+{"want": "none", "said": "show me my open slots", "half": "held"}
+{"want": "none", "said": "got any gaps in my calendar?", "half": "held"}
+{"want": "none", "said": "what's next on the agenda?", "half": "held"}
+{"want": "none", "said": "tell me when i'm free", "half": "held"}
+{"want": "none", "said": "any plans coming up?", "half": "held"}
+{"want": "none", "said": "when's my next appointment?", "half": "held"}
+{"want": "none", "said": "yo, what's the next move on my calendar?", "half": "held"}
+{"want": "none", "said": "any free spots left today?", "half": "held"}
+{"want": "none", "said": "what's next on my list?", "half": "held"}
+{"want": "none", "said": "am i free anytime soon?", "half": "held"}
+{"want": "find", "said": "find a lego millennium falcon", "half": "held"}
+{"want": "find", "said": "locate a lego millennium falcon", "half": "held"}
+{"want": "find", "said": "get me a lego millennium falcon", "half": "held"}
+{"want": "find", "said": "show me a lego millennium falcon", "half": "held"}
+{"want": "find", "said": "look up a lego millennium falcon", "half": "held"}
+{"want": "find", "said": "find some lego millennium falcon", "half": "held"}
+{"want": "find", "said": "can you find a lego millennium falcon", "half": "held"}
+{"want": "find", "said": "find a lego millennium falcon to buy", "half": "held"}
+{"want": "find", "said": "Find an iPhone 17 case with a stand", "half": "held"}
+{"want": "find", "said": "Look for an iPhone 17 case that has a stand", "half": "held"}
+{"want": "find", "said": "Search for an iPhone 17 case with a stand", "half": "held"}
+{"want": "find", "said": "Can you find me an iPhone 17 case with a stand", "half": "held"}
+{"want": "find", "said": "Find some iPhone 17 cases that come with a stand", "half": "held"}
+{"want": "find", "said": "Show me an iPhone 17 case with a stand", "half": "held"}
+{"want": "find", "said": "Get me an iPhone 17 case with a stand", "half": "held"}
+{"want": "find", "said": "Show me an iPhone 17 case that has a stand feature", "half": "held"}
+{"want": "find", "said": "Find an iPhone 17 case with a kickstand", "half": "held"}
+{"want": "find", "said": "I'm looking for an iPhone 17 case with a stand", "half": "held"}
+{"want": "find", "said": "Find an iPhone 17 case with a stand for me", "half": "held"}
+{"want": "find", "said": "Search for an iPhone 17 case featuring a stand", "half": "held"}
+{"want": "find", "said": "Locate an iPhone 17 case with a stand", "half": "held"}
+{"want": "find", "said": "Find an iPhone 17 case that includes a stand", "half": "held"}
+{"want": "find", "said": "Check for an iPhone 17 case with a stand", "half": "held"}
+{"want": "find", "said": "Pick out an iPhone 17 case with a stand", "half": "held"}
+{"want": "find", "said": "Find an iPhone 17 case with a stand available", "half": "held"}
+{"want": "find", "said": "Find me a lens cap for a Sigma 24-70mm lens.", "half": "held"}
+{"want": "find", "said": "Can you look for a Sigma 24-70 lens cap?", "half": "held"}
+{"want": "find", "said": "Search for a Sigma 24-70 lens cap.", "half": "held"}
+{"want": "find", "said": "I need to find a lens cap for my Sigma 24-70.", "half": "held"}
+{"want": "find", "said": "Look up a lens cap for a Sigma 24-70.", "half": "held"}
+{"want": "find", "said": "Please find a Sigma 24-70 lens cap.", "half": "held"}
+{"want": "find", "said": "See if you can find a Sigma 24-70 lens cap.", "half": "held"}
+{"want": "find", "said": "Locate a lens cap for a Sigma 24-70.", "half": "held"}
+{"want": "find", "said": "Help me find a Sigma 24-70 lens cap.", "half": "held"}
+{"want": "find", "said": "Find a replacement lens cap for a Sigma 24-70.", "half": "held"}
+{"want": "find", "said": "Track down a Sigma 24-70 lens cap.", "half": "held"}
+{"want": "find", "said": "Check for a Sigma 24-70 lens cap.", "half": "held"}
+{"want": "find", "said": "I am looking for a Sigma 24-70 lens cap.", "half": "held"}
+{"want": "find", "said": "Search the web for a Sigma 24-70 lens cap.", "half": "held"}
+{"want": "find", "said": "show me a tilta follow focus", "half": "held"}
+{"want": "find", "said": "find tilta follow focus for me", "half": "held"}
+{"want": "find", "said": "finding a tilta follow focus", "half": "held"}
+{"want": "find", "said": "can you find a tilta follow focus", "half": "held"}
+{"want": "find", "said": "please find a tilta follow focus", "half": "held"}
+{"want": "find", "said": "i am looking for a tilta follow focus", "half": "held"}
+{"want": "find", "said": "find a tilta follow focus price", "half": "held"}
+{"want": "find", "said": "find tilta follow focus deals", "half": "held"}
+{"want": "find", "said": "find a piano teacher in New Jersey", "half": "held"}
+{"want": "find", "said": "i need to find a piano teacher in New Jersey", "half": "held"}
+{"want": "find", "said": "search for a piano teacher in New Jersey", "half": "held"}
+{"want": "find", "said": "look for a piano teacher in New Jersey", "half": "held"}
+{"want": "find", "said": "find me a piano teacher in New Jersey", "half": "held"}
+{"want": "find", "said": "find piano teachers located in New Jersey", "half": "held"}
+{"want": "find", "said": "search for piano teachers in New Jersey", "half": "held"}
+{"want": "find", "said": "can you find a piano teacher in New Jersey", "half": "held"}
+{"want": "find", "said": "please find a piano teacher in New Jersey", "half": "held"}
+{"want": "find", "said": "i am looking for a piano teacher in New Jersey", "half": "held"}
+{"want": "find", "said": "find some piano teachers in New Jersey", "half": "held"}
+{"want": "find", "said": "locate a piano teacher in New Jersey", "half": "held"}
+{"want": "find", "said": "find a piano teacher in New Jersey for me", "half": "held"}
+{"want": "find", "said": "get me a list of piano teachers in New Jersey", "half": "held"}
+{"want": "find", "said": "Um, can you like find me a coffee shop in Chicago?", "half": "held"}
+{"want": "find", "said": "Uh, could you find a coffee shop in Chicago for me?", "half": "held"}
+{"want": "find", "said": "So, like, can you look up a coffee shop in Chicago?", "half": "held"}
+{"want": "find", "said": "Um, I need to find a coffee shop in Chicago, can you?", "half": "held"}
+{"want": "find", "said": "Uh, hey, can you find a coffee shop in Chicago?", "half": "held"}
+{"want": "find", "said": "Like, um, find me a coffee shop in Chicago.", "half": "held"}
+{"want": "find", "said": "Uh, can you search for a coffee shop in Chicago?", "half": "held"}
+{"want": "find", "said": "Um, search for a coffee shop in Chicago, please.", "half": "held"}
+{"want": "find", "said": "So, uh, find a coffee shop in Chicago for me.", "half": "held"}
+{"want": "find", "said": "Like, could you find a coffee shop in Chicago?", "half": "held"}
+{"want": "find", "said": "Um, uh, find me a coffee shop in Chicago.", "half": "held"}
+{"want": "find", "said": "Uh, can you, like, find a coffee shop in Chicago?", "half": "held"}
+{"want": "find", "said": "Um, would you find a coffee shop in Chicago?", "half": "held"}
+{"want": "find", "said": "So, like, find a coffee shop in Chicago.", "half": "held"}
+{"want": "find", "said": "Uh, I'm looking for a coffee shop in Chicago, can you find one?", "half": "held"}
+{"want": "find", "said": "Um, can you, uh, find a coffee shop in Chicago?", "half": "held"}
+{"want": "find", "said": "Like, uh, search for a coffee shop in Chicago.", "half": "held"}
+{"want": "find", "said": "Um, find a coffee shop in Chicago, like, right now.", "half": "held"}
+{"want": "none", "said": "Could you find the word search for me?", "half": "held"}
+{"want": "none", "said": "Would you be able to locate the main heading?", "half": "held"}
+{"want": "none", "said": "Can you point out where the contact section is?", "half": "held"}
+{"want": "none", "said": "Could you show me where the login button is located?", "half": "held"}
+{"want": "none", "said": "Would you mind finding the link to the privacy policy?", "half": "held"}
+{"want": "none", "said": "Can you tell me which paragraph mentions the deadline?", "half": "held"}
+{"want": "none", "said": "Could you highlight the pricing section for me?", "half": "held"}
+{"want": "none", "said": "Would you please find the social media icons?", "half": "held"}
+{"want": "none", "said": "Can you locate the navigation menu at the top?", "half": "held"}
+{"want": "none", "said": "Could you find the hyperlink for the registration page?", "half": "held"}
+{"want": "none", "said": "Would you be able to find the footnote at the bottom?", "half": "held"}
+{"want": "none", "said": "Can you identify the part where the terms are listed?", "half": "held"}
+{"want": "none", "said": "Could you search for the word download on this page?", "half": "held"}
+{"want": "none", "said": "Would you please show me where the FAQ section starts?", "half": "held"}
+{"want": "none", "said": "Can you find the link to the user manual?", "half": "held"}
+{"want": "none", "said": "Could you point me to the sidebar menu?", "half": "held"}
+{"want": "none", "said": "Would you find the text about the refund policy?", "half": "held"}
+{"want": "none", "said": "Can you locate the subscribe button for me?", "half": "held"}
+{"want": "none", "said": "Find entry level marketing roles", "half": "held"}
+{"want": "none", "said": "Search for summer software internships", "half": "held"}
+{"want": "none", "said": "Show remote data analyst jobs", "half": "held"}
+{"want": "none", "said": "List junior graphic design openings", "half": "held"}
+{"want": "none", "said": "Find coding jobs for students", "half": "held"}
+{"want": "none", "said": "Search for engineering internships nearby", "half": "held"}
+{"want": "none", "said": "Find freelance writing opportunities", "half": "held"}
+{"want": "none", "said": "Show entry level sales positions", "half": "held"}
+{"want": "none", "said": "Search for social media internships", "half": "held"}
+{"want": "none", "said": "Find part time office jobs", "half": "held"}
+{"want": "none", "said": "Show hospitality internships near me", "half": "held"}
+{"want": "none", "said": "Find entry level accounting roles", "half": "held"}
+{"want": "none", "said": "Search for cybersecurity internships", "half": "held"}
+{"want": "none", "said": "Show product management trainee roles", "half": "held"}
+{"want": "none", "said": "Find retail internships for students", "half": "held"}
+{"want": "none", "said": "Search for human resources jobs", "half": "held"}
+{"want": "none", "said": "Find junior developer openings", "half": "held"}
+{"want": "none", "said": "Show internship listings for seniors", "half": "held"}
+{"want": "find", "said": "find a small wooden bookshelf", "half": "held"}
+{"want": "find", "said": "look for a small wooden bookshelf", "half": "held"}
+{"want": "find", "said": "search for a small wooden bookshelf", "half": "held"}
+{"want": "find", "said": "show me a small wooden bookshelf", "half": "held"}
+{"want": "find", "said": "can you find a small wooden bookshelf", "half": "held"}
+{"want": "find", "said": "i am looking for a small wooden bookshelf", "half": "held"}
+{"want": "find", "said": "get me a small wooden bookshelf", "half": "held"}
+{"want": "find", "said": "find me a small wooden bookshelf", "half": "held"}
+{"want": "find", "said": "find some small wooden bookshelf", "half": "held"}
+{"want": "find", "said": "find a tiny wooden bookshelf", "half": "held"}
+{"want": "find", "said": "find a small wooden bookshelf for sale", "half": "held"}
+{"want": "find", "said": "find a small wooden bookshelf for me", "half": "held"}
+{"want": "find", "said": "find a small wooden bookshelf available now", "half": "held"}
+{"want": "find", "said": "find a small wooden bookshelf for purchase", "half": "held"}
+{"want": "find", "said": "locate a small wooden bookshelf", "half": "held"}
+{"want": "find", "said": "Grab a printable calendar", "half": "held"}
+{"want": "find", "said": "Look up a printable calendar", "half": "held"}
+{"want": "find", "said": "Track down a printable calendar", "half": "held"}
+{"want": "find", "said": "Fetch a printable calendar", "half": "held"}
+{"want": "find", "said": "Hunt for a printable calendar", "half": "held"}
+{"want": "find", "said": "Retrieve a printable calendar", "half": "held"}
+{"want": "find", "said": "Pick out a printable calendar", "half": "held"}
+{"want": "find", "said": "Hunt down a printable calendar", "half": "held"}
+{"want": "none", "said": "hey can you find that history essay i wrote last week", "half": "held"}
+{"want": "none", "said": "yo where did i save that physics lab report", "half": "held"}
+{"want": "none", "said": "find that folder with all my art projects in it", "half": "held"}
+{"want": "none", "said": "where's that spreadsheet for my econ class", "half": "held"}
+{"want": "none", "said": "can you locate that doc about the biology presentation", "half": "held"}
+{"want": "none", "said": "find my notes from Tuesday's lecture", "half": "held"}
+{"want": "none", "said": "hey search for that folder named summer internship", "half": "held"}
+{"want": "none", "said": "where'd i put that assignment for math", "half": "held"}
+{"want": "none", "said": "look for that pdf about the renaissance", "half": "held"}
+{"want": "none", "said": "can you find my draft for the English paper", "half": "held"}
+{"want": "none", "said": "find that folder with my coding homework", "half": "held"}
+{"want": "none", "said": "where is that lecture slide deck from today", "half": "held"}
+{"want": "none", "said": "grab that doc i was working on earlier", "half": "held"}
+{"want": "none", "said": "search for my study guide for the finals", "half": "held"}
+{"want": "none", "said": "find that folder where i keep my photos", "half": "held"}
+{"want": "none", "said": "hey locate that essay for my psych class", "half": "held"}
+{"want": "none", "said": "where's that file about the sociology project", "half": "held"}
+{"want": "none", "said": "find that folder with my music files in it", "half": "held"}
+{"want": "find", "said": "Locate a memory card reader", "half": "held"}
+{"want": "find", "said": "Search for a memory card reader", "half": "held"}
+{"want": "find", "said": "Find a memory card reader", "half": "held"}
+{"want": "find", "said": "Hunt for a memory card reader", "half": "held"}
+{"want": "find", "said": "Track down a memory card reader", "half": "held"}
+{"want": "find", "said": "Scout for a memory card reader", "half": "held"}
+{"want": "find", "said": "Look up a memory card reader", "half": "held"}
+{"want": "find", "said": "Pick out a memory card reader", "half": "held"}
+{"want": "find", "said": "Browse for a memory card reader", "half": "held"}
+{"want": "find", "said": "Check for a memory card reader", "half": "held"}
+{"want": "find", "said": "Retrieve a memory card reader", "half": "held"}
+{"want": "find", "said": "Fetch a memory card reader", "half": "held"}
+{"want": "find", "said": "Find a coffee shop in Chicago", "half": "held"}
+{"want": "find", "said": "Locate Chicago coffee shops", "half": "held"}
+{"want": "find", "said": "Search for Chicago coffee shops", "half": "held"}
+{"want": "find", "said": "Find coffee shops in Chicago", "half": "held"}
+{"want": "find", "said": "Look for Chicago coffee shops", "half": "held"}
+{"want": "find", "said": "Find coffee shops near Chicago", "half": "held"}
+{"want": "find", "said": "Find me a Chicago coffee shop", "half": "held"}
+{"want": "find", "said": "Find Chicago coffee shops now", "half": "held"}
+{"want": "none", "said": "Find the cheapest gaming mouse", "half": "held"}
+{"want": "none", "said": "Show me best rated laptops", "half": "held"}
+{"want": "none", "said": "What is the least expensive blender", "half": "held"}
+{"want": "none", "said": "Find top rated wireless earbuds", "half": "held"}
+{"want": "none", "said": "Search for cheapest running shoes", "half": "held"}
+{"want": "none", "said": "List best budget smartphones", "half": "held"}
+{"want": "none", "said": "Find lowest price coffee makers", "half": "held"}
+{"want": "none", "said": "Get me best value headphones", "half": "held"}
+{"want": "none", "said": "Find cheapest electric scooters", "half": "held"}
+{"want": "none", "said": "Show most highly rated monitors", "half": "held"}
+{"want": "none", "said": "Identify best deals on keyboards", "half": "held"}
+{"want": "none", "said": "Find cheapest air purifiers", "half": "held"}
+{"want": "none", "said": "Search cheapest noise cancelling headphones", "half": "held"}
+{"want": "none", "said": "Find top rated hiking boots", "half": "held"}
+{"want": "none", "said": "Show best priced smartwatches", "half": "held"}
+{"want": "none", "said": "Find cheapest mechanical keyboards", "half": "held"}
+{"want": "none", "said": "Search for best coffee grinders", "half": "held"}
+{"want": "find", "said": "Could you please find a pair of white sneakers for me?", "half": "held"}
+{"want": "find", "said": "Would you mind looking for a pair of white sneakers?", "half": "held"}
+{"want": "find", "said": "Can you locate a pair of white sneakers?", "half": "held"}
+{"want": "find", "said": "Could you search for a pair of white sneakers?", "half": "held"}
+{"want": "find", "said": "Would you be able to find a pair of white sneakers?", "half": "held"}
+{"want": "find", "said": "Can you look up a pair of white sneakers?", "half": "held"}
+{"want": "find", "said": "Could you please hunt for a pair of white sneakers?", "half": "held"}
+{"want": "find", "said": "Would you please find a pair of white sneakers?", "half": "held"}
+{"want": "find", "said": "Can you assist me in finding a pair of white sneakers?", "half": "held"}
+{"want": "find", "said": "Would you please see if you can find a pair of white sneakers?", "half": "held"}
+{"want": "find", "said": "Can you track down a pair of white sneakers?", "half": "held"}
+{"want": "find", "said": "Would you mind searching for a pair of white sneakers?", "half": "held"}
+{"want": "find", "said": "Can you please find some white sneakers?", "half": "held"}
+{"want": "find", "said": "Could you help me find a pair of white sneakers?", "half": "held"}
+{"want": "find", "said": "Would you find a pair of white sneakers for me please?", "half": "held"}
+{"want": "find", "said": "Can you see if there are any white sneakers available?", "half": "held"}
+{"want": "find", "said": "Could you find a small wooden bookshelf for me?", "half": "held"}
+{"want": "find", "said": "Would you please look for a small wooden bookshelf?", "half": "held"}
+{"want": "find", "said": "Can you search for a small wooden bookshelf?", "half": "held"}
+{"want": "find", "said": "Could you locate a small wooden bookshelf?", "half": "held"}
+{"want": "find", "said": "Would you be able to find a small wooden bookshelf?", "half": "held"}
+{"want": "find", "said": "Can you please find a small wooden bookshelf?", "half": "held"}
+{"want": "find", "said": "Could you help me find a small wooden bookshelf?", "half": "held"}
+{"want": "find", "said": "Would you find a small wooden bookshelf for me?", "half": "held"}
+{"want": "find", "said": "Can you show me a small wooden bookshelf?", "half": "held"}
+{"want": "find", "said": "Could you please look up a small wooden bookshelf?", "half": "held"}
+{"want": "find", "said": "Would you mind finding a small wooden bookshelf?", "half": "held"}
+{"want": "find", "said": "Can you track down a small wooden bookshelf?", "half": "held"}
+{"want": "find", "said": "Could you search for a small wooden bookshelf online?", "half": "held"}
+{"want": "find", "said": "Would you please search for a small wooden bookshelf?", "half": "held"}
+{"want": "find", "said": "Can you see if you can find a small wooden bookshelf?", "half": "held"}
+{"want": "find", "said": "Would you please assist me in finding a small wooden bookshelf?", "half": "held"}
+{"want": "find", "said": "Can you find a small wooden bookshelf for me to look at?", "half": "held"}
+{"want": "find", "said": "Hey, can you find a repair guide for a Nintendo Switch?", "half": "held"}
+{"want": "find", "said": "Search for a Nintendo Switch repair guide for me.", "half": "held"}
+{"want": "find", "said": "Can you track down a guide for fixing a Nintendo Switch?", "half": "held"}
+{"want": "find", "said": "Search for a Nintendo Switch repair manual.", "half": "held"}
+{"want": "find", "said": "Get me a guide for repairing a Nintendo Switch.", "half": "held"}
+{"want": "find", "said": "Look up how a person repairs a Nintendo Switch.", "half": "held"}
+{"want": "find", "said": "Find a guide on how to fix a Nintendo Switch.", "half": "held"}
+{"want": "find", "said": "Can you find a Nintendo Switch repair walkthrough?", "half": "held"}
+{"want": "find", "said": "Find iPhone 17 case with stand options", "half": "held"}
+{"want": "find", "said": "Find an iPhone 17 case with stand", "half": "held"}
+{"want": "find", "said": "Find iPhone 17 case with stand deals", "half": "held"}
+{"want": "find", "said": "Get an iPhone 17 case with stand", "half": "held"}
+{"want": "find", "said": "Find iPhone 17 case with stand models", "half": "held"}
+{"want": "find", "said": "Look up iPhone 17 case with stand", "half": "held"}
+{"want": "none", "said": "Uh, can you like, find that one movie with the guy from the thing?", "half": "held"}
+{"want": "none", "said": "Um, play that song, you know, the one that goes like, uh, dun dun dun.", "half": "held"}
+{"want": "none", "said": "Hey, can you find that video of the cat, uh, doing the thing with the box?", "half": "held"}
+{"want": "none", "said": "I want to watch, um, that movie, uh, the one with the space aliens?", "half": "held"}
+{"want": "none", "said": "Uh, play that song by, uh, let me think, Taylor Swift?", "half": "held"}
+{"want": "none", "said": "Can you find a movie, like, a funny one, um, to watch right now?", "half": "held"}
+{"want": "none", "said": "Um, find that music video, the one with the, uh, bright colors?", "half": "held"}
+{"want": "none", "said": "Is there a, uh, movie about, um, dinosaurs or something like that?", "half": "held"}
+{"want": "none", "said": "Uh, play that one song, uh, it’s like, really old, you know?", "half": "held"}
+{"want": "none", "said": "Hey, can you, um, play that video of the guy cooking, uh, the pasta?", "half": "held"}
+{"want": "none", "said": "I think I want to see, uh, that movie, um, the one that won the Oscar?", "half": "held"}
+{"want": "none", "said": "Um, find me a song, like, something to, uh, study to?", "half": "held"}
+{"want": "none", "said": "Can you, uh, find that movie where the, um, people are stuck on an island?", "half": "held"}
+{"want": "none", "said": "Uh, play that song, uh, the one from the, um, commercial?", "half": "held"}
+{"want": "none", "said": "Like, find that YouTube video, uh, about the, um, travel vlog?", "half": "held"}
+{"want": "none", "said": "Um, search for a movie, uh, it's like, a horror one, I guess?", "half": "held"}
+{"want": "none", "said": "Can you, uh, play that music, um, just, like, something chill?", "half": "held"}
+{"want": "none", "said": "Uh, let me see, um, find that movie with the, uh, talking dog?", "half": "held"}

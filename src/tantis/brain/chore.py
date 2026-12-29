@@ -1,15 +1,17 @@
-"""Carrying out chores.py: timers, reminders, the calendar and dark mode. No model, no screen.
+"""Carrying out chores.py: timers, reminders, the calendar, dark mode and ejecting a card. No model, no screen.
 
 Timers live in this process (the app starts it and keeps it running) and are written down in the data folder, so one
 outlives a restart. Reminders go into macOS's Reminders and dark mode into System Events by AppleScript, which makes
 macOS ask the user's permission the first time; the calendar is read by the app (EventKit), which asks in the same way.
-A refusal is said as a plain sentence.
+A refusal is said as a plain sentence. A card or drive is ejected by macOS's diskutil, never by force.
 """
 
 from __future__ import annotations
 
 import asyncio
 import json
+import os
+import re
 import subprocess
 import sys
 import time
@@ -19,7 +21,7 @@ from contextlib import suppress
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from .. import chores
+from .. import cards, chores
 from ..platforms import resolve_platform
 
 ASK_S = 75.0  # macOS's question about permission waits for the user
@@ -236,6 +238,77 @@ async def calendar(session, which: str, now: datetime | None = None) -> str:
     return f"{which.capitalize()}: " + "; ".join(lines[:8]) + more
 
 
+# ---- a card or a drive ------------------------------------------------------------------------------------------------
+
+EJECT_S = 60.0  # what is still to be written goes to the disk first
+
+
+def _quoted(names: list[str]) -> str:
+    names = [f"\u201c{n}\u201d" for n in names]
+    return names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"
+
+
+def there_is(c: chores.Chore) -> bool:
+    return any(d.name.lower() == c.name.lower() if c.value == "named" else c.value == "any" or d.card == (c.value == "card") for d in cards.disks())
+
+
+def _meant(c: chores.Chore) -> list[cards.Disk]:
+    found = cards.disks()
+    if c.value == "named":
+        found = [d for d in found if d.name.lower() == c.name.lower()]
+    kind = {"card": "SD card", "drive": "USB or external drive"}.get(c.value, "card or drive")
+    if not found:
+        raise _No(f"I see no {kind} on this Mac, so there is nothing to eject.")
+    if c.value in ("any", "named") or c.all:
+        fits = [d for d in found if c.value in ("any", "named") or d.card == (c.value == "card")]
+        if not fits:
+            raise _No(f"I see no {kind} on this Mac, only {_quoted([d.name for d in found])}.")
+        if len(fits) > 1 and not c.all:
+            raise _No(f"There are {len(fits)} of them: {_quoted([d.name for d in fits])}. Say which one, or eject all of them.")
+        return fits
+    if not any(d.card == (c.value == "card") or d.outside for d in found):
+        raise _No(f"I see no {kind} on this Mac, only {_quoted([d.name for d in found])}.")
+    try:
+        return [cards.choose(found, c.name if c.value == "drive" else re.sub(r"\b(?:(?:sd|memory)\s+)?cards?\b", "SD card", c.name, flags=re.I))]
+    except cards.CardError as why:
+        raise _No(str(why)) from None
+
+
+def _held_by(told: str) -> str:
+    """The program that macOS names: "Unmount was dissented by PID 510 (/Applications/Preview.app/Contents/MacOS/Preview)"."""
+    if not (m := re.search(r"dissented by PID \d+ \((/[^)\n]+)\)", told)):
+        return ""
+    app = re.findall(r"/([^/]+)\.app/", m[1])
+    return app[0] if app else ""  # "mds" or "sleep" says nothing to the user
+
+
+def eject(c: chores.Chore) -> str:
+    disks = _meant(c)
+    out, kept = [], []
+    for d in disks:
+        if out and not os.path.ismount(d.path):  # a second part of a disk that has just gone
+            out.append(d.name)
+            continue
+        try:
+            done = _run(["/usr/sbin/diskutil", "eject", str(d.path)], EJECT_S)
+        except subprocess.TimeoutExpired:
+            kept.append(f"\u201c{d.name}\u201d is still busy. Leave it in, and ask again in a minute.")
+            continue
+        if done.returncode == 0 and not os.path.ismount(d.path):
+            out.append(d.name)
+            continue
+        by = _held_by(done.stdout + done.stderr)
+        kept.append(
+            f"\u201c{d.name}\u201d is in use{f' by {by}' if by else ''}, so I left it in. Close what you have open from it, and ask again."
+            if "dissented" in done.stdout + done.stderr or "could not be unmounted" in done.stdout + done.stderr
+            else f"macOS did not eject \u201c{d.name}\u201d. Leave it in, and try the eject button beside it in Finder."
+        )
+    said = f"Ejected {_quoted(out)}. You can take {'it' if len(out) == 1 else 'them'} out now." if out else ""
+    if kept:
+        raise _No(" ".join([said, *kept]).strip())
+    return said
+
+
 # ---- from the request to the answer -----------------------------------------------------------------------------------
 
 
@@ -246,10 +319,12 @@ def wanted(session, text: str, mode: str) -> chores.Chore | None:
         return None
     if chore.kind in ("left", "cancel") and not _timers:
         return None  # another app's timer, or a video's: the model sees which
-    if chore.kind in ("remind", "dark", "calendar") and session.target_app:
+    if chore.kind in ("remind", "dark", "calendar", "eject") and session.target_app:
         return None  # Private mode keeps to the shared app
     if chore.kind == "calendar" and "calendar" not in session.capabilities:
         return None  # an app that cannot read it
+    if chore.kind == "eject" and (chore.value == "named" or not chore.sure) and not there_is(chore):
+        return None  # "eject the tape": no disk of that name; "remove the card": a web page's
     return chore
 
 
@@ -264,7 +339,7 @@ def start(session, text: str, chore: chores.Chore, mode: str | None = None, user
     return session.describe(t)
 
 
-_DOING = {"timer": "Setting a timer", "left": "Checking the timer", "cancel": "Cancelling the timer", "remind": "Adding a reminder", "calendar": "Reading your calendar", "dark": "Changing the appearance"}
+_DOING = {"timer": "Setting a timer", "left": "Checking the timer", "cancel": "Cancelling the timer", "remind": "Adding a reminder", "calendar": "Reading your calendar", "dark": "Changing the appearance", "eject": "Ejecting"}
 
 
 def _would(c: chores.Chore) -> str:
@@ -274,6 +349,8 @@ def _would(c: chores.Chore) -> str:
         return f"Would add a reminder for {moment(c.when)}: {c.name}" if c.when else f"Would add a reminder: {c.name}"
     if c.kind == "dark":
         return f"Would {'toggle dark mode' if c.value == 'toggle' else 'turn dark mode ' + c.value}"
+    if c.kind == "eject":
+        return f"Would eject {_quoted([d.name for d in _meant(c)])}"
     return "Would cancel the timer"
 
 
@@ -283,8 +360,8 @@ async def run(session, t, c: chores.Chore):
     try:
         await session.publish_tasks()
         await session.label(session.activity)
-        if session.mode == "dry-run" and c.kind in ("timer", "cancel", "remind", "dark"):
-            summary = _would(c)
+        if session.mode == "dry-run" and c.kind in ("timer", "cancel", "remind", "dark", "eject"):
+            summary = await asyncio.to_thread(_would, c)
         elif c.kind == "timer":
             summary = set_timer(session, c.seconds, c.name)
         elif c.kind == "left":
@@ -295,6 +372,8 @@ async def run(session, t, c: chores.Chore):
             summary = await asyncio.to_thread(remind, c.name, c.when)
         elif c.kind == "dark":
             summary = await asyncio.to_thread(appearance, c.value)
+        elif c.kind == "eject":
+            summary = await asyncio.to_thread(eject, c)
         else:
             summary = await calendar(session, c.value)
         session.tasks.note(summary, t.id)

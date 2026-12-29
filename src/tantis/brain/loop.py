@@ -17,7 +17,7 @@ from dataclasses import dataclass, field, replace
 from typing import Awaitable, Callable, Protocol, TextIO
 from urllib.parse import urlsplit
 
-from .. import details, draw
+from .. import details, draw, search_engine
 from ..act.events import HeldState, OSEvent
 from ..act.executor import ExecResult
 from ..act.mapping import Mapping
@@ -58,17 +58,21 @@ from ..tasks import TaskStore
 from ..telemetry import Telemetry
 from ..types import Frame
 from ..websites import (
+    engine_of,
     google_search,
+    picture_search,
     names_site,
     plays_one,
     results_address,
     same_words,
     search_words,
+    searched_from,
     searched_in,
     site_search,
+    start_page,
 )
 from . import cards
-from .aim import _usable, aim, aim_by_task, covers, names_it
+from .aim import _usable, aim, aim_by_task, aim_in_row, covers, names_it
 from .answers import FOLLOWS_UP, asks_to_act, chat_with, echoes, from_knowledge, is_chat, is_question, is_their_chat, same_name, wants_answer
 from .clean import clean, short_answer, tidy, without_commands
 from .effect import changed, name_of, only_selects, selected_at
@@ -89,6 +93,8 @@ from .look import (
 )
 from ..about_page import page_about
 from .pages import ends_it, is_channel_videos, on_a_video, on_youtube, page_line, sends_unasked, unasked
+from .cards import stems
+from .lookup_asks import finds, only_finds
 from .prompt import (
     acts_on_it,
     asks_us,
@@ -266,6 +272,8 @@ CLICKS = {"click", "double"}
 # Lines that land on a place or a listed control of the screen the model saw.
 REPLY_VERBS = {"note", "say", "answer", "done", "wait"}
 BLIND_VERBS = {"move", "click", "double", "drag", "scroll"} | ELEMENT_VERBS
+# Apps that are searched themselves: "find me some jazz" is for Spotify when that is in front.
+_HAS_ITS_OWN = {"Spotify", "Music", "TV", "Podcasts", "App Store", "Maps", "Books", "Photos", "Finder", "Figma", "Canva", "Notion", "Obsidian", "Steam"}
 AIM_TIMEOUT_S = 1.0  # how long a click waits for the list of controls
 EFFECT_S = 0.8  # how long a click may take to show on screen, after the first change
 SELECTED_S = 0.7  # how long to wait for the app to say what is selected
@@ -1390,7 +1398,7 @@ class Brain(Steps):
         controls = await self._controls_now(frame)
         spot = (a["x"], a["y"], controls or [], frame.width, frame.height)
         hit = aim(a["name"], *spot) if a.get("name") else None
-        hit = hit or aim_by_task(self.task, *spot)
+        hit = hit or (aim_in_row(a["name"], *spot) if a.get("name") else None) or aim_by_task(self.task, *spot)
         self._log("aim", found=hit is not None, moved=[hit[0] - a["x"], hit[1] - a["y"]] if hit else None)
         if hit is None:
             return None
@@ -1456,7 +1464,9 @@ class Brain(Steps):
                 or not getattr(self.provider, "brief", False)
                 or (under := await self._hover(to, frame)) is None
             ):
-                return hit, frame
+                # The list of controls came too late for `_aim`; while the pointer went there it may have come.
+                late = await self._aim(to, frame) if hit is None and browser and named and await self._controls_now(frame) else None
+                return late or hit, frame
             words = await cards.seen(self.provider, under, named, self.task)
             if (
                 not words
@@ -2534,9 +2544,10 @@ class Brain(Steps):
         same = SameLines(self.task, ASKS_MORE_CLICKS.search(self.task) is not None)  # the lines of this reply that only go round
         opened, blind = "", False  # what this reply opened; a later line was aimed at the screen before
         unread_text = untyped = False  # a `type` line that could not be read, or did not go in: its Return stays unpressed
+        elsewhere = searched = False  # this reply left the page it was written for; its words were searched for by code
 
         def handle(parsed: list, now: float, ls: float | None) -> None:
-            nonlocal n_cmds, n_acts, answered, worded, done_queued, opened, blind, asks_person, unread_text
+            nonlocal n_cmds, n_acts, answered, worded, done_queued, opened, blind, asks_person, unread_text, elsewhere, searched
             # A line that the brain wrote itself had no model call: the clock of the last one is still there, and History said
             # of a form's steps that each had waited minutes for the model (28 December: 700 of 2424 steps "over 30 s").
             pt = None if written else getattr(self.provider, "timing", None)
@@ -2768,6 +2779,17 @@ class Brain(Steps):
                         'Work it out from the text above and reply with only answer "<the answer>" and done "answered".'
                     )
                     continue
+                if searched and is_return(p):
+                    self.print(f"dropped {p.raw}: the results are open already")
+                    continue
+                there = False
+                if not written and not elsewhere and (page := self._typed_search(p) or self._typed_into_another_app(p)):
+                    # 28 December, 23:11, "find me an ARRI microfiber cloth": its click missed the box, the words went nowhere, and
+                    # it waited for results until it said that it had found the thing.
+                    self.print(f"  {p.raw} -> its results")
+                    self._log("typed_search", turn=turn)
+                    p, searched, there = replace(parse_line("open " + quote(page)), index=p.index), True, True
+                elsewhere = elsewhere or p.verb == "open" or p.verb == "press" and bool({"cmd", "control"} & set(p.args.get("keys", [])))
                 n_acts += p.verb in MUTATING
                 # An answer without its code is not the whole of it yet, see plain_answer.
                 worded = worded or p.verb in ("answer", "say")
@@ -2777,6 +2799,8 @@ class Brain(Steps):
                     # 17 December: "open youtube.com on Zen" went to the default
                     # browser ten times; the model watched Zen and never saw it.
                     p = replace(p, args={**p.args, "browser": where})
+                if not there:  # else typed on the front page of an engine: that one is in front
+                    p = self._in_their_engine(p)
                 if p.verb == "open" and not (self.cfg.dry_run or self.cfg.guide):
                     opened = p.as_written
                 p.by_model = not written
@@ -3381,6 +3405,37 @@ class Brain(Steps):
         line = parse_line("open " + quote(page)) if page else None
         return replace(line, index=cmd.index) if isinstance(line, Command) else cmd
 
+    def _typed_search(self, cmd: Command) -> str:
+        """The results of the words that a small model types on a search engine's front page; "" when it does something else.
+        The address needs no box: a click beside it sent the words nowhere."""
+        if cmd.verb != "type" or not getattr(self.provider, "brief", False) or self.cfg.dry_run or self.cfg.guide or not start_page(self._page):
+            return ""
+        words = cmd.args["text"].strip()
+        return searched_from(self._page, words) if words and "\n" not in words and not instant_link(words) else ""
+
+    def _typed_into_another_app(self, cmd: Command) -> str:
+        """The results of the words that a small model types into a chat or a document, when the user only wants something found.
+        29 December, 00:39, "Find me an image of a seal": it took the box of a chat for a search bar, typed "seal image" and
+        pressed Return, which sent it. A search field of that app, and a field for one line, are what they are for."""
+        if cmd.verb != "type" or not getattr(self.provider, "brief", False) or self.cfg.dry_run or self.cfg.guide:
+            return ""
+        front, words = self.frontmost_app() or "", cmd.args["text"].strip()
+        s = getattr(self.executor, "s", None)
+        if not front or is_browser(front) or getattr(s, "target_app", None) or not words or len(words.split()) > 12 or "\n" in words or instant_link(words):
+            return ""
+        if not only_finds(self.task) or page_is_here(self.task) or front.lower() in self.task.lower() or not stems(words) & stems(self.task):
+            return ""
+        focus = self.resting_focus() or {}
+        name = str(focus.get("title") or "")
+        if focus.get("role") in TEXT_ROLES:
+            if focus["role"] == "AXSearchField" or re.search(r"\b(?:search|find|filter|look up)\b", name, re.I):
+                return ""
+            if focus["role"] != "AXTextArea" and not re.search(r"\b(?:message|chat|ask|reply|prompt|comment|write|compose)\b", name, re.I):
+                return ""
+        elif front in _HAS_ITS_OWN or finds(self.task) is None and not re.search(r"\b(?:find|show|get|give)\s+(?:me|us)\b", self.task, re.I):
+            return ""  # not known what has the keyboard, and "find Clair de Lune" may be for this app
+        return picture_search(found[1]) if (found := finds(self.task)) and found[0] == "pictures" else google_search(words)
+
     def _whole_field(self, cmd: Command) -> Command:
         """A small model's click on a search field, as a triple click: what is
         in the field gets selected, so that the next words replace it. One
@@ -3906,6 +3961,20 @@ class Brain(Steps):
             self.feedback.append(
                 f"{who} asks for: {self._want}. Look that up now: open {quote(google_search(self._want))}"
             )
+
+    def _engine(self) -> str:
+        """The key of the search engine for this task (search_engine.py)."""
+        # Not of `task` where the user's own words are known: "Search Google for ..." is also what the code makes of "look it up".
+        return search_engine.key_for(getattr(self, "in_their_words", "") or self.task, browser_named(self.task) or self._browser_in_front())
+
+    def _in_their_engine(self, cmd: Command) -> Command:
+        """The models and the code write Google's addresses: the search opens in the engine that the user chose or named."""
+        link = (instant_link(cmd.args["text"].strip()) or "") if cmd.verb == "open" else ""
+        if engine_of(link) != "google":
+            return cmd
+        page = search_engine.with_engine(link, self._engine())
+        line = parse_line("open " + quote(page)) if page != link else None
+        return replace(line, index=cmd.index, args={**cmd.args, "text": line.args["text"]}) if isinstance(line, Command) else cmd
 
     def _browser_in_front(self) -> str:
         """A page that is opened on the way goes where the user is. 23 December: with Safari in front and Zen the
@@ -5063,6 +5132,16 @@ class Brain(Steps):
                         continue
                     result.status, result.summary = "unverified", f"Only the search for {left} is open, no page about it"
                     result.error = "model said done with only a page of results in front (no turns left)"
+                    break
+                if not by_code and (first := await self._nothing_searched()):
+                    # 28 December, 23:12: "found an ARRI microfiber cloth", with Google's empty front page in front.
+                    self._log("done_check", ok=False, reason="only a search engine's front page is in front")
+                    self.feedback.append(f"You wrote done, but nothing was searched for: the page in front is the empty front page of a search engine. Do not click or type there. Write only: open {quote(first)}")
+                    if turn < self.cfg.max_turns:
+                        self._done_summary = None
+                        continue
+                    result.status, result.summary = "unverified", "I did not find it: only the front page of the search engine is open"
+                    result.error = "model said done on a search engine's front page (no turns left)"
                     break
                 if not by_code and (self.cfg.verify_done or acted) and await self._settle():
                     # The done turn's own action changed nothing on screen

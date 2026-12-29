@@ -23,7 +23,7 @@ from PIL import Image
 from .. import activity as words_for
 from .. import product_asks, report_asks, research_asks
 from .. import online
-from .. import closing, details, draw, engines, filejobs, files, floating, fronting, heard_names, instant, jobs, leading, likes, media, passing, placing, playing, said_before, site_tab, tabbing, volume
+from .. import closing, details, draw, engines, filejobs, files, floating, fronting, heard_names, instant, jobs, leading, likes, media, passing, placing, playing, said_before, search_engine, site_tab, tabbing, volume
 from ..about_page import page_about
 from ..app_notes import AppNotes
 from ..audio.early import EarlyTranscriber, early_enabled
@@ -83,7 +83,7 @@ from ..spelled import spelled_out, understood
 from ..tasks import TaskStore
 from ..tasks.routines import Recording
 from ..types import Frame, Message
-from ..websites import google_search, searched_in
+from ..websites import engine_of, google_search, picture_search, searched_in
 from . import locally, routines
 from .dispatch import DryRunOnly, MissingKey, SessionBrain, WireGate, WireSink, hands_on, scripted
 from .looking import _MESSAGES, _WHY, Looking
@@ -1947,6 +1947,7 @@ class Session(Looking, Tidying):
             self.follow_up = False
         else:
             self.follow_up = user and key is None and routine is None and not b.cfg.guide and bool(self.history)
+        b.in_their_words = text  # names a search engine, or not (search_engine.py)
         b.about_pages, b.about_names, self.meant_pages, self.meant_names = self.meant_pages, self.meant_names, (), ()
         t = self.tasks.activate(key) if key else self.tasks.add(text, activate=True)
         if self.telemetry:
@@ -2005,11 +2006,42 @@ class Session(Looking, Tidying):
             return self.plan(b, t, None, ahead)  # not reworded, and no exam
         if not b.cfg.guide and self.has_files() and (files.about_files(text) or files.about_a_card(text)):
             return self.files_or_plan(b, t, ahead, decider)
+        if (found := self.found_on_the_web(b, text)) is not None:
+            return self.found_or_plan(b, t, found, ahead, decider)
         if self.may_be_exam(b, text):
             return self.exam_or_plan(b, t, ahead)
         if self.may_reword(b, text):
             return self.reword_or_plan(b, t, ahead, decider)
         return self.plan(b, t, routine, ahead)
+
+    def found_on_the_web(self, b, text):
+        """ "Find me an ARRI microfiber cloth", which no other rule reads: its search, to be opened as after "look up ..."."""
+        if not getattr(b.provider, "brief", False) or b.cfg.guide or b.cfg.dry_run or getattr(b, "revising", False) or self.local or self.form_waits():
+            return None
+        front = self.target_app or self.state.get("frontmost_app")
+        if (found := lookup_asks.finds(text, instant.is_browser(front if isinstance(front, str) else None))) is None or lookup.private(found[1]) or read_by_a_rule(text, lookups=False):
+            return None
+        if found[0] == "pictures" and front in ("Photos", "Finder", "Preview"):
+            return None  # one of the user's own
+        return instant.Intent("open", text=picture_search(found[1]) if found[0] == "pictures" else google_search(found[1]))
+
+    async def found_or_plan(self, b, t, intent, ahead, decider=None):
+        """The results are what was asked for. 28 December: the small model was to find them by itself, typed beside the box on
+        Google's front page, and said that it had found the thing. Offline no page would load: planned as before."""
+        try:
+            await self.publish_tasks()
+            offline = await online.offline()
+        except asyncio.CancelledError:
+            await self._cancelled_job(t)
+            raise
+        if offline:
+            return await self.plan(b, t, None, ahead)
+        log("found on the web: its search is opened")
+        if ahead is not None:
+            ahead.cancel()
+        self.follow_up, self.autopilot = False, True
+        self.quit_said, self.close_said = None, ""
+        await self.run_instant(t, intent, decider)
 
     def may_be_of_video(self, b, text) -> bool:
         """By its words, and the title in front: a question for the video that is open (brain/ask_panel.py)."""
@@ -3231,6 +3263,9 @@ class Session(Looking, Tidying):
     async def run_instant(self, t, intent, decider=None):
         """The matched lines go through the same safety gate, mode checks and
         client acknowledgements as a model's lines; no model is called."""
+        if intent.kind == "open" and engine_of(intent.text):  # in the engine that is set in that browser, or that was named
+            front = self.target_app or self.state.get("frontmost_app")
+            intent = replace(intent, text=search_engine.theirs(intent.text, t.title, intent.browser or (front if instant.is_browser(front) else "")))
         self.activity = self.stage_doing = words_for.for_intent(intent, self.state.get("frontmost_app"))
         b = None
         status = "stopped"
@@ -3282,7 +3317,7 @@ class Session(Looking, Tidying):
                             lines = await self.search_spotlight(b, intent.text)
                         except instant.InstantError:  # it did not open, so nothing was typed
                             b = self.direct_brain(decider)
-                            lines = ["open " + quote(google_search(intent.text))]
+                            lines = ["open " + quote(search_engine.theirs(google_search(intent.text), t.title))]
                             await b.raw(lines)
             failed = [m for m in b.timings if m.extra.get("error") or m.extra.get("verdict") == "deny"]
             self.tasks.note("instant: " + "; ".join(b.confirmed), t.id)

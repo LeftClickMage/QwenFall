@@ -71,6 +71,7 @@ from .own_name import OWN_NAME
 from .platforms import resolve_platform
 from .volume import asked as volume_asked
 from .about_page import page_about
+from .search_engine import as_google
 from .websites import google_search, known_site, next_sentence, picture_search, plays_one, site_search, website
 
 REPEAT_WINDOW_S = 15.0
@@ -1010,6 +1011,8 @@ def _site_here(text, last_scroll, now, platform, app) -> Intent | None:
 
 def _match(text, last_scroll, now, platform, app) -> Intent | None:
     said = _POLITE.sub("", text.strip())
+    if not types_this(text):
+        text = as_google(text)  # "look up seals on DuckDuckGo"
     if exact := _EXACTLY.match(said):
         # One line: a line break would press Return.
         body = re.sub(r"[^\S ]+", " ", said[exact.end() :])

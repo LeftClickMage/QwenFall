@@ -101,6 +101,7 @@ def no_real_files(monkeypatch, tmp_path_factory):
     monkeypatch.setattr("tantis.files.ask_finder", lambda script: [home / "Desktop"])
     monkeypatch.setattr("tantis.files.trash_one", _no_trash)
     monkeypatch.setattr("tantis.cards.disks", lambda: [])
+    monkeypatch.setattr("tantis.search_engine.chosen", lambda browser="": "google")  # not what is set in the browsers here
 
 
 ISSUE = "issue #63"

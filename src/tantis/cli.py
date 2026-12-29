@@ -1585,6 +1585,10 @@ def cmd_serve(args):
     print(interpreter_line(), flush=True)
     for note in serve_notes(cfg):
         print(f"note: {note}", flush=True)
+    if sys.platform == "darwin":
+        from . import search_engine
+
+        print(f"note: searches on the screen go to {search_engine.ENGINES[search_engine.chosen()][0]}, as set in the browser that opens links", file=sys.stderr)
     if os.environ.get("TANTIS_EXIT_WITH_APP") == "1":
         exit_with_app()
     from .audio import local_speech

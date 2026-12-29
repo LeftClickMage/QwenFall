@@ -1,4 +1,4 @@
-"""Timers, reminders, the calendar and dark mode: what people ask an assistant most (28 December). Read by rule, done
+"""Timers, reminders, the calendar, dark mode and ejecting a card: what people ask an assistant most (28 December). Read by rule, done
 by brain/chore.py; no model. The whole request has to match, and what is not surely one of these goes on as before:
 "set a timer on my phone", "dark mode on YouTube", "remind me when I get home".
 """
@@ -9,17 +9,22 @@ import re
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
+from . import closing
+from .cards import CAMERA, CARD, DRIVE
+from .wordings import without_ums
+
 LONGEST_S = 24 * 3600
 
 
 @dataclass(frozen=True)
 class Chore:
-    kind: str  # timer, left, cancel, remind, calendar, dark
+    kind: str  # timer, left, cancel, remind, calendar, dark, eject
     seconds: int = 0  # a timer's length; of cancel and left: the timer that is meant
-    name: str = ""  # a timer's, or what to be reminded of
+    name: str = ""  # a timer's, what to be reminded of, or the words for the disk
     when: datetime | None = None  # a reminder's time
-    value: str = ""  # calendar: today, tomorrow, next; dark: on, off, toggle
-    all: bool = False  # cancel every timer
+    value: str = ""  # calendar: today, tomorrow, next; dark: on, off, toggle; eject: card, drive, any, named
+    all: bool = False  # cancel every timer, eject every disk
+    sure: bool = True  # "remove the card" may be a payment card's: only with a card in (brain/chore.py)
 
 
 _LEAD = re.compile(
@@ -324,6 +329,82 @@ def _calendar(said: str) -> Chore | None:
     return Chore("calendar", value="tomorrow" if day.lower() == "tomorrow" else "today")
 
 
+# "Eject my SD card". 28 December, 23:44: no rule read it, and the small model looked for an icon of the card and clicked
+# five times. A word for ejecting, a word for the disk, and in the rest nothing that asks for something else: people wrap
+# it in many ways ("I'm gonna pull my SD card, get it ready"). Any word that is not known here leaves it to the others.
+_EJECTS = r"(?:e-?ject(?:ing|ed|ion)?|un-?mount(?:ing|ed)?|dismount(?:ing|ed)?)"
+_TAKES_OUT = (
+    r"(?:remov(?:e|ing|al)|(?<=safely )removed|extract(?:ing|ion)?|withdraw(?:ing)?|pulled out|taken out|disconnect(?:ing|ed|ion)?|unplug(?:ging|ged)?|detach(?:ing|ed)?|releas(?:e|ing)|yank(?:ing)?(?: out)?|pull(?:ing)?(?: the plug on| out)?|pop(?:ping)?(?: out)?"
+    r"|(?:tak|slid)(?:e|ing) out|(?:kick|spit|toss|get|grab)(?:t?ing)? out)"
+)
+_OUT_LATER = r"\b(?:tak(?:e|ing)|slid(?:e|ing)|kick(?:ing)?|spit(?:ting)?|toss(?:ing)?|get(?:ting)?|grab(?:bing)?|pop(?:ping)?|pull(?:ing)?|yank(?:ing)?)\b(?= .*\bout\b)"
+_READY = r"\b(?:ready|prep|prepare|set up|safe|safely|all set)\b"
+_CARD_WORD = rf"(?:{CARD}|cards?|sd(?! (?:slot|reader|port)))s?"
+_DRIVE_WORD = rf"(?:{DRIVE}|(?:(?:usb|external|portable|removable|backup|hard|flash|thumb|storage) )*(?:drive|dis[ck]|ssd|hdd|storage device|storage|volume)|(?:thumb|flash|memory|usb) stick|usb)s?"
+_DISK_WORD = re.compile(rf"\b(?:(?P<card>{_CARD_WORD})|(?P<drive>{_DRIVE_WORD}))\b", re.I)
+_EVERY = re.compile(r"\b(?:all(?! (?:set|good|right|ready|done))|both|every|each|everything|any)\b")
+_MY = r"(?:(?:my|the|this|that|our|your|a|an) )?"
+_ALL_THERE = re.compile(r"\b(?:every|all)\b.*\b(?:devices?|media)\b|\b(?:everything|all of (?:them|it)|them all|all (?:the |my )?(?:\w+ ){0,2}(?:things|stuff))\b")
+# "Remove everything from my SD card", "get that off the drive": what is on it, not the disk
+_WHAT_IS_ON_IT = re.compile(rf"\b(?:everything|anything|all|it|that|this|them|these|those|stuff|things?|data)(?: (?:that's|that is|is|stored))? (?:from|off|on|in|inside)(?: of)? {_MY}(?:[\w'-]+ )?(?:{_CARD_WORD}|{_DRIVE_WORD})\b", re.I)
+_NAMES_IT = re.compile(rf"\b{_EJECTS} (?:safely )?{_MY}(?P<name>(?:(?!(?:and|or|from|on|in|off|of|the|my|{_CARD_WORD}|{_DRIVE_WORD})\b)[\w'-]+ ){{1,3}}?)(?={_CARD_WORD}\b|{_DRIVE_WORD}\b)", re.I)
+# Asked about, said not to, or for later; and what is done with what is on the disk.
+_NOT_EJECTED = re.compile(
+    r"\b(?:don't|dont|do not|not|never|won't|can't|cannot|couldn't|didn't|doesn't|isn't|without|unable|how|why|what|where|which|who|did|does|has|later|tonight|tomorrow|after|until|unless|once|before|instead"
+    r"|files?|folders?|icons?|wallet|credit|debit|gift|sim|graphics|video|sound|network|cloud|shared|google|icloud)\b"
+    r"|\bin (?:an?|\d+|\w+) (?:\w+ )?(?:seconds?|minutes?|hours?|while|bit|moment)\b|\bwhen(?! (?:it's|it is|i can|i'm able|it can|that's|my|the)\b)"
+    r"|^(?:is|are|was|were|am i|(?:can|could|may|should|do|must) i|have you|do you know|if)\b"
+)
+_REST_OF_IT = closing._REST | set(
+    "eject safe safely safety proper properly clean cleanly careful carefully ready prep prepare prepared preparing up all set out free clear sure know tell when if signal light green tryna trying ima imma bout about real rn pls plz thx ty u ya gimme lemme cuz"
+    " assist assistance handle connection connections connected plugged attached mounted inserted currently every single both each any everything and or reader slot port ports physically camera cameras camera's pull pulling take taking grab grabbing remove removal"
+    " removing off away data loss lose losing damage corrupt corruption leave process correctly right here's there's then so well next them these those are they one ones two anything left them're they're gently nicely quickly asap mind you'd we'd i'd it'd before"
+    " secure securely virtually digitally removable atm hooked media device devices external things stuff thingy removed first heads"
+    " pack packing head heading headed leaving done with finished perform shut run running unplug unplugging disconnect disconnecting pop popping yank yanking slide slot able using via hold dude yall y'all folks".split()
+) - {"before", "stop", "open", "opened", "trash", "clutter", "clear"}  # fmt: skip
+_HEARD_SO = re.compile(rf"(?:checked|inject|reject) (?:my |the )?(?P<card>{CARD})", re.I)
+_EJECT_IT = re.compile(r"(?:safely )?(?:eject|unmount)(?: safely)? (?:it|that|this|that one|this one)")
+_EJECT_NAMED = re.compile(r"(?:safely )?(?:eject|unmount) (?!.*\b(?:windows?|tabs?|apps?|pages?)\b)(?:the )?(?P<name>\w[\w .'-]{0,40}?)(?: safely)?", re.I)
+
+
+def _eject(text: str, bare: str) -> Chore | None:
+    """`bare` is `text` without its "can you" and "please"."""
+    said = re.sub(r"[\s,;:!?.\u2026\u2013\u2014]+", " ", re.sub(r"\bs\.\s?d\.?(?=\W)", "SD", without_ums(text), flags=re.I)).strip()
+    said = re.sub(r"\b(?:st|std|esd|sc|as d) (?=cards?\b)", "SD ", said, flags=re.I)  # heard for it
+    bare = re.sub(r"[\s,;:!?]+", " ", bare).strip()
+    if m := _HEARD_SO.fullmatch(bare):
+        return Chore("eject", name=m["card"], value="card")
+    if _EJECT_IT.fullmatch(bare.lower()):
+        return Chore("eject", value="any")
+    low = said.lower()
+    if _NOT_EJECTED.search(low) or _WHAT_IS_ON_IT.search(low):
+        return None
+    strong = re.search(rf"\b{_EJECTS}\b", low)
+    every = _EVERY.search(low) is not None
+    rest, name = said, ""
+    if strong and (m := _NAMES_IT.search(said)):  # "eject the FS5 card"
+        name, rest = m["name"], said[: m.start("name")] + said[m.end("name") :]
+        name = "" if all(w in _REST_OF_IT for w in name.lower().split()) else name
+    if by := re.search(rf"\b{CAMERA}\b", said, re.I):
+        name, rest = name or by[0] + " ", re.sub(rf"\b{CAMERA}(?:'s)?", " ", rest, flags=re.I)
+    kinds = {k for m in _DISK_WORD.finditer(rest) for k in ("card", "drive") if m[k]}
+    first = _DISK_WORD.search(rest)
+    rest = _DISK_WORD.sub(" ", rest).lower()
+    asks = strong or re.search(rf"\b{_TAKES_OUT}\b", low) or re.search(_OUT_LATER, low)
+    rest = re.sub(rf"\b(?:{_EJECTS}|{_TAKES_OUT})\b|{_OUT_LATER}|{_READY}", " ", rest)
+    known = all(w in _REST_OF_IT for w in rest.split())
+    if first and asks and known:
+        many = every or len(kinds) > 1 or re.search(r"(?:card|drive|dis[ck]|ssd|stick|volume|device)s\b", low) is not None
+        plain = not strong and not name and re.fullmatch(r"cards?|drives?|dis[ck]s?|storage|volumes?|usbs?", first[0], re.I) is not None
+        either = re.fullmatch(r"(?:removable )?(?:dis[ck]|volume|storage(?: device)?)|removable drive", first[0], re.I)  # a card is one too
+        return Chore("eject", name=(name + first[0]).strip(), value="any" if len(kinds) > 1 or either else kinds.pop(), all=many, sure=not plain)
+    if (strong or "safely" in low and asks) and known and not first and _ALL_THERE.search(low):
+        return Chore("eject", value="any", all=True)
+    if m := _EJECT_NAMED.fullmatch(bare):
+        return Chore("eject", name=m["name"].strip(), value="named")  # only when a disk has that name (brain/chore.py)
+    return None
+
+
 def asked(text: str, now: datetime | None = None) -> Chore | None:
     said = " ".join(text.replace("\u2019", "'").split())
     if not 4 < len(said) <= 240:
@@ -332,4 +413,4 @@ def asked(text: str, now: datetime | None = None) -> Chore | None:
     if chore := _reminder(re.sub(r"[\s.!?]+$|,?\s+(?:please|thanks|thank\s+you)[\s.!?]*$", "", said, flags=re.I), now or datetime.now()):
         return chore  # its own words keep "for me" and the like: they are what is to be remembered
     said = _TAIL.sub("", said)
-    return _timer(said) or _dark(said) or _calendar(said)
+    return _timer(said) or _dark(said) or _calendar(said) or _eject(text.replace("\u2019", "'"), said)

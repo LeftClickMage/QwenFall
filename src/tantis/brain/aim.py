@@ -21,12 +21,15 @@ NEAR = 0.1  # of the frame's long edge: how far a click moves to one of several 
 FAR = 0.25  # the same for the only control with that name
 TASK_NEAR = 0.06  # the same when the name comes from the task, which may be about another step
 BESIDE = 0.01  # the same for a text field the click just missed
+ROW = 0.01  # the same up or down, for a control that is known by most of its words
+MOST = 0.6  # of the words the model wrote: what such a control has to carry
 MIN_NAME = 3  # characters: a shorter name ("OK", "Go") is in too many tasks by chance
 TEXT_ROLES = {"AXStaticText", "AXImage"}
 LABELLED = {"AXCheckBox", "AXSwitch", "AXRadioButton", "AXTextField", "AXPopUpButton", "AXComboBox", "AXSlider"}
 FIELD_ROLES = {"AXTextField", "AXTextArea", "AXSearchField", "AXComboBox"}
 NAMES = ("title", "label", "placeholder", "help")
 # Words a model adds that are not on the control ("Archive button").
+_ABOUT = {"page", "result", "results", "website", "site", "webpage", "to", "of", "for", "on", "in", "from", "and", "with", "an", "by", "at", "first", "top", "s"}
 KINDS = {"the", "a", "button", "link", "tab", "icon", "menu", "item", "checkbox", "switch", "toggle", "field", "box"}
 
 
@@ -131,6 +134,33 @@ def _away(el: dict, x: int, y: int) -> float:
     dx = max(el["x"] - x, 0, x - (el["x"] + el["w"] - 1))
     dy = max(el["y"] - y, 0, y - (el["y"] + el["h"] - 1))
     return (dx * dx + dy * dy) ** 0.5
+
+
+def aim_in_row(name: str, x: int, y: int, elements: list[dict], width: int, height: int) -> tuple[int, int, dict] | None:
+    """A click on nothing, right beside a control that has most of the words of `name`: onto that control. 29 December: "link to
+    B&H Photo's ARRI Optical Cleaning Cloth page" was clicked in the right row of Google's results, 25 px after the end of the
+    title. The click model finds the row, and along a long title its point wanders. Only this row counts, so another link with
+    the same words somewhere else on the page is never taken."""
+    words = {w for w in _words(name) if w not in KINDS and w not in _ABOUT and (len(w) > 1 or w.isdigit())}
+    usable = [el for el in elements if isinstance(el, dict) and _usable(el) and el.get("role") not in TEXT_ROLES and el.get("role") not in FIELD_ROLES]
+    if not words or len(words) == 1 and len(next(iter(words))) < 4 or any(_away(el, x, y) == 0 for el in usable):
+        return None
+    long, found, best = max(width, height), [], 0.0
+    for i, el in enumerate(usable):
+        dy = max(el["y"] - y, 0, y - (el["y"] + el["h"] - 1))
+        has = set(_words(" ".join(str(el[k]) for k in NAMES if isinstance(el.get(k), str))))
+        share = len(words & has) / len(words)
+        best = max(best, share)
+        # "Lecture 3" is not Lecture 4, however many of its words are the same.
+        if share >= MOST and not {w for w in words if w.isdigit()} - has and dy <= ROW * long and _away(el, x, y) <= FAR * long:
+            found.append((-share, _away(el, x, y), i))
+    if not found or -min(found)[0] < best:
+        return None  # another one fits better: this row was not meant (Filmtools' cloth, for the one of B&H Photo)
+    el = usable[min(found)[2]]
+    # Across to the middle, in the line that was meant: a result's link holds the site above the title and a gap between them.
+    cx = el["x"] + el["w"] // 2
+    cy = y if el["y"] + 2 <= y <= el["y"] + el["h"] - 3 else el["y"] + el["h"] // 2
+    return (cx, cy, el) if 0 <= cx < width and 0 <= cy < height else None
 
 
 def aim(name: str, x: int, y: int, elements: list[dict], width: int, height: int) -> tuple[int, int, dict] | None:

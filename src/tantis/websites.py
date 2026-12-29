@@ -135,6 +135,46 @@ def _asks_for_more(words: str, request: str) -> bool:
 SEARCH_CHARS = 100
 
 
+# The search engines whose addresses are known: name, host, where it starts, the results and the pictures of some words.
+ENGINES = {
+    "google": ("Google", r"(?:www\.)?google\.[a-z.]+", "https://www.google.com/", "search?q={}", "search?q={}&udm=2"),
+    "duckduckgo": ("DuckDuckGo", r"(?:\w+\.)?duckduckgo\.com", "https://duckduckgo.com/", "?q={}", "?q={}&ia=images&iax=images"),
+    "bing": ("Bing", r"(?:www\.)?bing\.com", "https://www.bing.com/", "search?q={}", "images/search?q={}"),
+    "yahoo": ("Yahoo", r"(?:\w+\.)?search\.yahoo\.com", "https://search.yahoo.com/", "search?p={}", "search/images?p={}"),
+    "ecosia": ("Ecosia", r"(?:www\.)?ecosia\.org", "https://www.ecosia.org/", "search?q={}", "images?q={}"),
+    "brave": ("Brave Search", r"search\.brave\.com", "https://search.brave.com/", "search?q={}", "images?q={}"),
+    "startpage": ("Startpage", r"(?:www\.)?startpage\.com", "https://www.startpage.com/", "do/search?query={}", "do/search?query={}&cat=images"),
+    "qwant": ("Qwant", r"(?:www\.)?qwant\.com", "https://www.qwant.com/", "?q={}", "?q={}&t=images"),
+    "kagi": ("Kagi", r"(?:www\.)?kagi\.com", "https://kagi.com/", "search?q={}", "images?q={}"),
+}  # fmt: skip
+
+
+def engine_of(address: str) -> str:
+    """The key in ENGINES of the search engine that this address belongs to; "" for every other page, Google Docs too."""
+    host = (urlsplit(address).hostname or "").lower()
+    return next((key for key, e in ENGINES.items() if re.fullmatch(e[1], host)), "")
+
+
+def engine_words(address: str) -> str | None:
+    """What a search engine was asked in this address; None on its front page and on any other site."""
+    if not (key := engine_of(address)):
+        return None
+    ask = re.search(r"(\w+)=\{\}", ENGINES[key][3])[1]
+    return next(iter(parse_qs(urlsplit(address).query).get(ask) or ()), None)
+
+
+def with_engine(address: str, key: str) -> str:
+    """The same search, its pictures or the front page, on another engine. Any other address stays."""
+    at = engine_of(address)
+    if not at or key not in ENGINES or at == key:
+        return address
+    words, (_, _, start, search, pictures) = engine_words(address), ENGINES[key]
+    if words is None:
+        return start if start_page(address) else address  # Google's maps, its settings
+    seen = re.search(r"[?&](?:udm=2|tbm=isch|iax=images|cat=images|t=images)(?:&|$)|/images\b", address) is not None
+    return start + (pictures if seen else search).format(quote_plus(words))
+
+
 def google_search(words: str) -> str:
     """The address of a Google search for `words`, short enough for one `open` line.
     20 December: cut at 40 letters, "What is ambient occlusion in computer gr"."""
@@ -183,10 +223,10 @@ def search_words(task: str) -> str | None:
 
 
 def searched_in(address: str) -> str | None:
-    """The words in a website's own results address. Not Google's: a Google
-    search is often only the way to an answer."""
+    """The words in a website's own results address. Not Google's or another
+    search engine's: such a search is often only the way to an answer."""
     parts = urlsplit(address)
-    if re.search(r"(?:^|\.)google\.", parts.hostname or ""):
+    if re.search(r"(?:^|\.)google\.", parts.hostname or "") or engine_of(address):
         return None
     query = parse_qs(parts.query)
     return next((query[k][0] for k in ("search_query", "q", "query", "k", "search") if query.get(k)), None)
@@ -197,6 +237,7 @@ def is_results(address: str) -> bool:
     parts = urlsplit(address)
     return bool(
         searched_in(address)
+        or engine_words(address)
         or re.search(r"(?:^|\.)(?:google|bing|duckduckgo)\.", parts.hostname or "")
         and parse_qs(parts.query).get("q")
     )
@@ -216,12 +257,28 @@ def of_an_engine(address: str) -> bool:
     return bool(_ENGINE.search(parts.hostname or "") and (_ENGINE_PATHS.fullmatch(parts.path or "/") or is_results(address)))
 
 
+_START = re.compile(r"/?(?:webhp|imghp)?/?", re.I)
+_ITS_OTHER_SITES = re.compile(r"^(?!www\.|search\.|html\.|lite\.|start\.)[\w-]+\.(?:google|bing|duckduckgo|yahoo|yandex|baidu|aol)\.", re.I)  # Docs, Mail, Drive
+
+
+def start_page(address: str) -> bool:
+    """A search engine's front page, with nothing searched for yet."""
+    parts = urlsplit(address)
+    host = parts.hostname or ""
+    return bool(_ENGINE.search(host) and not _ITS_OTHER_SITES.search(host) and _START.fullmatch(parts.path or "/") and not is_results(address))
+
+
+def searched_from(address: str, words: str) -> str:
+    """What typing `words` into the box of that front page opens. Only of the engines whose addresses are known, else Google's."""
+    return with_engine(google_search(words), engine_of(address))
+
+
 def searched_for(address: str) -> str | None:
     """The words in the address of any page of results, Google's too."""
     parts = urlsplit(address)
     if re.search(r"(?:^|\.)google\.", parts.hostname or ""):
         return next(iter(parse_qs(parts.query).get("q") or ()), None)
-    return searched_in(address)
+    return engine_words(address) or searched_in(address)
 
 
 # Where a site shows the results for the words that follow.

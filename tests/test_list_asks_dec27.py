@@ -202,7 +202,7 @@ def test_a_product_ask_is_one():
 
 def test_earlier_wordings_are_not_read():
     data = Path(__file__).parent / "data"
-    said = [json.loads(line).get("said") for f in sorted(data.glob("*.jsonl")) if f.name != "doc_wordings_dec27.jsonl" for line in f.read_text().splitlines() if line.strip()]
+    said = [json.loads(line).get("said") for f in sorted(data.glob("*.jsonl")) if f.name not in ("doc_wordings_dec27.jsonl", "find_wordings_dec28.jsonl") for line in f.read_text().splitlines() if line.strip()]
     said += [line for f in sorted(data.glob("*wordings*.txt")) for line in f.read_text().splitlines() if line and not line.startswith("#")]
     assert [s for s in said if s and list_ask(s)] == []
 

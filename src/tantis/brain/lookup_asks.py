@@ -207,7 +207,130 @@ def shown(text: str) -> tuple[str, str] | None:
     return None if _AND_MORE.search(what) or _BEFORE.search(what) or _UNFINISHED.search(what) else ("web", what)
 
 
+# "Find me an ARRI microfiber cloth": the same as looking it up. 28 December, 23:11: no rule read it, and the small model opened
+# Google's front page, typed beside its box and said "found".
+_FINDS = re.compile(
+    r"^(?:(?:can|could)\s+you[\s,]+|like[\s,]+|(?:try|go|help|assist)\s+(?:and\s+|to\s+|me\s+(?:in\s+|to\s+)?)?|(?:(?:would|is)\s+it\s+)?(?:be\s+)?(?:possible|able)\s+(?:for\s+you\s+)?to\s+|mind\s+|(?:let'?s\s+see|let\s+me)[\s,]+|be\s+so\s+kind\s+as\s+to\s+|see\s+(?:if|whether)\s+(?:you|we)\s+can\s+|(?:i'm|i\s+am|we're)\s+(?=looking|searching|shopping|hunting))*"
+    r"(?:(?:find(?:ing)?|locat(?:e|ing)|track(?:ing)?\s+down|hunt(?:ing)?\s+down|dig(?:ging)?\s+up|scout\s+out)(?P<me>\s+(?:me|us))?"
+    r"|(?P<gets>(?:get|grab|fetch|show)\s+(?:me|us)|(?:get|grab|fetch|retrieve|source|pull\s+up|pick\s+out)(?=\s+(?:an?|some|the)\s))"
+    r"|(?P<looks>(?:search|look|shop|hunt|brows|scout|scour|check|seek)(?:e|ing)?(?:\s+(?:around|online|the\s+(?:web|internet)))?\s+(?:for|out)|(?:do|run)\s+a\s+(?:quick\s+)?search\s+for|(?:check|see)\s+(?:if|whether)\s+there(?:'s|\s+is|\s+are))(?:\s+(?:me|us)(?=\s+an?\b))?)"
+    r"[\s,:]+(?P<what>.+?)(?P<online>[\s,]+(?:online|on\s+(?:the\s+(?:web|internet)|google)|from\s+the\s+(?:web|internet)))?$",
+    re.I,
+)
+# "I need a rain jacket, can you find one?"
+_THEN_FIND = re.compile(
+    r"^(?:(?:i|we)\s+(?:need|want)\s+|(?:i'm|i\s+am)\s+looking\s+for\s+)?(?P<what>(?:an?|some)\s+.+?)[\s,.;?!]+(?:(?:can|could|would|will)\s+you[\s,]+)?(?:please\s+)?(?:find|get|look\s+for|search\s+for|track\s+down)\s+(?:me\s+)?(?:one|it|some|any|them)$", re.I
+)
+_WHERE_SOLD = re.compile(r"^where\s+(?:(?:i|we|you)\s+(?:can|could)|to)\s+(?:buy|get|find|order|purchase)\s+(?=\S)", re.I)
+# Without "a" or "some": several of a kind ("used Dune copies"), or words that only a shop, a map or the web answers.
+_OF_A_KIND = re.compile(r"\b(?P<sure>tickets?|for\s+sale|second[\s-]?hand|used|pre-?owned|deals?|prices?|shops?|stores?|near(?:by)?|recipes?|adapters?|manuals?|listings?|availability|stock)\b|\b\w{3,}s\s+(?:located\s+)?(?:in|near|around)\s+(?!the\b|my\b)\w|^(?![A-Z][a-z]+$)(?:[\w'-]+\s+){1,7}\w{2,}[^s'\W]s$", re.I)
+_THE_ONLY_ONE = re.compile(r"^the\s+(?:(?:nearest|closest)\s+\S|(?:[\w-]+\s+){0,4}(?:(?:user|owner'?s|instruction|service|repair)\s+)(?:manual|guide)\b)", re.I)
+_THEN_MORE = re.compile(r"\b(?:and|then)\b[\s,]+(?:then[\s,]+)?(?:e-?mail|text|send|compare|summari[sz]e|write|tell|put|save|add|open|read|construct|build|make|create|share|print|copy|message|forward|check|list|pick|choose|show|give|buy|order|play|download)\b|\band\s+then\b", re.I)
+_ONE_OF_THEM = re.compile(r"^(?:an?|some|any|one|a\s+(?:few|couple)(?:\s+of)?|a\s+pair\s+of)\s+\S", re.I)
+# On this Mac, on the page, in the app or in the video: looked for there, not on the web.
+_NOT_ON_THE_WEB = re.compile(
+    r"\b(?:files?|folders?|documents?|docs?|pdfs?|spreadsheets?|screen\s?shots?|e-?mails?|messages?|texts?|voicemails?|notes?|tabs?|windows?|buttons?|menus?|icons?|settings?|toolbars?|sidebars?|shortcuts?|downloads?|bookmarks?|passwords?"
+    r"|contacts?|reminders?|events?|meetings?|appointments?|conversations?|threads?|assignments?|homework|sentences?|paragraphs?|words?|lines?|sections?|links?|typos?|mistakes?|errors?|bugs?|answers?|solutions?|equations?)$"
+    r"|^(?:an?|some|any)\s+(?:(?:free|open|good|better|new|different|other|quick|easy)\s+)*(?:time|slot|spot|moment|part|scene|point|bit|way|reason|excuse|place\s+(?:for|to\s+put)|balance|video|clip|movie|film|show|song|playlist|podcast|channel|trailer|documentary)\b"
+    r"|^(?:(?:an?|some|any|one)\s+)?(?:\w+\s+)?(?:files?|folders?|documents?|e-?mails?|messages?|notes?|comments?|tabs?|windows?|buttons?|settings?|screen\s?shots?)\s+(?:by|that|which|where|with|of|in|into|on|from|about|for|near|called|named|containing|mentioning|asking|saying|i|we)\b"
+    r"|\b(?:new|private|incognito)\s+(?:[\w.]+\s+)?(?:windows?|tabs?)\b|\b(?:this|these|those)\b(?!\s+(?:week|weekend|month|year|summer|winter|spring|fall|season|evening|morning|afternoon)\b)"
+    # Pages and videos have their own way: one of them is opened, not a list of results.
+    r"|^(?:(?:an?|some|any)\s+)?(?:[\w-]+\s+){0,3}(?:articles?|blogs?|vlogs?|series|comments?|grades?|gigs?|openings?|hiring|posts?|(?:web\s?)?pages?|(?:web\s?)?sites?|sources?|studies|papers?|clips?|compilations?|gameplay|footage|segments?|recordings?|roles?|positions?|movies?|films?|songs?|music|shows?|episodes?|playlists?)\b(?!\s+(?:clamps?|clips?|holders?|towels?|cutters?|weights?))"
+    r"|\blocal\s+(?:ai|model)$|^(?:the|an?)\s+links?\s+to\b|\bopportunities\b|\blike\s+(?:this|that|these|those|the\s+one|it)\b|\b(?:reddit|you\s?tube|tiktok|instagram|netflix|spotify|amazon|ebay|etsy|wikipedia|imdb)\b"
+    r"|\b(?:in|on|from|inside|under)\s+(?:my|the|this|that|these|here)\s+(?:\w+\s+)?(?:mac|computer|laptop|desktop|downloads?|documents?|folder|drive|page|tab|window|screen|app|video|clip|movie|list|menu|toolbar|timeline|calendar|inbox|e-?mail|chat|document|code|text|article|chapter|book|pdf|file|notes?)\b"
+    r"|\b(?:said|says|mentions?|talks?|explains?|shows?\s+up)\s+(?:that|how|where|about|in)\b",
+    re.I,
+)
+
+
+# A picture of these is among the user's own, in Photos or in a folder.
+_THEIRS = re.compile(r"\b(?:me|us|myself|ourselves|mom|mum|dad|grandma|grandpa|mother|father|sister|brother|wife|husband|son|daughter|kids?|cousin|aunt|uncle|friends?|family|taken|took|saved|downloaded|album|camera roll|library|from\s+(?:last|yesterday|today|the\s+(?:trip|party|wedding)))\b", re.I)
+
+
+_PIC = r"(?:pictures?|pics?|images?|photos?|photographs?|photography|imagery)"
+_SHOWS = (
+    r"(?:(?:please\s+)?(?:show|display|find|get|grab|fetch|give|bring\s+up|pull\s+up|put\s+up|pop\s+up|present|retrieve|reveal|spot|scan\s+(?:(?:the\s+)?(?:web|internet)\s+)?for|search(?:\s+(?:up|(?:(?:the\s+)?(?:web|internet|online)\s+)?for))?|look\s+(?:up|for)|let\s+(?:me|us)\s+see|see|view|locate)(?:ing)?"
+    r"|(?:i|we)(?:'d|\s+would)?\s+(?:want|wanna|need|like|love)\s+(?:to\s+)?(?:see|look\s+at|find)?|(?:can|could|may)\s+(?:i|we)\s+(?:please\s+)?(?:see|get|have|look\s+at)|i'm\s+looking\s+for)(?:\s+(?:me|us))?(?:\s+up)?"
+)
+_WHERE_SEEN = r"(?:[\s,]+(?:online|on\s+(?:the\s+|my\s+)?(?:web|internet|google|screen)|from\s+(?:the\s+)?(?:web|internet|online)|for\s+(?:me|us)|please|now|right\s+now|real\s+quick|quickly|would\s+you|okay|ok))*"
+_NO_OWN = r"(?!(?:the|my|our|your|his|her|their|this|that|these|those|all|recent|new|latest|last|first|next|more|selected|hidden|deleted|favou?rite|profile|every|each|other|which|what|where)\b)"
+_PICTURES_OF = re.compile(
+    rf"^{_SHOWS}\s+(?:(?:an?|some|any|a\s+few|a\s+couple(?:\s+of)?|a\s+bunch\s+of|good|nice|cool|cute|real|hd|high[\s-]res(?:olution)?|beautiful|pretty|great|more|clear)\s+)*(?P<how>(?:{_NO_OWN}[\w-]+\s+){{0,2}}?)(?:{_PIC}|shots?|portraits?)\s+(?:of|showing|with)\s+(?P<of>.+?){_WHERE_SEEN}$"
+    rf"|^{_SHOWS}\s+(?:(?:an?|some|any|a\s+few|a\s+couple(?:\s+of)?)\s+)?(?P<kind>{_NO_OWN}\S.*?)\s+{_PIC}{_WHERE_SEEN}$"
+    rf"|^(?:{_SHOWS}\s+)?what\s+(?P<looks>(?!(?:it|this|that|these|those|he|she|they|i|we|you|my|our|your)\b)\S.*?)\s+look(?:s|ed)?\s+like(?P<when>\s+(?:at\s+(?:night|sunset|sunrise|dawn|dusk)|in\s+(?:the\s+)?(?:spring|summer|fall|autumn|winter|snow|rain|dark)|up\s+close|from\s+(?:above|space)))?{_WHERE_SEEN}$",
+    re.I,
+)
+
+
+def _pictures_of(said: str) -> str:
+    """What pictures are wanted of, from the web: "show me Saturn images", "what a red panda looks like"; "" for one's own, for
+    those on the screen and when something is to be done with them."""
+    if len(said) > 160 or not (m := _PICTURES_OF.match(said)) or m["looks"] and not re.match(_SHOWS, said, re.I):
+        return ""
+    of = re.sub(r"^(?:an?|some)\s+(?=\S{2})", "", (m["of"] or m["kind"] or m["looks"]).strip(" ,.?!:;\""))
+    if (how := (m["how"] or "").strip()) and not re.fullmatch(r"(?:(?:an?|some|good|nice|clear)\s*)+", how, re.I):
+        of = f"{how} {of}"  # "a night photo of the Eiffel Tower"
+    of += m["when"] or ""
+    if re.search(r"\bhow\s+to\b|\b(?:instructions?|info(?:rmation)?|picture\s+in|(?:web\s?)?pages?|(?:web\s?)?sites?|articles?|videos?)\b|(?<![\w'])[a-z](?:[\s-]+[a-z]){2,}(?![\w'])", of, re.I):
+        return ""  # Picture in Picture; a name that is spelled (spelled.py)
+    if _THEIRS.search(of) or _MINE.search(said) or _POINTS_AT.search(of) or _PERSONAL.search(of) or _THEN_MORE.search(said) or _VISIBLE.search(of) or _AND_MORE.search(of) or _BEFORE.search(of) or _UNFINISHED.search(of):
+        return ""
+    if re.search(r"\b(?:i|we|you|it|this|that|these|those|here|my|our|your)\b|\b(?:in|on|from|inside)\s+(?:the\s+|my\s+)?(?:\w+\s+)?(?:photos|finder|folder|files?|desktop|downloads?|documents?|page|tab|window|app|chat|message|e-?mail|note|video|album|phone|mac|computer)\b", of, re.I):
+        return ""
+    return of
+
+
+def finds(text: str, browsing: bool = True) -> tuple[str, str] | None:
+    """What `shown` says of "find me X", "search for an X": one thing that is found on the web, and nothing to be done with it.
+    `browsing`: a browser is in front. In another app "find a gradient" can mean a tool, so there the user has to say "me"."""
+    from .choosing import asked as chooses
+
+    said = re.sub(r"[\s,.]+(?:would|could|can)\s+you$", "", _said(text), flags=re.I)
+    if of := _pictures_of(said):
+        return "pictures", of
+    m = _FINDS.match(said)
+    if (asks := _THEN_FIND.match(said)) and not (m and m["me"]):
+        m = None
+    if m is None and asks is None or len(said) > 200:
+        return None
+    online = bool(m and m["online"])
+    what = (m or asks)["what"]
+    if not (browsing or online or asks or m and (m["me"] or m["gets"]) or _PICTURES.match(what)):
+        return None
+    if sold := _WHERE_SOLD.match(what):
+        what = what[sold.end() :]
+    what = re.sub(r"[\s,]+(?:because|since\s+(?:i|my|we)|so\s+(?:that\s+)?(?:i|we)|(?:when|if)\s+you\s+(?:can|get|have)|(?:that\s+)?(?:you|i|we)\s+can\s+(?:find|get|buy|download|order))\b.*$", "", what, flags=re.I)
+    what = re.sub(r"[\s,]+(?:available|somewhere|anywhere|right\s+now|out\s+there|today)$", "", what, flags=re.I).strip(" ,.?!:;\"")
+    what = re.sub(r"^(an?|some|any),\s+", r"\1 ", what, flags=re.I)  # where "um" was
+    what = thing = re.sub(r"\s+(?:to|for\s+me\s+to)\s+(?:download|buy|order|purchase|use)$", "", what, flags=re.I)
+    if re.search(r"(?<![\w'])[a-z](?:[\s-]+[a-z]){2,}(?![\w'])", said, re.I) or re.search(r"\bones?$", what, re.I):
+        return None  # a name that is spelled (spelled.py); "a blue one" needs what was said before
+    if not (m and m["me"] or online or asks or sold or _ONE_OF_THEM.match(what) or _THE_ONLY_ONE.match(what) or not re.match(r"the\b", what, re.I) and (kind := _OF_A_KIND.search(what)) and (kind["sure"] or not (m and m["gets"]))):
+        return None
+    if _NOT_ON_THE_WEB.search(thing) and not online or not _THE_ONLY_ONE.match(thing) and re.match(r"(?:out|the|that|this|these|those|my|our|your|his|her|their|it|all|every|each|who|what|when|where|why|how|which|if|whether|to|for|in|on|at)\b", thing, re.I):
+        return None
+    if _THEIRS.search(thing) and re.search(rf"\b{_PIC}\b", thing, re.I) and not online:
+        return None  # "a photo I took"
+    seen = _PICTURES.match(thing) if not _THEIRS.search(thing) else None  # "an image of a seal": `_VISIBLE` keeps it from the Hidden Lookup, and here it is to be seen
+    if chooses(text) is not None or _FOR_THE_BROWSER.search(thing) or _HAS_A_WAY.search(said) or _VISIBLE.search(seen["of"] or "" if seen else said) or _THEN_MORE.search(said):
+        return None  # "a good budget X" compares pages, and jobs, videos and reports have their own way
+    if _MINE.search(thing) or _POINTS_AT.search(thing) or _PERSONAL.search(thing):
+        return None
+    plain = re.sub(r"^an?\s+(?=\S{2})", "", thing)  # "a ARRI cloth"; "A Quiet Place" keeps its own
+    return shown(f"look up {'where to buy ' + thing if sold else plain}")
+
+
 _FINDS_OUT = re.compile(r"^find\s+out(?:\s+for\s+me)?[\s,:]+(?P<what>.{3,})$", re.I)
+
+
+_ONLY_FINDS = re.compile(r"^(?:find|locate|search|look(?:\s+up|\s+for)?|get\s+me|show\s+me|pull\s+up|give\s+me)\b", re.I)
+_WRITES = re.compile(r"\b(?:write|type|send|say|tell|ask|text|message|reply|respond|post|comment|enter|put|add|fill|note|draft|chat|prompt|submit|insert|paste|copy|share|e-?mail)\b", re.I)
+
+
+def only_finds(text: str) -> bool:
+    """Something is to be found or shown, and nothing written, sent or put anywhere: no reason to type into a chat."""
+    said = _said(text)
+    return _ONLY_FINDS.match(said) is not None and not _WRITES.search(said)
 
 
 def finds_out(text: str) -> bool:

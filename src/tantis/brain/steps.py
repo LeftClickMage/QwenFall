@@ -21,7 +21,7 @@ from ..about_page import PageAbout, from_site, front_page, page_about
 from ..activity import place
 from ..commands import NORM1000, Command, format_command, parse_line, quote
 from ..engines import engine
-from .. import heard_names, volume
+from .. import heard_names, search_engine, volume
 from ..instant import empty_spot, is_browser, player_muted, player_shows, skip_ad_button, video_lines
 from ..open_links import instant_link
 from ..skips import Landing, Skip, clock, first_keys, key_speed, keys_left, pressed, seek_bar, video_at
@@ -29,7 +29,7 @@ from ..product_asks import product_ask
 from ..research_asks import asks as research_ask
 from ..said_before import points
 from ..types import Frame
-from ..websites import google_search, is_results, of_an_engine, searched_for, website
+from ..websites import engine_of, google_search, is_results, of_an_engine, search_words, searched_for, searched_from, start_page, website
 from . import exam as ex
 from . import comments, destination, from_memory, in_short, noted, pages, research_page, research_paper, sources, thing_asks
 from . import video_asks as va
@@ -40,6 +40,7 @@ from .cards import covered, name_of, stems
 from .eyes import find
 from .apply import ApplySteps
 from .forms import FormSteps
+from .lookup_asks import finds
 from .look import _ask, _or_nothing, answer_from_page, blank_page, covered_by_popup, find_on_page, youtube_video
 from .not_in_video import says_absent
 from .prompt import asks_us, carries, looks_up, may_need_facts, page_is_here
@@ -96,6 +97,7 @@ CHAT_STILL_BUSY_S = 90.0  # ... with its Stop button there: it may be thinking
 CHAT_SENT_LOOKS = 4  # looks, 1.5 s apart, for a sign that the question reached the chat
 CHAT_ASKS = 3  # the same question goes to the chat three times at most
 _SEARCH_FIELD = re.compile(r"\W*search\W*", re.I)
+_SEEKS_SOMETHING = re.compile(r"\b(?:find|search|look(?:ing)?\s+(?:up|for)|look-?up|locate|track\s+down|shop(?:ping)?\s+for)\b", re.I)
 _MESSAGE_FIELD = re.compile(r"\W*(?:i?message|text message|rcs message|message)\W*", re.I)
 _LINK_END = re.compile(r"\s*https?://\S+\s*$")  # a link that ends a message: Messages may draw it as a preview in its field
 _ATTACHED = "\ufffc"  # what stands for anything attached, in a field's value
@@ -802,6 +804,13 @@ class Steps(SheetSteps, FormSteps, ApplySteps, PaperSteps, ProductSteps, Several
         about = self._topic()
         return about.words if about is not None and of_an_engine(await self._read_page()) else ""
 
+    async def _nothing_searched(self) -> str:
+        """The search that is still to be made, when something was to be found and a search engine's front page is in front."""
+        if not _SEEKS_SOMETHING.search(self.task) or page_is_here(self.task) or not start_page(page := await self._read_page()):
+            return ""
+        found = finds(self.task)
+        return searched_from(page, found[1] if found else search_words(self.task) or self.task)
+
     def _search_is_open(self) -> bool:
         """The last thing that ran opened a page of results."""
         last = self._ran[-1] if self._ran else None
@@ -1229,7 +1238,7 @@ class Steps(SheetSteps, FormSteps, ApplySteps, PaperSteps, ProductSteps, Several
         if sources.wants_several(self.task) or _RESEARCH.match(self.task) or researched(self.task):
             words = sources.subject_only(words)
         self._searched, more = words, better_query(words, date.today()) if sources.wants_several(self.task) or _RESEARCH.match(self.task) or researched(self.task) else ""
-        await self._does(f"Searching Google for {words}")
+        await self._does(f"Searching {search_engine.name_for(self)} for {words}")
         self._fresh_step()
         return f"open {quote(google_search(f'{words} {more}'.strip()))}"
 
@@ -1237,7 +1246,7 @@ class Steps(SheetSteps, FormSteps, ApplySteps, PaperSteps, ProductSteps, Several
         words = f"{re.sub(r'^(?:the|a|an) ', '', about.words, flags=re.I)} {about.site}".strip()
         more = better_query(words, date.today()) if re.search(r"\b(?:new|newest|latest)\b", words, re.I) else ""
         self._searched = words
-        await self._does(f"Searching Google for {words}")
+        await self._does(f"Searching {search_engine.name_for(self)} for {words}")
         self._fresh_step()
         return f"open {quote(google_search(f'{words} {more}'.strip()))}"
 
@@ -1264,8 +1273,9 @@ class Steps(SheetSteps, FormSteps, ApplySteps, PaperSteps, ProductSteps, Several
     async def _ai_overview(self) -> tuple[str, str]:
         """On Google's page of results: a line to run first, after which this is called again, or its AI Overview without
         buttons and source names, "" when none comes. The first line unfolds it ("Show more")."""
-        await self._does("Reading Google's answer")
-        text = await self._overview_text()
+        google = engine_of(self._ran[-1].args["text"] if self._ran and self._ran[-1].verb == "open" else "") in ("", "google")
+        await self._does("Reading Google's answer" if google else "Reading the results")
+        text = await self._overview_text(google)
         frame = self.ring.newest()
         if text and not self._overview_open and frame is not None and not self._stopping():
             self._overview_open, self._reading = True, None
@@ -1273,19 +1283,20 @@ class Steps(SheetSteps, FormSteps, ApplySteps, PaperSteps, ProductSteps, Several
                 return self._click(*spot, frame, "Show more"), ""
         return "", text
 
-    async def _overview_text(self) -> str:
-        """The overview once it has stopped growing. All text of the page is kept in `_results_said`."""
+    async def _overview_text(self, google: bool = True) -> str:
+        """The overview once it has stopped growing. All text of the page is kept in `_results_said`. Another engine than Google has
+        none: only the text is kept, and nothing is waited for."""
         began, last = time.monotonic(), ""
         there = 0.0  # since when the results have been there
         while not self._stopping():
             read = await self.page_text()
             texts = list(read[0]) if read else []
-            now, passed = noted.overview(texts), time.monotonic() - began
+            now, passed = noted.overview(texts) if google else "", time.monotonic() - began
             self._results_said = tuple(texts)
             there = there or (passed if sum(map(len, texts)) >= sources.LEAST_TEXT else 0.0)
             if now and now == last or passed > noted.OVERVIEW_S:
                 return now
-            if not now and there and passed - there > noted.NO_OVERVIEW_S and not noted.is_coming(texts):
+            if not now and there and (not google or passed - there > noted.NO_OVERVIEW_S and not noted.is_coming(texts)):
                 break
             last = now
             await asyncio.sleep(0.7)

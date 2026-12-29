@@ -13,7 +13,7 @@ from io import BytesIO
 
 from PIL import Image
 
-from .. import activity, draw, fronting
+from .. import activity, draw, fronting, search_engine
 from ..act.executor import ExecResult, Executor
 from ..act.keys import normalize_key
 from ..act.quartz import DryRunBackend
@@ -824,12 +824,14 @@ class SessionBrain(Brain):
                 self.feedback.append(
                     f"No app or folder is called {quote(name)}, so it was searched in Spotlight and the first result was "
                     "opened. Look at the new screenshot: if it is what the task needs, go on. If not, press escape and "
-                    f'search Google: open "{google_search(name)}"'
+                    f'search the web: open "{google_search(name)}"'
                 )
                 return True
             if self._stopping():
                 return True
-        return await self._open_link_for(cmd, timing, frame, google_search(name), "Google was searched for it instead")
+        front = s.target_app or s.state.get("frontmost_app")
+        link = search_engine.theirs(google_search(name), self.task, front if is_browser(front) else "")
+        return await self._open_link_for(cmd, timing, frame, link, f"{search_engine.name_of(link)} was searched for it instead")
 
     async def _open_link_for(self, cmd, timing, frame, link, what) -> bool:
         """Opens `link` in place of the name in `cmd`, gated and sent like any other line."""

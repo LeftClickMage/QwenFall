@@ -32,7 +32,7 @@ from difflib import SequenceMatcher
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from .. import documents, fronting
+from .. import documents, fronting, search_engine
 from ..commands import quote
 from ..instant import is_browser
 from ..providers.base import Message
@@ -1792,7 +1792,7 @@ class PaperSteps(Stages):
         if w is None or self.cfg.guide or self.cfg.dry_run or self.page_text is None or w.stage == "over" or self._stopping():
             return ""
         if w.stage == "search":
-            await self._does(f"Searching Google for {w.subject}")
+            await self._does(f"Searching {search_engine.name_for(self)} for {w.subject}")
             return self._paper_search(w, w.subject)
         if w.stage == "results":
             if not is_browser(self.frontmost_app()):
@@ -1827,14 +1827,14 @@ class PaperSteps(Stages):
             self._fresh_step()
             return f"open {quote(s.now.url)}"
         if again:
-            await self._does("Searching Google for more pages")
+            await self._does(f"Searching {search_engine.name_for(self)} for more pages")
             w.hosts = {r[0] for r in w.read}  # a shop may have a guide too
             return self._paper_search(w, f"{w.subject} explained")
         if w.solver is not None and not w.asked and len(w.read) >= LEAST and not late:
             w.asked = True
             await self._does("Checking what the pages leave out")
             if part := await missing(w, date.today(), self._stopping):
-                await self._does(f"Searching Google for {part}")
+                await self._does(f"Searching {search_engine.name_for(self)} for {part}")
                 w.more, w.hosts = MORE, {r[0] for r in w.read}  # a page that was found before but not read may be the one
                 return self._paper_search(w, part)
             if self._stopping():
