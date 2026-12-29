@@ -21,8 +21,10 @@ from contextlib import suppress
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from .. import cards, chores
+from .. import cards, chores, files, shortcuts
 from ..platforms import resolve_platform
+from ..wordings import without_ums
+from . import point_asks
 
 ASK_S = 75.0  # macOS's question about permission waits for the user
 SOUND = "/System/Library/Sounds/Glass.aiff"
@@ -315,7 +317,20 @@ def eject(c: chores.Chore) -> str:
 def wanted(session, text: str, mode: str) -> chores.Chore | None:
     """The chore that `text` asks for, when it can be carried out here: on a Mac, asked of the app."""
     chore = chores.asked(text)
-    if chore is None or mode == "guide" or session.local or resolve_platform(session.platform) != "macos":
+    if chore is not None and chore.kind == "told":
+        return chore  # nothing is read or changed for it, so wherever Tantis runs
+    if chore is None and resolve_platform(session.platform) == "macos":
+        front = session.state.get("frontmost_app")
+        front = front if isinstance(front, str) else None
+        # "How do I make a new folder in Finder?": there the places are marked, one after the other (point_session.py).
+        shown = mode != "guide" and "point" in session.capabilities and (ask := point_asks.asks(text, front)) is not None and ask.how and ask.sure
+        if (got := shortcuts.asked(text)) and (got[2] or not shown) and (keys := shortcuts.answer(text, front)):
+            return chores.Chore("told", value=keys)
+    if mode == "guide" or session.local or resolve_platform(session.platform) != "macos":
+        return None
+    if chore is None and not session.target_app and session.has_files() and files.listing(without_ums(text)) is not None:
+        return chores.Chore("folder", value=text)
+    if chore is None:
         return None
     if chore.kind in ("left", "cancel") and not _timers:
         return None  # another app's timer, or a video's: the model sees which
@@ -339,7 +354,14 @@ def start(session, text: str, chore: chores.Chore, mode: str | None = None, user
     return session.describe(t)
 
 
-_DOING = {"timer": "Setting a timer", "left": "Checking the timer", "cancel": "Cancelling the timer", "remind": "Adding a reminder", "calendar": "Reading your calendar", "dark": "Changing the appearance", "eject": "Ejecting"}
+_DOING = {"timer": "Setting a timer", "left": "Checking the timer", "cancel": "Cancelling the timer", "remind": "Adding a reminder", "calendar": "Reading your calendar", "dark": "Changing the appearance", "told": "Working it out", "folder": "Looking into the folder", "eject": "Ejecting"}
+
+
+def _in_the_folder(text: str) -> str:
+    try:
+        return files.Files().told(*files.listing(without_ums(text)))
+    except files.FilesError as exc:
+        raise _No(str(exc)) from None
 
 
 def _would(c: chores.Chore) -> str:
@@ -362,6 +384,10 @@ async def run(session, t, c: chores.Chore):
         await session.label(session.activity)
         if session.mode == "dry-run" and c.kind in ("timer", "cancel", "remind", "dark", "eject"):
             summary = await asyncio.to_thread(_would, c)
+        elif c.kind == "told":
+            summary = c.value
+        elif c.kind == "folder":
+            summary = await asyncio.to_thread(_in_the_folder, c.value)
         elif c.kind == "timer":
             summary = set_timer(session, c.seconds, c.name)
         elif c.kind == "left":

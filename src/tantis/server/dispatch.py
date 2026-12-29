@@ -790,8 +790,10 @@ class SessionBrain(Brain):
                 self.killswitch.trigger("macOS is asking you something, right over that spot. Answer it yourself, then ask me again")
             elif error == "outside_the_app":
                 self.killswitch.trigger("I did not find that in the app in front")
-            else:
-                self.killswitch.trigger("command failed or denied")
+            elif error:
+                self.killswitch.trigger("a step did not work, so I did not go on")
+            else:  # they said no, or the question went away without an answer
+                self.killswitch.trigger("I did not get a yes for that step, so I left it")
         elif cmd.verb == "note":
             await s.publish_tasks()
         elif cmd.verb in MUTATING:

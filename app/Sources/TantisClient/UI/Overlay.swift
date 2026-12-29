@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import SwiftUI
 
 /// Transparent panel covering one screen at screen-saver level. Click-through
@@ -111,7 +112,7 @@ struct OverlayRootView: View {
                     .rotationEffect(.degrees(pose.tilt), anchor: UnitPoint(x: 16 / 28, y: 16 / 28))
                     .position(x: tip.x - 3 + 14 + pose.shake, y: tip.y - 3 + 14)
                     .allowsHitTesting(false)
-                if let b = model.bubble {
+                if let b = model.bubble, !b.written {  // that one stands in the corner box
                     let flip = center.x + 24 + 240 > size.width
                     let w: CGFloat = 264, h: CGFloat = 140
                     // Tail tip sits 16 pt from the body centre (bubble edge 24 pt).
@@ -264,6 +265,9 @@ public final class OverlayController {
     public private(set) var marks = true
     var shown = false
     var lastNeeded: Double = 0
+    private var atRest = false
+    private var stepping = false
+    private var changes: AnyCancellable?
     var resting = 0
 
     public init(model: BuddyModel = BuddyModel()) {
@@ -289,10 +293,7 @@ public final class OverlayController {
         shown = true
         drawing.show()
         rebuild()
-        timer?.invalidate()
-        let t = Timer(timeInterval: 1.0 / 60, repeats: true) { [weak self] _ in self?.step() }
-        RunLoop.main.add(t, forMode: .common)
-        timer = t
+        startClock()
         if swipes == nil {
             swipes = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { [weak self] e in
                 guard let self, let w = e.window, self.panels.contains(where: { $0 === w }), let s = BoxScroll(e, time: e.timestamp) else { return e }
@@ -370,7 +371,8 @@ public final class OverlayController {
         for p in panels where !marks && p.isVisible != needed {
             if needed { p.orderFrontRegardless() } else { p.orderOut(nil) }
         }
-        guard !needed, model.flight == nil, model.landing.isEmpty else { resting = 0; return false }
+        atRest = !needed && model.flight == nil && model.landing.isEmpty
+        guard atRest else { resting = 0; return false }
         resting = (resting + 1) % 6
         return resting != 0
     }
@@ -391,6 +393,35 @@ public final class OverlayController {
         guard let pill, pill.contains(pointer) else { return false }
         return !OwnWindows.pointerIsOurs(pointer)
     }
+
+    /// Sixty steps a second while there is something to show.
+    func startClock() {
+        timer?.invalidate()
+        let t = Timer(timeInterval: 1.0 / 60, repeats: true) { [weak self] _ in self?.tick() }
+        RunLoop.main.add(t, forMode: .common)
+        timer = t
+        changes = model.objectWillChange.sink { [weak self] in self?.wake() }
+    }
+
+    /// One step, and the next one a tenth of a second later when there is nothing to show: 29 December, the timer woke the
+    /// idle app sixty times a second, all day. Whatever changes in the model brings the next step forward.
+    func tick() {
+        stepping = true
+        step()
+        stepping = false
+        guard atRest else { return }
+        resting = 5  // the next one is a whole step
+        timer?.fireDate = Date(timeIntervalSinceNow: 0.1)
+    }
+
+    private func wake() {
+        guard atRest, !stepping else { return }
+        atRest = false
+        timer?.fireDate = Date()
+    }
+
+    /// When the next step comes, for the tests.
+    var nextStep: Date? { timer?.fireDate }
 
     func step() {
         if rest() { return }

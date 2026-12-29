@@ -400,6 +400,7 @@ final class AppState: ObservableObject {
     @Published var talkMovedNote: String?
     /// The latest answer Tantis gave in words (Copy / Insert).
     @Published var answer: String?
+    private(set) var answerPhotos: AnswerPhotos?
     @Published var answerNote: String?
     /// The card holds what went wrong (an error, a lost connection), not an
     /// answer: it says so and offers no Insert.
@@ -1227,6 +1228,7 @@ final class AppState: ObservableObject {
         let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !t.isEmpty, forcedMode == nil else { return }  // the first-run dry run shows its own result
         answer = t
+        answerPhotos = overlay.model.photos
         answerNote = nil
         answerIsProblem = false
     }
@@ -1236,6 +1238,7 @@ final class AppState: ObservableObject {
         let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !t.isEmpty else { return }
         answer = t
+        answerPhotos = nil
         answerNote = nil
         answerIsProblem = true
     }
@@ -1426,9 +1429,28 @@ enum HistoryStore {
         guard isKept(for: store), let d = try? Data(contentsOf: url) else { return [] }
         return (try? JSONDecoder().decode([TaskRecord].self, from: d)) ?? []
     }
+    private static let queue = DispatchQueue(label: "tantis.history", qos: .utility)
+    private static var waiting: (tasks: [TaskRecord], session: String?)?
+
+    /// Written half a second later and off the main thread, the last state only: a task sends several updates a second,
+    /// and all 200 records are encoded each time.
     static func save(_ t: [TaskRecord], session: String?, for store: UserDefaults) {
         guard isKept(for: store) else { return }
-        if let d = try? JSONEncoder().encode(TaskBook.retainingHistory(t, session: session)) { try? d.write(to: url, options: .atomic) }
+        let first = waiting == nil
+        waiting = (t, session)
+        if first { DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { flush() } }
+    }
+
+    /// `now`: the app quits, and it is written before this returns.
+    static func flush(now: Bool = false) {
+        if let w = waiting {
+            waiting = nil
+            let to = url
+            queue.async {
+                if let d = try? JSONEncoder().encode(TaskBook.retainingHistory(w.tasks, session: w.session)) { try? d.write(to: to, options: .atomic) }
+            }
+        }
+        if now { queue.sync {} }
     }
 }
 

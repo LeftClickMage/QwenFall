@@ -16,7 +16,8 @@ struct AnswerView: View {
     static let width: CGFloat = 346, height: CGFloat = 414
 
     var body: some View {
-        let blocks = AnswerBody(blocks: AnswerBlock.parse(text), count: shown, accent: Theme.Palette.ink, wordByWord: true, pictures: pictures)
+        let parsed = AnswerBlock.parse(text)
+        let blocks = AnswerBody(blocks: parsed, count: shown, accent: Theme.Palette.ink, wordByWord: true, pictures: pictures, pages: pictures ? Self.pages(parsed, sources) : [:])
         let note = shown == .max ? Self.note(sources) : nil  // after the last word
         Footed(width: Self.width, height: Self.height) {
             ViewThatFits(in: .vertical) {
@@ -37,6 +38,16 @@ struct AnswerView: View {
         }
         .padding(.horizontal, 4)
         .padding(.vertical, 4)
+    }
+
+    /// The page that each picture is from, where there is one for each: a click on it opens that.
+    static func pages(_ blocks: [AnswerBlock], _ sources: [SayEvent.Source]) -> [String: URL] {
+        let addresses = blocks.compactMap { if case .image(_, let address) = $0 { address } else { nil } }
+        guard addresses.count == sources.count else { return [:] }
+        return Dictionary(zip(addresses, sources).compactMap { a, s in
+            guard let url = s.url.flatMap(URL.init(string:)), PageReader.refusal(url) == nil else { return nil }
+            return (a, url)
+        }, uniquingKeysWith: { first, _ in first })
     }
 
     /// "Source: a.org" or "Sources: a.org, b.org"; nil without any. Each once.
@@ -118,6 +129,7 @@ struct AnswerBody: View {
     /// Each word its own view, so it can come in by itself (chat box).
     var wordByWord = false
     var pictures = false
+    var pages: [String: URL] = [:]
 
     private static let size: CGFloat = 13.5
 
@@ -206,7 +218,7 @@ struct AnswerBody: View {
             inline(t, part.words, size: 14.5, weight: t.count > 100 ? .medium : .semibold)
                 .accessibilityElement(children: .ignore).accessibilityLabel(String(AnswerCard.attributed(t).characters))
         case .pictures(let row):
-            AnswerPictures(row: row, allowed: pictures)
+            AnswerPictures(row: row, allowed: pictures, pages: pages)
         case .block(let b):
             block(b, part.words)
         }

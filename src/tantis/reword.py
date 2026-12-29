@@ -166,6 +166,7 @@ def read_by_a_rule(text: str, lists: bool = True, lookups: bool = True) -> bool:
     from .about_page import page_about
     from .brain.answers import is_chat, wants_lookup
     from .brain.exam import exam_request
+    from .brain.page_asks import asked as of_this_page
     from .brain.pages import asks_for_their_channel, named_channel
     from .brain.prompt import page_is_here, scrolls_to_find, words_on_page, working_on_screen
     from .brain.sources import wants_several
@@ -186,7 +187,7 @@ def read_by_a_rule(text: str, lists: bool = True, lookups: bool = True) -> bool:
         or asks_for_a_video(text) or wants_some_video(text) or whose_video(text)
         or exam_request(text) or working_on_screen(text) or is_chat(text) or looked_up
         or scrolls_to_find(text) or words_on_page(text) or wants_several(text) or asks(text) is not None
-        or page_about(text) or product_ask(text) is not None or lists and list_ask(text) is not None or report_ask(text) is not None
+        or of_this_page(text) is not None or page_about(text) or product_ask(text) is not None or lists and list_ask(text) is not None or report_ask(text) is not None
     )  # fmt: skip
 
 

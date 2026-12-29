@@ -133,8 +133,6 @@ make the text on the left bold
 move this window to my other screen
 move this window to the second monitor
 move this window to the next desktop
-make this window smaller
-make this window a bit wider
 align the text right
 move the cursor to the left
 put the picture in the top right corner
@@ -839,15 +837,10 @@ move this window a little to the left
 move this window slightly right
 nudge the window left a bit
 move the window left by an inch
-put this window in the middle
-center this window
-put this window in the left third
-make this window take up two thirds on the left
 move this window to the bottom of the pile
 move this window behind Notes on the left
 move this window to the left of Notes
 put Safari to the left of Notes
-put Safari next to Notes
 minimize Notes to the right side of the dock
 @ Zen
 = place:window left
@@ -990,3 +983,24 @@ split the screen with this window on the left
 move this window to the left
 = place:window fill zen
 make Zen full screen
+@ Notes
+= place:window smaller
+make this window smaller
+@ Notes
+= place:window wider
+make this window a bit wider
+@ Safari
+= place:window center
+put this window in the middle
+@ Safari
+= place:window center
+center this window
+@ Safari
+= place:window left-third
+put this window in the left third
+@ Safari
+= place:pair beside safari | notes
+put Safari next to Notes
+@ Safari
+= place:window left-two-thirds
+make this window take up two thirds on the left

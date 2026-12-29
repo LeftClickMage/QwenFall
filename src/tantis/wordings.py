@@ -36,7 +36,8 @@ _LITTLE = re.compile(r"\b(this|that|the|my)\s+(?:little(?!\s+window)|current|who
 
 def _verb(stem: str) -> str:
     low = stem.lower()
-    return stem + "e" if low in _NO_E or re.search(r"[^cvz][cvz]$", low) else stem[:-1] if _DOUBLED.search(low) and low not in ("add", "pull") else stem
+    ends_so = re.search(r"[a-z]{2}(?:[lmcgnrtdu]at|[pt]ur|[^aeiou][st]or|gnor|plor)$", low) and low not in ("treat", "defeat", "format", "monitor", "retreat", "threat")  # "calculating"
+    return stem + "e" if low in _NO_E or low in ("us", "past", "stor") or ends_so or re.search(r"[^cvz][cvz]$", low) else stem[:-1] if _DOUBLED.search(low) and low not in ("add", "pull") else stem
 
 
 _AFTER = re.compile(
@@ -257,9 +258,9 @@ _SAME: list[tuple[str, str]] = [
     (rf"(?:make\s+(?:{_IT}|{_SOUND})\s+)?(?:way|much|a\s+lot)\s+(?:quieter|softer)", "volume down a lot"),
     (rf"shut\s+off\s+{_SOUND}|mute\s+all\s+(?:the\s+)?(?:sound|audio|noise)|make\s+it\s+silent", "volume mute"),
     (r"(?:not\s+(?:so|that|as)|less)\s+loud", "volume down"),
-    (rf"(?:pump|crank|turn|bring|push|jack)\s+(?:up\s+(?:{_SOUND}|it)|(?:{_SOUND}|it)\s+up)|(?:make|get)\s+(?:{_IT}|{_SOUND})\s+(?:a\s+(?:bit|little)\s+)?louder|(?:a\s+(?:bit|little)\s+)?louder|crank\s+{_SOUND}", "volume up"),
+    (rf"(?:pump|crank|turn|jack)\s+(?:up\s+(?:{_SOUND}|it)|(?:{_SOUND}|it)\s+up)|(?:bring|push)\s+(?:up\s+{_SOUND}|{_SOUND}\s+up)|(?:make|get)\s+(?:{_IT}|{_SOUND})\s+(?:a\s+(?:bit|little)\s+)?louder|(?:a\s+(?:bit|little)\s+)?louder|crank\s+{_SOUND}", "volume up"),
     (r"(?:it's|this\s+is|that's|it\s+is|the\s+(?:video|volume|sound)\s+is)\s+(?:way\s+)?too\s+loud|(?:a\s+)?(?:bit\s+|little\s+)?(?:less|quieter)\s+(?:volume|sound)", "volume down"),
-    (rf"(?:turn|bring|take)\s+(?:down\s+(?:{_SOUND}|it)|(?:{_SOUND}|it)\s+down)|(?:make|get)\s+(?:{_IT}|{_SOUND})\s+(?:a\s+(?:bit|little)\s+)?(?:quieter|softer|less\s+loud|lower)|(?:a\s+(?:bit|little)\s+)?(?:quieter|softer)", "volume down"),
+    (rf"turn\s+(?:down\s+(?:{_SOUND}|it)|(?:{_SOUND}|it)\s+down)|(?:bring|take)\s+(?:down\s+{_SOUND}|{_SOUND}\s+down)|(?:make|get)\s+(?:{_IT}|{_SOUND})\s+(?:a\s+(?:bit|little)\s+)?(?:quieter|softer|less\s+loud|lower)|(?:a\s+(?:bit|little)\s+)?(?:quieter|softer)", "volume down"),
     (rf"(?:mute|silence|shut\s+up)\s+(?:{_MAC}|{_SOUND}|everything)|(?:no|kill|cut)\s+(?:{_SOUND})|(?:turn|switch)\s+(?:off\s+{_SOUND}|{_SOUND}\s+off)", "volume mute"),
     (rf"unmute\s+(?:{_MAC}|{_SOUND}|everything)|(?:turn|switch)\s+(?:on\s+{_SOUND}|{_SOUND}\s+(?:back\s+)?on)", "unmute the volume"),
     # the page

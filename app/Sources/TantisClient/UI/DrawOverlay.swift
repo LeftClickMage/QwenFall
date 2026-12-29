@@ -130,8 +130,13 @@ public final class DrawingStore: ObservableObject {
             for k in Array(elements.keys) where !ids.contains(k) { elements[k] = nil }
             for k in Array(cardFrames.keys) where !ids.contains(k) { cardFrames[k] = nil }
         }
-        now = t
+        // A drawing that stands still is not drawn again 60 times a second.
+        if t < stillAfter || board.items.contains(where: { $0.moves(at: t) }) || board.items.count != before { now = t }
+        if board != lastBoard { (lastBoard, stillAfter, now) = (board, t + 0.5, t) }
     }
+
+    private var lastBoard = DrawBoard()
+    private var stillAfter = 0.0
 }
 
 /// What is under a point on the drawing layer.
@@ -402,7 +407,11 @@ public final class DrawOverlayController {
     }
 
     func anchor(window: UInt32, origin: CGPoint) {
-        if windowOrigins[window] == nil { windowOrigins[window] = origin }
+        // Also when it was known: it may have moved since, and what is on it already goes along.
+        if let old = windowOrigins[window], old != origin {
+            store.move(window: window, dx: origin.x - old.x, dy: origin.y - old.y)
+        }
+        windowOrigins[window] = origin
     }
 
     /// 8 times a second, off the main thread: did a window or element move?

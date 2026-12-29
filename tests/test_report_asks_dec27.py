@@ -168,7 +168,7 @@ REPORTS = {
 def test_earlier_wordings_are_not_read():
     said = []
     for f in sorted((Path(__file__).parent / "data").iterdir()):
-        if f.name in ("doc_wordings_dec27.jsonl", "any_words_dec28.jsonl"):
+        if f.name in ("doc_wordings_dec27.jsonl", "any_words_dec28.jsonl", "page_wordings_dec29.jsonl"):
             continue  # these are asks for documents
         for line in f.read_text(encoding="utf-8").splitlines():
             if f.suffix == ".jsonl" and line.strip():

@@ -22,6 +22,7 @@ import sys
 import time
 from pathlib import Path
 
+from .act.quartz import OUR_TAG
 from .engines import engine
 from .wordings import _verb
 
@@ -34,7 +35,10 @@ PLACES = {
     "left": (0, 0, 0.5, 1), "right": (0.5, 0, 0.5, 1), "top": (0, 0, 1, 0.5), "bottom": (0, 0.5, 1, 0.5),
     "top-left": (0, 0, 0.5, 0.5), "top-right": (0.5, 0, 0.5, 0.5),
     "bottom-left": (0, 0.5, 0.5, 0.5), "bottom-right": (0.5, 0.5, 0.5, 0.5), "fill": (0, 0, 1, 1),
+    "left-third": (0, 0, 1 / 3, 1), "middle-third": (1 / 3, 0, 1 / 3, 1), "right-third": (2 / 3, 0, 1 / 3, 1), "left-two-thirds": (0, 0, 2 / 3, 1), "right-two-thirds": (1 / 3, 0, 2 / 3, 1),
 }  # fmt: skip
+# Where the window stands decides: in the middle at its size, or larger and smaller around its own middle.
+SIZES = {"center": (1, 1), "bigger": (1.25, 1.25), "smaller": (0.8, 0.8), "much-bigger": (1.6, 1.6), "much-smaller": (0.6, 0.6), "wider": (1.25, 1), "narrower": (0.8, 1), "taller": (1, 1.25), "shorter": (1, 0.8)}
 _CALLED = {"top": "top half", "bottom": "bottom half", "left": "left half", "right": "right half"}
 
 # ---------------------------------------------------------------- what is asked
@@ -156,6 +160,14 @@ def _belongs(word: str) -> bool:
 
 def _app_in(words: list[str], is_app) -> tuple[str | None, list[str]]:
     """The app that is named, "" for none and None for two of them; and the other words."""
+    if (found := _apps_in(words, is_app)) is None:
+        return None, words
+    names = found[0]
+    return (names[0] if names else "") if len(set(names)) < 2 else None, [w for w in found[1] if w != "@"]
+
+
+def _apps_in(words: list[str], is_app) -> tuple[list[str], list[str]] | None:
+    """The apps that are named, and the words with "@" for each; None when one may be something else ("my mail")."""
     names, left, i = [], [], 0
     while i < len(words):
         for n in range(min(4, len(words) - i), 0, -1):
@@ -172,12 +184,13 @@ def _app_in(words: list[str], is_app) -> tuple[str | None, list[str]]:
             i += n
             continue
         if (name in _A_WORD and before in ("this", "that", "a", "these", *(() if name in _MINE else ("my", "the")))) and after not in ("window", "app", "application", "program"):
-            return None, words
+            return None
         if left and left[-1] in _MAKERS:
             left.pop()
         names.append(name)
+        left.append("@")
         i += n
-    return (names[0] if names else "") if len(set(names)) < 2 else None, left
+    return names, left
 
 
 # "Move this page to the bottom left" (22 December): the browser's window. Only as what is moved, never as where:
@@ -306,6 +319,12 @@ def rect_in(place: str, x: float, y: float, w: float, h: float) -> tuple[float, 
     return x + round(w * px), y + round(h * py), round(w * pw), round(h * ph)
 
 
+def _cap(name: str) -> str:
+    """As the app writes itself: "textedit" is TextEdit."""
+    name = Path(installed()[name]).stem if name in installed() else name
+    return " ".join(w[:1].upper() + w[1:] for w in name.split())
+
+
 def change(want: str, front: str = "") -> str:
     """Do it, in the app that `want` names or else in `front`; what to tell the user."""
     what, place, *name = want.split(" ", 2)
@@ -316,6 +335,14 @@ def change(want: str, front: str = "") -> str:
 
             return passing.change(name[0], front, place)
         what = "window"  # it is in that browser already
+    if what == "pair":
+        a, b = name[0].split(" | ")
+        change(f"open left {a}", front)
+        change(f"open right {b}", front)
+        return f"Put {_cap(a)} on the left and {_cap(b)} on the right"
+    if (what, place) == ("hide", "desk"):
+        subprocess.run(["/usr/bin/open", "-a", "Mission Control", "--args", "1"], capture_output=True, timeout=10)
+        return "Showed the desktop. Say it again and the windows come back"
     args = [sys.executable, "-m", "tantis.placing", what, place, name[0] if name else "", front]
     try:
         done = subprocess.run(args, capture_output=True, text=True, timeout=TIMEOUT_S + (OPENS_S if what == "open" else 8 if what == "tab" else 0))
@@ -508,6 +535,9 @@ def _keys(code: int, flags: int) -> None:
     for down in (True, False):
         event = Quartz.CGEventCreateKeyboardEvent(None, code, down)
         Quartz.CGEventSetFlags(event, flags)
+        # 29 December: without our mark the app took Option-Command-S, which shows the tabs of Zen, for the user's own hand, and
+        # stopped the report that had just read its last page.
+        Quartz.CGEventSetIntegerValueField(event, Quartz.kCGEventSourceUserData, OUR_TAG)
         Quartz.CGEventPost(Quartz.kCGHIDEventTap, event)
         time.sleep(0.04)
 
@@ -672,7 +702,7 @@ def _put(window, place: str) -> bool:
         time.sleep(0.8)  # macOS slides it back, and moves nothing until then
     was = _frame(window)
     free = _screen_of(was)
-    x, y, w, h = rect_in(place, *free)
+    x, y, w, h = _around(was, free, SIZES[place]) if place in SIZES else rect_in(place, *free)
 
     def position(px, py):
         AS.AXUIElementSetAttributeValue(window, "AXPosition", AS.AXValueCreate(AS.kAXValueCGPointType, (px, py)))
@@ -687,7 +717,7 @@ def _put(window, place: str) -> bool:
     time.sleep(0.15)
     _, _, now_w, now_h = _frame(window)
     # One that cannot get this small stays on the screen, at the edge that was asked for.
-    right, low = place.endswith("right"), place.startswith("bottom")
+    right, low = place.endswith("right") or place.startswith("right"), place.startswith("bottom")
     position(free[0] + free[2] - now_w if right else x, free[1] + free[3] - now_h if low else y)
     time.sleep(0.1)
     now = _frame(window)
@@ -697,6 +727,30 @@ def _put(window, place: str) -> bool:
         size(was[2], was[3])
         raise PlacingError("This window did not let itself be moved.")
     return now[2] > w * 0.9 and now[3] > h * 0.9
+
+
+def _around(was, free, times: tuple[float, float]):
+    """In the middle of the screen (times 1), or larger and smaller around its own middle, and never over the edge."""
+    x, y, w, h = was
+    fx, fy, fw, fh = free
+    nw, nh = min(fw, max(320, w * times[0])), min(fh, max(240, h * times[1]))
+    at = (fx + (fw - nw) / 2, fy + (fh - nh) / 2) if times == (1, 1) else (x + (w - nw) / 2, y + (h - nh) / 2)
+    return round(min(max(at[0], fx), fx + fw - nw)), round(min(max(at[1], fy), fy + fh - nh)), round(nw), round(nh)
+
+
+def _hide(which: str, name: str, front: str) -> str:
+    import AppKit
+
+    app = _app(name, front)
+    called = app.localizedName() or "the app"
+    if which == "app":
+        app.hide()
+        return f"Hid {called}"
+    app.activateWithOptions_(0)
+    away = [a for a in AppKit.NSWorkspace.sharedWorkspace().runningApplications() if a.activationPolicy() == 0 and a.processIdentifier() != app.processIdentifier() and a.bundleIdentifier() != OWN_ID and not a.isHidden()]
+    for a in away:
+        a.hide()
+    return f"Hid everything but {called}" if away else f"Only {called} is showing already"
 
 
 def _done(place: str) -> str:
@@ -709,6 +763,8 @@ def main(what: str, place: str, name: str = "", front: str = "") -> str:
 
     if not AS.AXIsProcessTrusted():
         raise PlacingError("Allow Accessibility for Tantis first: Settings > Permissions.")
+    if what == "hide":
+        return _hide(place, name, front)
     if what == "open":
         _opened(name)
     app = _app(name, front)
@@ -735,6 +791,10 @@ def main(what: str, place: str, name: str = "", front: str = "") -> str:
         return f"Opened {thing} and {_done(place)}"
     if place == "fill":
         return f"Made {thing} fill the screen"
+    if place in SIZES:
+        return f"Put {thing} in the middle of the screen" if place == "center" else f"Made {thing} {place.replace('much-', 'much ')}"
+    if "third" in place:
+        return f"Moved {thing} to the {place.replace('-', ' ')} of the screen"
     return f"Moved {thing} to the {_CALLED.get(place, place.replace('-', ' ') + ' corner')} of the screen"
 
 

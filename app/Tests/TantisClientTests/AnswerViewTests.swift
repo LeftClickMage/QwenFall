@@ -86,6 +86,16 @@ import TantisCore
         #expect(AnswerImages.decode(Data("no picture".utf8)) == nil)
     }
 
+    @Test func aClickOnAPhotoOpensItsPage() {
+        let text = "Seal\n![One](https://example.com/1.jpg)\n![Two](https://example.com/2.jpg)"
+        let blocks = AnswerBlock.parse(text)
+        let pages = AnswerView.pages(blocks, [.init(name: "a.org", url: "https://a.org/x"), .init(name: "b.org", url: "file:///etc/hosts")])
+        #expect(pages == ["https://example.com/1.jpg": URL(string: "https://a.org/x")!])  // only a public https page
+        #expect(AnswerView.pages(blocks, [.init(name: "a.org", url: "https://a.org/x")]).isEmpty)  // not one for each
+        #expect(AnswerBlock.withoutPictures(text) == "Seal")
+        #expect(ChatBoxContent(reply: text, written: true, sources: [.init(name: "a.org", url: "https://a.org/x")], pictures: true).copyText == "Seal\nhttps://a.org/x")
+    }
+
     @Test func picturesFitAndAreNeverStretched() {
         let room = AnswerView.width
         for natural in [[CGSize(width: 1600, height: 500)], [CGSize(width: 500, height: 900)], [CGSize(width: 48, height: 48)],
@@ -93,7 +103,7 @@ import TantisCore
             let got = PictureRow.sizes(natural, width: room)
             #expect(got.reduce(0) { $0 + $1.width } + PictureRow.gap * CGFloat(got.count - 1) <= room + 2)
             for (g, n) in zip(got, natural) {
-                #expect(g.height <= 180 && g.height <= n.height && g.width <= n.width)
+                #expect(g.height <= (natural.count == 1 ? PictureRow.alone : PictureRow.height) && g.height <= n.height && g.width <= n.width)
                 #expect(abs(g.width / g.height - n.width / n.height) < 0.05 * n.width / n.height)
             }
         }

@@ -53,6 +53,22 @@ import Testing
         #expect(m.chatBox(at: BuddyModel.now) == nil)
     }
 
+    @Test func aWrittenAnswerStandsInTheCornerAlsoWithTheBuddy() {
+        let m = BuddyModel(), t = BuddyModel.now
+        m.answer("Seal\n![A seal](https://example.com/seal.jpg)", sources: [.init(name: "a.org", url: "https://a.org/x")], pictures: true)
+        #expect(m.visible && m.chatBox(at: t)?.pictures == true)
+        #expect(m.chatBox(at: t)?.copyText == "Seal\nhttps://a.org/x")
+        #expect(m.replyExtra(m.bubble!) > BuddyModel.pictureSeconds)
+        #expect(m.photos?.row.map(\.alt) == ["A seal"] && m.photos?.pages.values.first?.host() == "a.org")  // the menu's card has it too
+        m.microphoneOpen = true  // the next request is heard beside the pointer
+        #expect(m.chatBox(at: t) == nil)
+        m.microphoneOpen = false
+        m.say("Mail is open.")  // a spoken line stays beside the pointer
+        #expect(m.chatBox(at: t) == nil && m.photos == nil)
+        m.answer("![x](https://example.com/x.jpg)")  // a model's words load nothing
+        #expect(m.photos == nil)
+    }
+
     @Test func showsWhileTheMicIsOpenButNotForTheBrainsRestingLabel() {
         let m = hiddenBuddy()
         m.setLabel("Listening")  // what the brain sends on connecting

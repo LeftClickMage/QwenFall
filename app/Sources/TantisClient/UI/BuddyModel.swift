@@ -353,7 +353,7 @@ public final class BuddyModel: ObservableObject {
         swipe = nil
         pointerOnBox = nil
         bubble = Bubble(text: text, style: .say, start: Self.now, written: true, sources: sources, pictures: pictures)
-        Announcer.shared.announce(text)
+        Announcer.shared.announce(AnswerBlock.withoutPictures(text))
     }
 
     /// The task ended with a question to the user: its last line stays up.
@@ -559,11 +559,18 @@ public final class BuddyModel: ObservableObject {
 
     /// The chat box is away from where the user looks, so it stays a little
     /// longer than the companion's bubble.
-    var chatBoxExtra: Double { visible ? 0 : 1 }
+    var chatBoxExtra: Double { inCorner ? 1 : 0 }
+
+    /// Whether what is said stands in the corner box. A written answer always does, also with the companion shown: the
+    /// bubble beside the pointer has room for four lines, and none for a picture (the overnight review, 29 December).
+    var inCorner: Bool { !visible || bubble?.written == true }
+
+    /// A picture has few words under it, and is looked at for longer than they take to read.
+    static let pictureSeconds = 8.0
 
     /// The same for a reply, whose words also take longer to come in there.
     func replyExtra(_ b: Bubble) -> Double {
-        visible ? 0 : chatBoxExtra + max(0, Speech(b.text, already: b.already).seconds - min(0.9, 0.022 * Double(b.text.count)))
+        visible && !b.written ? 0 : chatBoxExtra + (b.pictures ? Self.pictureSeconds : 0) + max(0, Speech(b.text, already: b.already).seconds - min(0.9, 0.022 * Double(b.text.count)))
     }
 
     /// How long "Copied" shows, also when the reply was about to go.
@@ -599,7 +606,7 @@ public final class BuddyModel: ObservableObject {
             return ChatBoxContent(written: true, ask: AskContent(question: asking.now, number: asking.at + 1, of: asking.questions.count, picked: asking.answers[asking.now.question]))
         }
         // Autopilot shows for as long as Tantis has the mouse, whatever else goes on.
-        guard !visible else {
+        guard !visible || inCorner && confirm == nil && !microphoneOpen else {
             if let done = summary(at: t) { return done }
             return autopilot || lookup ? ChatBoxContent(busy: true, autopilot: autopilot, lookup: lookup) : nil
         }
@@ -911,7 +918,7 @@ public final class BuddyModel: ObservableObject {
         }
         if let r = stateReset, t > r { stateReset = nil; set(state: running ?? .idle, text: running == nil ? "" : nil) }
         if t - linkAt > 0.05 { stepSwipe(to: t) }  // else the display does it
-        if !visible, boxRect?.contains(pointer) == true {
+        if inCorner, boxRect?.contains(pointer) == true {
             pointerOnBox = t
             // What a task did waits too, once it has its last look.
             if let f = finished, t - f.start - Speech(f.text).seconds > Self.finishedWait + Water.seconds { finished?.start += dt }

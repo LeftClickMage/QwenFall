@@ -303,6 +303,11 @@ public struct DrawItem: Identifiable, Equatable, Sendable {
     }
 
     public func gone(at t: Double) -> Bool { t > until + Self.fadeOut }
+
+    /// It looks different a moment later: it comes in, is being drawn, its words come one by one, or it fades.
+    public func moves(at t: Double) -> Bool {
+        t < start + max(Self.fadeIn, drawTime) + 0.2 + (spec.text == nil ? 0 : 6) || t > until - 0.1
+    }
 }
 
 public enum DrawError: Error, Equatable {
@@ -543,10 +548,19 @@ public enum AnswerBlock: Equatable, Sendable {
         return out
     }
 
+    private static let picture = #"!\[[^\]]*\]\((?:[^()\s]|\([^()\s]*\))+(?:\s+"[^"]*")?\)"#
+
+    /// The words alone: for the voice, the clipboard and the history.
+    public static func withoutPictures(_ text: String) -> String {
+        guard text.contains("![") else { return text }
+        return text.replacingOccurrences(of: picture, with: "", options: .regularExpression)
+            .replacingOccurrences(of: #"\n{3,}"#, with: "\n\n", options: .regularExpression)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     /// A picture stands on its own, also one written in the middle of a line.
     private static func pictures(_ line: String, indented: Bool, after blank: Bool, into out: inout [AnswerBlock]) {
         var rest = Substring(line)
-        let picture = #"!\[[^\]]*\]\((?:[^()\s]|\([^()\s]*\))+(?:\s+"[^"]*")?\)"#
         while let r = rest.range(of: picture, options: .regularExpression) {
             // A point's marker before a picture is no text of its own.
             let before = rest[..<r.lowerBound].trimmingCharacters(in: .whitespaces)

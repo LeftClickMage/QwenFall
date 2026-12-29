@@ -88,6 +88,29 @@ def dictated(task: str, text: str) -> bool:
     return len(said) >= 3 and said not in ("password", "your password", "yourpassword", "passcode") and said in task.lower() and re.search(r"\b(?:type|enter|put|write|input)\b", task, re.I) is not None
 
 
+# Where Return only looks something up or goes to an address.
+_LOOKS_UP = re.compile(r"\b(?:search|find|address|url|location|filter|go to|open quickly)\b", re.I)
+_CHATS = re.compile(r"\b(?:messages|whatsapp|discord|slack|telegram|signal|messenger|teams|wechat|imessage)\b", re.I)
+
+
+def return_sends(task: str, keys: set[str], focus: dict | None, app: str | None, browser: bool) -> str | None:
+    """What Return alone would do although the user ruled it out: it sends a form from any of its one-line fields and boxes, and a
+    message in a chat. 29 December: "fill out this form ... Don't send it", and Return in a tick box sent it."""
+    what = next(iter(sorted(ruled_out(task) & {"send", "submit", "post", "publish", "buy", "order", "pay", "book"})), None)
+    if what is None or not keys or not keys <= {"return", "enter", "space"}:
+        return None
+    role, name = (str((focus or {}).get(k) or "") for k in ("role", "title"))
+    if role == "AXButton" and any(re.match(rf"\W*(?:{_BUTTONS[w]})\b", name, re.I) for w in ruled_out(task)):
+        return what
+    if keys == {"space"}:
+        return None
+    if _CHATS.search(app or ""):
+        return None if role == "AXTextField" and _LOOKS_UP.search(name) else what
+    if not browser or role in ("AXTextArea", "AXLink", "AXMenuItem", "AXPopUpButton") or _LOOKS_UP.search(name):
+        return None  # a new line, or no field at all
+    return what if role else None
+
+
 def forbidden(task: str, names: list[str], keys: set[str] = frozenset()) -> str | None:
     """What the user ruled out that a click on a control with these names, or
     these keys pressed together, would do; None when it is fine."""

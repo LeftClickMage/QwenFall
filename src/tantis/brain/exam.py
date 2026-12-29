@@ -365,7 +365,7 @@ def in_known_words(task: str, said: str) -> str:
     if count == "1" and what == "pick" or count == "1" and submits_too(task):
         if re.search(r"\b(?:every|all|whole|entire|each)\b", task, re.I):
             count, what = "all", "pick"  # "go through this whole practice" came back as one question
-    chat = CHATS.get(chat, "") if chat != "none" and re.search(rf"\b{re.escape(chat.split()[0][:4])}", task, re.I) else ""
+    chat = CHATS.get(chat, "") if chat and chat != "none" and re.search(rf"\b{re.escape(chat.split()[0][:4])}", task, re.I) else ""
     sends = submit == "yes" and submits_too(task)  # the word for it has to be the user's
     using = f" using {chat}" if chat else ""
     if what == "tell" or _touches_nothing(_typed(task)):
@@ -777,6 +777,16 @@ async def picked(provider, frame: Frame) -> str:
     said = await _ask(provider, PICKED_PROMPT, frame, 6)
     m = re.match(r"\W*([A-J])\b(?!\w)", said)
     return m[1] if m else ""
+
+
+_LEADS_THERE = re.compile(r"\b(?:quiz(?:zes)?|exams?|tests?|attempts?|questions?|problems?|exercises?|homework|assignments?|worksheets?|modules?|lessons?|true or false|select one|submit|answers?|solve|points?|score|check|calculate|evaluate|simplify|graph|unit|chapter)\b", re.I)
+_LEADS_ON = re.compile(r"\W*(?:start|begin|resume|launch|continue|next|take|go on)\b(?:\W+\w+){0,3}\W*", re.I)
+_A_QUESTION = re.compile(r"(?:^|[.!?:)]\s+)(?:\d+\W+)?(?:what|which|who|whom|whose|when|where|why|how|is|are|was|were|do|does|did|can|could|will|would|has|have|if|in|on|for|according)\b[^.!?]*\?", re.I)
+
+
+def none_here(lines: list[str]) -> bool:
+    """No question on this page, and nothing that may lead to one."""
+    return not any(_LEADS_THERE.search(t) or _LEADS_ON.fullmatch(t) or _A_QUESTION.search(t) or "___" in t for t in lines)
 
 
 async def after_submit(provider, frame: Frame) -> str:

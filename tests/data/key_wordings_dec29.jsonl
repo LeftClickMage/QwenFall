@@ -1,0 +1,1489 @@
+{"said": "Could you please tell me how to change my password?", "name": "none"}
+{"said": "Would you be able to show me how to delete my account?", "name": "none"}
+{"said": "Can you explain how I can update my email address?", "name": "none"}
+{"said": "Could you guide me through the process of enabling two-factor authentication?", "name": "none"}
+{"said": "Would you please show me how to deactivate my profile?", "name": "none"}
+{"said": "Can you tell me how to reset my forgotten password?", "name": "none"}
+{"said": "Could you explain how I can change my privacy settings?", "name": "none"}
+{"said": "Would you be able to help me find how to upload a new profile picture?", "name": "none"}
+{"said": "Can you show me how to unsubscribe from the newsletter?", "name": "none"}
+{"said": "Could you please tell me how to clear my browser cache?", "name": "none"}
+{"said": "Would you mind explaining how I can manage my notifications?", "name": "none"}
+{"said": "Can you guide me on how to update my billing information?", "name": "none"}
+{"said": "Could you show me how to link my social media accounts?", "name": "none"}
+{"said": "Would you please tell me how to change my display name?", "name": "none"}
+{"said": "Can you help me find out how to download my data?", "name": "none"}
+{"said": "Could you explain how I can sign out of all devices?", "name": "none"}
+{"said": "Would you be able to show me how to adjust my language settings?", "name": "none"}
+{"said": "Can you tell me how to block certain users?", "name": "none"}
+{"said": "Could you please show me how to add a new payment method?", "name": "none"}
+{"said": "Would you be able to help me find how to report a bug?", "name": "none"}
+{"said": "Could you tell me the keyboard shortcut to bold text on a Mac?", "name": "bold"}
+{"said": "Would you mind sharing how to italicize text using a shortcut?", "name": "italic"}
+{"said": "Can you let me know the command for underlining text?", "name": "underline"}
+{"said": "Could you please tell me the shortcut to add a link to text?", "name": "link"}
+{"said": "Would you be able to tell me how to select everything at once?", "name": "select_all"}
+{"said": "Can you show me the shortcut for pasting without formatting?", "name": "paste_plain"}
+{"said": "Could you let me know how to delete a whole word quickly?", "name": "delete_word"}
+{"said": "Would you please tell me the shortcut to make text bold?", "name": "bold"}
+{"said": "Can you tell me what the shortcut is for italics?", "name": "italic"}
+{"said": "Could you show me how to underline something using the keyboard?", "name": "underline"}
+{"said": "Would you mind telling me how to insert a link via a shortcut?", "name": "link"}
+{"said": "Can you tell me how to select all the text on this page?", "name": "select_all"}
+{"said": "Could you please give me the shortcut for pasting plain text?", "name": "paste_plain"}
+{"said": "Would you be able to help me with the shortcut to delete an entire word?", "name": "delete_word"}
+{"said": "Can you let me know the command to bold a selection?", "name": "bold"}
+{"said": "Could you tell me the keyboard shortcut to italicize a word?", "name": "italic"}
+{"said": "Would you please share the shortcut for underlining text?", "name": "underline"}
+{"said": "Can you tell me how to paste without the original formatting?", "name": "paste_plain"}
+{"said": "Could you tell me the shortcut to select all the content?", "name": "select_all"}
+{"said": "Would you mind showing me how to delete a whole word at a time?", "name": "delete_word"}
+{"said": "uh, how do I like, force quit an app when it freezes?", "name": "force_quit"}
+{"said": "um, so how do you minimize a window again?", "name": "minimize"}
+{"said": "uh, like, how do I switch between apps really fast?", "name": "switch_apps"}
+{"said": "um, how do I lock my screen when I walk away?", "name": "lock"}
+{"said": "so, um, how do you hide a window so it's not on the screen?", "name": "hide"}
+{"said": "uh, what's the way to, like, quit an app completely?", "name": "quit"}
+{"said": "um, how do I toggle full screen mode on a window?", "name": "full_screen"}
+{"said": "like, how do you swap between open apps?", "name": "switch_apps"}
+{"said": "uh, how do I, um, minimize all my windows at once?", "name": "minimize_all"}
+{"said": "so, uh, how do I force quit something that's stuck?", "name": "force_quit"}
+{"said": "um, how do you, like, lock the Mac screen?", "name": "lock"}
+{"said": "uh, how do I hide the app I'm using right now?", "name": "hide"}
+{"said": "um, how do I switch apps using the keyboard?", "name": "switch_apps"}
+{"said": "uh, like, how do you force quit an app if it won't close?", "name": "force_quit"}
+{"said": "so, um, how do I make a window go full screen?", "name": "full_screen"}
+{"said": "uh, how do you hide a window, like, without closing it?", "name": "hide"}
+{"said": "um, how do I, uh, lock my computer screen?", "name": "lock"}
+{"said": "like, how do I switch between different apps quickly?", "name": "switch_apps"}
+{"said": "Could you please tell me how to delete a file in Finder?", "name": "trash"}
+{"said": "Would you show me how to rename a file on my Mac?", "name": "rename"}
+{"said": "Can you explain how to preview a file using the Quick Look feature?", "name": "peek"}
+{"said": "Could you guide me through the steps to create a new folder?", "name": "new_folder"}
+{"said": "Would you please show me how to view hidden files in Finder?", "name": "hidden"}
+{"said": "Can you tell me how to empty the trash on my Mac?", "name": "trash_empty"}
+{"said": "Could you explain how to rename a folder in Finder?", "name": "rename"}
+{"said": "Would you mind showing me how to preview an image file?", "name": "peek"}
+{"said": "Can you show me how to move a file to the trash?", "name": "trash"}
+{"said": "Would you tell me how to reveal hidden files in a directory?", "name": "hidden"}
+{"said": "Can you explain how to permanently empty the trash bin?", "name": "trash_empty"}
+{"said": "Could you show me the easiest way to rename a selected file?", "name": "rename"}
+{"said": "Would you please demonstrate how to preview a PDF in Finder?", "name": "peek"}
+{"said": "Can you guide me on how to make a new folder in a specific location?", "name": "new_folder"}
+{"said": "Could you tell me how to access hidden files in the Finder?", "name": "hidden"}
+{"said": "Would you show me how to delete multiple files at once?", "name": "trash"}
+{"said": "Can you explain how to empty the trash using a keyboard shortcut?", "name": "trash_empty"}
+{"said": "Could you tell me the keyboard shortcut to open a new browser tab on a Mac?", "name": "new_tab"}
+{"said": "Would you mind sharing the shortcut for closing a tab?", "name": "close_tab"}
+{"said": "Can you let me know how to switch between open tabs?", "name": "next_tab"}
+{"said": "Could you please show me the shortcut to reopen a closed tab?", "name": "reopen_tab"}
+{"said": "Can I ask what the command is for opening a new window?", "name": "new_window"}
+{"said": "Would you be able to tell me the shortcut to close a window?", "name": "close_tab"}
+{"said": "Could you tell me how to open a private browsing window?", "name": "private"}
+{"said": "Can you remind me of the shortcut for a private window?", "name": "private"}
+{"said": "Would it be possible to know how to refresh a webpage?", "name": "reload"}
+{"said": "Could you please provide the shortcut to reload a page?", "name": "reload"}
+{"said": "Can you tell me the way to quickly switch windows on a Mac?", "name": "switch_windows"}
+{"said": "Would you mind telling me the shortcut to open a new private window?", "name": "private"}
+{"said": "Could you let me know how to close the current window?", "name": "close_tab"}
+{"said": "Can I find out the shortcut for reopening the last closed tab?", "name": "reopen_tab"}
+{"said": "Would you be so kind as to tell me the command to refresh the page?", "name": "reload"}
+{"said": "Could you explain how to switch between different browser windows?", "name": "switch_windows"}
+{"said": "Can you show me the keyboard shortcut for a new tab?", "name": "new_tab"}
+{"said": "Would you mind helping me find the shortcut to close a tab?", "name": "close_tab"}
+{"said": "Could you please tell me the shortcut to open a new window?", "name": "new_window"}
+{"said": "Can you let me know the shortcut for a private browsing session?", "name": "private"}
+{"said": "How do I screenshot everything?", "name": "shot"}
+{"said": "How to capture whole screen?", "name": "shot"}
+{"said": "How do I take screenshots?", "name": "shot"}
+{"said": "How to capture a window?", "name": "shot_window"}
+{"said": "How to screenshot one window?", "name": "shot_window"}
+{"said": "How to crop a screenshot?", "name": "shot_part"}
+{"said": "How to capture a selection?", "name": "shot_part"}
+{"said": "How to screenshot a part?", "name": "shot_part"}
+{"said": "How to record my screen?", "name": "film"}
+{"said": "How do I screen record?", "name": "film"}
+{"said": "How to film my screen?", "name": "film"}
+{"said": "How to record the display?", "name": "film"}
+{"said": "How to take window shots?", "name": "shot_window"}
+{"said": "How to capture screen areas?", "name": "shot_part"}
+{"said": "How to capture a portion?", "name": "shot_part"}
+{"said": "How to record screen activity?", "name": "film"}
+{"said": "How to grab a window?", "name": "shot_window"}
+{"said": "How to record my desktop?", "name": "film"}
+{"said": "How do I screenshot the whole screen?", "name": "shot"}
+{"said": "Shortcut for full screen capture?", "name": "shot"}
+{"said": "How to snap a window?", "name": "shot_window"}
+{"said": "Keyboard command for partial screenshot?", "name": "shot_part"}
+{"said": "Mac shortcut to record screen?", "name": "film"}
+{"said": "How to capture one window?", "name": "shot_window"}
+{"said": "What is the screen recording shortcut?", "name": "film"}
+{"said": "How do I take a screenshot?", "name": "shot"}
+{"said": "Shortcut for area screenshot?", "name": "shot_part"}
+{"said": "How to capture whole desktop?", "name": "shot"}
+{"said": "Command to record my screen?", "name": "film"}
+{"said": "Ways to screenshot on Mac?", "name": "shot"}
+{"said": "Command for partial screen capture?", "name": "shot_part"}
+{"said": "Shortcut to snap a portion?", "name": "shot_part"}
+{"said": "How to take a window shot?", "name": "shot_window"}
+{"said": "um, uh, can you like find me that one thing about, uh, how much RAM I need for gaming?", "name": "none"}
+{"said": "wait, uh, what's the, um, the best way to, like, clean a mechanical keyboard?", "name": "none"}
+{"said": "hey, uh, can you find me, um, like a list of the best budget laptops right now?", "name": "none"}
+{"said": "um, let's see, uh, like, what is the difference between, um, an SSD and like an HDD?", "name": "none"}
+{"said": "uh, okay, so, um, find me like a tutorial on how to, uh, install Windows 11?", "name": "none"}
+{"said": "can you, uh, like look up, um, what a graphics card actually does?", "name": "none"}
+{"said": "um, uh, tell me, like, what's the, um, deal with those M3 chips?", "name": "none"}
+{"said": "is it, uh, like, possible to, um, upgrade the storage on a MacBook?", "name": "none"}
+{"said": "uh, search for, um, like, some good, uh, cheap monitors for coding?", "name": "none"}
+{"said": "um, uh, what are the, like, top rated, um, gaming mice currently?", "name": "none"}
+{"said": "hey, uh, can you find, like, a video on, um, how to build a PC?", "name": "none"}
+{"said": "so, um, like, what's the, uh, best browser for privacy these days?", "name": "none"}
+{"said": "uh, um, look up, like, what a BIOS is, uh, exactly?", "name": "none"}
+{"said": "um, can you, uh, like find me, um, those cheap wireless headphones?", "name": "none"}
+{"said": "wait, uh, let me see, um, like, how to fix a, uh, blue screen error?", "name": "none"}
+{"said": "uh, um, tell me, like, the specs for the, uh, latest Dell XPS?", "name": "none"}
+{"said": "um, uh, can you, like, find out, um, if my computer has a, uh, virus?", "name": "none"}
+{"said": "so, uh, like, what's the, um, meaning of overclocking?", "name": "none"}
+{"said": "um, uh, find me, like, some, uh, advice on, um, cooling systems?", "name": "none"}
+{"said": "uh, ok, so, um, what is, like, the best, uh, operating system for, um, Linux?", "name": "none"}
+{"said": "um, how do I like copy this text?", "name": "copy"}
+{"said": "uh, wait, how do you paste something on a Mac?", "name": "paste"}
+{"said": "so, like, how do I undo that last thing I did?", "name": "undo"}
+{"said": "uh, how do I redo something if I accidentally undid it?", "name": "redo"}
+{"said": "um, how do I find a word in this, uh, document?", "name": "find"}
+{"said": "like, what's the way to find a word on a web page?", "name": "find"}
+{"said": "uh, so, how do I save this file?", "name": "save"}
+{"said": "um, how do I print this, like, page?", "name": "print"}
+{"said": "uh, how do you copy a file from one folder to another?", "name": "copy_file"}
+{"said": "like, how do I paste an image here?", "name": "paste"}
+{"said": "um, is there a way to, uh, undo a mistake?", "name": "undo"}
+{"said": "uh, how do I redo an action I just reversed?", "name": "redo"}
+{"said": "so, like, how do I search for a specific word?", "name": "find"}
+{"said": "um, how do I print a PDF on a Mac?", "name": "print"}
+{"said": "uh, like, how do I save a document as a new file?", "name": "save_as"}
+{"said": "um, how do I find a word on a website?", "name": "find"}
+{"said": "uh, how do I, uh, copy a link?", "name": "copy"}
+{"said": "so, like, how do I paste text without the formatting?", "name": "paste_plain"}
+{"said": "um, how do I undo a deleted paragraph?", "name": "undo"}
+{"said": "uh, how do I find and, like, replace a word?", "name": "replace"}
+{"said": "Um, how do I like, make this text bold?", "name": "bold"}
+{"said": "Uh, so, how do you do italics on a Mac?", "name": "italic"}
+{"said": "Wait, how do I, uh, underline something here?", "name": "underline"}
+{"said": "Like, how do I turn this into a link?", "name": "link"}
+{"said": "Um, how do I, uh, select everything on the screen?", "name": "select_all"}
+{"said": "Uh, how do I, like, paste something without all the formatting?", "name": "paste_plain"}
+{"said": "So, um, how do you delete a whole word at once?", "name": "delete_word"}
+{"said": "Uh, what's the way to, like, make text bold again?", "name": "bold"}
+{"said": "Um, how do I, uh, use italics on this?", "name": "italic"}
+{"said": "Like, how do I underline this specific part?", "name": "underline"}
+{"said": "Uh, how do I, like, make a hyperlink?", "name": "link"}
+{"said": "Um, how do I, uh, select all the text?", "name": "select_all"}
+{"said": "Wait, how do you, like, paste just the plain text?", "name": "paste_plain"}
+{"said": "Uh, how do I, um, delete an entire word really fast?", "name": "delete_word"}
+{"said": "So, like, how do I make this part bold?", "name": "bold"}
+{"said": "Um, how do you, uh, do italics?", "name": "italic"}
+{"said": "Uh, how do I, like, add an underline to this?", "name": "underline"}
+{"said": "Like, how do I, um, insert a link?", "name": "link"}
+{"said": "Um, how do I, uh, select everything on the page?", "name": "select_all"}
+{"said": "Uh, how do you, like, paste without the style?", "name": "paste_plain"}
+{"said": "How do I rename a file?", "name": "rename"}
+{"said": "Shortcut to rename a file?", "name": "rename"}
+{"said": "Keyboard shortcut for renaming?", "name": "rename"}
+{"said": "How to preview a file?", "name": "peek"}
+{"said": "Shortcut for file preview?", "name": "peek"}
+{"said": "How to delete a file?", "name": "trash"}
+{"said": "Shortcut to delete a file?", "name": "trash"}
+{"said": "How to empty the trash?", "name": "trash_empty"}
+{"said": "Shortcut for emptying trash?", "name": "trash_empty"}
+{"said": "How to make a folder?", "name": "new_folder"}
+{"said": "Shortcut for new folder?", "name": "new_folder"}
+{"said": "How to show hidden files?", "name": "hidden"}
+{"said": "Shortcut for hidden files?", "name": "hidden"}
+{"said": "Command for new folder?", "name": "new_folder"}
+{"said": "Shortcut to empty trash?", "name": "trash_empty"}
+{"said": "How to preview files?", "name": "peek"}
+{"said": "Rename file shortcut?", "name": "rename"}
+{"said": "New folder keyboard shortcut?", "name": "new_folder"}
+{"said": "Show hidden files shortcut?", "name": "hidden"}
+{"said": "how do i quit an app on mac?", "name": "quit"}
+{"said": "what's the shortcut to force quit something?", "name": "force_quit"}
+{"said": "how do i hide a window real quick?", "name": "hide"}
+{"said": "what's the key combo to minimize a window?", "name": "minimize"}
+{"said": "how do i make this go full screen?", "name": "full_screen"}
+{"said": "what's the shortcut for full screen mode?", "name": "full_screen"}
+{"said": "how do i switch between apps fast?", "name": "switch_apps"}
+{"said": "what button do i hit to swap apps?", "name": "switch_apps"}
+{"said": "how do i lock my screen?", "name": "lock"}
+{"said": "what's the way to lock my mac?", "name": "lock"}
+{"said": "how do i force quit an app?", "name": "force_quit"}
+{"said": "how do i hide this window?", "name": "hide"}
+{"said": "what's the shortcut to minimize this?", "name": "minimize"}
+{"said": "how do i get into full screen?", "name": "full_screen"}
+{"said": "how do i switch apps on a mac?", "name": "switch_apps"}
+{"said": "how do i lock my computer?", "name": "lock"}
+{"said": "how do i quit an app without clicking?", "name": "quit"}
+{"said": "what's the way to hide a window?", "name": "hide"}
+{"said": "how do i jump between apps?", "name": "switch_apps"}
+{"said": "how do i go full screen?", "name": "full_screen"}
+{"said": "Could you tell me how to open a new browser tab?", "name": "new_tab"}
+{"said": "Would you show me how to close the current tab I am using?", "name": "close_tab"}
+{"said": "Can you explain how to switch between my open browser tabs?", "name": "next_tab"}
+{"said": "Would you explain how to close a browser window entirely?", "name": "close_tab"}
+{"said": "Can you show me how to open a new browser window?", "name": "new_window"}
+{"said": "Could you tell me how to switch between different browser windows?", "name": "switch_windows"}
+{"said": "Would you show me how to open a new private browsing window?", "name": "private"}
+{"said": "Can you explain how to close a private window?", "name": "close_tab"}
+{"said": "Could you tell me how to switch to a private window?", "name": "private"}
+{"said": "Would you show me how to refresh the current webpage?", "name": "reload"}
+{"said": "Can you explain how to reload a page that is not loading?", "name": "reload"}
+{"said": "Could you tell me which shortcut to use to open a new tab?", "name": "new_tab"}
+{"said": "Would you show me how to close all tabs in a window at once?", "name": "close_all_tabs"}
+{"said": "Could you explain how to refresh a page using the menu?", "name": "reload"}
+{"said": "Would you show me how to open an incognito or private window?", "name": "private"}
+{"said": "Can you tell me how to switch tabs using only the keyboard?", "name": "next_tab"}
+{"said": "Could you show me how to close the active window on my Mac?", "name": "close_tab"}
+{"said": "Would you explain how to refresh a page when it freezes?", "name": "reload"}
+{"said": "How do I open a tab?", "name": "new_tab"}
+{"said": "How do I close a tab?", "name": "close_tab"}
+{"said": "How do I switch browser tabs?", "name": "next_tab"}
+{"said": "How do I reopen a closed tab?", "name": "reopen_tab"}
+{"said": "How do I close a window?", "name": "close_tab"}
+{"said": "How do I open a new window?", "name": "new_window"}
+{"said": "How do I switch browser windows?", "name": "switch_windows"}
+{"said": "How do I open a private window?", "name": "private"}
+{"said": "How do I close a private window?", "name": "close_tab"}
+{"said": "How do I refresh the page?", "name": "reload"}
+{"said": "How to open a new tab?", "name": "new_tab"}
+{"said": "How to close current tab?", "name": "close_tab"}
+{"said": "How to switch between tabs?", "name": "next_tab"}
+{"said": "How to reopen last tab?", "name": "reopen_tab"}
+{"said": "How to open private browsing?", "name": "private"}
+{"said": "How to close browser window?", "name": "close_tab"}
+{"said": "How to refresh this page?", "name": "reload"}
+{"said": "How to switch active windows?", "name": "switch_windows"}
+{"said": "How to open new window?", "name": "new_window"}
+{"said": "How to close private window?", "name": "close_tab"}
+{"said": "how do i copy this text?", "name": "copy"}
+{"said": "how do i paste what i just copied?", "name": "paste"}
+{"said": "how do i undo my last mistake?", "name": "undo"}
+{"said": "how do i redo something i accidentally undid?", "name": "redo"}
+{"said": "how do i find a specific word in this doc?", "name": "find"}
+{"said": "how do i print this file?", "name": "print"}
+{"said": "how do i save my work?", "name": "save"}
+{"said": "how do i copy and paste an image?", "name": "copy_paste"}
+{"said": "how do i undo a whole paragraph?", "name": "undo"}
+{"said": "how do i search for a word on this webpage?", "name": "find"}
+{"said": "how do i save a file as a PDF?", "name": "save_pdf"}
+{"said": "how do i redo a change i messed up?", "name": "redo"}
+{"said": "how do i find and replace a word?", "name": "replace"}
+{"said": "how do i paste without the weird formatting?", "name": "paste_plain"}
+{"said": "how do i find the next instance of a word?", "name": "find_next"}
+{"said": "how do i save a copy of this document?", "name": "save_as"}
+{"said": "Could you tell me the keyboard shortcut for emojis?", "name": "emoji"}
+{"said": "Would you please show me the shortcut to open Spotlight?", "name": "spotlight"}
+{"said": "Can you tell me how to access Mission Control using a shortcut?", "name": "mission"}
+{"said": "Could you provide the keyboard shortcut for zooming in on a browser?", "name": "zoom_in"}
+{"said": "Would you let me know the shortcut for zooming out in the browser?", "name": "zoom_out"}
+{"said": "Can you tell me how to jump to the address bar?", "name": "address"}
+{"said": "Could you please share the shortcut to access the address bar?", "name": "address"}
+{"said": "Would you show me the keyboard shortcut for app settings?", "name": "settings"}
+{"said": "Can you tell me how to open the app settings via a shortcut?", "name": "settings"}
+{"said": "Could you provide the command to access my bookmarks?", "name": "bookmarks"}
+{"said": "Would you please tell me the shortcut for the bookmarks menu?", "name": "bookmarks"}
+{"said": "Can you show me the keyboard shortcut to zoom in?", "name": "zoom_in"}
+{"said": "Could you tell me the shortcut for zooming out?", "name": "zoom_out"}
+{"said": "Would you mind sharing the shortcut for Spotlight search?", "name": "spotlight"}
+{"said": "Can you let me know how to trigger Mission Control?", "name": "mission"}
+{"said": "Could you tell me the shortcut for emojis on a Mac?", "name": "emoji"}
+{"said": "Would you be able to give me the shortcut for the address bar?", "name": "address"}
+{"said": "Can you tell me the keyboard shortcut to view bookmarks?", "name": "bookmarks"}
+{"said": "Could you show me the shortcut for app settings?", "name": "settings"}
+{"said": "Would you please tell me the shortcut to zoom in or out?", "name": "zoom"}
+{"said": "uh, can you like, just take a screenshot of the whole screen real quick", "name": "none"}
+{"said": "um, okay, record the screen now, like, starting right away", "name": "none"}
+{"said": "actually, uh, just grab a shot of this one window, please", "name": "none"}
+{"said": "can you, um, start recording the screen right now", "name": "none"}
+{"said": "like, take a screenshot of just this part here, okay", "name": "none"}
+{"said": "uh, grab a screen recording of everything, like, right now", "name": "none"}
+{"said": "um, take a screenshot of the entire screen, thanks", "name": "none"}
+{"said": "okay, uh, record the screen, like, immediately", "name": "none"}
+{"said": "so, um, grab a shot of just this specific window", "name": "none"}
+{"said": "like, just, uh, record what's on my screen now", "name": "none"}
+{"said": "can you, um, take a screenshot of a little part of this?", "name": "none"}
+{"said": "uh, like, start a screen recording right this second", "name": "none"}
+{"said": "um, just, uh, capture the whole screen for me", "name": "none"}
+{"said": "actually, let's, like, record the screen now", "name": "none"}
+{"said": "uh, grab a screenshot of this window, like, right now", "name": "none"}
+{"said": "um, can you just, like, take a shot of this part?", "name": "none"}
+{"said": "so, uh, start recording the screen, please", "name": "none"}
+{"said": "like, um, just take a whole screen screenshot", "name": "none"}
+{"said": "uh, can you, like, record this window specifically?", "name": "none"}
+{"said": "um, just, uh, take a screenshot of the whole thing now", "name": "none"}
+{"said": "How to save money monthly", "name": "none"}
+{"said": "How to delete old emails", "name": "none"}
+{"said": "How to print a recipe", "name": "none"}
+{"said": "How to find lost keys", "name": "none"}
+{"said": "How to cut fresh herbs", "name": "none"}
+{"said": "How to lock the door", "name": "none"}
+{"said": "How to copy a pattern", "name": "none"}
+{"said": "How to hide messy wires", "name": "none"}
+{"said": "How to quit smoking easily", "name": "none"}
+{"said": "How to bake bread daily", "name": "none"}
+{"said": "How to print budget sheets", "name": "none"}
+{"said": "How to find cheap flights", "name": "none"}
+{"said": "How to hide extra calories", "name": "none"}
+{"said": "How to cut fabric precisely", "name": "none"}
+{"said": "How to lock your phone", "name": "none"}
+{"said": "How to delete junk mail", "name": "none"}
+{"said": "How to copy a style", "name": "none"}
+{"said": "How to find new hobbies", "name": "none"}
+{"said": "How to quit sugar fast", "name": "none"}
+{"said": "How do I copy on Mac?", "name": "copy"}
+{"said": "What is the paste shortcut?", "name": "paste"}
+{"said": "Shortcut for copying text?", "name": "copy"}
+{"said": "How to paste on Mac?", "name": "paste"}
+{"said": "How do I undo?", "name": "undo"}
+{"said": "What is the redo command?", "name": "redo"}
+{"said": "Shortcut to undo an action?", "name": "undo"}
+{"said": "How to redo on Mac?", "name": "redo"}
+{"said": "How to find a word?", "name": "find"}
+{"said": "Shortcut for finding text?", "name": "find"}
+{"said": "Command to search a page?", "name": "find"}
+{"said": "How do I save?", "name": "save"}
+{"said": "Shortcut for saving a file?", "name": "save"}
+{"said": "How to print a document?", "name": "print"}
+{"said": "What is the print shortcut?", "name": "print"}
+{"said": "How to save my work?", "name": "save"}
+{"said": "Shortcut to print this?", "name": "print"}
+{"said": "How to search a document?", "name": "find"}
+{"said": "How do I undo this?", "name": "undo"}
+{"said": "How do I use emojis?", "name": "emoji"}
+{"said": "How do I open Spotlight?", "name": "spotlight"}
+{"said": "How do I use Mission Control?", "name": "mission"}
+{"said": "How do I zoom in browser?", "name": "zoom"}
+{"said": "How do I zoom out browser?", "name": "zoom"}
+{"said": "How do I find the address bar?", "name": "address"}
+{"said": "How do I change app settings?", "name": "settings"}
+{"said": "How do I save a bookmark?", "name": "bookmark"}
+{"said": "How to search with Spotlight?", "name": "spotlight"}
+{"said": "How to see Mission Control?", "name": "mission"}
+{"said": "How to zoom the web page?", "name": "zoom"}
+{"said": "How to use the address bar?", "name": "address"}
+{"said": "How to access app settings?", "name": "settings"}
+{"said": "How to add a bookmark?", "name": "bookmark"}
+{"said": "How to find emojis quickly?", "name": "emoji"}
+{"said": "How to trigger Spotlight search?", "name": "spotlight"}
+{"said": "How to enter Mission Control?", "name": "mission"}
+{"said": "How to adjust browser zoom?", "name": "zoom"}
+{"said": "How to edit app settings?", "name": "settings"}
+{"said": "Uh, what's the shortcut like for opening a new tab?", "name": "new_tab"}
+{"said": "Um, how do I, uh, close the current tab again?", "name": "close_tab"}
+{"said": "Wait, how do you, um, switch between tabs on a Mac?", "name": "next_tab"}
+{"said": "So, uh, what's the command to open a private window?", "name": "private"}
+{"said": "Like, how do I close the whole window right now?", "name": "close_tab"}
+{"said": "Um, how do I refresh the page, like, quickly?", "name": "reload"}
+{"said": "Uh, what's the key for, um, reopening a tab I just closed?", "name": "reopen_tab"}
+{"said": "Is there a way to, uh, switch between windows easily?", "name": "switch_windows"}
+{"said": "Um, like, how do you open a new window, not a tab?", "name": "new_window"}
+{"said": "Uh, what's the button combo for a private window, um, again?", "name": "private"}
+{"said": "So, like, how do I refresh the page on Safari?", "name": "reload"}
+{"said": "Um, how do I, uh, get back a tab I accidentally shut?", "name": "reopen_tab"}
+{"said": "Wait, what's the, uh, way to close the active tab?", "name": "close_tab"}
+{"said": "Uh, how do I, um, move between open tabs?", "name": "next_tab"}
+{"said": "Like, how do you open a new private window, uh, on Mac?", "name": "private"}
+{"said": "Um, what's the shortcut to, uh, reload the page?", "name": "reload"}
+{"said": "Uh, how do I, like, close this entire window?", "name": "close_tab"}
+{"said": "So, um, how do I switch tabs without a mouse?", "name": "next_tab"}
+{"said": "Um, how do I, uh, open a private browsing window?", "name": "private"}
+{"said": "Could you please minimize this window?", "name": "none"}
+{"said": "Would you mind hiding this application for a moment?", "name": "none"}
+{"said": "Can you please switch to my web browser?", "name": "none"}
+{"said": "Could you put this video into full screen mode?", "name": "none"}
+{"said": "Would you please lock my computer screen now?", "name": "none"}
+{"said": "Can you force quit this unresponsive program?", "name": "none"}
+{"said": "Could you please minimize all open windows?", "name": "none"}
+{"said": "Would you mind switching to the desktop?", "name": "none"}
+{"said": "Can you please make this app full screen?", "name": "none"}
+{"said": "Could you quit this application for me?", "name": "none"}
+{"said": "Would you please hide the current window?", "name": "none"}
+{"said": "Can you switch to the next open app?", "name": "none"}
+{"said": "Could you please lock the screen immediately?", "name": "none"}
+{"said": "Would you mind closing this app right now?", "name": "none"}
+{"said": "Can you put this window into full screen?", "name": "none"}
+{"said": "Could you please minimize the active window?", "name": "none"}
+{"said": "Would you please switch to my music player?", "name": "none"}
+{"said": "Can you force quit the current application?", "name": "none"}
+{"said": "Could you hide this folder window?", "name": "none"}
+{"said": "Would you please lock my screen for me?", "name": "none"}
+{"said": "How do I delete a file?", "name": "trash"}
+{"said": "How do I preview a file?", "name": "peek"}
+{"said": "How do I create a folder?", "name": "new_folder"}
+{"said": "How do I show hidden files?", "name": "hidden"}
+{"said": "How do I empty the trash?", "name": "trash_empty"}
+{"said": "How can I rename a folder?", "name": "rename"}
+{"said": "How do I trash a file?", "name": "trash"}
+{"said": "How do I see file previews?", "name": "peek"}
+{"said": "How can I make a folder?", "name": "new_folder"}
+{"said": "How to reveal hidden files?", "name": "hidden"}
+{"said": "How do I empty my trash?", "name": "trash_empty"}
+{"said": "How do I move to trash?", "name": "trash"}
+{"said": "How to rename a selected item?", "name": "rename"}
+{"said": "How do I view hidden files?", "name": "hidden"}
+{"said": "How to create a new directory?", "name": "new_folder"}
+{"said": "How do I delete a folder?", "name": "trash"}
+{"said": "How to preview an image quickly?", "name": "peek"}
+{"said": "How do I clear the trash?", "name": "trash_empty"}
+{"said": "How to find hidden files?", "name": "hidden"}
+{"said": "How do I open emojis?", "name": "emoji"}
+{"said": "Shortcut for emoji picker?", "name": "emoji"}
+{"said": "How to trigger Spotlight?", "name": "spotlight"}
+{"said": "Keyboard shortcut for Mission Control?", "name": "mission"}
+{"said": "How do I see Mission Control?", "name": "mission"}
+{"said": "How to zoom in browser?", "name": "zoom"}
+{"said": "Shortcut for browser zoom?", "name": "zoom"}
+{"said": "Keyboard for zooming out?", "name": "zoom_out"}
+{"said": "How to focus address bar?", "name": "address"}
+{"said": "Shortcut for the address bar?", "name": "address"}
+{"said": "How to jump to address bar?", "name": "address"}
+{"said": "Shortcut for app preferences?", "name": "settings"}
+{"said": "How to open bookmarks?", "name": "bookmarks"}
+{"said": "Keyboard command for bookmarks?", "name": "bookmarks"}
+{"said": "How do I zoom out?", "name": "zoom_out"}
+{"said": "How to trigger Spotlight fast?", "name": "spotlight"}
+{"said": "Could you tell me the keyboard shortcut to take a screenshot of the entire screen?", "name": "shot"}
+{"said": "Would you mind showing me how to capture the whole screen with a shortcut?", "name": "shot"}
+{"said": "Can you tell me which keys to press to take a full screen screenshot?", "name": "shot"}
+{"said": "Could you please let me know the shortcut for capturing my entire screen?", "name": "shot"}
+{"said": "Would you be able to provide the shortcut for a full screen screen grab?", "name": "shot"}
+{"said": "Can you show me the shortcut to take a screenshot of a selected portion of the screen?", "name": "shot_part"}
+{"said": "Could you tell me how to capture just a part of my screen using a shortcut?", "name": "shot_part"}
+{"said": "Would you mind sharing the keyboard shortcut for selecting a specific area for a screenshot?", "name": "shot_part"}
+{"said": "Can you remind me which keys capture a portion of the screen?", "name": "shot_part"}
+{"said": "Could you please explain the shortcut to take a screenshot of a single window?", "name": "shot_window"}
+{"said": "Would you tell me the command to capture a specific window instead of the whole screen?", "name": "shot_window"}
+{"said": "Can you provide the shortcut for taking a screenshot of one window?", "name": "shot_window"}
+{"said": "Could you let me know how to grab a single window with a keyboard shortcut?", "name": "shot_window"}
+{"said": "Would you mind telling me the shortcut to record my screen?", "name": "film"}
+{"said": "Can you show me the keyboard shortcut to start a screen recording?", "name": "film"}
+{"said": "Could you please tell me how to record the screen using a shortcut?", "name": "film"}
+{"said": "Would it be possible to know the shortcut for capturing a video of my screen?", "name": "film"}
+{"said": "Could you help me find the shortcut to take a screenshot of a selected area?", "name": "shot_part"}
+{"said": "Would you kindly share the shortcut to capture a single window on a Mac?", "name": "shot_window"}
+{"said": "Um, how do I, uh, like, take a screenshot of my entire screen?", "name": "shot"}
+{"said": "So, like, how do I capture just a part of the screen, um, on my Mac?", "name": "shot_part"}
+{"said": "Wait, how do I, uh, record the screen, like, a video of what I'm doing?", "name": "film"}
+{"said": "Uh, what's the way to, like, grab a single window in a screenshot?", "name": "shot_window"}
+{"said": "Um, how do I, uh, make a screen recording, like, on this Mac?", "name": "film"}
+{"said": "So, like, how do I, um, take a shot of just a little area of the screen?", "name": "shot_part"}
+{"said": "Uh, how do I, like, record my whole screen, um, for a video?", "name": "film"}
+{"said": "Um, how do I, uh, capture just one specific window, like, as a photo?", "name": "shot_window"}
+{"said": "Wait, so, like, how do I, uh, do a screen recording, um, on a Mac?", "name": "film"}
+{"said": "Uh, how do I, like, take a screenshot of, uh, the whole entire screen?", "name": "shot"}
+{"said": "Um, how do I, like, select a part of the screen, uh, for a screenshot?", "name": "shot_part"}
+{"said": "So, um, how do I, like, record a video of my screen, uh, on my Mac?", "name": "film"}
+{"said": "Uh, how do I, like, grab a screenshot of, um, just one window?", "name": "shot_window"}
+{"said": "Um, how do I, uh, like, do a screen recording, um, of what's happening?", "name": "film"}
+{"said": "So, like, what's the, uh, way to screenshot a part of the screen?", "name": "shot_part"}
+{"said": "Uh, how do I, um, record my screen, like, on my computer?", "name": "film"}
+{"said": "Um, how do I, uh, take a shot of, like, the whole screen at once?", "name": "shot"}
+{"said": "Wait, so, like, how do I, uh, capture a part of the screen, um?", "name": "shot_part"}
+{"said": "Uh, how do I, like, take a screenshot of, uh, a single window?", "name": "shot_window"}
+{"said": "Um, so, like, how do I, uh, start a screen recording, um, on this Mac?", "name": "film"}
+{"said": "How do I quit an app?", "name": "quit"}
+{"said": "Shortcut to force quit?", "name": "force_quit"}
+{"said": "How to hide a window?", "name": "hide"}
+{"said": "Shortcut for minimizing windows?", "name": "minimize"}
+{"said": "How to enter full screen?", "name": "full_screen"}
+{"said": "Key for full screen mode?", "name": "full_screen"}
+{"said": "How to switch between apps?", "name": "switch_apps"}
+{"said": "Shortcut to switch apps?", "name": "switch_apps"}
+{"said": "How do I lock screen?", "name": "lock"}
+{"said": "How to quit a program?", "name": "quit"}
+{"said": "Force quit keyboard shortcut?", "name": "force_quit"}
+{"said": "How to minimize a window?", "name": "minimize"}
+{"said": "Shortcut to hide windows?", "name": "hide"}
+{"said": "Command for full screen?", "name": "full_screen"}
+{"said": "How to toggle full screen?", "name": "full_screen"}
+{"said": "How to switch applications?", "name": "switch_apps"}
+{"said": "Shortcut to change apps?", "name": "switch_apps"}
+{"said": "How to lock the computer?", "name": "lock"}
+{"said": "Key to lock the screen?", "name": "lock"}
+{"said": "How to force quit an application?", "name": "force_quit"}
+{"said": "How do I hide a window?", "name": "hide"}
+{"said": "How do I enter full screen?", "name": "full_screen"}
+{"said": "How to exit full screen mode?", "name": "full_screen"}
+{"said": "How to quit an app quickly?", "name": "quit"}
+{"said": "How to force quit a frozen app?", "name": "force_quit"}
+{"said": "How do I hide all windows?", "name": "hide"}
+{"said": "How to minimize all windows?", "name": "minimize_all"}
+{"said": "How to make an app fullscreen?", "name": "full_screen"}
+{"said": "How to exit fullscreen mode?", "name": "full_screen"}
+{"said": "How do I lock my Mac?", "name": "lock"}
+{"said": "How to hide the current window?", "name": "hide"}
+{"said": "How to minimize the active window?", "name": "minimize"}
+{"said": "How to switch open apps?", "name": "switch_apps"}
+{"said": "How to force quit an app?", "name": "force_quit"}
+{"said": "how do i copy stuff on a mac?", "name": "copy"}
+{"said": "what's the shortcut to paste on mac?", "name": "paste"}
+{"said": "yo, how do i undo something on my mac?", "name": "undo"}
+{"said": "what do i hit to redo a mistake on mac?", "name": "redo"}
+{"said": "how do i find a word in this doc real quick?", "name": "find"}
+{"said": "what's the command for printing on mac?", "name": "print"}
+{"said": "how do i save this file on my mac?", "name": "save"}
+{"said": "what's the shortcut for copy and paste?", "name": "copy_paste"}
+{"said": "how do i search for a word on this page?", "name": "find"}
+{"said": "can u tell me the shortcut to undo?", "name": "undo"}
+{"said": "how do i print this out on mac?", "name": "print"}
+{"said": "what's the key combo to save?", "name": "save"}
+{"said": "yo, what's the shortcut for finding text?", "name": "find"}
+{"said": "how do i paste something on mac?", "name": "paste"}
+{"said": "how do i redo what i just did?", "name": "redo"}
+{"said": "what's the command to find a specific word?", "name": "find"}
+{"said": "how do i save my work on mac?", "name": "save"}
+{"said": "what's the way to print on a mac?", "name": "print"}
+{"said": "how do i copy text on mac?", "name": "copy"}
+{"said": "what's the shortcut to undo on my mac?", "name": "undo"}
+{"said": "Open a new tab", "name": "none"}
+{"said": "Close this window", "name": "none"}
+{"said": "Switch to the next tab", "name": "none"}
+{"said": "Open a private window", "name": "none"}
+{"said": "Refresh the current page", "name": "none"}
+{"said": "Close all open tabs", "name": "none"}
+{"said": "Reopen the last closed tab", "name": "none"}
+{"said": "Open a new incognito window", "name": "none"}
+{"said": "Switch to my previous tab", "name": "none"}
+{"said": "Reload this website", "name": "none"}
+{"said": "Close the active window", "name": "none"}
+{"said": "Open a new browser window", "name": "none"}
+{"said": "Move to the next window", "name": "none"}
+{"said": "Refresh the entire page", "name": "none"}
+{"said": "Open a hidden tab", "name": "none"}
+{"said": "Switch tabs now", "name": "none"}
+{"said": "Close this private window", "name": "none"}
+{"said": "Open another tab immediately", "name": "none"}
+{"said": "Reload the page now", "name": "none"}
+{"said": "Close the current tab", "name": "none"}
+{"said": "Uh, what's the shortcut to, like, rename a file in Finder?", "name": "rename"}
+{"said": "Um, how do I, uh, preview a file real quick?", "name": "peek"}
+{"said": "Wait, how do you, like, delete a file?", "name": "trash"}
+{"said": "Um, what's the button combo to, uh, make a new folder?", "name": "new_folder"}
+{"said": "Like, how do I, uh, empty the trash?", "name": "trash_empty"}
+{"said": "Uh, is there a way to, like, show hidden files?", "name": "hidden"}
+{"said": "Um, how do you, uh, rename a folder again?", "name": "rename"}
+{"said": "Like, what's the shortcut for, uh, previewing stuff?", "name": "peek"}
+{"said": "Uh, how do I, like, delete something in Finder?", "name": "trash"}
+{"said": "Um, what do I press to, uh, create a new folder?", "name": "new_folder"}
+{"said": "Wait, like, how do you, uh, empty the trash bin?", "name": "trash_empty"}
+{"said": "Uh, how do I, uh, see hidden files?", "name": "hidden"}
+{"said": "Um, what's the command for, like, renaming a file?", "name": "rename"}
+{"said": "Like, how do I, uh, quick preview a file?", "name": "peek"}
+{"said": "Uh, how do you, like, make a new folder fast?", "name": "new_folder"}
+{"said": "Um, what's the, uh, shortcut to delete a file?", "name": "trash"}
+{"said": "Uh, how do you, like, show the hidden files?", "name": "hidden"}
+{"said": "Um, what's the shortcut to, uh, rename?", "name": "rename"}
+{"said": "Like, how do I, uh, preview a file in Finder?", "name": "peek"}
+{"said": "um, like, can you just, uh, copy this whole paragraph?", "name": "none"}
+{"said": "uh, just, um, paste that right there at the bottom.", "name": "none"}
+{"said": "wait, uh, like, undo that last thing I did.", "name": "none"}
+{"said": "oh, uh, redo that, yeah, like, the part I just deleted.", "name": "none"}
+{"said": "um, find, uh, the word, like, \"strategy\" in this thing.", "name": "none"}
+{"said": "uh, can you just, like, print this page for me?", "name": "none"}
+{"said": "um, save this, uh, like, as a new document.", "name": "none"}
+{"said": "hey, uh, find the, um, part where it says \"invoice.", "name": "none"}
+{"said": "uh, like, just undo, um, the last three steps.", "name": "none"}
+{"said": "oh, uh, print, like, two copies of this.", "name": "none"}
+{"said": "um, hey, can you, uh, paste the link, like, right here?", "name": "none"}
+{"said": "uh, find, um, where it says \"total\" in this doc.", "name": "none"}
+{"said": "um, like, save this to the, uh, desktop.", "name": "none"}
+{"said": "wait, uh, undo, like, that last change.", "name": "none"}
+{"said": "uh, can you just, um, redo that?", "name": "none"}
+{"said": "um, like, print this, uh, as a PDF.", "name": "none"}
+{"said": "uh, find the, um, word \"approximately\" on this page.", "name": "none"}
+{"said": "oh, uh, just, like, save it now.", "name": "none"}
+{"said": "um, hey, can you, uh, copy this text?", "name": "none"}
+{"said": "uh, like, redo, um, that mistake I just made.", "name": "none"}
+{"said": "Bold this text", "name": "none"}
+{"said": "Italicize the selection", "name": "none"}
+{"said": "Underline this sentence", "name": "none"}
+{"said": "Turn this into a link", "name": "none"}
+{"said": "Select all text", "name": "none"}
+{"said": "Paste without formatting", "name": "none"}
+{"said": "Delete the whole word", "name": "none"}
+{"said": "Make this bold", "name": "none"}
+{"said": "Apply italics here", "name": "none"}
+{"said": "Underline the current text", "name": "none"}
+{"said": "Link this phrase", "name": "none"}
+{"said": "Select everything now", "name": "none"}
+{"said": "Paste as plain text", "name": "none"}
+{"said": "Remove this word", "name": "none"}
+{"said": "Bold the entire paragraph", "name": "none"}
+{"said": "Italicize the last word", "name": "none"}
+{"said": "Make this text underlined", "name": "none"}
+{"said": "Add a link here", "name": "none"}
+{"said": "Select all content", "name": "none"}
+{"said": "Paste without any styles", "name": "none"}
+{"said": "how do i put an emoji in this chat?", "name": "emoji"}
+{"said": "how do i open the spotlight search bar?", "name": "spotlight"}
+{"said": "how do i get into mission control to see all my windows?", "name": "mission"}
+{"said": "how do i zoom in on this webpage real quick?", "name": "zoom_in"}
+{"said": "how do i make the browser zoom out?", "name": "zoom_out"}
+{"said": "how do i find the address bar to type a website?", "name": "address"}
+{"said": "how do i change the settings for this app?", "name": "settings"}
+{"said": "how do i add a bookmark for this page?", "name": "bookmark"}
+{"said": "how do i use spotlight to find a file?", "name": "spotlight"}
+{"said": "what's the shortcut for mission control?", "name": "mission"}
+{"said": "how do i zoom in on my browser without a mouse?", "name": "zoom_in"}
+{"said": "how do i click on the address bar?", "name": "address"}
+{"said": "how do i access the app preferences?", "name": "settings"}
+{"said": "how do i make my bookmarks show up?", "name": "bookmarks"}
+{"said": "how do i get the emoji menu to pop up?", "name": "emoji"}
+{"said": "how do i search for stuff using spotlight?", "name": "spotlight"}
+{"said": "how do i see all my open apps with mission control?", "name": "mission"}
+{"said": "how do i zoom out on a site i'm reading?", "name": "zoom_out"}
+{"said": "how do i save a site to my bookmarks?", "name": "bookmark"}
+{"said": "um, uh, can you like open the emoji picker?", "name": "none"}
+{"said": "like, um, open spotlight right now", "name": "none"}
+{"said": "uh, show me mission control, please", "name": "none"}
+{"said": "okay, like, zoom in on the browser", "name": "none"}
+{"said": "um, show me the address bar", "name": "none"}
+{"said": "uh, go to the app settings, like, now", "name": "none"}
+{"said": "like, um, show my bookmarks", "name": "none"}
+{"said": "uh, can you like zoom out?", "name": "none"}
+{"said": "um, open spotlight, like, fast", "name": "none"}
+{"said": "uh, like, go to the address bar", "name": "none"}
+{"said": "mm, uh, find my bookmarks", "name": "none"}
+{"said": "like, um, hit the emoji button", "name": "none"}
+{"said": "uh, show the mission control thing", "name": "none"}
+{"said": "like, um, open the app settings", "name": "none"}
+{"said": "uh, zoom in, like, more", "name": "none"}
+{"said": "um, like, show the address bar again", "name": "none"}
+{"said": "uh, open the bookmarks, like, immediately", "name": "none"}
+{"said": "like, um, toggle mission control", "name": "none"}
+{"said": "uh, open the emoji menu", "name": "none"}
+{"said": "like, um, go to settings for this app", "name": "none"}
+{"said": "How do I bold text?", "name": "bold"}
+{"said": "Shortcut for italics on Mac?", "name": "italic"}
+{"said": "How to underline text quickly?", "name": "underline"}
+{"said": "How to select all text?", "name": "select_all"}
+{"said": "Keyboard shortcut for selecting everything?", "name": "select_all"}
+{"said": "Shortcut to paste without formatting?", "name": "paste_plain"}
+{"said": "How to paste plain text?", "name": "paste_plain"}
+{"said": "How to delete a whole word?", "name": "delete_word"}
+{"said": "Shortcut for deleting words?", "name": "delete_word"}
+{"said": "How do I make text bold?", "name": "bold"}
+{"said": "What's the shortcut for italics?", "name": "italic"}
+{"said": "How to underline on Mac?", "name": "underline"}
+{"said": "Shortcut to add a link?", "name": "link"}
+{"said": "How to select everything fast?", "name": "select_all"}
+{"said": "Command for pasting without style?", "name": "paste_plain"}
+{"said": "How to paste unformatted text?", "name": "paste_plain"}
+{"said": "How do I delete words?", "name": "delete_word"}
+{"said": "Shortcut to bold text?", "name": "bold"}
+{"said": "How to underline quickly?", "name": "underline"}
+{"said": "Where is the save button?", "name": "none"}
+{"said": "Where is the settings menu?", "name": "none"}
+{"said": "How do I find settings?", "name": "none"}
+{"said": "Where is the file menu?", "name": "none"}
+{"said": "Locate the exit button.", "name": "none"}
+{"said": "Where is the print option?", "name": "none"}
+{"said": "Find the edit menu.", "name": "none"}
+{"said": "Where is the help button?", "name": "none"}
+{"said": "Where is the undo button?", "name": "none"}
+{"said": "Find the logout button.", "name": "none"}
+{"said": "Where is the search bar?", "name": "none"}
+{"said": "Show me the tools menu.", "name": "none"}
+{"said": "Where is the profile icon?", "name": "none"}
+{"said": "Find the delete button.", "name": "none"}
+{"said": "Where is the view menu?", "name": "none"}
+{"said": "Locate the preferences menu.", "name": "none"}
+{"said": "Where is the export option?", "name": "none"}
+{"said": "Find the attachment button.", "name": "none"}
+{"said": "Where is the filter menu?", "name": "none"}
+{"said": "Where is the refresh button?", "name": "none"}
+{"said": "so what's this page even about?", "name": "none"}
+{"said": "can you give me a quick summary of this?", "name": "none"}
+{"said": "what's the main point they're trying to make here?", "name": "none"}
+{"said": "is this like a news article or just a blog post?", "name": "none"}
+{"said": "what does that weird term in the second paragraph actually mean?", "name": "none"}
+{"said": "is this supposed to be funny or is it serious?", "name": "none"}
+{"said": "can you tell me what the big takeaway is?", "name": "none"}
+{"said": "wait, what is this specific section even talking about?", "name": "none"}
+{"said": "does this say anything about the deadline?", "name": "none"}
+{"said": "what's the vibe of this whole thing?", "name": "none"}
+{"said": "is there a specific argument being made here?", "name": "none"}
+{"said": "can you explain this part like I'm five?", "name": "none"}
+{"said": "what's the main thing I'm supposed to learn from this?", "name": "none"}
+{"said": "does it mention anything about the cost?", "name": "none"}
+{"said": "is this guy being biased or what?", "name": "none"}
+{"said": "what does that underlined part even mean?", "name": "none"}
+{"said": "can you find the part where they talk about the results?", "name": "none"}
+{"said": "is there any actual evidence for what they're saying?", "name": "none"}
+{"said": "what's the bottom line of this entire page?", "name": "none"}
+{"said": "so basically, what's the deal with this?", "name": "none"}
+{"said": "How do I italicize text?", "name": "italic"}
+{"said": "How do I underline text?", "name": "underline"}
+{"said": "How to add a link?", "name": "link"}
+{"said": "How to paste without formatting?", "name": "paste_plain"}
+{"said": "How to make text bold?", "name": "bold"}
+{"said": "How to use italics?", "name": "italic"}
+{"said": "How to underline a word?", "name": "underline"}
+{"said": "How to create a hyperlink?", "name": "link"}
+{"said": "How to select everything?", "name": "select_all"}
+{"said": "How to remove a word?", "name": "delete_word"}
+{"said": "How to apply bold style?", "name": "bold"}
+{"said": "How to italicize a sentence?", "name": "italic"}
+{"said": "How to underline a phrase?", "name": "underline"}
+{"said": "How to insert a link?", "name": "link"}
+{"said": "How to highlight all text?", "name": "select_all"}
+{"said": "How to paste without styles?", "name": "paste_plain"}
+{"said": "how do i solve for x in this equation", "name": "none"}
+{"said": "how do i write a killer thesis statement", "name": "none"}
+{"said": "can you explain photosynthesis like i'm five", "name": "none"}
+{"said": "how do i memorize these history dates fast", "name": "none"}
+{"said": "what's the easiest way to balance a chem equation", "name": "none"}
+{"said": "how do i figure out if a triangle is isosceles", "name": "none"}
+{"said": "can you help me understand how cells divide", "name": "none"}
+{"said": "how do i write a decent intro for my essay", "name": "none"}
+{"said": "what's the deal with the periodic table again", "name": "none"}
+{"said": "how do i do long division without losing my mind", "name": "none"}
+{"said": "can you explain the difference between mitosis and meiosis", "name": "none"}
+{"said": "how do i solve these word problems in math", "name": "none"}
+{"said": "what are the main causes of the civil war", "name": "none"}
+{"said": "how do i calculate the velocity of an object", "name": "none"}
+{"said": "can you show me how to use the scientific method", "name": "none"}
+{"said": "how do i write a lab report that doesn't suck", "name": "none"}
+{"said": "what's the difference between a solid and a liquid", "name": "none"}
+{"said": "how do i understand the plot of this book", "name": "none"}
+{"said": "can you help me with this physics homework", "name": "none"}
+{"said": "how do i remember the order of the planets", "name": "none"}
+{"said": "how do i copy this text", "name": "copy"}
+{"said": "how do i paste what i just copied", "name": "paste"}
+{"said": "how do i undo my last mistake", "name": "undo"}
+{"said": "how do i redo that thing i just undid", "name": "redo"}
+{"said": "how do i find a specific word in this document", "name": "find"}
+{"said": "how can i search for a word on this page", "name": "find"}
+{"said": "how do i print this file", "name": "print"}
+{"said": "how do i copy and paste an image", "name": "copy_paste"}
+{"said": "how do i undo the last thing i typed", "name": "undo"}
+{"said": "how do i find and replace a word", "name": "replace"}
+{"said": "how do i print this page to a pdf", "name": "save_pdf"}
+{"said": "how do i paste text without the formatting", "name": "paste_plain"}
+{"said": "how do i redo an action i accidentally undid", "name": "redo"}
+{"said": "how do i search for a word in safari", "name": "find"}
+{"said": "how do i print this from my mac", "name": "print"}
+{"said": "how do i copy this whole paragraph", "name": "copy"}
+{"said": "how do i find a word in this pdf", "name": "find"}
+{"said": "how do i change my password on facebook", "name": "none"}
+{"said": "how do i delete my instagram account", "name": "none"}
+{"said": "how do i turn off notifications on my iphone", "name": "none"}
+{"said": "how do i reset my gmail password", "name": "none"}
+{"said": "how do i update my billing information on amazon", "name": "none"}
+{"said": "how do i clear the cache on my safari browser", "name": "none"}
+{"said": "how do i deactivate my snapchat account", "name": "none"}
+{"said": "how do i change my profile picture on linkedin", "name": "none"}
+{"said": "how do i unsubscribe from emails on netflix", "name": "none"}
+{"said": "how do i find my order history on ebay", "name": "none"}
+{"said": "how do i set up two factor authentication on twitter", "name": "none"}
+{"said": "how do i change the language settings on my android phone", "name": "none"}
+{"said": "how do i download a video from youtube on my phone", "name": "none"}
+{"said": "how do i change my paypal password", "name": "none"}
+{"said": "how do i hide my stories on instagram", "name": "none"}
+{"said": "how do i reset my apple id password", "name": "none"}
+{"said": "how do i change the brightness on my smartphone", "name": "none"}
+{"said": "how do i logout of my disney plus account", "name": "none"}
+{"said": "how do i update my phone number on my bank account", "name": "none"}
+{"said": "how do i delete my spotify account permanently", "name": "none"}
+{"said": "How do I open a new tab?", "name": "new_tab"}
+{"said": "What is the shortcut to close the current tab?", "name": "close_tab"}
+{"said": "How can I switch between tabs?", "name": "next_tab"}
+{"said": "What is the command to reopen a tab I just closed?", "name": "reopen_tab"}
+{"said": "How do I open a new browser window?", "name": "new_window"}
+{"said": "What's the key for closing a window?", "name": "close_tab"}
+{"said": "What's the shortcut for a new incognito window?", "name": "private"}
+{"said": "How can I refresh the page?", "name": "reload"}
+{"said": "What's the command to reload a website?", "name": "reload"}
+{"said": "How do I get a new tab open?", "name": "new_tab"}
+{"said": "Which keys close a tab?", "name": "close_tab"}
+{"said": "How do I move to the next tab?", "name": "next_tab"}
+{"said": "What's the shortcut to switch tabs?", "name": "next_tab"}
+{"said": "Can you tell me how to reopen a closed tab?", "name": "reopen_tab"}
+{"said": "How do I start a new private window?", "name": "private"}
+{"said": "What is the shortcut for a private browsing window?", "name": "private"}
+{"said": "How do I close my current window?", "name": "close_tab"}
+{"said": "What's the way to refresh a page using the keyboard?", "name": "reload"}
+{"said": "How do I jump between open tabs?", "name": "next_tab"}
+{"said": "uh, how do you like, quit an app on a Mac?", "name": "quit"}
+{"said": "wait, what's the shortcut for force quitting something?", "name": "force_quit"}
+{"said": "um, how do I like hide a window real quick?", "name": "hide"}
+{"said": "so, uh, how do you minimize a window again?", "name": "minimize"}
+{"said": "what's the command for, um, full screen mode?", "name": "full_screen"}
+{"said": "hey, like, how do I switch between apps fast?", "name": "switch_apps"}
+{"said": "uh, what's the way to lock my screen?", "name": "lock"}
+{"said": "um, how do I, like, force quit an application?", "name": "force_quit"}
+{"said": "so, uh, how do you minimize all the windows?", "name": "minimize_all"}
+{"said": "is there a shortcut for, um, hiding the app?", "name": "hide"}
+{"said": "hey, like, how do I go into full screen?", "name": "full_screen"}
+{"said": "uh, what's the button for, um, switching apps?", "name": "switch_apps"}
+{"said": "um, how do I like lock the Mac right now?", "name": "lock"}
+{"said": "so, uh, how do you just, like, quit a program?", "name": "quit"}
+{"said": "what's the command for, um, minimizing a window?", "name": "minimize"}
+{"said": "wait, uh, how do I switch between different apps?", "name": "switch_apps"}
+{"said": "um, how do I like make this full screen?", "name": "full_screen"}
+{"said": "uh, what's the way to, like, lock the screen?", "name": "lock"}
+{"said": "so, like, how do you force quit stuff?", "name": "force_quit"}
+{"said": "um, how do you hide, uh, the window you're using?", "name": "hide"}
+{"said": "Um, how do you like, uh, rename a file in Finder?", "name": "rename"}
+{"said": "So, uh, what's the shortcut for, um, deleting a file?", "name": "trash"}
+{"said": "Hey, uh, how do I like, you know, preview a file real quick?", "name": "peek"}
+{"said": "Uh, what's the way to, um, make a new folder?", "name": "new_folder"}
+{"said": "Like, how do you, uh, show hidden files on a Mac?", "name": "hidden"}
+{"said": "Um, what's the command to, like, empty the trash?", "name": "trash_empty"}
+{"said": "Uh, how do I, um, rename a file again?", "name": "rename"}
+{"said": "So, like, how do you uh, preview something in Finder?", "name": "peek"}
+{"said": "Um, what's the, uh, button combo for a new folder?", "name": "new_folder"}
+{"said": "Uh, how do you, like, delete a file?", "name": "trash"}
+{"said": "Wait, uh, how do you see, um, the hidden files?", "name": "hidden"}
+{"said": "Like, what's the shortcut to, uh, empty the trash bin?", "name": "trash_empty"}
+{"said": "Um, uh, how do I like, preview a file without opening it?", "name": "peek"}
+{"said": "So, uh, what's the way to, like, create a new folder?", "name": "new_folder"}
+{"said": "Uh, how do you, um, delete a file from the desktop?", "name": "trash"}
+{"said": "Like, what's the command for, uh, renaming a folder?", "name": "rename"}
+{"said": "Um, how do I, uh, show the hidden files again?", "name": "hidden"}
+{"said": "Uh, like, what's the shortcut to, um, empty the trash?", "name": "trash_empty"}
+{"said": "So, um, how do you, like, preview a document?", "name": "peek"}
+{"said": "Uh, what's the shortcut to, um, make a new folder?", "name": "new_folder"}
+{"said": "how do i solve for x in a linear equation", "name": "none"}
+{"said": "what is the difference between mitosis and meiosis", "name": "none"}
+{"said": "how do i write a thesis statement for an essay", "name": "none"}
+{"said": "can you explain the water cycle to me", "name": "none"}
+{"said": "how do i balance a chemical equation", "name": "none"}
+{"said": "what are the main causes of the french revolution", "name": "none"}
+{"said": "how do i calculate the area of a circle", "name": "none"}
+{"said": "what is photosynthesis and how does it work", "name": "none"}
+{"said": "how do i conjugate irregular verbs in spanish", "name": "none"}
+{"said": "what are the three laws of motion", "name": "none"}
+{"said": "how do i identify different types of rocks", "name": "none"}
+{"said": "can you explain how gravity works", "name": "none"}
+{"said": "how do i use a microscope properly", "name": "none"}
+{"said": "what is the periodic table made of", "name": "none"}
+{"said": "how do i divide fractions with different denominators", "name": "none"}
+{"said": "what are the different layers of the earth", "name": "none"}
+{"said": "how do i write a formal lab report", "name": "none"}
+{"said": "what is the difference between an acid and a base", "name": "none"}
+{"said": "how do i convert Celsius to Fahrenheit", "name": "none"}
+{"said": "what are the primary branches of government", "name": "none"}
+{"said": "so like what is this page actually even about?", "name": "none"}
+{"said": "um, what does that big heading right there mean, exactly?", "name": "none"}
+{"said": "uh, wait, what is that little blue link supposed to do?", "name": "none"}
+{"said": "so, like, does this whole thing mean we have to pay?", "name": "none"}
+{"said": "um, what is this, like, tiny text at the bottom saying?", "name": "none"}
+{"said": "uh, what's the main point of this article, if you know?", "name": "none"}
+{"said": "like, is this like a news story or just an ad?", "name": "none"}
+{"said": "um, what does that specific word in the second paragraph even mean?", "name": "none"}
+{"said": "uh, so, like, is this website saying that the prices are going up?", "name": "none"}
+{"said": "what is this, uh, chart here even trying to show me?", "name": "none"}
+{"said": "like, does this mean I can, um, sign up right now?", "name": "none"}
+{"said": "uh, what's the, like, vibe of this whole page, you know?", "name": "none"}
+{"said": "um, so, what is this part about, like, the legal stuff?", "name": "none"}
+{"said": "like, is this like a warning or something?", "name": "none"}
+{"said": "uh, what does it mean when it says, um, limited time only?", "name": "none"}
+{"said": "so, like, is the guy in this photo, uh, a real person?", "name": "none"}
+{"said": "um, what is this, like, pop-up window even talking about?", "name": "none"}
+{"said": "uh, does this, like, actually mean the sale is over?", "name": "none"}
+{"said": "like, what's the, uh, most important thing I should read here?", "name": "none"}
+{"said": "um, so, is this like, I don't know, a tutorial or something?", "name": "none"}
+{"said": "Copy this text", "name": "none"}
+{"said": "Paste the last item", "name": "none"}
+{"said": "Undo my last mistake", "name": "none"}
+{"said": "Redo that change", "name": "none"}
+{"said": "Find the word hello", "name": "none"}
+{"said": "Locate the paragraph below", "name": "none"}
+{"said": "Search for this term", "name": "none"}
+{"said": "Grab this sentence", "name": "none"}
+{"said": "Drop this clip here", "name": "none"}
+{"said": "Revert the last edit", "name": "none"}
+{"said": "Repeat that action", "name": "none"}
+{"said": "Print this document", "name": "none"}
+{"said": "Save the current file", "name": "none"}
+{"said": "Export this page to PDF", "name": "none"}
+{"said": "Look up the word error", "name": "none"}
+{"said": "Catch this selection", "name": "none"}
+{"said": "Insert the copied content", "name": "none"}
+{"said": "Restore the previous version", "name": "none"}
+{"said": "Output this file to the printer", "name": "none"}
+{"said": "Store this work online", "name": "none"}
+{"said": "uh, how do I like, how do I rename a file in Finder?", "name": "rename"}
+{"said": "um, so, how do you go about making a new folder?", "name": "new_folder"}
+{"said": "uh, like, how do I preview a file without, you know, opening it?", "name": "peek"}
+{"said": "so, um, how do I delete a file?", "name": "trash"}
+{"said": "uh, how do you like, how do you empty the trash on a Mac?", "name": "trash_empty"}
+{"said": "um, wait, how do I see those, uh, the hidden files?", "name": "hidden"}
+{"said": "like, how do I, uh, rename something in a folder?", "name": "rename"}
+{"said": "uh, so, how do you like create a new folder?", "name": "new_folder"}
+{"said": "um, how do I, uh, find the trash and empty it?", "name": "trash_empty"}
+{"said": "so, like, how do I preview a document real quick?", "name": "peek"}
+{"said": "uh, how do I, um, delete a folder?", "name": "trash"}
+{"said": "um, like, how do I make a new folder, uh, right here?", "name": "new_folder"}
+{"said": "uh, how do you like, um, show the hidden files in Finder?", "name": "hidden"}
+{"said": "so, uh, how do I just, like, empty the trash bin?", "name": "trash_empty"}
+{"said": "um, how do you, uh, rename a file really fast?", "name": "rename"}
+{"said": "uh, like, how do I, um, preview a picture?", "name": "peek"}
+{"said": "so, um, how do I go about making, like, a new folder?", "name": "new_folder"}
+{"said": "um, wait, how do I see, uh, hidden files?", "name": "hidden"}
+{"said": "so, like, how do I empty the, uh, the trash?", "name": "trash_empty"}
+{"said": "How do I copy something on a Mac?", "name": "copy"}
+{"said": "What's the shortcut to paste?", "name": "paste"}
+{"said": "How can I undo my last action?", "name": "undo"}
+{"said": "How do I find a word in this document?", "name": "find"}
+{"said": "What's the key for printing?", "name": "print"}
+{"said": "Can you tell me the shortcut to save?", "name": "save"}
+{"said": "How do I search for a specific word on this page?", "name": "find"}
+{"said": "How do I copy text quickly?", "name": "copy"}
+{"said": "What is the keyboard shortcut for pasting?", "name": "paste"}
+{"said": "What do I press to undo?", "name": "undo"}
+{"said": "How do I redo something I just undid?", "name": "redo"}
+{"said": "How can I search the document?", "name": "find"}
+{"said": "What are the keys for saving a file?", "name": "save"}
+{"said": "How do I print this page?", "name": "print"}
+{"said": "What's the command for copying?", "name": "copy"}
+{"said": "What is the shortcut to find a word?", "name": "find"}
+{"said": "How do I paste what I copied?", "name": "paste"}
+{"said": "What is the way to undo on a Mac?", "name": "undo"}
+{"said": "How do I save my work using the keyboard?", "name": "save"}
+{"said": "how do i delete a file in finder with the keyboard", "name": "trash"}
+{"said": "what is the shortcut to rename a file on mac", "name": "rename"}
+{"said": "how can i preview a file without opening it", "name": "peek"}
+{"said": "what is the command for a new folder in finder", "name": "new_folder"}
+{"said": "how do i show hidden files on mac keyboard shortcut", "name": "hidden"}
+{"said": "what is the key for emptying the trash", "name": "trash_empty"}
+{"said": "how do i rename a folder quickly", "name": "rename"}
+{"said": "shortcut for deleting something in finder", "name": "trash"}
+{"said": "how to preview a file on mac with keys", "name": "peek"}
+{"said": "keyboard shortcut for new folder", "name": "new_folder"}
+{"said": "how do i empty the trash bin using the keyboard", "name": "trash_empty"}
+{"said": "how to see hidden files using a shortcut", "name": "hidden"}
+{"said": "what keys do i press to delete a file", "name": "trash"}
+{"said": "how to rename a file in finder shortcut", "name": "rename"}
+{"said": "how do i preview a document in finder", "name": "peek"}
+{"said": "shortcut for creating a new folder in finder", "name": "new_folder"}
+{"said": "how to empty the trash with keyboard", "name": "trash_empty"}
+{"said": "shortcut to show hidden files on mac", "name": "hidden"}
+{"said": "how to rename a file on mac keyboard", "name": "rename"}
+{"said": "how do i delete a file on mac shortcut", "name": "trash"}
+{"said": "how do i quit an app on my mac", "name": "quit"}
+{"said": "how do i force quit a program on mac", "name": "force_quit"}
+{"said": "how do i hide a window on mac", "name": "hide"}
+{"said": "how do i minimize a window on mac", "name": "minimize"}
+{"said": "how do i make an app full screen", "name": "full_screen"}
+{"said": "how do i exit full screen mode on mac", "name": "full_screen"}
+{"said": "how do i switch between apps on mac", "name": "switch_apps"}
+{"said": "how do i use command tab to switch apps", "name": "switch_apps"}
+{"said": "how do i lock my mac screen", "name": "lock"}
+{"said": "how do i quickly lock my mac", "name": "lock"}
+{"said": "how do i force quit an app that isnt responding", "name": "force_quit"}
+{"said": "how do i hide the current window on my mac", "name": "hide"}
+{"said": "how do i minimize all windows on mac", "name": "minimize_all"}
+{"said": "how do i put a window into full screen mode", "name": "full_screen"}
+{"said": "how do i go back to windowed mode from full screen", "name": "full_screen"}
+{"said": "how do i switch between open applications", "name": "switch_apps"}
+{"said": "how do i lock my computer screen quickly", "name": "lock"}
+{"said": "how do i force close a frozen app", "name": "force_quit"}
+{"said": "how do i hide everything except the app i am using", "name": "hide_others"}
+{"said": "how do i open the emoji picker", "name": "emoji"}
+{"said": "what is the shortcut for emojis on mac", "name": "emoji"}
+{"said": "how to get the emoji keyboard", "name": "emoji"}
+{"said": "whats the command for emojis", "name": "emoji"}
+{"said": "how do i open spotlight search", "name": "spotlight"}
+{"said": "what is the shortcut for spotlight", "name": "spotlight"}
+{"said": "how to open the spotlight bar", "name": "spotlight"}
+{"said": "whats the key combo for spotlight", "name": "spotlight"}
+{"said": "how do i open mission control", "name": "mission"}
+{"said": "what is the shortcut for mission control", "name": "mission"}
+{"said": "how do i see mission control on mac", "name": "mission"}
+{"said": "whats the key for mission control", "name": "mission"}
+{"said": "how do i zoom in on a webpage", "name": "zoom_in"}
+{"said": "what is the shortcut for zooming in the browser", "name": "zoom"}
+{"said": "how to zoom out in safari", "name": "zoom_out"}
+{"said": "whats the command for zooming in the browser", "name": "zoom"}
+{"said": "how do i go to the address bar", "name": "address"}
+{"said": "what is the shortcut for the address bar", "name": "address"}
+{"said": "how do i jump to the address bar in chrome", "name": "address"}
+{"said": "how do i get to the address bar on mac", "name": "address"}
+{"said": "how do i open app settings", "name": "settings"}
+{"said": "what is the shortcut for app settings", "name": "settings"}
+{"said": "how do i open the preferences for an app", "name": "settings"}
+{"said": "whats the command for app settings", "name": "settings"}
+{"said": "how do i see my bookmarks", "name": "bookmarks"}
+{"said": "what is the shortcut for bookmarks", "name": "bookmarks"}
+{"said": "how to open the bookmarks bar", "name": "bookmarks"}
+{"said": "whats the key for bookmarks", "name": "bookmarks"}
+{"said": "how do i get to my bookmarks", "name": "bookmarks"}
+{"said": "how to show bookmarks on mac", "name": "bookmarks"}
+{"said": "How do I take a screenshot of my entire screen?", "name": "shot"}
+{"said": "Can you show me how to capture the whole screen?", "name": "shot"}
+{"said": "How can I snap a picture of everything on my monitor?", "name": "shot"}
+{"said": "Show me how to take a full screen shot.", "name": "shot"}
+{"said": "What's the shortcut to capture the whole display?", "name": "shot"}
+{"said": "How do I take a screenshot of just a specific area?", "name": "shot_part"}
+{"said": "How can I grab a portion of my screen?", "name": "shot_part"}
+{"said": "Show me how to select a part of the screen for a screenshot.", "name": "shot_part"}
+{"said": "How do I snap a picture of just one window?", "name": "shot_window"}
+{"said": "How do I capture a specific window on my Mac?", "name": "shot_window"}
+{"said": "How can I record my screen?", "name": "film"}
+{"said": "How do I make a video of my screen?", "name": "film"}
+{"said": "Show me how to start a screen recording.", "name": "film"}
+{"said": "What is the way to record what is happening on my display?", "name": "film"}
+{"said": "How can I film my screen on a Mac?", "name": "film"}
+{"said": "How do I save a video of my desktop?", "name": "film"}
+{"said": "Can you tell me how to record my Mac screen?", "name": "film"}
+{"said": "How do I take a screenshot of a selected part of the screen?", "name": "shot_part"}
+{"said": "How can I capture a single window instead of the whole screen?", "name": "shot_window"}
+{"said": "Take a screenshot of my whole screen.", "name": "none"}
+{"said": "Capture this entire screen right now.", "name": "none"}
+{"said": "Record my screen for me.", "name": "none"}
+{"said": "Grab a shot of everything on my display.", "name": "none"}
+{"said": "Start a screen recording.", "name": "none"}
+{"said": "Snip a portion of this screen.", "name": "none"}
+{"said": "Take a picture of just this one window.", "name": "none"}
+{"said": "Capture a part of the screen.", "name": "none"}
+{"said": "Make a screen recording of what I'm doing.", "name": "none"}
+{"said": "Screenshot the whole thing.", "name": "none"}
+{"said": "Record my desktop.", "name": "none"}
+{"said": "Take a screenshot of this active window.", "name": "none"}
+{"said": "Capture a selection of the screen.", "name": "none"}
+{"said": "Record my computer screen.", "name": "none"}
+{"said": "Snag a screenshot of the whole display.", "name": "none"}
+{"said": "Take a capture of this window.", "name": "none"}
+{"said": "Capture a specific area of my screen.", "name": "none"}
+{"said": "Record the screen now.", "name": "none"}
+{"said": "Snap a shot of my entire screen.", "name": "none"}
+{"said": "Capture a piece of this screen.", "name": "none"}
+{"said": "how do i take a screenshot of my entire screen", "name": "shot"}
+{"said": "how do i take a screenshot of just one part of the screen", "name": "shot_part"}
+{"said": "how do i take a screenshot of a single window", "name": "shot_window"}
+{"said": "how do i record my screen on a mac", "name": "film"}
+{"said": "how can i take a partial screenshot", "name": "shot_part"}
+{"said": "how do i capture a specific window on my mac", "name": "shot_window"}
+{"said": "how do i start a screen recording", "name": "film"}
+{"said": "how do i take a shot of the whole display", "name": "shot"}
+{"said": "how can i grab a piece of the screen for a screenshot", "name": "shot_part"}
+{"said": "how do i record video of my mac screen", "name": "film"}
+{"said": "how do i take a screenshot of a window", "name": "shot_window"}
+{"said": "how do i snap a picture of my whole screen", "name": "shot"}
+{"said": "how do i do a screen capture of part of the screen", "name": "shot_part"}
+{"said": "how do i record my desktop on mac", "name": "film"}
+{"said": "how can i screenshot my entire screen", "name": "shot"}
+{"said": "how do i capture a portion of my screen", "name": "shot_part"}
+{"said": "how do i record my screen recording on mac", "name": "film"}
+{"said": "how do i take a screenshot of just a window", "name": "shot_window"}
+{"said": "How do I snap a screenshot of the entire screen?", "name": "shot"}
+{"said": "What's the shortcut to capture a specific area?", "name": "shot_part"}
+{"said": "Can you tell me how to grab a single window?", "name": "shot_window"}
+{"said": "How do I press keys to record my screen?", "name": "film"}
+{"said": "What is the command to film the screen?", "name": "film"}
+{"said": "How do I trigger a screen recording?", "name": "film"}
+{"said": "How can I grab a window screenshot?", "name": "shot_window"}
+{"said": "Show me how to snap a picture of a selected area.", "name": "shot_part"}
+{"said": "How can I capture a segment of the screen?", "name": "shot_part"}
+{"said": "What's the way to record a video of my display?", "name": "film"}
+{"said": "How do I jump into screen recording mode?", "name": "film"}
+{"said": "how do i open a new tab on mac", "name": "new_tab"}
+{"said": "what is the shortcut to close a tab on mac", "name": "close_tab"}
+{"said": "how do i switch between tabs on mac", "name": "next_tab"}
+{"said": "how do i reopen a closed tab on mac", "name": "reopen_tab"}
+{"said": "what is the command for a new window on mac", "name": "new_window"}
+{"said": "how do i close a window on mac", "name": "close_tab"}
+{"said": "how do i switch windows on mac", "name": "switch_windows"}
+{"said": "how do i open a private window on mac", "name": "private"}
+{"said": "what is the shortcut for incognito mode on mac", "name": "private"}
+{"said": "how do i close a private window on mac", "name": "close_tab"}
+{"said": "how do i refresh a page on mac", "name": "reload"}
+{"said": "what is the shortcut to reload a page", "name": "reload"}
+{"said": "what is the shortcut to switch between open windows", "name": "switch_windows"}
+{"said": "how do i open a new incognito window", "name": "private"}
+{"said": "how do i close the current tab", "name": "close_tab"}
+{"said": "how do i refresh the browser", "name": "reload"}
+{"said": "how do i get a new tab open quickly", "name": "new_tab"}
+{"said": "how do i go back to a tab i just closed", "name": "reopen_tab"}
+{"said": "how do i jump between tabs on mac", "name": "next_tab"}
+{"said": "Show me how to force quit a program.", "name": "force_quit"}
+{"said": "How can I close a window?", "name": "close_tab"}
+{"said": "How do I minimize this window?", "name": "minimize"}
+{"said": "How do I hide the current app?", "name": "hide"}
+{"said": "Can you show me how to go full screen?", "name": "full_screen"}
+{"said": "What's the shortcut to switch between apps?", "name": "switch_apps"}
+{"said": "Show me how to lock my Mac screen.", "name": "lock"}
+{"said": "How do I force an app to shut down?", "name": "force_quit"}
+{"said": "How do I hide all my open windows?", "name": "hide"}
+{"said": "How can I minimize all my windows at once?", "name": "minimize_all"}
+{"said": "How do I enter full screen mode?", "name": "full_screen"}
+{"said": "How do I exit full screen?", "name": "full_screen"}
+{"said": "How do I toggle between my open applications?", "name": "switch_apps"}
+{"said": "How can I quickly lock my Mac?", "name": "lock"}
+{"said": "How do I quit a frozen app?", "name": "force_quit"}
+{"said": "How do I quit this app?", "name": "quit"}
+{"said": "What's the shortcut to force quit a program?", "name": "force_quit"}
+{"said": "Can you tell me how to hide this window?", "name": "hide"}
+{"said": "Show me the command to minimize the current window.", "name": "minimize"}
+{"said": "What button do I press to enter full screen mode?", "name": "full_screen"}
+{"said": "How can I switch between my open apps?", "name": "switch_apps"}
+{"said": "Show me the way to toggle between applications.", "name": "switch_apps"}
+{"said": "How do I lock my screen quickly?", "name": "lock"}
+{"said": "What is the shortcut to lock the computer?", "name": "lock"}
+{"said": "How do I expand this view to full screen?", "name": "full_screen"}
+{"said": "What's the trick to jump between apps?", "name": "switch_apps"}
+{"said": "How can I rotate through my active windows?", "name": "switch_windows"}
+{"said": "How do I secure my Mac right now?", "name": "lock"}
+{"said": "What's the fastest way to lock my display?", "name": "lock"}
+{"said": "Can you show me how to exit this program?", "name": "quit"}
+{"said": "how do i take a screenshot of the whole screen on mac", "name": "shot"}
+{"said": "what is the shortcut for a full screen capture on mac", "name": "shot"}
+{"said": "how to take a screenshot of the entire screen mac shortcut", "name": "shot"}
+{"said": "tell me how to capture the whole screen on mac", "name": "shot"}
+{"said": "what command do i press to take a full screen shot mac", "name": "shot"}
+{"said": "how to take a screenshot of a part of the screen mac", "name": "shot_part"}
+{"said": "what is the shortcut for a selected area screenshot mac", "name": "shot_part"}
+{"said": "how do i capture a portion of my screen on mac", "name": "shot_part"}
+{"said": "how to do a partial screen shot on mac", "name": "shot_part"}
+{"said": "what is the key for snipping a part of the screen mac", "name": "shot_part"}
+{"said": "how to take a screenshot of just one window mac", "name": "shot_window"}
+{"said": "shortcut for capturing a single window on mac", "name": "shot_window"}
+{"said": "how do i screenshot a specific window on mac", "name": "shot_window"}
+{"said": "what is the command to grab a window screenshot mac", "name": "shot_window"}
+{"said": "how to record the screen on mac", "name": "film"}
+{"said": "what is the shortcut to record the screen on mac", "name": "film"}
+{"said": "how to start a screen recording on mac", "name": "film"}
+{"said": "what key combo for screen recording mac", "name": "film"}
+{"said": "how do i record my mac screen shortcut", "name": "film"}
+{"said": "how do i open a new tab in safari", "name": "new_tab"}
+{"said": "how can i close the current tab in chrome", "name": "close_tab"}
+{"said": "how do i switch between open browser tabs", "name": "next_tab"}
+{"said": "how can i reopen a tab i just closed", "name": "reopen_tab"}
+{"said": "how do i close the entire browser window", "name": "close_tab"}
+{"said": "how do i open a new window in safari", "name": "new_window"}
+{"said": "how do i switch between different browser windows", "name": "switch_windows"}
+{"said": "how do i open a private window in safari", "name": "private"}
+{"said": "how do i open an incognito window in chrome", "name": "private"}
+{"said": "how do i start a private browsing session", "name": "private"}
+{"said": "how do i refresh the page in safari", "name": "reload"}
+{"said": "how do i reload the current webpage", "name": "reload"}
+{"said": "how can i refresh a tab on my mac", "name": "reload"}
+{"said": "how do i open a new private tab", "name": "private"}
+{"said": "how do i close my active window", "name": "close_tab"}
+{"said": "how do i switch to another open window", "name": "switch_windows"}
+{"said": "how do i reopen the last closed tab", "name": "reopen_tab"}
+{"said": "how can i refresh the page on my screen", "name": "reload"}
+{"said": "how do i open a new window on my mac", "name": "new_window"}
+{"said": "How do I find the settings menu?", "name": "none"}
+{"said": "Where can I find the export option?", "name": "none"}
+{"said": "Where is the logout button located?", "name": "none"}
+{"said": "Can you show me where the file menu is?", "name": "none"}
+{"said": "Where do I go to change my profile?", "name": "none"}
+{"said": "How do I access the help section?", "name": "none"}
+{"said": "Where can I find the print button?", "name": "none"}
+{"said": "Where is the edit menu?", "name": "none"}
+{"said": "Where is the delete button?", "name": "none"}
+{"said": "How do I open the tools menu?", "name": "none"}
+{"said": "Where do I find the preferences?", "name": "none"}
+{"said": "Where is the add button?", "name": "none"}
+{"said": "How can I get to the view settings?", "name": "none"}
+{"said": "Where is the filter option?", "name": "none"}
+{"said": "Where can I find the account settings?", "name": "none"}
+{"said": "Where is the plus icon?", "name": "none"}
+{"said": "How do I find the view menu?", "name": "none"}
+{"said": "Where is the cancel button?", "name": "none"}
+{"said": "Show me some emojis", "name": "none"}
+{"said": "Open Spotlight", "name": "none"}
+{"said": "Launch Mission Control", "name": "none"}
+{"said": "Zoom in on this page", "name": "none"}
+{"said": "Show the address bar", "name": "none"}
+{"said": "Go to my app settings", "name": "none"}
+{"said": "Open my bookmarks", "name": "none"}
+{"said": "Give me an emoji", "name": "none"}
+{"said": "Trigger Mission Control", "name": "none"}
+{"said": "Zoom out right now", "name": "none"}
+{"said": "Find the address bar", "name": "none"}
+{"said": "Open the settings for this app", "name": "none"}
+{"said": "Show my bookmarks list", "name": "none"}
+{"said": "Pull up Spotlight", "name": "none"}
+{"said": "Can you zoom in", "name": "none"}
+{"said": "Open the address bar", "name": "none"}
+{"said": "Show the app settings", "name": "none"}
+{"said": "Open the bookmarks menu", "name": "none"}
+{"said": "Use Mission Control", "name": "none"}
+{"said": "Display some emojis", "name": "none"}
+{"said": "how do i delete a file in finder", "name": "trash"}
+{"said": "how do i rename a file on my mac", "name": "rename"}
+{"said": "how do i make a new folder in finder", "name": "new_folder"}
+{"said": "how do i show hidden files on my mac", "name": "hidden"}
+{"said": "how do i empty the trash on my mac", "name": "trash_empty"}
+{"said": "how can i delete a file in finder", "name": "trash"}
+{"said": "how do i change the name of a file", "name": "rename"}
+{"said": "how do i use quick look to preview a file", "name": "peek"}
+{"said": "how do i create a new folder on my desktop", "name": "new_folder"}
+{"said": "how do i find hidden files in a folder", "name": "hidden"}
+{"said": "how do i see hidden files in finder", "name": "hidden"}
+{"said": "how do i make a new folder in a window", "name": "new_folder"}
+{"said": "how do i open the trash to empty it", "name": "trash_empty"}
+{"said": "how do i create a new folder using a keyboard shortcut", "name": "new_folder"}
+{"said": "how do i delete a folder from my mac", "name": "trash"}
+{"said": "how do i reveal hidden files on my mac", "name": "hidden"}
+{"said": "Refresh the page", "name": "none"}
+{"said": "Reload the website", "name": "none"}
+{"said": "Move to the other window", "name": "none"}
+{"said": "Refresh my current view", "name": "none"}
+{"said": "Close this browser window", "name": "none"}
+{"said": "Jump to the next tab", "name": "none"}
+{"said": "Restart the page", "name": "none"}
+{"said": "Switch tabs for me", "name": "none"}
+{"said": "Shut this tab down", "name": "none"}
+{"said": "Open a private browsing session", "name": "none"}
+{"said": "Make the page refresh", "name": "none"}
+{"said": "Change to the previous tab", "name": "none"}
+{"said": "um, how do you like, what's the shortcut for emojis?", "name": "emoji"}
+{"said": "uh, wait, what's the button combo for the spotlight thing?", "name": "spotlight"}
+{"said": "like, how do you open mission control, uh, with the keyboard?", "name": "mission"}
+{"said": "so, uh, how do you, like, zoom in and out on a website?", "name": "zoom"}
+{"said": "um, what's the command for, uh, the address bar?", "name": "address"}
+{"said": "uh, like, how do you get to the app settings, uh, quickly?", "name": "settings"}
+{"said": "um, wait, what's the shortcut for, like, showing bookmarks?", "name": "bookmarks"}
+{"said": "so, uh, how do you do the emoji thing again?", "name": "emoji"}
+{"said": "uh, like, what's the way to hit spotlight without, um, using the mouse?", "name": "spotlight"}
+{"said": "um, how do you, uh, like, jump to the address bar?", "name": "address"}
+{"said": "uh, what's the command for, like, mission control?", "name": "mission"}
+{"said": "so, um, how do you, uh, zoom in and out in a browser?", "name": "zoom"}
+{"said": "like, uh, how do you get to the, um, settings for an app?", "name": "settings"}
+{"said": "um, what's the shortcut for, uh, the bookmarks?", "name": "bookmarks"}
+{"said": "uh, like, how do you open the spotlight bar?", "name": "spotlight"}
+{"said": "so, um, how do you, uh, like, find emojis?", "name": "emoji"}
+{"said": "uh, what's the way to, like, use mission control?", "name": "mission"}
+{"said": "um, like, how do you get to the, uh, address bar?", "name": "address"}
+{"said": "so, uh, what's the command for, um, zooming in or out?", "name": "zoom"}
+{"said": "uh, like, how do you, um, access the app settings?", "name": "settings"}
+{"said": "How do I bold this text?", "name": "bold"}
+{"said": "Can you tell me the shortcut to italicize this?", "name": "italic"}
+{"said": "What's the command to underline these words?", "name": "underline"}
+{"said": "How do I add a link to this sentence?", "name": "link"}
+{"said": "Show me how to select everything on the page.", "name": "select_all"}
+{"said": "Can you find the shortcut to paste without formatting?", "name": "paste_plain"}
+{"said": "How can I delete this entire word?", "name": "delete_word"}
+{"said": "Please show me how to make this italic.", "name": "italic"}
+{"said": "What is the way to underline this line?", "name": "underline"}
+{"said": "Can you give me the shortcut for hyperlinking?", "name": "link"}
+{"said": "How do I paste this text without any formatting?", "name": "paste_plain"}
+{"said": "Teach me how to delete a whole word at once.", "name": "delete_word"}
+{"said": "How do I quickly bold a selection?", "name": "bold"}
+{"said": "What's the trick to italicize my text?", "name": "italic"}
+{"said": "Show me how to select all the content.", "name": "select_all"}
+{"said": "How do I paste plain text instead of formatting?", "name": "paste_plain"}
+{"said": "What is the key combination to delete a whole word?", "name": "delete_word"}
+{"said": "Um, how do you like, make text bold on a Mac?", "name": "bold"}
+{"said": "Uh, what's the shortcut for italics?", "name": "italic"}
+{"said": "So, like, how do I underline something real quick?", "name": "underline"}
+{"said": "Wait, how do I, uh, add a link to some text?", "name": "link"}
+{"said": "Um, what's the way to, like, select everything on the screen?", "name": "select_all"}
+{"said": "Uh, how do I paste stuff without all the formatting?", "name": "paste_plain"}
+{"said": "Like, what's the command to delete a whole word at once?", "name": "delete_word"}
+{"said": "Um, sorry, how do you, uh, do italics again?", "name": "italic"}
+{"said": "Is there a way to, like, select all the text?", "name": "select_all"}
+{"said": "Uh, how do I, um, bold a word on my Mac?", "name": "bold"}
+{"said": "Wait, how do you, like, do the underline shortcut?", "name": "underline"}
+{"said": "Um, how do I, uh, paste just the text without the style?", "name": "paste_plain"}
+{"said": "So, like, what do I press to delete a whole word?", "name": "delete_word"}
+{"said": "Uh, how do I, um, turn a word into a link?", "name": "link"}
+{"said": "Um, what's the, uh, shortcut for bolding stuff?", "name": "bold"}
+{"said": "Like, how do you, uh, select all the text on the page?", "name": "select_all"}
+{"said": "Um, how do I, like, paste without the weird formatting?", "name": "paste_plain"}
+{"said": "Uh, what's the way to, um, underline a sentence?", "name": "underline"}
+{"said": "So, like, how do you delete a whole word fast?", "name": "delete_word"}
+{"said": "Um, wait, how do I, uh, make things italic?", "name": "italic"}
+{"said": "Can you show me how to paste this image?", "name": "paste"}
+{"said": "How can I undo my last mistake?", "name": "undo"}
+{"said": "How do I search for a term on this webpage?", "name": "find"}
+{"said": "Can you explain how to print this PDF?", "name": "print"}
+{"said": "How do I locate a phrase in this document?", "name": "find"}
+{"said": "How can I revert an accidental change?", "name": "undo"}
+{"said": "how do i copy a recipe from this website", "name": "none"}
+{"said": "can you help me find a way to save money on groceries", "name": "none"}
+{"said": "how do i delete old emails about my bank account", "name": "none"}
+{"said": "show me how to hide extra clutter in my living room", "name": "none"}
+{"said": "where can i find a way to quit smoking for good", "name": "none"}
+{"said": "tell me how to print a new shopping list", "name": "none"}
+{"said": "how do i cut down on sugar in my diet", "name": "none"}
+{"said": "can you show me how to lock my windows properly", "name": "none"}
+{"said": "how do i save space in a small kitchen", "name": "none"}
+{"said": "how do i find a way to organize my craft supplies", "name": "none"}
+{"said": "can you show me how to copy a pattern for sewing", "name": "none"}
+{"said": "how do i print out a budget plan for this month", "name": "none"}
+{"said": "where can i find a way to hide my private documents", "name": "none"}
+{"said": "how do i delete unnecessary files from my computer", "name": "none"}
+{"said": "how do i lock my front door more securely", "name": "none"}
+{"said": "can you help me find a way to cut my monthly bills", "name": "none"}
+{"said": "how do i quit eating junk food every night", "name": "none"}
+{"said": "how do i save a photo of this craft project", "name": "none"}
+{"said": "show me how to hide my money in a safe place", "name": "none"}
+{"said": "how do i find a way to delete bad habits", "name": "none"}
+{"said": "uh, like, just close this app right now", "name": "none"}
+{"said": "um, can you just, uh, force quit this thing", "name": "none"}
+{"said": "hey, hide this window, like, immediately", "name": "none"}
+{"said": "uh, just minimize everything, like, now", "name": "none"}
+{"said": "make this app go full screen, uh, please", "name": "none"}
+{"said": "um, switch over to my other app", "name": "none"}
+{"said": "like, lock the screen, uh, right away", "name": "none"}
+{"said": "uh, just, like, hide this window for a sec", "name": "none"}
+{"said": "um, quit this application, like, pronto", "name": "none"}
+{"said": "uh, put this in full screen mode, like, now", "name": "none"}
+{"said": "hey, um, minimize this, like, right now", "name": "none"}
+{"said": "uh, just switch to the next app, like, please", "name": "none"}
+{"said": "um, force quit this, uh, like, now", "name": "none"}
+{"said": "like, hide all these windows, uh, please", "name": "none"}
+{"said": "um, lock the computer, like, immediately", "name": "none"}
+{"said": "uh, switch apps, like, right now", "name": "none"}
+{"said": "just, uh, make this full screen", "name": "none"}
+{"said": "um, like, minimize the window, uh, now", "name": "none"}
+{"said": "uh, close this app, like, force quit it", "name": "none"}
+{"said": "like, switch between the apps, uh, now", "name": "none"}
+{"said": "How do I insert an emoji into my text?", "name": "emoji"}
+{"said": "How do I trigger Mission Control to see all my windows?", "name": "mission"}
+{"said": "Can you show me how to zoom in on this webpage?", "name": "zoom_in"}
+{"said": "How do I select the address bar to type a new URL?", "name": "address"}
+{"said": "How can I change the settings for this application?", "name": "settings"}
+{"said": "How do I save a bookmark for later?", "name": "bookmark"}
+{"said": "Make this word bold", "name": "none"}
+{"said": "Italicize this sentence", "name": "none"}
+{"said": "Underline the heading", "name": "none"}
+{"said": "Link this phrase to Google", "name": "none"}
+{"said": "Select all the text", "name": "none"}
+{"said": "Highlight everything on the screen", "name": "none"}
+{"said": "Paste this text without any formatting", "name": "none"}
+{"said": "Strip the formatting from this clip", "name": "none"}
+{"said": "Clear the styles from the paste", "name": "none"}
+{"said": "Remove the whole word", "name": "none"}
+{"said": "Delete that last word", "name": "none"}
+{"said": "Erase the entire word", "name": "none"}
+{"said": "Wipe out the word", "name": "none"}
+{"said": "Strike that word away", "name": "none"}
+{"said": "Bold the selection", "name": "none"}
+{"said": "Slap an underline on this", "name": "none"}
+{"said": "Put this in italics", "name": "none"}
+{"said": "Attach a link to this text", "name": "none"}
+{"said": "Grab everything in the document", "name": "none"}
+{"said": "Drop the formatting during paste", "name": "none"}
+{"said": "Knock out the previous word", "name": "none"}
+{"said": "Find the best gaming laptop under 1000 dollars", "name": "none"}
+{"said": "Search for how to fix a blue screen error", "name": "none"}
+{"said": "Google the meaning of central processing unit", "name": "none"}
+{"said": "Check the latest news about artificial intelligence", "name": "none"}
+{"said": "Read about the differences between SSD and HDD", "name": "none"}
+{"said": "Track the price of the newest graphics card", "name": "none"}
+{"said": "Browse tutorials on how to build a PC", "name": "none"}
+{"said": "Locate a computer repair shop near me", "name": "none"}
+{"said": "Scan for available software updates for macOS", "name": "none"}
+{"said": "Study the history of microprocessor development", "name": "none"}
+{"said": "Examine reviews for the newest mechanical keyboards", "name": "none"}
+{"said": "Research ways to speed up a slow Windows laptop", "name": "none"}
+{"said": "Investigate the specs of the latest MacBook Air", "name": "none"}
+{"said": "Explore different operating systems for beginners", "name": "none"}
+{"said": "Look up how to clean a dusty computer fan", "name": "none"}
+{"said": "Watch a video on how to install RAM", "name": "none"}
+{"said": "Compare the performance of Intel and AMD processors", "name": "none"}
+{"said": "Discover where to buy refurbished monitors", "name": "none"}
+{"said": "Identify the best antivirus software for 2024", "name": "none"}
+{"said": "Learn how to set up a wireless home network", "name": "none"}
+{"said": "Um, how do I like, open a new tab in Safari?", "name": "new_tab"}
+{"said": "Uh, how do you close a window on a Mac again?", "name": "close_tab"}
+{"said": "Wait, so how do I, uh, switch between my open tabs?", "name": "next_tab"}
+{"said": "Like, how do I reopen a tab I accidentally closed?", "name": "reopen_tab"}
+{"said": "Um, how do I open a private window in Chrome?", "name": "private"}
+{"said": "Uh, how do you refresh a page on a Mac?", "name": "reload"}
+{"said": "So, like, how do I close just the tab and not the whole window?", "name": "close_tab"}
+{"said": "Um, what's the way to, uh, switch between different browser windows?", "name": "switch_windows"}
+{"said": "How do I, uh, get a new private window open?", "name": "private"}
+{"said": "Like, how do I refresh the page when it's stuck?", "name": "reload"}
+{"said": "Uh, can you tell me how to open a new tab?", "name": "new_tab"}
+{"said": "Um, how do I like, close the current window?", "name": "close_tab"}
+{"said": "Wait, how do I, uh, find my way back to a tab I just closed?", "name": "reopen_tab"}
+{"said": "Like, how do I switch tabs without clicking them?", "name": "next_tab"}
+{"said": "Uh, how do I open an incognito window?", "name": "private"}
+{"said": "Um, how do you, uh, reload the webpage?", "name": "reload"}
+{"said": "So, like, how do I close a browser window quickly?", "name": "close_tab"}
+{"said": "Uh, how do I switch between my open browser windows?", "name": "switch_windows"}
+{"said": "Um, how do I, like, open a new private browsing window?", "name": "private"}
+{"said": "Like, how do I refresh the page if it's not loading?", "name": "reload"}
+{"said": "um, what's the shortcut to like, copy and paste on a mac?", "name": "copy_paste"}
+{"said": "uh, how do you, uh, undo something if you messed up?", "name": "undo"}
+{"said": "like, what's the command for saving a file?", "name": "save"}
+{"said": "so, uh, how do you find a word in a doc, like, quickly?", "name": "find"}
+{"said": "um, how do you redo something you just undid?", "name": "redo"}
+{"said": "wait, uh, what's the key for printing a page?", "name": "print"}
+{"said": "like, what's the shortcut for copying text?", "name": "copy"}
+{"said": "uh, how do you, um, find stuff on a page?", "name": "find"}
+{"said": "so, uh, how do you paste something?", "name": "paste"}
+{"said": "um, like, what's the button for saving?", "name": "save"}
+{"said": "uh, how do you, uh, undo a mistake?", "name": "undo"}
+{"said": "so, like, what's the command to print?", "name": "print"}
+{"said": "um, how do you, uh, find a word in this?", "name": "find"}
+{"said": "uh, what's the, um, shortcut for redoing?", "name": "redo"}
+{"said": "like, how do you save a document?", "name": "save"}
+{"said": "so, uh, what's the way to, um, copy?", "name": "copy"}
+{"said": "um, how do you, uh, search for a word?", "name": "find"}
+{"said": "uh, like, what's the shortcut to paste?", "name": "paste"}
+{"said": "so, uh, how do you print this thing?", "name": "print"}
+{"said": "um, what's the, uh, way to undo?", "name": "undo"}
+{"said": "Uh, so how do I do the italics thing on this?", "name": "italic"}
+{"said": "Wait, how do I, uh, underline this word?", "name": "underline"}
+{"said": "Like, how do I make a link in this document?", "name": "link"}
+{"said": "Uh, how do I like, paste this but without all the formatting?", "name": "paste_plain"}
+{"said": "So, like, how do I delete a whole word at once?", "name": "delete_word"}
+{"said": "Um, what's the way to, uh, make text bold again?", "name": "bold"}
+{"said": "Uh, how do I like, do the italics thing?", "name": "italic"}
+{"said": "Wait, how do I, um, underline something here?", "name": "underline"}
+{"said": "Like, how do I insert a link, uh, into this text?", "name": "link"}
+{"said": "Um, how do I select everything, uh, really fast?", "name": "select_all"}
+{"said": "Uh, how do I like, paste something without the original style?", "name": "paste_plain"}
+{"said": "So, how do I, um, delete a whole word instead of just one letter?", "name": "delete_word"}
+{"said": "Uh, like, how do I make this part bold?", "name": "bold"}
+{"said": "Um, how do I, uh, do italics on this sentence?", "name": "italic"}
+{"said": "Wait, how do I, like, underline this specific part?", "name": "underline"}
+{"said": "Uh, how do I make a link, um, in this app?", "name": "link"}
+{"said": "Like, how do I, uh, select everything in the window?", "name": "select_all"}
+{"said": "Um, how do I, uh, paste this without all the weird formatting?", "name": "paste_plain"}
+{"said": "how do i make text bold on a mac", "name": "bold"}
+{"said": "how do i make text italic on a mac", "name": "italic"}
+{"said": "how do i underline text on a mac", "name": "underline"}
+{"said": "how do i add a link to text on a mac", "name": "link"}
+{"said": "how do i select everything on my screen", "name": "select_all"}
+{"said": "how do i paste text without the original formatting", "name": "paste_plain"}
+{"said": "how do i delete a whole word at once", "name": "delete_word"}
+{"said": "how do i make this text bold", "name": "bold"}
+{"said": "how do i turn on italics", "name": "italic"}
+{"said": "how do i underline this sentence", "name": "underline"}
+{"said": "how do i insert a hyperlink here", "name": "link"}
+{"said": "how do i highlight all the text in this document", "name": "select_all"}
+{"said": "how do i paste something without the font and style", "name": "paste_plain"}
+{"said": "how do i use the shortcut to delete a whole word", "name": "delete_word"}
+{"said": "how do i bold a word on my mac", "name": "bold"}
+{"said": "how do i italicize a heading", "name": "italic"}
+{"said": "how do i add an underline to my text", "name": "underline"}
+{"said": "how do i create a web link in my text", "name": "link"}
+{"said": "how do i select all of this text", "name": "select_all"}
+{"said": "how do i paste plain text instead of the formatting", "name": "paste_plain"}
+{"said": "how do i delete a whole word with the keyboard", "name": "delete_word"}
+{"said": "So, um, how do I use Spotlight to find a file?", "name": "spotlight"}
+{"said": "Wait, how do I, uh, get into Mission Control again?", "name": "mission"}
+{"said": "Like, how do you zoom in or out on a webpage in Safari?", "name": "zoom"}
+{"said": "Um, how do I, uh, select the address bar real quick?", "name": "address"}
+{"said": "Uh, how do I actually, like, save a bookmark in the browser?", "name": "bookmark"}
+{"said": "Um, how do I, uh, open the emoji menu while typing?", "name": "emoji"}
+{"said": "Like, how do I use Spotlight to open an app?", "name": "spotlight"}
+{"said": "Uh, how do I, like, see all my windows with Mission Control?", "name": "mission"}
+{"said": "So, um, how do I zoom out in the browser again?", "name": "zoom_out"}
+{"said": "Wait, how do I, uh, click on the address bar?", "name": "address"}
+{"said": "Um, how do I, like, change the app settings?", "name": "settings"}
+{"said": "Uh, how do you, like, add a bookmark to a site?", "name": "bookmark"}
+{"said": "So, like, how do I, uh, find things using Spotlight?", "name": "spotlight"}
+{"said": "Um, how do I, uh, get the emojis to pop up?", "name": "emoji"}
+{"said": "Like, how do I, uh, use Mission Control to switch apps?", "name": "mission"}
+{"said": "Uh, how do I, like, zoom in on my browser?", "name": "zoom_in"}
+{"said": "So, um, how do I find the address bar?", "name": "address"}
+{"said": "Like, how do I, uh, go into the app settings?", "name": "settings"}

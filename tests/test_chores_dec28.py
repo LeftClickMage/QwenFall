@@ -238,13 +238,14 @@ def test_a_calendar_that_may_not_be_read(monkeypatch, tmp_path, reply, part):
 
 
 def test_the_wordings_of_the_local_model():
-    """gemma4:26b's, the ones that were read rightly on 28 December (also under "none": the look-alikes left alone)."""
+    """gemma4:26b's, the ones that were read rightly on 28 December (also under "none": the look-alikes left alone, and
+    the time, which the Mac tells by itself since 29 December: test_told_by_the_mac_dec29.py)."""
     wrong = []
     for line in (Path(__file__).parent / "data" / "chores_wordings_dec28.jsonl").read_text().splitlines():
         row = json.loads(line)
         said = without_ums(row["said"])
         c = chores.asked(said, NOW)
-        got = c.kind if c else "subscribe" if likes.asked(said) == "subscribe" else "none"
+        got = c.kind if c and c.kind != "told" else "subscribe" if likes.asked(said) == "subscribe" else "none"
         if got != row["want"]:
             wrong.append((got, row["said"]))
     assert not wrong

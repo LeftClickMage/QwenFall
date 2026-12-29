@@ -71,13 +71,13 @@ from ..websites import (
     site_search,
     start_page,
 )
-from . import cards
+from . import cards, page_asks
 from .aim import _usable, aim, aim_by_task, aim_in_row, covers, names_it
 from .answers import FOLLOWS_UP, asks_to_act, chat_with, echoes, from_knowledge, is_chat, is_question, is_their_chat, same_name, wants_answer
 from .clean import clean, short_answer, tidy, without_commands
 from .effect import changed, name_of, only_selects, selected_at
 from .eyes import find
-from .forbidden import LEFT_TO_YOU, dictated, forbidden, password_box
+from .forbidden import LEFT_TO_YOU, dictated, forbidden, password_box, return_sends
 from .forms import read_fields
 from .look import (
     LOAD_WAIT_S,
@@ -127,6 +127,7 @@ from .videos import (
     hunt_for,
     in_title,
     is_creator,
+    is_place,
     like_the_name,
     name_and_topic,
     only_plays,
@@ -291,6 +292,11 @@ ASKS_MORE_CLICKS = re.compile(
 # Pressed once and it worked, these are done: a second press undoes a switch,
 # or archives, sends or buys the next thing as well.
 ONCE_ROLES = {"AXSwitch", "AXCheckBox", "AXRadioButton"}
+# A question about how something is done. "Can I", "could you" and "how about" may be requests.
+_HOW_DO_I = re.compile(
+    r"^\W*(?:(?:so|ok|okay|um+|uh+|hey|and|please|wait|well|like|tell me|show me|can you tell me|do you know|i want to know)[\s,]+)*(?:(?:where|what|which(?:\s+\w+)?|how)\s+(?:exactly\s+)?(?:do|should|would|can|must|could|am)\s+i\b|how\s+to\b|what(?:'s| is) the (?:shortcut|key|way|button)\b)"
+    r"(?!.*\b(?:do it|for me|and (?:then )?(?:click|press|open|do))\b)", re.I | re.S,
+)  # fmt: skip
 _ONCE_NAMES = re.compile(
     r"\W*(?:archive|delete|remove|trash|send|submit|post|publish|buy|order|pay|check ?out|place order|book|like|subscribe"
     r"|follow|download|add .{0,40}?(?:cart|basket|bag))\b",
@@ -1849,6 +1855,8 @@ class Brain(Steps):
             then = (
                 f"Do not make one up: leave that field empty and ask with say \"What is your {made_up}?\""
                 if made_up
+                else 'Click nothing. Answer the question in words: answer "...", then done "answered".'
+                if what.startswith("do it")
                 else "Find the button that rejects them."
                 if "cookies" in what
                 else 'If everything else in the task is finished, reply with only done "summary".'
@@ -2338,6 +2346,7 @@ class Brain(Steps):
             or await self._their_channel(frame, turn)
             or await self._write_comment(frame, turn)
             or await self._about_video(frame, turn)
+            or await self._about_open_page(turn)
             or await self._open_site(frame, turn)
             or await self._find_chat(frame)
             or await self._arrived(frame)
@@ -2987,7 +2996,10 @@ class Brain(Steps):
         if cmd.verb in CLICKS:
             names = [cmd.args.get("name"), *(control.get(k) for k in ("title", "label", "help"))]
             return forbidden(self.task, [n for n in names if isinstance(n, str)])
-        return forbidden(self.task, [], set(cmd.args["keys"])) if cmd.verb == "press" else None
+        if cmd.verb != "press":
+            return None
+        keys, app = set(cmd.args["keys"]), self.frontmost_app()
+        return forbidden(self.task, [], keys) or return_sends(self.task, keys, self.resting_focus(), app, is_browser(app))
 
     def _made_up(self, cmd: Command, controls: list[dict] | None) -> str:
         """The model types a name, a phone number or the like of the user into a form, and they never gave it.
@@ -3014,6 +3026,12 @@ class Brain(Steps):
     def _unasked(self, cmd: Command, control: dict) -> str:
         """What this click would do that nobody asked for. Only what a model
         wrote: the user's own "click" has no model behind it."""
+        if cmd.verb in CLICKS and getattr(self.provider, "brief", False) and _HOW_DO_I.match(self.task):
+            return "do it, only how it is done"  # 29 December: "what do I press to send this?", and it pressed Send
+        if cmd.verb == "type" and not is_browser(self.frontmost_app()) and page_asks.asked(self.task) is not None and not any(
+            c.verb == "press" and set(c.args.get("keys") or ()) >= {"cmd"} for c in self._ran[-3:]
+        ):  # 29 December: asked who the last keeper was, it typed the name into the document that says so
+            return "write in it"
         if cmd.verb not in CLICKS or not getattr(self.provider, "brief", False):
             return ""
         return unasked(self.task, str(cmd.args.get("name") or ""), control or {}, self._page)
@@ -4302,8 +4320,11 @@ class Brain(Steps):
     async def _someones_video(self) -> Hunt | None:
         """ "A MrBeast video": the hunt on their channel. "A Minecraft video" is nobody's, and only what is known of
         Minecraft tells the two apart; "a video by ..." says it by itself."""
-        if (hunt := whose_video(self.task)) is None or hunt.someones:
-            return hunt
+        if (hunt := whose_video(self.task)) is None:
+            return None
+        if hunt.someones:
+            from_there = re.search(rf"\bfrom\s+(?:the\s+)?{re.escape(hunt.name)}", self.task, re.I)
+            return None if from_there and await is_place(self.provider, hunt.name) else hunt
         await self._does("Working out which video it is")
         if not hunt.topic and " " in hunt.name and hunt.name != hunt.name.lower():
             hunt.name, hunt.topic = await name_and_topic(self.provider, hunt.name)  # "a MrBeast Minecraft video"
@@ -4738,7 +4759,7 @@ class Brain(Steps):
         """ "Scroll down and find me ...": looks for it on every screen, and
         writes the next line itself. "" when the model is to write it. A 4B that
         plans copies its last scroll and goes past what it looks for."""
-        if self._sought and self._ran[-1].verb in CLICKS and getattr(self.ring, "changes", 0) > self._ran_changes[-1]:
+        if self._sought and self._ran and self._ran[-1].verb in CLICKS and getattr(self.ring, "changes", 0) > self._ran_changes[-1]:
             # Looking for it again, it scrolled on and clicked into the video that played.
             self.feedback.append(
                 f"{quote(self._sought)} was found and clicked, and the screen changed. Do not scroll and do not click it "

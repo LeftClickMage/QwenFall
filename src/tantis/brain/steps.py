@@ -31,6 +31,7 @@ from ..said_before import points
 from ..types import Frame
 from ..websites import engine_of, google_search, is_results, of_an_engine, search_words, searched_for, searched_from, start_page, website
 from . import exam as ex
+from . import page_asks
 from . import comments, destination, from_memory, in_short, noted, pages, research_page, research_paper, sources, thing_asks
 from . import video_asks as va
 from .about_several import SeveralPages, same_search
@@ -49,7 +50,7 @@ from .research_paper import PaperSteps
 from .source_dates import better_query, published, rank
 from .stages import Stages, which_question
 from .sheet import AT_ONCE, SheetSteps, browser_tabs, lettered, solve, tabs_over_page, update_box
-from .videos import channel_search, first_handle, like_the_name, open_title, same_page, same_picture, same_title, topic_search
+from .videos import channel_search, first_handle, hunt_for, like_the_name, open_title, same_page, same_picture, same_title, topic_search, whose_video
 from .views import asks_views, of_the_open_one
 from .writing import type_lines
 
@@ -180,7 +181,7 @@ _DELETES = re.compile(
     r"\b(?:delete|remove|take down|get rid of|erase|undo)\b(?:(?!\band (?:write|post|comment|add)\b).){0,60}\b(?:comment|post|reply|tweet)\b|\bcomment\b.{0,30}\bstill there\b.{0,30}\b(?:delete|remove)\b",
     re.I | re.S,
 )
-_SAYS = re.compile(
+_COMMENT_SAYS = re.compile(
     r"\b(?:comment|post|reply|tweet)\b\s+(?:that|which|where (?:I|it))?\s*(?:says?|said|wrote|reads?|about|with)\s+(?P<text>.+?)[\s.?!]*$",
     re.I | re.S,
 )
@@ -259,6 +260,9 @@ def opens_pages(task: str) -> bool:
     return asks_the_web(task) and (not _QUICK_FACT.search(task) or bool(sources.wants_several(task)))
 
 
+_A_QUESTION = re.compile(r"^\W*(?:(?:so|and|hey|ok(?:ay)?|tantis|please|can you tell me|tell me)[\s,]+)*(?:what|who|whom|whose|which|when|where|why|how|is|are|was|were|does|do|did|has|have)\b", re.I)
+
+
 def starts_with_search(task: str) -> bool:
     """... and the way there is a search on the web."""
     task = then_a_video(task) or task
@@ -266,6 +270,8 @@ def starts_with_search(task: str) -> bool:
         return False  # "search for the file you saved": the model has the earlier tasks, and no engine knows what was saved
     if page_about(task):
         return True  # "a website about youtube": the words below are no reason against it
+    if not _A_QUESTION.match(task) and (whose_video(task) or hunt_for(task)):
+        return False  # "show me a video by Veritasium", "look up a video by Mark Rober": on YouTube (29 December: a search of the web, and an answer)
     return asks_the_web(task) and (wants_lookup(task) or bool(sources.wants_several(task)) or researched(task) in ("page", "sites")) and not _ON_THIS_MAC.search(task) and not page_is_here(task)
 
 
@@ -486,6 +492,9 @@ def _part(frame: Frame, area) -> tuple[Frame, int, int]:
     return (part, area[0], area[1]) if part is not None else (frame, 0, 0)
 
 
+ENOUGH_WORDS = 40  # of a page: fewer are its buttons, or a page that is drawn
+
+
 class Steps(SheetSteps, FormSteps, ApplySteps, PaperSteps, ProductSteps, SeveralPages, Stages):
     """Part of Brain (loop.py)."""
 
@@ -506,6 +515,7 @@ class Steps(SheetSteps, FormSteps, ApplySteps, PaperSteps, ProductSteps, Several
     _asks: va.VideoAsk | None = None
     _whole_texts: dict[str, str] = {}  # the beginning of a text, as the app lists it: all of it (both are set anew for each run)
     _whole_tries: dict[str, int] = {}
+    document_text = None  # after page_text: what is written in the document of an editor (TextEdit, Notes), "" elsewhere
     page_text = None  # reads all text of the front window, also below the screen: (texts, names of buttons)
     video_question = None  # what the session found the request to be: a question for the open video (server/session.py)
     whole_page = None  # reads the controls of a whole page, also those scrolled away (brain/apply.py)
@@ -1275,6 +1285,9 @@ class Steps(SheetSteps, FormSteps, ApplySteps, PaperSteps, ProductSteps, Several
         buttons and source names, "" when none comes. The first line unfolds it ("Show more")."""
         google = engine_of(self._ran[-1].args["text"] if self._ran and self._ran[-1].verb == "open" else "") in ("", "google")
         await self._does("Reading Google's answer" if google else "Reading the results")
+        # 29 December: the second search of a report was read 0.1 s after it was opened, with the page before it still in front:
+        # its links to other sites were read as sources.
+        await self._results_in_front(exact=True)
         text = await self._overview_text(google)
         frame = self.ring.newest()
         if text and not self._overview_open and frame is not None and not self._stopping():
@@ -1947,7 +1960,7 @@ class Steps(SheetSteps, FormSteps, ApplySteps, PaperSteps, ProductSteps, Several
         if c is None:
             if turn != 1 or not self._leads() or not deletes_comment(self.task) or not is_browser(self.frontmost_app()):
                 return ""
-            m = _SAYS.search(self.task)
+            m = _COMMENT_SAYS.search(self.task)
             c = self._comment = Comment(m["text"].strip(" \"'“”") if m else self.last_posted)
         if c.stage == "over":
             return ""
@@ -3103,6 +3116,34 @@ class Steps(SheetSteps, FormSteps, ApplySteps, PaperSteps, ProductSteps, Several
         return "\n".join([*await self._up_to_player(v), f"answer {quote(text + v.unsent())}", 'done "answered"'])
 
     # ----------------------------------------------- one problem on the screen
+    async def _about_open_page(self, turn: int) -> str:
+        """ "Summarize this page", "find the word whiskers on this page": from the text of the window in front (page_asks.py)."""
+        if turn != 1 or self.page_text is None or self.cfg.dry_run or self.cfg.guide or getattr(self, "revising", False) or (ask := page_asks.asked(self.task)) is None:
+            return ""
+        if not ask.named and pages.on_a_video(await self._read_page()):
+            return ""  # "give me the gist", beside a video
+        await self._does("Looking for it on the page" if ask.kind == "find" else "Reading the page")
+        read = await self.page_text()
+        written = self.document_text() if read and self.document_text is not None else ""
+        texts = [t for t in (written.splitlines() if written else read[0]) if t.strip()] if read else []
+        if self._stopping():
+            return ""
+        if ask.kind == "find":
+            n = page_asks.times(ask.what, texts) if len(" ".join(texts).split()) >= ENOUGH_WORDS else -1
+            if not n and ask.loose:  # "the refund policy", which it calls "Returns": what it says of that, else by eye
+                ask = page_asks.PageAsk("question", self.task)
+            elif not n:
+                missing = f"\u201c{ask.what}\u201d is not on this page."
+                return f'answer {quote(missing)}\ndone "answered"'
+            else:
+                there = f"Found \u201c{ask.what}\u201d" + (f" {n} times" if n > 1 else " once" if n == 1 else "")
+                return f"press cmd+f\ntype {quote(ask.what)}\ndone {quote(there)}"
+        if len(" ".join(texts).split()) < ENOUGH_WORDS:
+            return ""  # a page of pictures, or one that is drawn: it is looked at
+        await self._does("Writing the summary" if ask.kind == "summary" else "Working out the answer")
+        said = await page_asks.answer(self.provider, ask, texts)
+        return f'answer {quote(said)}\ndone "answered"' if said else ""
+
     async def _solve_shown(self, frame: Frame, turn: int) -> str:
         """ "Solve the question on the left side of my screen", with a solver
         that reads no pictures: the 4B writes the question out, the solver
@@ -3276,6 +3317,8 @@ class Steps(SheetSteps, FormSteps, ApplySteps, PaperSteps, ProductSteps, Several
                 e = ex.Exam(*asked, via=ex.relay_to(self.task), tell=ex.tells(self.task))
                 if e.tell:
                     number = 0  # one problem, wherever it is from
+                elif none := await self._no_questions_here():
+                    return none  # the small model saw a question in a blog with comments, and scrolled on for more
                 elif (number := await self._question_number(frame, e)) is None:
                     # 23 December: one look too early said no, and the model did the exam its own way: wrong. Look again.
                     frame = await self._new_frame(frame, 1.5)
@@ -3294,6 +3337,13 @@ class Steps(SheetSteps, FormSteps, ApplySteps, PaperSteps, ProductSteps, Several
             if line is not None:
                 return line
         return ""
+
+    async def _no_questions_here(self) -> str:
+        """29 December: "answer the questions on this page", on a page with none and nothing that leads to some, scrolled on for 90 s."""
+        read = await self.page_text() if self.page_text is not None else None
+        if not read or len(" ".join(read[0]).split()) < ENOUGH_WORDS or not ex.none_here(read[0]):
+            return ""
+        return f"answer {quote('I see no questions on this page. Open the quiz or the exercise, then ask again.')}\ndone \"answered\""
 
     def _exam_over(self, e: ex.Exam, end: str = "") -> str:
         e.stage = "over"

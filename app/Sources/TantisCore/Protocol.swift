@@ -378,13 +378,16 @@ public struct AXResult: Codable, Equatable, Sendable {
     public var text: [String]?
     /// The same for the names of the buttons.
     public var buttons: [String]?
+    /// The text of the document that is open in an editor (TextEdit, Notes), which is not in `text`. Never a field of a web page.
+    public var document: String?
     /// For a query with `page`: the address of the page in the front window.
     public var url: String?
     /// The title of the app's front window, with its elements.
     public var title: String?
     public init(queryID: String, app: String?, elements: [AXElementInfo], windows: [[Int]]? = nil, frame: [Int]? = nil,
-                text: [String]? = nil, buttons: [String]? = nil, url: String? = nil, title: String? = nil) {
+                text: [String]? = nil, buttons: [String]? = nil, document: String? = nil, url: String? = nil, title: String? = nil) {
         self.text = text
+        self.document = document
         self.title = title
         self.url = url
         self.buttons = buttons
@@ -718,6 +721,8 @@ public struct SayEvent: Codable, Equatable, Sendable {
     /// An answer with paragraphs or lists in it.
     public var written: Bool?
     public var sources: [Source]?
+    /// Code put the pictures' addresses there, so they may be loaded. One source for each: the page it is from.
+    public var pictures: Bool?
 }
 
 public struct RoutineStep: Codable, Equatable, Sendable {
@@ -995,7 +1000,7 @@ public struct ErrorEvent: Codable, Equatable, Sendable {
 }
 
 public enum Tantis {
-    public static let version = "0.13.0"
+    public static let version = "0.14.0"
     public static let clientName = "Tantis.app/\(version)"
     /// Value put in kCGEventSourceUserData on every event Tantis posts, so the
     /// listen-only tap can tell agent input from user input. Same as the Python core.

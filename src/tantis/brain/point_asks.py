@@ -86,6 +86,15 @@ _HOW = re.compile(
     r"(?:explain|display|show me) (?:the )?(?:steps|process|method) (?:to|for|of))\s+(?P<rest>.+)$",
     re.I,
 )
+# "Where do I click to choose the plot size?", "what do I press to send this?": the control for it, when one of that name is there.
+_DOES = r"(?:choose|pick|select|change|set|edit|update|add|delete|remove|send|submit|save|upload|attach|download|share|sign|log|register|enter|type|write|put|fill|start|begin|finish|continue|open|close|turn|enable|disable|switch|see|view|search|post|reply|book|order|pay|buy|cancel|print|export|import|record|join|leave|mute|unmute)"
+_WHERE_TO = re.compile(
+    _POLITE + r"(?:where(?: exactly)?|what|which (?:button|one|field|box|link|menu|icon)) (?:do|should|would|can|must|am) i (?:have to |need to |supposed to |even )?"
+    rf"(?:(?:click|press|tap|hit|push)(?: on)?(?:\s+(?:to|in order to|if i want to|for)(?:\s+(?P<verb>{_DOES}))?\b(?: up| in| out| on| off)?)|(?:type|enter|write|put|fill in|choose|pick|select|change|set|edit|update)(?: in)?|go to (?P<verb2>{_DOES})(?: up| in| out| on| off)?)\b\s*(?P<rest>.*)$",
+    re.I,
+)
+_WRITTEN = re.compile(r"\b(?:name|surname|address|e-?mail|phone|number|code|password|username|date|birthday|text|title|comment|message|zip|city|card|answer|link|url|caption|subject|description|note|signature|discount|coupon|promo|initials|age|amount|price)s?\b", re.I)
+_WHICH_DOES = re.compile(_POLITE + rf"(?:which|what) (?:button|icon|link|menu|tab|option|key) (?:here |on (?:this|the) page )?(?:will |would |does |do i (?:click|press) (?:that )?)?(?P<verb>{_DOES})(?:e?s)?(?: up| in| out| on| off)?\b\s*(?P<rest>.*)$", re.I)
 # "how do I ..." about these is a question of knowledge, whatever app is in front
 _KNOWLEDGE = re.compile(
     r"\b(?:cook|bake|make (?:a )?(?:cake|soup|pancakes|dinner|money|friends)|lose weight|tie|feel|sleep|study|learn (?:a )?language|"
@@ -172,6 +181,16 @@ def asks(text: str, front: str | None = None) -> Ask | None:
     # "how do I find the share button" asks where it is, not how something is done
     body = re.sub(r"^" + _POLITE + r"(?:(?:show me |tell me )?how (?:do i|can i|to) )(?:find|locate|see|get to) (?=the .*\b(?:button|icon|tool|tab|menu|panel|inspector)\b)", "where is ", body, flags=re.I)
     low = body.casefold()
+    if not named and app not in TOOLS and (m := _WHERE_TO.match(body) or _WHICH_DOES.match(body)):
+        verb = next((v for k, v in m.groupdict().items() if k.startswith("verb") and v), "").casefold()
+        thing = re.sub(r"^(?:(?:in|for|on|to|with|up)\s+)?(?:(?:the|my|a|an|our|some)\s+)+|\s+(?:in|on|to) (?:this|the) (?:page|form|site|app|window|screen)$|\s+(?:here|there)$", "", _clean(m["rest"]), flags=re.I)
+        if not thing or _NOT_AN_APP_THING.match(thing) or re.fullmatch(r"(?:this|that|the|my) (?:form|page|message|e-?mail|order|file|document|application)|form|page", thing, re.I):
+            thing = verb
+        if re.search(r"\bput\b", low) and not _WRITTEN.search(thing):
+            return None  # "where do I put the couch", "what can I put in a salad"
+        if thing and len(thing.split()) <= 6 and not re.match(r"(?:for|if|when|to|because)\b", thing, re.I) and not _KNOWLEDGE.search(low) and not _NOT_A_THING.search(thing):
+            return Ask(thing, named, how=False, sure=False, words=said)
+        return None
     if m := _HOW.match(body):
         thing = m["rest"].strip(" ,.?!")
         if _KNOWLEDGE.search(low) or not thing:

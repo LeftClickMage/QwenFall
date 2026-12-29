@@ -15,6 +15,7 @@ import secrets
 import struct
 import sys
 import tempfile
+from contextlib import suppress
 from pathlib import Path
 
 from websockets.asyncio.server import serve as listen
@@ -53,6 +54,7 @@ class Hub:
             await ws.close(1008, "expected /v1/session")
             return
         s = Session(self.cfg, ws)
+        typed: asyncio.Task | None = None
         try:
             async with asyncio.timeout(10):
                 raw = await ws.recv()
@@ -67,35 +69,60 @@ class Hub:
             self.sessions.add(s)
             chore.arrived(s)  # timers that were set ring here
             async for msg in ws:
-                try:
-                    await s.receive(msg)
-                except DryRunOnly as exc:
-                    await s.emit("error", code="dry_run_only", message=str(exc))
-                except MissingKey as exc:
-                    await s.emit("error", code="missing_key", message=str(exc))
-                except (
-                    ValueError,
-                    TypeError,
-                    KeyError,
-                    AttributeError,
-                    RecursionError,
-                    OverflowError,
-                    SyntaxError,
-                    struct.error,
-                    OSError,
-                ):
-                    await s.emit(
-                        "error",
-                        code="bad_event",
-                        message="Invalid event or busy session",
-                    )
+                if isinstance(msg, str) and '"input.text.append"' in msg:
+                    # What is typed asks the app things before it begins ("play video": is there a player?), and their
+                    # answers come in here. Waited for in this loop, they came too late, every time.
+                    typed = asyncio.create_task(self._typed(s, msg, typed))
+                    continue
+                if typed is not None and isinstance(msg, str) and '"computer.input.nack"' in msg and '"escape"' in msg:
+                    typed.cancel()  # Esc before it has begun
+                await self._take(s, msg)
         except (ValueError, TypeError, KeyError, IndexError, RecursionError, TimeoutError):
             await ws.close(1008, "invalid session.create or missing consent")
         except ConnectionClosed:
             pass
         finally:
             self.sessions.discard(s)
+            if typed is not None:
+                typed.cancel()
             await s.close()
+
+    async def _typed(self, s, msg, before: asyncio.Task | None) -> None:
+        if before is not None:
+            await asyncio.wait([before])  # in the order they were typed
+        try:
+            await self._take(s, msg)
+        except ConnectionClosed:
+            pass
+        except Exception as exc:
+            logging.getLogger("tantis").exception("a typed request could not begin")
+            with suppress(Exception):
+                await s.emit("error", code="task", message=f"That did not work: {type(exc).__name__}. Please try again.")
+
+    async def _take(self, s, msg) -> None:
+        """One message of the app. What is wrong with it is said, and the connection goes on."""
+        try:
+            await s.receive(msg)
+        except DryRunOnly as exc:
+            await s.emit("error", code="dry_run_only", message=str(exc))
+        except MissingKey as exc:
+            await s.emit("error", code="missing_key", message=str(exc))
+        except (
+            ValueError,
+            TypeError,
+            KeyError,
+            AttributeError,
+            RecursionError,
+            OverflowError,
+            SyntaxError,
+            struct.error,
+            OSError,
+        ):
+            await s.emit(
+                "error",
+                code="bad_event",
+                message="Invalid event or busy session",
+            )
 
     async def control(self, reader, writer, *, token=None):
         try:

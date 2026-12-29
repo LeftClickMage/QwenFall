@@ -3050,7 +3050,8 @@ class Application(WorkHistory, Declarations):
             if self.unread:
                 done += f" I typed {', '.join(dict.fromkeys(quote(n[:60]) for n in self.unread.values()))}, but cannot read it back on this page: look at it."
             if self.left.blank and not out:
-                done = "I filled in all that I have an answer for." + done.removeprefix("Everything is filled in.")
+                nothing = not (self.touched or self.pages or self.by_simplify)
+                done = ("I filled in nothing yet, as I have none of these answers." if nothing else "I filled in all that I have an answer for.") + done.removeprefix("Everything is filled in.")
             raise Ended(f"{done}{self.left_empty()} The last step, {quote(name)}, is yours: read it over first.", "Ready to send")
         was, url, texts, keys = page.look, page.url, self.lines_read | self.all_texts(), {f.key for f in page.fields}
         self.left.page = url

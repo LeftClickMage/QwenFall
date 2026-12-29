@@ -1,0 +1,1180 @@
+{"said": "Find the word apple", "is": "find", "what": "apple"}
+{"said": "Locate the word cherry", "is": "find", "what": "cherry"}
+{"said": "Could you tell me what this article says about climate change?", "is": "question"}
+{"said": "Would you mind summarizing what the page says regarding the new tax laws?", "is": "question"}
+{"said": "Can you explain what this website mentions about the upcoming election?", "is": "question"}
+{"said": "Could you let me know what the text says about the benefits of meditation?", "is": "question"}
+{"said": "Would you be able to tell me what this report says about global inflation?", "is": "question"}
+{"said": "Can you find out what this page says about the symptoms of seasonal allergies?", "is": "question"}
+{"said": "Could you summarize what this article says about the latest space exploration?", "is": "question"}
+{"said": "Would you tell me what the document says about the company's remote work policy?", "is": "question"}
+{"said": "Can you explain what this blog post says about healthy meal prepping?", "is": "question"}
+{"said": "Could you clarify what the section says about the history of the Renaissance?", "is": "question"}
+{"said": "Would you please tell me what this page says about the rules of chess?", "is": "question"}
+{"said": "Can you tell me what the article says about the impact of artificial intelligence?", "is": "question"}
+{"said": "Could you let me know what this study says about sleep patterns?", "is": "question"}
+{"said": "Would you be able to explain what the text says about renewable energy sources?", "is": "question"}
+{"said": "Can you find out what this webpage says about the ingredients in this product?", "is": "question"}
+{"said": "Could you summarize what the article says about the rise of electric vehicles?", "is": "question"}
+{"said": "Would you tell me what this paragraph says about ancient Egyptian architecture?", "is": "question"}
+{"said": "Can you explain what this page says about the requirements for a mortgage?", "is": "question"}
+{"said": "Could you tell me what the news report says about the local weather forecast?", "is": "question"}
+{"said": "Would you mind telling me what this article says about the meaning of life?", "is": "question"}
+{"said": "weather in Tokyo today", "is": "none"}
+{"said": "how to bake sourdough", "is": "none"}
+{"said": "best hiking trails near me", "is": "none"}
+{"said": "latest stock market news", "is": "none"}
+{"said": "how to fix a leaky faucet", "is": "none"}
+{"said": "definition of serendipity", "is": "none"}
+{"said": "upcoming movies near me", "is": "none"}
+{"said": "recipe for chocolate cake", "is": "none"}
+{"said": "who won the game yesterday", "is": "none"}
+{"said": "distance from London to Paris", "is": "none"}
+{"said": "current exchange rates", "is": "none"}
+{"said": "how to learn guitar", "is": "none"}
+{"said": "top rated restaurants nearby", "is": "none"}
+{"said": "is it going to rain", "is": "none"}
+{"said": "meaning of life", "is": "none"}
+{"said": "how to plant tomatoes", "is": "none"}
+{"said": "cheap flights to New York", "is": "none"}
+{"said": "latest technology trends", "is": "none"}
+{"said": "who is the president", "is": "none"}
+{"said": "how to tie a tie", "is": "none"}
+{"said": "The word apple appears", "is": "find", "what": "apple"}
+{"said": "Find the word submit", "is": "find", "what": "submit"}
+{"said": "Find the word search", "is": "find", "what": "search"}
+{"said": "Locate the word exit", "is": "find", "what": "exit"}
+{"said": "Find the word upload", "is": "find", "what": "upload"}
+{"said": "Spot the word save", "is": "find", "what": "save"}
+{"said": "Could you tell me how many times the word apple appears on this page?", "is": "find", "what": "apple"}
+{"said": "Would you be able to find how often the word banana is mentioned here?", "is": "find", "what": "banana"}
+{"said": "Can you count the occurrences of the word cherry on the open page?", "is": "find", "what": "cherry"}
+{"said": "Could you please identify where the word dragon is located on this page?", "is": "find", "what": "dragon"}
+{"said": "Would you mind telling me how many times the word elephant shows up?", "is": "find", "what": "elephant"}
+{"said": "Would you please point out where the word hazel is mentioned?", "is": "find", "what": "hazel"}
+{"said": "Can you find out how many times the word ice is on the screen?", "is": "find", "what": "ice"}
+{"said": "Would you be so kind as to find the word kite on this page?", "is": "find", "what": "kite"}
+{"said": "Can you locate all the places where the word lemon appears?", "is": "find", "what": "lemon"}
+{"said": "Could you please count how many times the word mountain is used?", "is": "find", "what": "mountain"}
+{"said": "Would you be able to find where the word nectar is written?", "is": "find", "what": "nectar"}
+{"said": "Can you tell me how many times the word ocean appears on the page?", "is": "find", "what": "ocean"}
+{"said": "Could you please find the word pearl in this text?", "is": "find", "what": "pearl"}
+{"said": "Would you mind showing me where the word quartz is mentioned?", "is": "find", "what": "quartz"}
+{"said": "Can you count how many times the word river is on the open page?", "is": "find", "what": "river"}
+{"said": "Could you identify the locations of the word sun on this page?", "is": "find", "what": "sun"}
+{"said": "Would you please tell me how many times the word tulip is used?", "is": "find", "what": "tulip"}
+{"said": "can you give me a quick summary of this page?", "is": "summary"}
+{"said": "just sum this up in like three sentences for me", "is": "summary"}
+{"said": "make a super short summary using simple words", "is": "summary"}
+{"said": "can u explain this page to me like i'm five?", "is": "summary"}
+{"said": "give me the tl;dr of this page", "is": "summary"}
+{"said": "can u summarize this in just five bullet points?", "is": "summary"}
+{"said": "hey, can u give me a quick rundown of this?", "is": "summary"}
+{"said": "can u tell me what this is about in 3 sentences?", "is": "summary"}
+{"said": "just give me the main points in a few bullets", "is": "summary"}
+{"said": "can u summarize this page in about three sentences max?", "is": "summary"}
+{"said": "give me the gist of this page real quick", "is": "summary"}
+{"said": "can u break this down into 5 bullet points?", "is": "summary"}
+{"said": "could u summarize this using really simple language?", "is": "summary"}
+{"said": "can u give me a tiny summary of what's on this page?", "is": "summary"}
+{"said": "give me a quick 3 sentence summary of this", "is": "summary"}
+{"said": "can u explain this page simply?", "is": "summary"}
+{"said": "just give me a quick summary of the main stuff here", "is": "summary"}
+{"said": "hey can you find that essay i wrote last week", "is": "none"}
+{"said": "yo where did i save that pic of my dog", "is": "none"}
+{"said": "find that pdf about biology for me", "is": "none"}
+{"said": "can you look for that spreadsheet from class", "is": "none"}
+{"said": "where's that presentation i was working on", "is": "none"}
+{"said": "find my notes from yesterday's lecture", "is": "none"}
+{"said": "dude where's that drawing i did?", "is": "none"}
+{"said": "can u find that doc i started this morning", "is": "none"}
+{"said": "search for that photo from the beach trip", "is": "none"}
+{"said": "find that assignment i forgot to upload", "is": "none"}
+{"said": "where'd i put that math homework file", "is": "none"}
+{"said": "grab that essay draft for me real quick", "is": "none"}
+{"said": "find that image of the cat on my desktop", "is": "none"}
+{"said": "yo can you locate that presentation file", "is": "none"}
+{"said": "where is that assignment i saved in downloads", "is": "none"}
+{"said": "find that screenshot i took earlier", "is": "none"}
+{"said": "can you find that doc for my history project", "is": "none"}
+{"said": "look for that picture of my lunch lol", "is": "none"}
+{"said": "where's that file i was editing earlier", "is": "none"}
+{"said": "search for my study guide please", "is": "none"}
+{"said": "Could you please provide a summary of this article?", "is": "summary"}
+{"said": "Can you summarize the webpage I have open?", "is": "summary"}
+{"said": "Would you mind giving me a brief overview of this page?", "is": "summary"}
+{"said": "Could you give me a quick rundown of this article?", "is": "summary"}
+{"said": "Can you tell me the main points of this webpage?", "is": "summary"}
+{"said": "Would it be possible for you to summarize this content?", "is": "summary"}
+{"said": "Could you please condense this article for me?", "is": "summary"}
+{"said": "Can you provide a short summary of what is on this page?", "is": "summary"}
+{"said": "Would you be able to summarize this article for me?", "is": "summary"}
+{"said": "Could you please highlight the key takeaways from this page?", "is": "summary"}
+{"said": "Can you give me a high-level summary of this text?", "is": "summary"}
+{"said": "Would you mind summarizing the main ideas of this article?", "is": "summary"}
+{"said": "Could you please explain the gist of this webpage?", "is": "summary"}
+{"said": "Can you write a brief summary of this article?", "is": "summary"}
+{"said": "Would you please provide a summary of the open page?", "is": "summary"}
+{"said": "Could you give me a summary of this content, please?", "is": "summary"}
+{"said": "Can you recap the main points of this article for me?", "is": "summary"}
+{"said": "Would you be able to give me a summary of this page?", "is": "summary"}
+{"said": "Could you please summarize this article for me?", "is": "summary"}
+{"said": "Can you please provide a summary of the current webpage?", "is": "summary"}
+{"said": "Could you tell me who wrote this article?", "is": "question"}
+{"said": "Would you mind explaining what this page says about the main topic?", "is": "question"}
+{"said": "Could you clarify how much the product costs according to this page?", "is": "question"}
+{"said": "Would it be possible to find out when this article was published?", "is": "question"}
+{"said": "Can you tell me what the author concludes in this article?", "is": "question"}
+{"said": "Could you identify the primary source mentioned on this page?", "is": "question"}
+{"said": "Can you let me know what the heading of this page is?", "is": "question"}
+{"said": "Could you explain the main argument presented in this article?", "is": "question"}
+{"said": "Would you mind telling me who the author of this page is?", "is": "question"}
+{"said": "Can you find out what the deadline is according to this article?", "is": "question"}
+{"said": "Could you tell me which company is mentioned on this page?", "is": "question"}
+{"said": "Would it be possible to see the total cost listed in this article?", "is": "question"}
+{"said": "Can you explain what the first paragraph of this page discusses?", "is": "question"}
+{"said": "Would you be able to tell me what the date of this page is?", "is": "question"}
+{"said": "Can you clarify what the author meant in this article?", "is": "question"}
+{"said": "Could you list the benefits mentioned on this page?", "is": "question"}
+{"said": "Would you mind telling me what the conclusion of this article states?", "is": "question"}
+{"said": "Can you find out how many people are mentioned in this article?", "is": "question"}
+{"said": "Could you please write a brief summary of the main causes of the French Revolution?", "is": "none"}
+{"said": "Would you mind drafting a short essay on the impact of social media on mental health?", "is": "none"}
+{"said": "Can you provide a concise report on the current trends in renewable energy?", "is": "none"}
+{"said": "Could you write a quick summary of the plot of the novel Great Expectations?", "is": "none"}
+{"said": "Would it be possible for you to compose a short essay about the importance of biodiversity?", "is": "none"}
+{"said": "Can you please summarize the key findings of the latest climate change report?", "is": "none"}
+{"said": "Could you draft a brief overview of the benefits of meditation?", "is": "none"}
+{"said": "Would you be able to write a short summary of the history of the Roman Empire?", "is": "none"}
+{"said": "Can you please prepare a concise essay on the pros and cons of artificial intelligence?", "is": "none"}
+{"said": "Could you write a brief report regarding the economic effects of inflation?", "is": "none"}
+{"said": "Would you mind summarizing the main arguments presented in the article provided?", "is": "none"}
+{"said": "Can you compose a short essay exploring the theme of identity in modern literature?", "is": "none"}
+{"said": "Could you please draft a quick summary of the different types of renewable resources?", "is": "none"}
+{"said": "Would it be possible to write a brief essay on the impact of urbanization?", "is": "none"}
+{"said": "Can you provide a short summary of the core principles of classical physics?", "is": "none"}
+{"said": "Could you please write a concise report on the evolution of human language?", "is": "none"}
+{"said": "Would you mind drafting a short essay about the role of women in the civil rights movement?", "is": "none"}
+{"said": "Can you summarize the basic concepts of supply and demand for me?", "is": "none"}
+{"said": "Could you write a brief overview of the major events of the Industrial Revolution?", "is": "none"}
+{"said": "Would you be able to prepare a short essay on the influence of Greek mythology?", "is": "none"}
+{"said": "what does this article say about the main cause", "is": "question"}
+{"said": "so according to this page how much does it actually cost", "is": "question"}
+{"said": "what's the conclusion of this article anyway", "is": "question"}
+{"said": "who does this page say invented it", "is": "question"}
+{"said": "does this article mention when it first started", "is": "question"}
+{"said": "according to this page what are the main benefits", "is": "question"}
+{"said": "what does this article say is the biggest problem", "is": "question"}
+{"said": "how many people does this page say are involved", "is": "question"}
+{"said": "what's the date this article was published at", "is": "question"}
+{"said": "does this page give a specific location for it", "is": "question"}
+{"said": "what does this article say about the future of it", "is": "question"}
+{"said": "according to this page who is the main person in charge", "is": "question"}
+{"said": "what does this article say about the different types", "is": "question"}
+{"said": "does this page explain how it works", "is": "question"}
+{"said": "according to this page what are the pros and cons", "is": "question"}
+{"said": "how does this article describe the process", "is": "question"}
+{"said": "what does this page say about the total cost", "is": "question"}
+{"said": "does this article mention any specific examples", "is": "question"}
+{"said": "what's the final result according to this page", "is": "question"}
+{"said": "How many times does \"apple\" appear?", "is": "find", "what": "apple"}
+{"said": "Where is the word \"blue\" located?", "is": "find", "what": "blue"}
+{"said": "Count the occurrences of \"hello\".", "is": "find", "what": "hello"}
+{"said": "Find every instance of \"ocean\".", "is": "find", "what": "ocean"}
+{"said": "How often is \"summer\" mentioned?", "is": "find", "what": "summer"}
+{"said": "Locate the word \"freedom\" here.", "is": "find", "what": "freedom"}
+{"said": "Find the word \"coffee\" on page.", "is": "find", "what": "coffee\" on page"}
+{"said": "Show me where \"truth\" is.", "is": "find", "what": "truth"}
+{"said": "Count how many \"stars\" exist.", "is": "find", "what": "stars"}
+{"said": "Point out the word \"yellow\".", "is": "find", "what": "yellow"}
+{"said": "Search for the word \"victory\".", "is": "find", "what": "victory"}
+{"said": "Find the term \"paradise\".", "is": "find", "what": "paradise"}
+{"said": "How often is \"music\" used?", "is": "find", "what": "music"}
+{"said": "Find the word \"light\" now.", "is": "find", "what": "light\" now"}
+{"said": "Where is \"spirit\" written?", "is": "find", "what": "spirit"}
+{"said": "Uh, does this article mention, like, how much it costs to fix a car?", "is": "question"}
+{"said": "Wait, does it, uh, talk about the new tax laws anywhere?", "is": "question"}
+{"said": "So, like, does this say anything about the recipe for sourdough?", "is": "question"}
+{"said": "Uh, like, does it say how many people actually live in Tokyo?", "is": "question"}
+{"said": "Does this, uh, talk about the symptoms of, like, seasonal allergies?", "is": "question"}
+{"said": "Um, is there anything in here about, like, the history of jazz?", "is": "question"}
+{"said": "Does it, uh, mention how to, like, train a golden retriever?", "is": "question"}
+{"said": "Like, does this article say anything about, um, Bitcoin prices?", "is": "question"}
+{"said": "Uh, does it mention, like, the best way to plant a garden?", "is": "question"}
+{"said": "Is it, um, talking about, like, the rules of chess?", "is": "question"}
+{"said": "Does this page, uh, say anything about, like, the benefits of sleep?", "is": "question"}
+{"said": "So, uh, does it mention the, like, latest tech trends?", "is": "question"}
+{"said": "Does it, um, say anything about, like, how to bake a cake?", "is": "question"}
+{"said": "Uh, like, does this talk about, um, the solar system?", "is": "question"}
+{"said": "Does this, uh, mention anything about, like, the stock market?", "is": "question"}
+{"said": "Is there, um, like, anything in here about the Olympics?", "is": "question"}
+{"said": "Does it, uh, mention, like, how to get a passport?", "is": "question"}
+{"said": "Um, does this say anything about, like, the plot of the book?", "is": "question"}
+{"said": "Could you please summarize this page in three sentences?", "is": "summary"}
+{"said": "Would you mind providing a five bullet point summary of this content?", "is": "summary"}
+{"said": "Can you give me a brief overview using very simple words?", "is": "summary"}
+{"said": "Could you summarize this page in exactly five bullet points?", "is": "summary"}
+{"said": "Would it be possible to get a three sentence summary of this text?", "is": "summary"}
+{"said": "Can you please explain this page to me in simple terms?", "is": "summary"}
+{"said": "Could you provide a summary of this page in five bullet points?", "is": "summary"}
+{"said": "Would you be able to summarize this using only three sentences?", "is": "summary"}
+{"said": "Can you give me a short summary in a very simple style?", "is": "summary"}
+{"said": "Could you please write a five bullet point recap of this page?", "is": "summary"}
+{"said": "Would you mind summarizing this content in three concise sentences?", "is": "summary"}
+{"said": "Can you provide a summary of this page using simple vocabulary?", "is": "summary"}
+{"said": "Could you please outline the main points in five bullet points?", "is": "summary"}
+{"said": "Would it be possible to get a three sentence summary of this article?", "is": "summary"}
+{"said": "Can you summarize this page for me in a very simple way?", "is": "summary"}
+{"said": "Could you please give me a five bullet point summary of the text?", "is": "summary"}
+{"said": "Would you be able to provide a three sentence overview of this?", "is": "summary"}
+{"said": "Can you explain the main ideas here in simple words?", "is": "summary"}
+{"said": "Could you summarize this page using five bullet points please?", "is": "summary"}
+{"said": "Would you mind summarizing this content in three brief sentences?", "is": "summary"}
+{"said": "Does this article mention pricing?", "is": "question"}
+{"said": "Is there a recipe included?", "is": "question"}
+{"said": "Does it discuss climate change?", "is": "question"}
+{"said": "Does the text name experts?", "is": "question"}
+{"said": "Is a deadline mentioned here?", "is": "question"}
+{"said": "Does this page list ingredients?", "is": "question"}
+{"said": "Does it explain the process?", "is": "question"}
+{"said": "Does it cover recent trends?", "is": "question"}
+{"said": "Is there a summary provided?", "is": "question"}
+{"said": "Does the author cite sources?", "is": "question"}
+{"said": "Does this mention any locations?", "is": "question"}
+{"said": "Are any statistics provided?", "is": "question"}
+{"said": "Does it talk about history?", "is": "question"}
+{"said": "Is a discount code listed?", "is": "question"}
+{"said": "Does this mention legal requirements?", "is": "question"}
+{"said": "Does it describe the product?", "is": "question"}
+{"said": "Are any warnings included?", "is": "question"}
+{"said": "Um, so, like, how many times does the word apple appear on this page?", "is": "find", "what": "apple"}
+{"said": "Uh, can you tell me, um, how many times is the word blue mentioned?", "is": "find", "what": "blue"}
+{"said": "Hey, uh, where does it say, like, dragon on this page?", "is": "find", "what": "dragon"}
+{"said": "Um, like, how many times can you find the word sun?", "is": "find", "what": "sun"}
+{"said": "So, um, how many times is the word coffee in there?", "is": "find", "what": "coffee in"}
+{"said": "Uh, like, can you find, um, where it says ocean?", "is": "find", "what": "ocean"}
+{"said": "Um, so, how many times does, uh, the word music pop up?", "is": "find", "what": "music pop up"}
+{"said": "Hey, uh, like, how many times is the word forest mentioned?", "is": "find", "what": "forest"}
+{"said": "Um, like, where does it say, uh, happiness on the screen?", "is": "find", "what": "happiness"}
+{"said": "Uh, can you see, um, how many times the word mountain is used?", "is": "find", "what": "mountain"}
+{"said": "So, like, where is the word, uh, magic written?", "is": "find", "what": "magic"}
+{"said": "Um, uh, how many times can you find the word sky?", "is": "find", "what": "sky"}
+{"said": "Uh, like, where does it say, um, adventure on this page?", "is": "find", "what": "adventure"}
+{"said": "Um, so, like, how many times is the word dream in there?", "is": "find", "what": "dream in"}
+{"said": "Um, can you tell me, uh, how many times the word dream appears?", "is": "find", "what": "dream"}
+{"said": "Uh, like, how many times is, um, the word star used?", "is": "find", "what": "star"}
+{"said": "So, uh, where does it say, like, freedom?", "is": "find", "what": "freedom"}
+{"said": "Um, uh, how many times is the word paper on this page?", "is": "find", "what": "paper"}
+{"said": "what does this word even mean", "is": "none"}
+{"said": "how do you spell idiosyncratic", "is": "none"}
+{"said": "can you translate this to spanish for me", "is": "none"}
+{"said": "is this how you spell definitely", "is": "none"}
+{"said": "what's another word for tired", "is": "none"}
+{"said": "does this mean the same thing as happy", "is": "none"}
+{"said": "how do you say hello in french", "is": "none"}
+{"said": "can you give me a definition for this", "is": "none"}
+{"said": "is this the right way to spell rhythm", "is": "none"}
+{"said": "what does this slang term mean", "is": "none"}
+{"said": "how do you pronounce this word", "is": "none"}
+{"said": "is there a simpler way to say this", "is": "none"}
+{"said": "what's the english word for this", "is": "none"}
+{"said": "can you translate this sentence to japanese", "is": "none"}
+{"said": "is this word spelled with one l or two", "is": "none"}
+{"said": "what does it mean when someone says serendipity", "is": "none"}
+{"said": "how do you spell phenomenon", "is": "none"}
+{"said": "can you tell me what this means in context", "is": "none"}
+{"said": "is this the right translation for this", "is": "none"}
+{"said": "how do you say thank you in german", "is": "none"}
+{"said": "so like um what does this article say about the actual cost", "is": "question"}
+{"said": "uh what's the main point of this page according to the text", "is": "question"}
+{"said": "um like who wrote this article anyway", "is": "question"}
+{"said": "so according to this page like how many people actually went", "is": "question"}
+{"said": "uh what does this article say about the, uh, the deadline", "is": "question"}
+{"said": "um like does this page mention any, uh, any specific dates", "is": "question"}
+{"said": "so um what's the total amount according to this article", "is": "question"}
+{"said": "uh like what is the, uh, the main conclusion of this page", "is": "question"}
+{"said": "um like who is the author of this article if it says so", "is": "question"}
+{"said": "so uh what does this page say about the, uh, the weather", "is": "question"}
+{"said": "um like is there a contact email in this article or what", "is": "question"}
+{"said": "uh so like how much does it cost according to this page", "is": "question"}
+{"said": "so uh like what are the requirements on this page", "is": "question"}
+{"said": "um does this article say like, uh, what the risks are", "is": "question"}
+{"said": "uh so what's the, um, the location according to this page", "is": "question"}
+{"said": "um like what does this article say about the, uh, the history", "is": "question"}
+{"said": "so uh what's the, uh, the population according to this page", "is": "question"}
+{"said": "um like what's the, uh, the main benefit in this article", "is": "question"}
+{"said": "uh so like what's the name of the, uh, the CEO according to this page", "is": "question"}
+{"said": "Summarize this page in three sentences", "is": "summary"}
+{"said": "Give me five bullet points", "is": "summary"}
+{"said": "Summarize this using simple words", "is": "summary"}
+{"said": "Provide a brief three sentence summary", "is": "summary"}
+{"said": "List five main takeaways here", "is": "summary"}
+{"said": "Explain this in three sentences", "is": "summary"}
+{"said": "Give me a five point summary", "is": "summary"}
+{"said": "Use simple words to summarize", "is": "summary"}
+{"said": "Summarize this in five bullets", "is": "summary"}
+{"said": "Write a three sentence overview", "is": "summary"}
+{"said": "Summarize this very simply", "is": "summary"}
+{"said": "Provide five key bullet points", "is": "summary"}
+{"said": "Briefly summarize this page", "is": "summary"}
+{"said": "Give me a simple summary", "is": "summary"}
+{"said": "Three sentences summarizing this page", "is": "summary"}
+{"said": "Five bullet points please", "is": "summary"}
+{"said": "Use easy words to summarize", "is": "summary"}
+{"said": "Can you find the word apple in this document?", "is": "find", "what": "apple"}
+{"said": "Could you look for the word banana for me?", "is": "find", "what": "banana"}
+{"said": "Would you be able to locate the word cherry?", "is": "find", "what": "cherry"}
+{"said": "Can you search for the word dragonfruit on this page?", "is": "find", "what": "dragonfruit"}
+{"said": "Could you highlight the word elderberry?", "is": "find", "what": "elderberry"}
+{"said": "Would you mind finding the word fig?", "is": "find", "what": "fig"}
+{"said": "Can you point out where the word grape is mentioned?", "is": "find", "what": "grape"}
+{"said": "Could you scan the page for the word honeydew?", "is": "find", "what": "honeydew"}
+{"said": "Would it be possible to find the word iceberg?", "is": "find", "what": "iceberg"}
+{"said": "Can you track down the word jackfruit?", "is": "find", "what": "jackfruit"}
+{"said": "Would you please look for the word lemon?", "is": "find", "what": "lemon"}
+{"said": "Can you identify the word mango in this text?", "is": "find", "what": "mango"}
+{"said": "Could you find every instance of the word nectarine?", "is": "find", "what": "nectarine"}
+{"said": "Would you check if the word orange appears here?", "is": "find", "what": "orange"}
+{"said": "Can you search for the word papaya?", "is": "find", "what": "papaya"}
+{"said": "Could you show me where the word quince is located?", "is": "find", "what": "quince"}
+{"said": "Would you be so kind as to find the word raspberry?", "is": "find", "what": "raspberry"}
+{"said": "Can you detect the word strawberry on this screen?", "is": "find", "what": "strawberry"}
+{"said": "Could you help me find the word tangerine?", "is": "find", "what": "tangerine"}
+{"said": "Could you please scroll down a little bit?", "is": "none"}
+{"said": "Would you mind scrolling to the bottom of the page?", "is": "none"}
+{"said": "Can you scroll up so I can see the header?", "is": "none"}
+{"said": "Could you please scroll down one more time?", "is": "none"}
+{"said": "Would you be able to scroll down slowly?", "is": "none"}
+{"said": "Can you please zoom in on this image?", "is": "none"}
+{"said": "Could you zoom out a little bit so I can see everything?", "is": "none"}
+{"said": "Would you mind zooming in on the text?", "is": "none"}
+{"said": "Can you zoom out to fit the whole page on the screen?", "is": "none"}
+{"said": "Could you please zoom in more?", "is": "none"}
+{"said": "Would it be possible to zoom in on the center?", "is": "none"}
+{"said": "Can you please reload the page?", "is": "none"}
+{"said": "Could you refresh the page for me?", "is": "none"}
+{"said": "Would you mind reloading the website?", "is": "none"}
+{"said": "Can you please reload this page to see the updates?", "is": "none"}
+{"said": "Could you close this current page?", "is": "none"}
+{"said": "Would you mind closing the tab I am looking at?", "is": "none"}
+{"said": "Can you please close this window?", "is": "none"}
+{"said": "Could you close the page for me?", "is": "none"}
+{"said": "Would you be able to close this browser tab?", "is": "none"}
+{"said": "uh, so like, what is this page even about?", "is": "summary"}
+{"said": "um, can you like, tell me what this article is actually saying?", "is": "summary"}
+{"said": "so, uh, what's the main point of this document here?", "is": "summary"}
+{"said": "wait, um, what's the gist of this, like, thing I'm looking at?", "is": "summary"}
+{"said": "uh, can you, like, give me the main points of this page?", "is": "summary"}
+{"said": "so, um, what is this whole thing about, exactly?", "is": "summary"}
+{"said": "like, uh, what are the big ideas in this article?", "is": "summary"}
+{"said": "um, what's, like, the summary of this document?", "is": "summary"}
+{"said": "so, uh, what is this page, like, even talking about?", "is": "summary"}
+{"said": "could you, um, like, tell me what this is about?", "is": "summary"}
+{"said": "uh, what's the, like, bottom line of this article?", "is": "summary"}
+{"said": "um, so, what are the, uh, key takeaways from this?", "is": "summary"}
+{"said": "like, what is this document, um, actually discussing?", "is": "summary"}
+{"said": "so, uh, what's the main deal with this page?", "is": "summary"}
+{"said": "uh, what's the, like, main takeaway from this here?", "is": "summary"}
+{"said": "so, um, what's the, uh, basic idea of this article?", "is": "summary"}
+{"said": "um, can you, like, give me the highlights of this?", "is": "summary"}
+{"said": "so, uh, what is the, like, point of this document?", "is": "summary"}
+{"said": "Could you tell me if this article mentions the impact of climate change on coastal cities?", "is": "question"}
+{"said": "Can you check if this page includes any information regarding the latest tax regulations?", "is": "question"}
+{"said": "Would you mind seeing if there is a section discussing the benefits of meditation?", "is": "question"}
+{"said": "Could you find out if this report mentions the projected growth of renewable energy?", "is": "question"}
+{"said": "Can you let me know if this text refers to the historical causes of the French Revolution?", "is": "question"}
+{"said": "Would you be able to check if the author mentions the advantages of remote work?", "is": "question"}
+{"said": "Could you verify if this article talks about the different types of volcanic rock?", "is": "question"}
+{"said": "Can you see if there is any mention of the new privacy policy in this document?", "is": "question"}
+{"said": "Would you please check if this page contains details about the upcoming lunar eclipse?", "is": "question"}
+{"said": "Could you tell me if this study discusses the relationship between sleep and productivity?", "is": "question"}
+{"said": "Can you confirm if this website mentions the ingredients used in the recipe?", "is": "question"}
+{"said": "Would you mind checking if this post refers to the upcoming software update?", "is": "question"}
+{"said": "Could you let me know if this article explores the implications of artificial intelligence?", "is": "question"}
+{"said": "Can you see if this text mentions the primary functions of the human liver?", "is": "question"}
+{"said": "Would you be able to find if this page discusses the rules of chess?", "is": "question"}
+{"said": "Could you check if there is any information about the flight schedule in this article?", "is": "question"}
+{"said": "Can you tell me if the author mentions the impact of social media on teenagers?", "is": "question"}
+{"said": "Would you please see if this document contains any data on global inflation rates?", "is": "question"}
+{"said": "Could you verify if this article provides examples of sustainable farming practices?", "is": "question"}
+{"said": "Can you check if this page mentions the various symptoms of seasonal allergies?", "is": "question"}
+{"said": "Summarize this page and save it", "is": "none"}
+{"said": "Briefly summarize and email it", "is": "none"}
+{"said": "Summarize this and create note", "is": "none"}
+{"said": "Condense this page and send", "is": "none"}
+{"said": "Make a summary and save", "is": "none"}
+{"said": "Summarize this into a note", "is": "none"}
+{"said": "Summarize and send to me", "is": "none"}
+{"said": "Draft a summary in notes", "is": "none"}
+{"said": "Summarize and export to document", "is": "none"}
+{"said": "Summarize then email the result", "is": "none"}
+{"said": "Quick summary into a note", "is": "none"}
+{"said": "Summarize this and save file", "is": "none"}
+{"said": "Summarize and send via email", "is": "none"}
+{"said": "Short summary to my notes", "is": "none"}
+{"said": "Summarize and save as draft", "is": "none"}
+{"said": "Summarize this then send it", "is": "none"}
+{"said": "Make summary and save text", "is": "none"}
+{"said": "Summarize and put in note", "is": "none"}
+{"said": "Summarize page and email link", "is": "none"}
+{"said": "Summarize and save to notepad", "is": "none"}
+{"said": "Could you tell me what this page is about?", "is": "summary"}
+{"said": "Would you mind summarizing the main points of this article?", "is": "summary"}
+{"said": "Would it be possible to get a summary of this page?", "is": "summary"}
+{"said": "Could you describe the main topic of this article for me?", "is": "summary"}
+{"said": "Would you be able to outline the primary arguments in this document?", "is": "summary"}
+{"said": "Could you let me know the main subject of this piece?", "is": "summary"}
+{"said": "Would you mind summarizing the core ideas of this document?", "is": "summary"}
+{"said": "Can you explain the essence of this article?", "is": "summary"}
+{"said": "Could you highlight the most important points of this text?", "is": "summary"}
+{"said": "Would you kindly tell me what this document is discussing?", "is": "summary"}
+{"said": "Can you give me a short summary of the content on this page?", "is": "summary"}
+{"said": "Would you be so kind as to explain what this page is about?", "is": "summary"}
+{"said": "Can you identify the main theme of this document?", "is": "summary"}
+{"said": "Could you please provide a summary of this open page?", "is": "summary"}
+{"said": "Would you mind giving me the highlights of this article?", "is": "summary"}
+{"said": "Summarize this page.", "is": "summary"}
+{"said": "Give me a quick summary.", "is": "summary"}
+{"said": "What is this article about?", "is": "summary"}
+{"said": "TL;DR this page.", "is": "summary"}
+{"said": "Give me the key points.", "is": "summary"}
+{"said": "Briefly explain this article.", "is": "summary"}
+{"said": "What are the main takeaways?", "is": "summary"}
+{"said": "Give me a brief overview.", "is": "summary"}
+{"said": "Condense this article for me.", "is": "summary"}
+{"said": "What is this saying?", "is": "summary"}
+{"said": "Wrap this up for me.", "is": "summary"}
+{"said": "Provide a short summary.", "is": "summary"}
+{"said": "Highlight the main ideas.", "is": "summary"}
+{"said": "Give me the gist.", "is": "summary"}
+{"said": "Explain this page quickly.", "is": "summary"}
+{"said": "Outline this article.", "is": "summary"}
+{"said": "Give me the highlights.", "is": "summary"}
+{"said": "What is the core message?", "is": "summary"}
+{"said": "yo, can u summarize this real quick?", "is": "summary"}
+{"said": "give me the tl;dr for this page", "is": "summary"}
+{"said": "can u give me the highlights of this?", "is": "summary"}
+{"said": "just give me the gist of this article", "is": "summary"}
+{"said": "what's the main point here?", "is": "summary"}
+{"said": "can u break this down for me?", "is": "summary"}
+{"said": "sum this up for me real quick", "is": "summary"}
+{"said": "give me the lowdown on this page", "is": "summary"}
+{"said": "just the important bits please", "is": "summary"}
+{"said": "can u tell me what this is actually saying?", "is": "summary"}
+{"said": "u got a summary for this?", "is": "summary"}
+{"said": "what's the vibe of this article?", "is": "summary"}
+{"said": "just give me the main takeaways", "is": "summary"}
+{"said": "can u wrap this up in a few sentences?", "is": "summary"}
+{"said": "so like what does this page say about the weather in seattle", "is": "question"}
+{"said": "uh does this say anything about, like, how to bake sourdough", "is": "question"}
+{"said": "so um does it mention, like, the new iphone release date", "is": "question"}
+{"said": "uh what is it saying about, like, the history of rome", "is": "question"}
+{"said": "so uh is the article saying, like, the game was postponed", "is": "question"}
+{"said": "wait, does it say, like, who won the election", "is": "question"}
+{"said": "so, like, does it mention, uh, the cost of tuition", "is": "question"}
+{"said": "um uh is this saying the new law is, like, actually happening", "is": "question"}
+{"said": "so like what's it saying about, uh, the symptoms of a cold", "is": "question"}
+{"said": "uh does this page talk about, like, the best way to train a dog", "is": "question"}
+{"said": "um so like is it saying, uh, that the cafe is closed today", "is": "question"}
+{"said": "so, like, does it mention, um, the meaning of the word", "is": "question"}
+{"said": "uh what does this say about, like, the benefits of yoga", "is": "question"}
+{"said": "so, uh, is the article saying the flight is, like, delayed", "is": "question"}
+{"said": "um like, does it say, uh, what the battery life is on this", "is": "question"}
+{"said": "uh so what's the article saying about, like, the new tax laws", "is": "question"}
+{"said": "Summarize this video for me", "is": "none"}
+{"said": "Give me the meeting highlights", "is": "none"}
+{"said": "Summarize this email thread", "is": "none"}
+{"said": "Briefly recap this chat", "is": "none"}
+{"said": "Condense this video transcript", "is": "none"}
+{"said": "Provide a quick meeting summary", "is": "none"}
+{"said": "Summarize this long email chain", "is": "none"}
+{"said": "Give me the chat overview", "is": "none"}
+{"said": "Make a summary of this video", "is": "none"}
+{"said": "What is this meeting about?", "is": "none"}
+{"said": "Summarize the discussion so far", "is": "none"}
+{"said": "Summarize this email conversation", "is": "none"}
+{"said": "Summarize the video content", "is": "none"}
+{"said": "List the meeting action items", "is": "none"}
+{"said": "Shorten this chat history", "is": "none"}
+{"said": "Provide a summary of this thread", "is": "none"}
+{"said": "Fill out this quiz now", "is": "none"}
+{"said": "Complete the form for me", "is": "none"}
+{"said": "Answer all quiz questions", "is": "none"}
+{"said": "Submit this application", "is": "none"}
+{"said": "Fill in the missing answers", "is": "none"}
+{"said": "Complete this online form", "is": "none"}
+{"said": "Solve this quiz quickly", "is": "none"}
+{"said": "Finish the form automatically", "is": "none"}
+{"said": "Provide answers for this quiz", "is": "none"}
+{"said": "Enter details into this form", "is": "none"}
+{"said": "Complete the questionnaire", "is": "none"}
+{"said": "Fill out the entire form", "is": "none"}
+{"said": "Process this quiz now", "is": "none"}
+{"said": "Fill in these form fields", "is": "none"}
+{"said": "Answer these quiz questions", "is": "none"}
+{"said": "Execute this form completion", "is": "none"}
+{"said": "Complete the data entry", "is": "none"}
+{"said": "Submit all quiz responses", "is": "none"}
+{"said": "Populate this form now", "is": "none"}
+{"said": "Solve this quiz for me", "is": "none"}
+{"said": "What's the capital of France?", "is": "none"}
+{"said": "How many planets are in our solar system?", "is": "none"}
+{"said": "Who painted the Mona Lisa?", "is": "none"}
+{"said": "What's the biggest ocean on Earth?", "is": "none"}
+{"said": "Which animal is known as the king of the jungle?", "is": "none"}
+{"said": "What is the tallest mountain in the world?", "is": "none"}
+{"said": "Who invented the lightbulb?", "is": "none"}
+{"said": "What is the chemical symbol for water?", "is": "none"}
+{"said": "How many continents are there?", "is": "none"}
+{"said": "Which country is famous for the pyramids?", "is": "none"}
+{"said": "What's the largest mammal in the ocean?", "is": "none"}
+{"said": "Who wrote Romeo and Juliet?", "is": "none"}
+{"said": "What is the fastest land animal?", "is": "none"}
+{"said": "Which planet is known as the red planet?", "is": "none"}
+{"said": "How many colors are in a rainbow?", "is": "none"}
+{"said": "What is the freezing point of water?", "is": "none"}
+{"said": "Who was the first person to walk on the moon?", "is": "none"}
+{"said": "What's the capital of Japan?", "is": "none"}
+{"said": "Which organ does a person use to breathe?", "is": "none"}
+{"said": "How many states are in the USA?", "is": "none"}
+{"said": "what's this page even saying", "is": "summary"}
+{"said": "give me the TL;DR on this", "is": "summary"}
+{"said": "what's this doc actually about", "is": "summary"}
+{"said": "can you summarize this for me real quick", "is": "summary"}
+{"said": "what are the main vibes of this piece", "is": "summary"}
+{"said": "yo, what's the gist of this", "is": "summary"}
+{"said": "what are the big takeaways from this", "is": "summary"}
+{"said": "break this down for me real simple", "is": "summary"}
+{"said": "what's the main point of this thing", "is": "summary"}
+{"said": "what is this whole thing even about", "is": "summary"}
+{"said": "give me the highlights of this", "is": "summary"}
+{"said": "what's the bottom line here", "is": "summary"}
+{"said": "can you tell me what this is talking about", "is": "summary"}
+{"said": "what are the key points in this", "is": "summary"}
+{"said": "summarize this for me, please", "is": "summary"}
+{"said": "what's the main idea here", "is": "summary"}
+{"said": "what is this supposed to be about", "is": "summary"}
+{"said": "uh, like, find the, uh, term, like, velocity", "is": "find", "what": "velocity"}
+{"said": "Um, like, can you find the word umbrella in here?", "is": "find", "what": "umbrella"}
+{"said": "Uh, search for, um, cactus on this page?", "is": "find", "what": "cactus"}
+{"said": "Wait, uh, find the word, like, dragonfly for me?", "is": "find", "what": "dragonfly"}
+{"said": "Can you, uh, look for the word, like, mountain?", "is": "find", "what": "mountain"}
+{"said": "Um, check this document for, uh, pineapple?", "is": "find", "what": "pineapple"}
+{"said": "Like, find me the word, um, saxophone?", "is": "find", "what": "saxophone"}
+{"said": "Um, let's see, uh, find the word, like, galaxy?", "is": "find", "what": "galaxy"}
+{"said": "Wait, uh, is the word, like, volcano in here?", "is": "find", "what": "volcano"}
+{"said": "Um, like, find where it says, uh, marshmallow?", "is": "find", "what": "marshmallow"}
+{"said": "Can you, uh, locate the word, like, earthquake?", "is": "find", "what": "earthquake"}
+{"said": "Uh, search for, um, labyrinth in this doc?", "is": "find", "what": "labyrinth"}
+{"said": "Like, uh, find the word, um, dragonfly?", "is": "find", "what": "dragonfly"}
+{"said": "Um, uh, look for the word, like, zephyr?", "is": "find", "what": "zephyr"}
+{"said": "Uh, find, um, the word, like, pendulum?", "is": "find", "what": "pendulum"}
+{"said": "Um, can you find, uh, the word, like, blizzard?", "is": "find", "what": "blizzard"}
+{"said": "Uh, like, find, um, the word, like, supernova?", "is": "find", "what": "supernova"}
+{"said": "What does this say about taxes?", "is": "question"}
+{"said": "Any mention of side effects?", "is": "question"}
+{"said": "Does it list the ingredients?", "is": "question"}
+{"said": "What is the deadline mentioned?", "is": "question"}
+{"said": "What are the requirements listed?", "is": "question"}
+{"said": "Does it mention the location?", "is": "question"}
+{"said": "Can you find the word hello?", "is": "find", "what": "hello"}
+{"said": "Could you locate the term blue?", "is": "find", "what": "blue"}
+{"said": "Can you spot the word mountain?", "is": "find", "what": "mountain"}
+{"said": "Could you identify the phrase green apple?", "is": "find", "what": "green apple"}
+{"said": "Could you search for the word melody?", "is": "find", "what": "melody"}
+{"said": "Would you find the word ocean?", "is": "find", "what": "ocean"}
+{"said": "Can you pick out the word forest?", "is": "find", "what": "forest"}
+{"said": "Could you detect the word silver?", "is": "find", "what": "silver"}
+{"said": "Would you find the word laughter?", "is": "find", "what": "laughter"}
+{"said": "Can you locate the word coffee?", "is": "find", "what": "coffee"}
+{"said": "Could you find the word mystery?", "is": "find", "what": "mystery"}
+{"said": "Would you highlight the word velvet?", "is": "find", "what": "velvet"}
+{"said": "Can you find the word breeze?", "is": "find", "what": "breeze"}
+{"said": "Could you search for the word galaxy?", "is": "find", "what": "galaxy"}
+{"said": "Would you spot the word window?", "is": "find", "what": "window"}
+{"said": "Can you identify the word piano?", "is": "find", "what": "piano"}
+{"said": "Could you find the word shadow?", "is": "find", "what": "shadow"}
+{"said": "um, could you like click that blue button right there", "is": "none"}
+{"said": "uh, just hit the menu on the top left thingy", "is": "none"}
+{"said": "can you, uh, click the link that says sign up", "is": "none"}
+{"said": "like, um, go ahead and press that little arrow", "is": "none"}
+{"said": "uh, find that settings icon and, like, click it", "is": "none"}
+{"said": "it's, uh, that little button next to the profile pic", "is": "none"}
+{"said": "um, can you just tap the link at the bottom", "is": "none"}
+{"said": "uh, click that, uh, dropdown menu thing", "is": "none"}
+{"said": "okay, so, like, click the button that says submit", "is": "none"}
+{"said": "um, uh, just go to the home icon", "is": "none"}
+{"said": "could you, like, hit the profile link for me", "is": "none"}
+{"said": "uh, click the, um, search bar or the button next to it", "is": "none"}
+{"said": "it's, uh, like, the little hamburger menu thingy", "is": "none"}
+{"said": "um, just click on the, uh, logout link", "is": "none"}
+{"said": "like, uh, click that big button in the middle", "is": "none"}
+{"said": "can you, um, go to the, uh, help section?", "is": "none"}
+{"said": "uh, just click the, like, little gear icon", "is": "none"}
+{"said": "um, click the, uh, button to download the file", "is": "none"}
+{"said": "uh, like, press the link that says more info", "is": "none"}
+{"said": "can you, uh, click the, um, sign in button?", "is": "none"}
+{"said": "what is the weather in seattle today", "is": "none"}
+{"said": "search for nearby italian restaurants", "is": "none"}
+{"said": "who won the super bowl in nineteen ninety four", "is": "none"}
+{"said": "define the word metamorphosis", "is": "none"}
+{"said": "show me pictures of golden retrievers", "is": "none"}
+{"said": "find recipes for homemade lasagna", "is": "none"}
+{"said": "how many miles are in a kilometer", "is": "none"}
+{"said": "set a timer for ten minutes", "is": "none"}
+{"said": "tell me the latest news about space exploration", "is": "none"}
+{"said": "find a movie theater near me", "is": "none"}
+{"said": "what time does the sun set tonight", "is": "none"}
+{"said": "lookup flight status from nyc to london", "is": "none"}
+{"said": "translate hello into spanish", "is": "none"}
+{"said": "how do i fix a leaky faucet", "is": "none"}
+{"said": "search for stocks on the nasdaq", "is": "none"}
+{"said": "who is the current prime minister of canada", "is": "none"}
+{"said": "find a way to get red wine out of a carpet", "is": "none"}
+{"said": "what is the capital of france", "is": "none"}
+{"said": "play some jazz music on youtube", "is": "none"}
+{"said": "check my email for unread messages", "is": "none"}
+{"said": "how many times does the word apple appear on this page", "is": "find", "what": "apple"}
+{"said": "find the word apple for me", "is": "find", "what": "apple"}
+{"said": "where is the word apple located", "is": "find", "what": "apple"}
+{"said": "how often is the word apple mentioned here", "is": "find", "what": "apple"}
+{"said": "count the word apple on the screen", "is": "find", "what": "apple"}
+{"said": "can you find the word apple", "is": "find", "what": "apple"}
+{"said": "show me where it says apple", "is": "find", "what": "apple"}
+{"said": "search for the word apple", "is": "find", "what": "apple"}
+{"said": "tell me how many times apple is written", "is": "find", "what": "apple"}
+{"said": "find where it says apple", "is": "find", "what": "apple"}
+{"said": "how many times is the word apple used", "is": "find", "what": "apple"}
+{"said": "locate the word apple", "is": "find", "what": "apple"}
+{"said": "count how many times apple shows up", "is": "find", "what": "apple"}
+{"said": "point out where the word apple is", "is": "find", "what": "apple"}
+{"said": "find every mention of the word apple", "is": "find", "what": "apple"}
+{"said": "how many times does the word apple show up", "is": "find", "what": "apple"}
+{"said": "so, um, what is this page even about?", "is": "summary"}
+{"said": "uh, can you, like, tell me the main points of this article?", "is": "summary"}
+{"said": "so, like, what's the gist of this document here?", "is": "summary"}
+{"said": "uh, can you give me, like, a quick summary of this?", "is": "summary"}
+{"said": "so, like, what are the big takeaways from this page?", "is": "summary"}
+{"said": "um, what's the, uh, main idea of this article right now?", "is": "summary"}
+{"said": "so, like, what is this whole thing even about?", "is": "summary"}
+{"said": "uh, can you, like, break down the main points for me?", "is": "summary"}
+{"said": "um, like, what is this document trying to say?", "is": "summary"}
+{"said": "uh, what's the, like, main point of this page?", "is": "summary"}
+{"said": "um, can you, like, tell me what this is about?", "is": "summary"}
+{"said": "so, like, what's the, uh, bottom line here?", "is": "summary"}
+{"said": "uh, what are the, like, most important parts of this?", "is": "summary"}
+{"said": "um, so, like, what is this article actually discussing?", "is": "summary"}
+{"said": "uh, can you, like, give me the highlights of this?", "is": "summary"}
+{"said": "so, um, what is the main point of this document?", "is": "summary"}
+{"said": "like, uh, can you summarize this page for me?", "is": "summary"}
+{"said": "What does this word mean?", "is": "none"}
+{"said": "How do you spell this?", "is": "none"}
+{"said": "Can you translate this sentence?", "is": "none"}
+{"said": "How do you pronounce this?", "is": "none"}
+{"said": "Define this term for me.", "is": "none"}
+{"said": "Could you explain this concept?", "is": "none"}
+{"said": "How would you interpret this?", "is": "none"}
+{"said": "Can you clarify this meaning?", "is": "none"}
+{"said": "Please translate this phrase.", "is": "none"}
+{"said": "Can you check the spelling?", "is": "none"}
+{"said": "How do you write this?", "is": "none"}
+{"said": "Would you describe this word?", "is": "none"}
+{"said": "Can you interpret this idiom?", "is": "none"}
+{"said": "Could you translate this word?", "is": "none"}
+{"said": "How do you spell my name?", "is": "none"}
+{"said": "Please define this word.", "is": "none"}
+{"said": "Can you explain this expression?", "is": "none"}
+{"said": "How do you say this in Spanish?", "is": "none"}
+{"said": "Can you translate this text?", "is": "none"}
+{"said": "Could you clarify what this means?", "is": "none"}
+{"said": "Uh, does this page mention, like, how much caffeine is actually in coffee?", "is": "question"}
+{"said": "So, um, is there anything in here about, uh, the moon landing?", "is": "question"}
+{"said": "Uh, like, does it say anything about the, um, inflation rates?", "is": "question"}
+{"said": "Like, does this page, uh, mention anything about the latest iPhone?", "is": "question"}
+{"said": "Uh, is there, like, a part in here about, um, climate change?", "is": "question"}
+{"said": "Does this, uh, article mention, like, the recipe for sourdough?", "is": "question"}
+{"said": "Um, like, does it say anything about, uh, the stock market today?", "is": "question"}
+{"said": "Uh, does this, like, mention the, um, rules for chess?", "is": "question"}
+{"said": "Does this, um, article talk about, uh, how to bake a cake?", "is": "question"}
+{"said": "Is there, uh, any mention of, like, the solar eclipse in this?", "is": "question"}
+{"said": "Um, does this, uh, page mention, like, the benefits of yoga?", "is": "question"}
+{"said": "Uh, like, does it say anything about, um, the new Batman?", "is": "question"}
+{"said": "Um, does it, uh, mention anything about, like, how to code in Python?", "is": "question"}
+{"said": "search the page for banana", "is": "find", "what": "banana"}
+{"said": "find the word cherry", "is": "find", "what": "cherry"}
+{"said": "find dragon on this page", "is": "find", "what": "dragon"}
+{"said": "find blueberry in the text", "is": "find", "what": "blueberry"}
+{"said": "where is the word fox", "is": "find", "what": "fox"}
+{"said": "who wrote hamlet", "is": "none"}
+{"said": "how many planets are in our solar system", "is": "none"}
+{"said": "what is the largest ocean on earth", "is": "none"}
+{"said": "who painted the mona lisa", "is": "none"}
+{"said": "what is the chemical symbol for water", "is": "none"}
+{"said": "which animal is known as the king of the jungle", "is": "none"}
+{"said": "how many continents are there", "is": "none"}
+{"said": "what is the tallest mountain in the world", "is": "none"}
+{"said": "who discovered gravity", "is": "none"}
+{"said": "what is the currency used in japan", "is": "none"}
+{"said": "in what year did titanic sink", "is": "none"}
+{"said": "what is the largest country by land area", "is": "none"}
+{"said": "who was the first man to walk on the moon", "is": "none"}
+{"said": "what is the hardest natural substance on earth", "is": "none"}
+{"said": "which gas do plants absorb from the air", "is": "none"}
+{"said": "how many states are in the usa", "is": "none"}
+{"said": "what is the capital of italy", "is": "none"}
+{"said": "who invented the lightbulb", "is": "none"}
+{"said": "what is the fastest land animal", "is": "none"}
+{"said": "um, can you like, fill out this form for me?", "is": "none"}
+{"said": "uh, hey, could you answer these quiz questions?", "is": "none"}
+{"said": "so, like, can you just do this whole quiz real quick?", "is": "none"}
+{"said": "um, okay, so, uh, help me finish this application?", "is": "none"}
+{"said": "can you, uh, like, figure out the answers for this?", "is": "none"}
+{"said": "so, um, like, go ahead and fill in the blanks here?", "is": "none"}
+{"said": "uh, hey, can you, like, take this quiz for me?", "is": "none"}
+{"said": "um, can you, uh, do the form that's open right now?", "is": "none"}
+{"said": "like, uh, can you just solve these questions?", "is": "none"}
+{"said": "so, um, could you, uh, like, complete this form?", "is": "none"}
+{"said": "uh, can you, like, find the answers for this form?", "is": "none"}
+{"said": "um, can you, uh, like, handle this quiz thing?", "is": "none"}
+{"said": "so, like, um, can you answer everything on this page?", "is": "none"}
+{"said": "uh, hey, can you, like, fill in this stuff for me?", "is": "none"}
+{"said": "um, okay, so, uh, can you just do the quiz?", "is": "none"}
+{"said": "like, uh, can you, um, fill this out?", "is": "none"}
+{"said": "so, uh, can you, like, answer these for me?", "is": "none"}
+{"said": "um, could you, uh, like, tackle this form?", "is": "none"}
+{"said": "uh, like, can you, um, do the answers for this?", "is": "none"}
+{"said": "so, um, can you, uh, like, finish this quiz?", "is": "none"}
+{"said": "What does this article say about the main cause?", "is": "question"}
+{"said": "How much does the product cost on this site?", "is": "question"}
+{"said": "Where does this report suggest we go next?", "is": "question"}
+{"said": "What does this webpage claim is the best option?", "is": "question"}
+{"said": "When did this article mention the event occurred?", "is": "question"}
+{"said": "Why does this page argue for a new policy?", "is": "question"}
+{"said": "How does this article describe the recent changes?", "is": "question"}
+{"said": "What does this webpage explain regarding the new rules?", "is": "question"}
+{"said": "How does this article define the term?", "is": "question"}
+{"said": "Which person does this article name as the winner?", "is": "question"}
+{"said": "What does this site list as the top requirement?", "is": "question"}
+{"said": "What does this article recommend for beginners?", "is": "question"}
+{"said": "Spot the word Hello", "is": "find", "what": "Hello"}
+{"said": "Locate the word Settings", "is": "find", "what": "Settings"}
+{"said": "Identify the word Menu", "is": "find", "what": "Menu"}
+{"said": "Find the word Login", "is": "find", "what": "Login"}
+{"said": "Detect the word Profile", "is": "find", "what": "Profile"}
+{"said": "Scan for the word Dashboard", "is": "find", "what": "Dashboard"}
+{"said": "Seek the word Help", "is": "find", "what": "Help"}
+{"said": "Highlight the word Cancel", "is": "find", "what": "Cancel"}
+{"said": "Pick out the word Save", "is": "find", "what": "Save"}
+{"said": "Spot the word Delete", "is": "find", "what": "Delete"}
+{"said": "Spot the word Edit", "is": "find", "what": "Edit"}
+{"said": "Find the word Logout", "is": "find", "what": "Logout"}
+{"said": "Detect the word Error", "is": "find", "what": "Error"}
+{"said": "highlight the word apple", "is": "find", "what": "apple"}
+{"said": "find the word shadow", "is": "find", "what": "shadow"}
+{"said": "locate the word velocity", "is": "find", "what": "velocity"}
+{"said": "identify the word whisper", "is": "find", "what": "whisper"}
+{"said": "detect the word spark", "is": "find", "what": "spark"}
+{"said": "spot the word canyon", "is": "find", "what": "canyon"}
+{"said": "highlight the term neon", "is": "find", "what": "neon"}
+{"said": "locate the word frost", "is": "find", "what": "frost"}
+{"said": "point out the word quartz", "is": "find", "what": "quartz"}
+{"said": "spot the word myth", "is": "find", "what": "myth"}
+{"said": "Uh, how many times does the word like, apple, show up on this page?", "is": "find", "what": "apple"}
+{"said": "So, um, where does it say, uh, elephant on the screen?", "is": "find", "what": "elephant"}
+{"said": "Hey, can you, uh, tell me how many times the word, like, freedom is here?", "is": "find", "what": "freedom"}
+{"said": "So, like, how many times is the word, uh, blue on the page?", "is": "find", "what": "blue"}
+{"said": "Uh, let me see, how many times does, uh, mountain appear?", "is": "find", "what": "mountain"}
+{"said": "Um, so, like, can you find where it says, uh, coffee?", "is": "find", "what": "coffee"}
+{"said": "Uh, how many times is the word, like, ocean in there?", "is": "find", "what": "ocean in"}
+{"said": "Um, can you, uh, tell me how many times the word, like, sky is here?", "is": "find", "what": "sky"}
+{"said": "So, uh, where does it mention, like, ocean on the page?", "is": "find", "what": "ocean"}
+{"said": "Uh, like, how many times does the word, uh, dream show up?", "is": "find", "what": "dream"}
+{"said": "Um, so, where is the word, uh, justice located?", "is": "find", "what": "justice"}
+{"said": "Uh, like, tell me how many times the word, uh, music is here.", "is": "find", "what": "music"}
+{"said": "Um, so, uh, where does it say, like, truth?", "is": "find", "what": "truth"}
+{"said": "can you write a short summary of the history of jazz", "is": "none"}
+{"said": "write me a quick essay about climate change", "is": "none"}
+{"said": "give me a brief report on the benefits of meditation", "is": "none"}
+{"said": "can you summarize the main points of the french revolution", "is": "none"}
+{"said": "write a short paragraph about how black holes work", "is": "none"}
+{"said": "do a quick write up on the impact of social media", "is": "none"}
+{"said": "give me a small summary of the plot of hamlet", "is": "none"}
+{"said": "write a brief essay on the importance of sleep", "is": "none"}
+{"said": "can you summarize the life of alexander the great", "is": "none"}
+{"said": "write a short report on how photosynthesis works", "is": "none"}
+{"said": "give me a quick overview of the renaissance period", "is": "none"}
+{"said": "write a tiny essay about the benefits of reading", "is": "none"}
+{"said": "can you summarize the key themes of the book great expectations", "is": "none"}
+{"said": "write a brief summary of the water cycle", "is": "none"}
+{"said": "give me a short essay on why cats are popular pets", "is": "none"}
+{"said": "do a quick report on the solar system", "is": "none"}
+{"said": "can you write a brief summary of the industrial revolution", "is": "none"}
+{"said": "write a small piece about the theory of relativity", "is": "none"}
+{"said": "give me a quick essay on the importance of recycling", "is": "none"}
+{"said": "can you summarize the basic rules of soccer", "is": "none"}
+{"said": "Summarize this page in three sentences.", "is": "summary"}
+{"said": "Give me a five bullet point summary of this.", "is": "summary"}
+{"said": "Can you summarize this using simple words?", "is": "summary"}
+{"said": "Give me a quick five point breakdown of what's here.", "is": "summary"}
+{"said": "Summarize this page in exactly three sentences please.", "is": "summary"}
+{"said": "Can I get a five bullet point overview of this page?", "is": "summary"}
+{"said": "Give me a three sentence summary of this page.", "is": "summary"}
+{"said": "Summarize this content in three short sentences.", "is": "summary"}
+{"said": "Give me a simple five bullet point summary.", "is": "summary"}
+{"said": "Can you wrap this page up in three sentences?", "is": "summary"}
+{"said": "Provide a five bullet point summary of this page.", "is": "summary"}
+{"said": "Make a three sentence summary of this.", "is": "summary"}
+{"said": "Give me the main points in five bullets using easy language.", "is": "summary"}
+{"said": "Can you summarize this in three sentences for me?", "is": "summary"}
+{"said": "Summarize this page for me in five bullet points.", "is": "summary"}
+{"said": "Can you explain this page in three sentences using simple terms?", "is": "summary"}
+{"said": "Give me a five point summary of this article.", "is": "summary"}
+{"said": "Click the submit button", "is": "none"}
+{"said": "Go ahead and click the login link", "is": "none"}
+{"said": "Open the settings menu", "is": "none"}
+{"said": "Press the sign up button", "is": "none"}
+{"said": "Click on the home link", "is": "none"}
+{"said": "Go to the profile menu", "is": "none"}
+{"said": "Select the download button", "is": "none"}
+{"said": "Hit the submit button for me", "is": "none"}
+{"said": "Click the next page link", "is": "none"}
+{"said": "Open up the navigation menu", "is": "none"}
+{"said": "Press the cancel button", "is": "none"}
+{"said": "Click on the shopping cart icon", "is": "none"}
+{"said": "Go to the help menu", "is": "none"}
+{"said": "Select the blue button", "is": "none"}
+{"said": "Click the link at the bottom", "is": "none"}
+{"said": "Open the dropdown menu", "is": "none"}
+{"said": "Tap the search button", "is": "none"}
+{"said": "Hit the save button", "is": "none"}
+{"said": "Go to the logout link", "is": "none"}
+{"said": "Click the settings icon", "is": "none"}
+{"said": "so, um, like, according to this article, who actually discovered it?", "is": "question"}
+{"said": "uh, how much does it, like, cost according to this page?", "is": "question"}
+{"said": "uh, like, does this page say when it was, uh, first made?", "is": "question"}
+{"said": "uh, like, what's the, uh, total amount mentioned on this page?", "is": "question"}
+{"said": "so, um, is there, like, a deadline mentioned in this article?", "is": "question"}
+{"said": "uh, like, what are the, uh, main benefits according to this page?", "is": "question"}
+{"said": "uh, like, who is the, uh, author of this page?", "is": "question"}
+{"said": "so, um, does this article, like, mention any specific dates?", "is": "question"}
+{"said": "uh, like, what's the, uh, price listed on this page?", "is": "question"}
+{"said": "so, um, like, what's the, uh, conclusion of this article?", "is": "question"}
+{"said": "uh, like, how many, um, people are mentioned on this page?", "is": "question"}
+{"said": "so, uh, like, what's the, uh, top rated item in this article?", "is": "question"}
+{"said": "uh, like, is this, um, page saying it's free or something?", "is": "question"}
+{"said": "so, um, like, what's the, uh, location according to this article?", "is": "question"}
+{"said": "uh, like, who is, um, responsible for this, according to the page?", "is": "question"}
+{"said": "so, uh, like, does this article, um, even mention a contact?", "is": "question"}
+{"said": "Who wrote this article?", "is": "question"}
+{"said": "What does this page say about the main topic?", "is": "question"}
+{"said": "How much does it cost according to this site?", "is": "question"}
+{"said": "What is the author's name on this page?", "is": "question"}
+{"said": "Can you tell me the date this article was published?", "is": "question"}
+{"said": "According to this page, what are the benefits?", "is": "question"}
+{"said": "What is the conclusion of this article?", "is": "question"}
+{"said": "Does this page mention who discovered it?", "is": "question"}
+{"said": "How many people are mentioned in this piece?", "is": "question"}
+{"said": "What does this website say is the best option?", "is": "question"}
+{"said": "Is there a price listed on this page?", "is": "question"}
+{"said": "According to this article, what are the requirements?", "is": "question"}
+{"said": "Who is credited for this information on the site?", "is": "question"}
+{"said": "Does this article explain how it works?", "is": "question"}
+{"said": "What does the page say about the history?", "is": "question"}
+{"said": "According to this article, where did it happen?", "is": "question"}
+{"said": "What is the total amount mentioned on this page?", "is": "question"}
+{"said": "show me my recent downloads", "is": "none"}
+{"said": "find that photo of the dog", "is": "none"}
+{"said": "where is the spreadsheet for the budget", "is": "none"}
+{"said": "find the document called meeting notes", "is": "none"}
+{"said": "show my vacation pictures", "is": "none"}
+{"said": "look for the pdf I saved yesterday", "is": "none"}
+{"said": "find the excel file for project x", "is": "none"}
+{"said": "show me all my screenshots", "is": "none"}
+{"said": "search for the resume file", "is": "none"}
+{"said": "get me that letter from last week", "is": "none"}
+{"said": "find the folder with the recipes", "is": "none"}
+{"said": "where did I save that travel itinerary", "is": "none"}
+{"said": "find my tax documents", "is": "none"}
+{"said": "show me the images from the wedding", "is": "none"}
+{"said": "find the word document about the proposal", "is": "none"}
+{"said": "search for the presentation slides", "is": "none"}
+{"said": "find the notes from the lecture", "is": "none"}
+{"said": "show my recent text files", "is": "none"}
+{"said": "look for the invoice from march", "is": "none"}
+{"said": "find that scan of the receipt", "is": "none"}
+{"said": "summarize this page", "is": "summary"}
+{"said": "can you give me a summary of this article", "is": "summary"}
+{"said": "what is this page about", "is": "summary"}
+{"said": "give me the tl dr of this", "is": "summary"}
+{"said": "read me a quick summary of this", "is": "summary"}
+{"said": "what are the main points of this article", "is": "summary"}
+{"said": "summarize the content on my screen", "is": "summary"}
+{"said": "give me the key takeaways from this page", "is": "summary"}
+{"said": "tell me what this is saying", "is": "summary"}
+{"said": "give me a brief overview of this", "is": "summary"}
+{"said": "what is the gist of this article", "is": "summary"}
+{"said": "can you summarize what i am looking at", "is": "summary"}
+{"said": "give me a quick rundown of this page", "is": "summary"}
+{"said": "what is the bottom line here", "is": "summary"}
+{"said": "summarize this for me", "is": "summary"}
+{"said": "give me the highlights of this article", "is": "summary"}
+{"said": "what is the main idea of this page", "is": "summary"}
+{"said": "make a summary of this article", "is": "summary"}
+{"said": "tell me the main points here", "is": "summary"}
+{"said": "summarize this website for me", "is": "summary"}
+{"said": "give me a five bullet point summary of this page", "is": "summary"}
+{"said": "can you explain this page in five bullet points", "is": "summary"}
+{"said": "give me a quick summary in just three sentences", "is": "summary"}
+{"said": "summarize what is on this screen using simple words", "is": "summary"}
+{"said": "can you sum this up in three sentences please", "is": "summary"}
+{"said": "give me the main points in five bullets", "is": "summary"}
+{"said": "explain this page to me using very simple language", "is": "summary"}
+{"said": "give me a three sentence summary of the open page", "is": "summary"}
+{"said": "can you summarize this in five bullet points", "is": "summary"}
+{"said": "give me a summary of this page in simple terms", "is": "summary"}
+{"said": "write a five bullet point summary for me", "is": "summary"}
+{"said": "summarize this page in exactly three sentences", "is": "summary"}
+{"said": "give me a brief summary using five bullet points", "is": "summary"}
+{"said": "can you explain this page with five bullet points", "is": "summary"}
+{"said": "summarize this content in three sentences please", "is": "summary"}
+{"said": "give me a three sentence overview of this page", "is": "summary"}
+{"said": "can you provide a five bullet point summary of this site", "is": "summary"}
+{"said": "what does this article say about the new tax laws", "is": "question"}
+{"said": "can you tell me what this page says about the recipe ingredients", "is": "question"}
+{"said": "what is the summary of this article regarding global warming", "is": "question"}
+{"said": "what does the text say about the upcoming election results", "is": "question"}
+{"said": "tell me what this page says about the symptoms of flu", "is": "question"}
+{"said": "what does the article mention about the stock market trends", "is": "question"}
+{"said": "what does this page say about the history of the roman empire", "is": "question"}
+{"said": "what does this page say about the travel requirements for japan", "is": "question"}
+{"said": "what is this article saying about the latest space mission", "is": "question"}
+{"said": "tell me what this page says about the way to fix a leaky faucet", "is": "question"}
+{"said": "what does this article say about the impact of artificial intelligence", "is": "question"}
+{"said": "can you see what this page says about the weather forecast", "is": "question"}
+{"said": "what does the text say about the rules of soccer", "is": "question"}
+{"said": "what does this article say about the meaning of life", "is": "question"}
+{"said": "what is the article saying about the current inflation rate", "is": "question"}
+{"said": "what does this page say about the best way to train a dog", "is": "question"}
+{"said": "what does this article say about the benefits of drinking water", "is": "question"}
+{"said": "summarize this article for me", "is": "summary"}
+{"said": "what are the main points of this document", "is": "summary"}
+{"said": "give me a quick summary of this page", "is": "summary"}
+{"said": "what is this document talking about", "is": "summary"}
+{"said": "can you tell me what this is about", "is": "summary"}
+{"said": "what are the key takeaways here", "is": "summary"}
+{"said": "give me the highlights of this page", "is": "summary"}
+{"said": "what is the main idea of this text", "is": "summary"}
+{"said": "what is this article discussing", "is": "summary"}
+{"said": "summarize the contents of this document", "is": "summary"}
+{"said": "what is this page saying", "is": "summary"}
+{"said": "can you summarize this for me", "is": "summary"}
+{"said": "what are the most important points here", "is": "summary"}
+{"said": "tell me what this document is about", "is": "summary"}
+{"said": "give me a brief overview of this page", "is": "summary"}
+{"said": "what is the main topic of this article", "is": "summary"}
+{"said": "what is this all about", "is": "summary"}
+{"said": "um, can you like, tell me what this page is saying", "is": "summary"}
+{"said": "uh, can you just, like, give me a quick summary of this", "is": "summary"}
+{"said": "so, like, what's the main point of this article?", "is": "summary"}
+{"said": "uh, can you, like, summarize this thing for me real quick", "is": "summary"}
+{"said": "um, like, give me the gist of this page, please", "is": "summary"}
+{"said": "uh, like, just give me a brief rundown of this article", "is": "summary"}
+{"said": "um, what's the, uh, like, bottom line here?", "is": "summary"}
+{"said": "so, like, can you just, uh, give me the TL;DR", "is": "summary"}
+{"said": "uh, can you, like, explain this page to me simply?", "is": "summary"}
+{"said": "so, um, like, can you wrap this up for me real quick", "is": "summary"}
+{"said": "uh, what's the, like, main takeaway from this?", "is": "summary"}
+{"said": "um, can you, like, just give me the highlights?", "is": "summary"}
+{"said": "so, uh, like, what is this page even about?", "is": "summary"}
+{"said": "can you, um, like, give me a quick recap of this", "is": "summary"}
+{"said": "uh, like, what's the, uh, big idea in this article?", "is": "summary"}
+{"said": "um, so, like, can you just, uh, sum this up?", "is": "summary"}
+{"said": "uh, like, can you tell me, um, what this says?", "is": "summary"}
+{"said": "um, can you like find the word apple in here", "is": "find", "what": "apple"}
+{"said": "uh, search for the word banana on this page", "is": "find", "what": "banana"}
+{"said": "like, um, look for blue in this document", "is": "find", "what": "blue"}
+{"said": "uh, find where it says, uh, cherry", "is": "find", "what": "cherry"}
+{"said": "can you, um, look up the word dragon for me", "is": "find", "what": "dragon"}
+{"said": "like, find the word elephant, uh, somewhere here", "is": "find", "what": "elephant"}
+{"said": "uh, find the word grape, please", "is": "find", "what": "grape"}
+{"said": "like, um, check if the word hawk is in here", "is": "find", "what": "hawk"}
+{"said": "uh, find the word kangaroo, um, on this screen", "is": "find", "what": "kangaroo"}
+{"said": "like, find the word lemon, uh, in this text", "is": "find", "what": "lemon"}
+{"said": "um, look for the word mountain, like, right now", "is": "find", "what": "mountain"}
+{"said": "um, search the page for, like, quartz", "is": "find", "what": "quartz"}
+{"said": "uh, look for the word river, um, in this doc", "is": "find", "what": "river"}
+{"said": "like, find the word sun, uh, here", "is": "find", "what": "sun"}
+{"said": "um, find where it says, like, tiger", "is": "find", "what": "tiger"}
+{"said": "What does this article say about the new tax laws?", "is": "question"}
+{"said": "Can you tell me what this page mentions about the weather forecast?", "is": "question"}
+{"said": "What is this page saying about the latest smartphone releases?", "is": "question"}
+{"said": "Does this article talk about how to bake sourdough bread?", "is": "question"}
+{"said": "What does it say here about the upcoming holiday schedule?", "is": "question"}
+{"said": "What does this page have to say about hiking in the mountains?", "is": "question"}
+{"said": "Tell me what this says about the symptoms of the flu.", "is": "question"}
+{"said": "Does this article mention anything about the interest rates?", "is": "question"}
+{"said": "What does this say about the best way to train a puppy?", "is": "question"}
+{"said": "Can you summarize what this page says about global warming?", "is": "question"}
+{"said": "What is the article saying about the current stock market?", "is": "question"}
+{"said": "What does this page say about the rules for the new game?", "is": "question"}
+{"said": "Does this say anything about the history of the Roman Empire?", "is": "question"}
+{"said": "What's the take in this article about the local elections?", "is": "question"}
+{"said": "What does this say about the ingredients in this recipe?", "is": "question"}
+{"said": "Can you tell me what this says about the upcoming concert dates?", "is": "question"}
+{"said": "What does this page say about the benefits of meditation?", "is": "question"}
+{"said": "What does this page say about the new tax laws?", "is": "question"}
+{"said": "Can you skim this article to find out what it mentions about the weather forecast?", "is": "question"}
+{"said": "Does this site explain how the new battery technology works?", "is": "question"}
+{"said": "Could you check what this report discusses regarding the budget deficit?", "is": "question"}
+{"said": "Can you see what this blog describes about the hiking trails?", "is": "question"}
+{"said": "Can you scan this text to see what it relates to the current climate crisis?", "is": "question"}
+{"said": "What does this study suggest about the benefits of meditation?", "is": "question"}
+{"said": "What does this article touch on regarding the history of jazz?", "is": "question"}
+{"said": "Does this site report on the latest space exploration findings?", "is": "question"}
+{"said": "What does this piece mention about the ingredients in the recipe?", "is": "question"}
+{"said": "can you summarize this meeting for me", "is": "none"}
+{"said": "give me a quick recap of this email thread", "is": "none"}
+{"said": "what were the main points discussed in this video", "is": "none"}
+{"said": "summarize this chat history please", "is": "none"}
+{"said": "can you give me the highlights from this call", "is": "none"}
+{"said": "make a short summary of this email conversation", "is": "none"}
+{"said": "tell me what this video was about", "is": "none"}
+{"said": "can you summarize the transcript of this meeting", "is": "none"}
+{"said": "give me a bulleted list of what was said in this chat", "is": "none"}
+{"said": "what are the key takeaways from this video", "is": "none"}
+{"said": "can you condense this email thread for me", "is": "none"}
+{"said": "summarize the latest messages in this chat", "is": "none"}
+{"said": "provide a brief overview of this meeting", "is": "none"}
+{"said": "what is the summary of this video clip", "is": "none"}
+{"said": "give me a summary of the meeting transcript", "is": "none"}
+{"said": "summarize this chat so i dont have to read it all", "is": "none"}
+{"said": "can you extract the main ideas from this video", "is": "none"}
+{"said": "give me a recap of this email exchange", "is": "none"}
+{"said": "what was decided in this meeting summary please", "is": "none"}
+{"said": "summarize this page and put it in a new note", "is": "none"}
+{"said": "read this page then save a summary to my notepad", "is": "none"}
+{"said": "make a quick summary of this article and email it to me", "is": "none"}
+{"said": "summarize what is on screen and save it to my notes app", "is": "none"}
+{"said": "get the main points of this page and put them in a text file", "is": "none"}
+{"said": "briefly summarize this website and send it to my inbox", "is": "none"}
+{"said": "take the key details from this page and make a note of them", "is": "none"}
+{"said": "summarize this open tab and add it to my notes", "is": "none"}
+{"said": "give me a summary of this page and save it as a doc", "is": "none"}
+{"said": "read this page and put a short summary into a new note", "is": "none"}
+{"said": "summarize this view and send it to my email", "is": "none"}
+{"said": "capture the main ideas here and save them in a note", "is": "none"}
+{"said": "summarize this site and put it in my notepad", "is": "none"}
+{"said": "make a summary of this page and email it to my boss", "is": "none"}
+{"said": "condense this page and save the result in a note", "is": "none"}
+{"said": "get a summary of this page and put it in my notes folder", "is": "none"}
+{"said": "summarize this content and send it to my desktop notes", "is": "none"}
+{"said": "extract the summary from this page and save it to my diary", "is": "none"}
+{"said": "read this page and put a summary in a fresh note", "is": "none"}
+{"said": "give me the gist of this page and save it to a text note", "is": "none"}
+{"said": "Find me the term fig", "is": "find", "what": "fig"}
+{"said": "Find the word iceplant", "is": "find", "what": "iceplant"}
+{"said": "Check the page for lemon", "is": "find", "what": "lemon"}
+{"said": "Find the word orange", "is": "find", "what": "orange"}
+{"said": "does this article mention the inflation rates", "is": "question"}
+{"said": "is there anything in here about solar energy", "is": "question"}
+{"said": "does the page say anything about the new law", "is": "question"}
+{"said": "can you see if it talks about quantum computing", "is": "question"}
+{"said": "does this text mention the capital city", "is": "question"}
+{"said": "is the author discussing climate change", "is": "question"}
+{"said": "does this piece bring up the stock market", "is": "question"}
+{"said": "does the article mention the upcoming election", "is": "question"}
+{"said": "does it say anything about the budget deficit", "is": "question"}
+{"said": "is the topic of remote work covered here", "is": "question"}
+{"said": "does this mention the latest technology trends", "is": "question"}
+{"said": "does the page talk about mental health", "is": "question"}
+{"said": "is the history of the company included", "is": "question"}
+{"said": "does this mention the recipe ingredients", "is": "question"}
+{"said": "does it say anything about the ocean levels", "is": "question"}
+{"said": "is the brand name mentioned in the text", "is": "question"}
+{"said": "does this article cover the vaccination rates", "is": "question"}
+{"said": "What is this page discussing?", "is": "summary"}
+{"said": "Can you summarize this article?", "is": "summary"}
+{"said": "What does this document cover?", "is": "summary"}
+{"said": "Could you explain what this is about?", "is": "summary"}
+{"said": "Can you outline the main ideas here?", "is": "summary"}
+{"said": "What is this piece saying?", "is": "summary"}
+{"said": "Can you run through the key points?", "is": "summary"}
+{"said": "Could you break down this article?", "is": "summary"}
+{"said": "Can you recap this document?", "is": "summary"}
+{"said": "Could you highlight the main arguments?", "is": "summary"}
+{"said": "Can you go over the main points?", "is": "summary"}
+{"said": "Can you sketch out the gist of this?", "is": "summary"}
+{"said": "Can you grab the main takeaways?", "is": "summary"}
+{"said": "um, can you like scroll down a bit?", "is": "none"}
+{"said": "uh, could you zoom in on that, please?", "is": "none"}
+{"said": "wait, like, reload the page real quick", "is": "none"}
+{"said": "can you, uh, just close this window?", "is": "none"}
+{"said": "um, scroll down, like, all the way to the bottom", "is": "none"}
+{"said": "can you, uh, zoom out a little? it's too big", "is": "none"}
+{"said": "uh, just like, refresh the page or something", "is": "none"}
+{"said": "oh, can you like close this tab?", "is": "none"}
+{"said": "um, let me see, uh, zoom in on the text", "is": "none"}
+{"said": "can you, like, scroll back up to the top?", "is": "none"}
+{"said": "uh, just, like, reload it again", "is": "none"}
+{"said": "wait, um, close the page, actually", "is": "none"}
+{"said": "can you, uh, zoom way in on that part?", "is": "none"}
+{"said": "like, can you just scroll down for a second?", "is": "none"}
+{"said": "uh, um, refresh the whole thing?", "is": "none"}
+{"said": "can you like, uh, close this window now?", "is": "none"}
+{"said": "um, zoom out, like, a lot?", "is": "none"}
+{"said": "uh, scroll down a little bit more, please", "is": "none"}
+{"said": "can you, like, reload the site?", "is": "none"}
+{"said": "um, just, uh, close this tab, thanks", "is": "none"}
+{"said": "Give me a five bullet point recap of this site", "is": "summary"}
+{"said": "Condense this text into a few simple words", "is": "summary"}
+{"said": "Wrap up this article in exactly five bullets", "is": "summary"}
+{"said": "Briefly explain this page using easy language", "is": "summary"}
+{"said": "Boil this down to a three sentence overview", "is": "summary"}
+{"said": "List the main ideas in five quick bullets", "is": "summary"}
+{"said": "Sketch out a short summary using plain English", "is": "summary"}
+{"said": "Outline this page in five bullet points", "is": "summary"}
+{"said": "Sketch a brief version in simple terms", "is": "summary"}
+{"said": "Digest this page into five points", "is": "summary"}
+{"said": "Map out the main points in five bullets", "is": "summary"}
+{"said": "Simplify this page into a handful of words", "is": "summary"}
+{"said": "Capture the essence in five bullet points", "is": "summary"}
+{"said": "Summarize this page for me.", "is": "summary"}
+{"said": "Give me a quick rundown of this article.", "is": "summary"}
+{"said": "What is this webpage about?", "is": "summary"}
+{"said": "Can you give me the highlights of this?", "is": "summary"}
+{"said": "TL;DR this for me.", "is": "summary"}
+{"said": "What are the main points here?", "is": "summary"}
+{"said": "Give me a brief overview of this article.", "is": "summary"}
+{"said": "Summarize what I am looking at.", "is": "summary"}
+{"said": "Can you tell me the gist of this?", "is": "summary"}
+{"said": "What is the main idea of this page?", "is": "summary"}
+{"said": "Give me a short summary of this.", "is": "summary"}
+{"said": "Can you condense this article for me?", "is": "summary"}
+{"said": "Break this down into a few bullet points.", "is": "summary"}
+{"said": "What is this article saying?", "is": "summary"}
+{"said": "What are the key takeaways from this?", "is": "summary"}
+{"said": "Can you explain this page to me quickly?", "is": "summary"}
+{"said": "Provide a summary of this content.", "is": "summary"}
+{"said": "What is the bottom line here?", "is": "summary"}
+{"said": "Does this page touch on renewable energy?", "is": "question"}
+{"said": "Does the article mention anything about climate change?", "is": "question"}
+{"said": "Does the text bring up remote work?", "is": "question"}
+{"said": "Does this post talk about healthy eating?", "is": "question"}
+{"said": "Can you see if it covers space exploration?", "is": "question"}
+{"said": "Does the writer mention cryptocurrency?", "is": "question"}
+{"said": "Does the page bring up rising interest rates?", "is": "question"}
+{"said": "Does the author address artificial intelligence?", "is": "question"}
+{"said": "Does this site mention local politics?", "is": "question"}
+{"said": "Does this content explore meditation techniques?", "is": "question"}
+{"said": "Count how many times the word apple appears on this page", "is": "find", "what": "apple"}
+{"said": "Find where the word apple is written on the screen", "is": "find", "what": "apple"}
+{"said": "Spot the word apple on this page", "is": "find", "what": "apple"}
+{"said": "Locate the word apple on this page", "is": "find", "what": "apple"}
+{"said": "Search for the word apple on this open page", "is": "find", "what": "apple"}
+{"said": "Check how often the word apple shows up here", "is": "find", "what": "apple"}
+{"said": "Look for the word apple on the page", "is": "find", "what": "apple"}
+{"said": "Pick out the word apple on this page", "is": "find", "what": "apple"}
+{"said": "Identify how many times the word apple is used", "is": "find", "what": "apple"}
+{"said": "Hunt for the word apple on this page", "is": "find", "what": "apple"}
+{"said": "Detect the word apple on the open page", "is": "find", "what": "apple"}
+{"said": "Detect every instance of the word apple on this page", "is": "find", "what": "apple"}

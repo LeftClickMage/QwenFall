@@ -37,6 +37,21 @@ import Testing
         #expect(told(m, from: t + 10, seconds: 1) == 60)
     }
 
+    @Test func theClockSlowsDownAtRestAndEveryChangeWakesIt() throws {
+        let m = BuddyModel()
+        m.visible = false
+        let o = OverlayController(model: m)
+        o.startClock()
+        defer { o.hide() }
+        func ahead() throws -> Double { try #require(o.nextStep).timeIntervalSinceNow }
+        for _ in 0..<3 { o.tick() }
+        #expect(try ahead() > 0.05)
+        m.microphoneOpen = true
+        #expect(try ahead() <= 0.001)  // "Listening" is not a tenth of a second late
+        o.tick()
+        #expect(try ahead() < 0.05)
+    }
+
     @Test func aRippleAndADrawingAreShownToTheirEndWithMarks() {
         let m = BuddyModel()
         m.visible = false

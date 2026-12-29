@@ -48,7 +48,9 @@ _MOVE = re.compile(rf"(?:(?:{_FAR}) )?(?:(?P<up>{_UP})|{_DOWN})(?: more)?(?: (?:
 _VERB_FIRST = [
     # "turn up the volume a bit", "raise the volume by 20", "turn it down"
     (re.compile(rf"(?:turn|crank|bring|put) (?P<way>up|down) (?:{_WHAT}|it)(?P<rest> .+)?"), None),
-    (re.compile(r"(?:turn|crank|bring|put|make) (?:it|this|that) (?P<way>up|down|louder|quieter|softer)(?P<rest> .+)?"), None),
+    (re.compile(r"(?:turn|crank|make) (?:it|this|that) (?P<way>up|down|louder|quieter|softer)(?P<rest> .+)?"), None),
+    # "Bring that up", "put it down": a page, a file, anything. With a number it is the sound.
+    (re.compile(r"(?:bring|put) (?:it|this|that) (?P<way>up|down|louder|quieter|softer)(?P<rest> (?=.*(?:\d|percent|half)).+)"), None),
     (re.compile(rf"(?:raise|increase|boost) {_WHAT}(?P<rest> .+)?"), "up"),
     (re.compile(rf"(?:lower|decrease|reduce|drop) {_WHAT}(?P<rest> .+)?"), "down"),
 ]  # fmt: skip

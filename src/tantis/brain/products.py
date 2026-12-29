@@ -36,7 +36,6 @@ from PIL import Image
 
 from .. import documents, fronting, search_engine
 from ..commands import quote
-from ..instant import is_browser
 from ..product_asks import ProductAsk
 from ..providers.base import Message
 from ..websites import google_search, is_results
@@ -903,7 +902,7 @@ class ProductSteps(Stages):
         if w is None or self.cfg.guide or self.cfg.dry_run or w.stage == "over" or self._stopping():
             return ""
         if w.stage == "search":
-            w.stage = "results"
+            w.stage, self._searched = "results", w.ask.subject
             await self._does(f"Searching {search_engine.name_for(self)} for {w.ask.subject}")
             self._fresh_step()
             return f"open {quote(google_search(w.ask.subject))}"
@@ -912,10 +911,12 @@ class ProductSteps(Stages):
             if not w.document:
                 return f'answer {quote(as_answer(w.ask.subject, w.got))}\ndone "answered"'
             w.docs = destination.google_docs(self)
+            await self._hands_off()
             return f"done {quote(f'Read {len(w.got.products)} entries on {w.got.host}')}"
         w.stage = "over"
-        if not is_browser(self.frontmost_app()):
+        if not await self._browser_came():
             return f"say {quote('No browser came to the front, so I could not look for them.')}"
+        await self._results_in_front(exact=True)
         links: list = []
         for _ in range(6):  # the links come a moment after the picture
             self._reading = None

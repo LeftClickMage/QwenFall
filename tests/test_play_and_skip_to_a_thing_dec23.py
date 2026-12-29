@@ -195,7 +195,7 @@ def test_the_open_video_is_played(monkeypatch, said, app, controls, want):
 
     me = session(controls)
     me.__dict__.update(mode="drive", routines=[], target_app=None, private_capture=False, platform="macos", last_scroll=None, last_press=None, files_latest=False, state={"frontmost_app": app}, idle=lambda: True,
-        clock=SimpleNamespace(now=lambda: 1.0), validate_mode=lambda _m: None, skips_again=lambda _t: None, file_steps=lambda _t: None, something_kept=lambda: False, revised=lambda _t: None, form_fresh=False, form_waits=lambda: False, window_wanted=lambda *_: None, as_meant=lambda text, _mode: (text, None), require_key=planned)  # fmt: skip
+        clock=SimpleNamespace(now=lambda: 1.0), validate_mode=lambda _m: None, skips_again=lambda _t: None, file_steps=lambda _t: None, something_kept=lambda: False, has_files=lambda: False, revised=lambda _t: None, form_fresh=False, form_waits=lambda: False, window_wanted=lambda *_: None, as_meant=lambda text, _mode: (text, None), require_key=planned)  # fmt: skip
     me.start_instant = lambda _text, intent, *_a, **_k: intent
     if want is None:
         with pytest.raises(Planned):

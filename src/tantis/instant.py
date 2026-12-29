@@ -62,7 +62,7 @@ import re
 import subprocess
 from dataclasses import dataclass, replace
 
-from . import closing, engines, extra_keys, floating, here, likes, passing, placing, playing, site_tab, small_asks, wordings
+from . import arranging, closing, engines, extra_keys, floating, here, likes, passing, placing, playing, site_tab, small_asks, wordings
 from .act.keys import parse_combo
 from .commands import MAX_OPEN_CHARS as MAX_LINK_CHARS
 from .commands import MAX_PRESSES, MAX_TYPE_CHARS, REPEATED_KEYS, app_name, quote
@@ -904,6 +904,14 @@ def _in_known_words(text: str) -> str:
 _HURRIES = re.compile(r"(?:[\s,]{1,3}(?:real\s+quick|really\s+quick|real\s+fast|asap|right\s+now|yo|bro|bruh|dude|my\s+guy))+[\s.!?]*$", re.I)
 
 
+# "Open localhost:3000", "go to 192.168.1.1": a page of this network, which has no https. It was looked for as a folder (29 December).
+_LOCAL = re.compile(
+    r"^(\W*(?:(?:please|now|just|can you|could you|and)\s+)*(?:open(?: up)?|go to|visit|pull up|bring up|load|take me to|show me)\s+(?:the\s+)?(?:(?:site|page|address|router)\s+(?:at\s+)?)?)"
+    r"((?:localhost(?=[:/])|(?:\d{1,3}\.){3}\d{1,3}(?![\d.]))(?::\d{2,5})?(?:/\S*)?(?=[\s,.?!]|$))",
+    re.I,
+)
+
+
 def match(
     text: str,
     *,
@@ -929,6 +937,7 @@ def match(
     # "open notes now" looked for an app "notes now"; written "Apocalypse Now", it is a name
     if (m := re.match(r"^(\W*(?:\w+[\s,]+){0,3}?(?:open|launch|start|quit|switch to|go to|pull up|bring up)\s+(?:up\s+)?\w[\w .'-]{1,40}?)(?:\s+right)?\s+now[.!]*$", said)) and not types_this(text):
         text = m[1]
+    text = _LOCAL.sub(r"open http://\2", text)
     if page_about(text):
         return None  # one page about something: a search and a pick, which the brain makes (26 December)
     if re.search(r"\bas\w*[\s-]+pan", text, re.I) and _asks_panel(text):
@@ -1065,6 +1074,9 @@ def _match(text, last_scroll, now, platform, app) -> Intent | None:
             return Intent("close", text=shuts)
         if name or app:
             return Intent("quit", text=app_name(name) if name else app)  # Command-Q
+    if resolve_platform(platform) == "macos" and (other := arranging.asked(low, _names_app(app))) and not (other == "hide desk" and "screen" in low and re.search(r"terminal|iterm|ghostty|warp|kitty", app or "", re.I)):
+        what, _, keys = other.partition(" ")
+        return Intent("press", keys=tuple(keys.split("+"))) if what == "press" else Intent("place", text=other)
     if resolve_platform(platform) == "macos" and (page := passing.asked(low, is_browser, app or "")):
         return Intent("pass", text=page)
     # Split the verb on any whitespace run, not just a literal space: pasted
@@ -1135,8 +1147,11 @@ def _match(text, last_scroll, now, platform, app) -> Intent | None:
             # Unquoted: literal text only when it does not read like a task
             # ("type a reply to Anna" goes to the model; quote it to type it).
             body = rest
-            if _ARTICLE.match(body) or _TASKY.search(body):
+            a_sentence = body[0].isupper() and len(body.split()) > 3  # "type The tide turns twice a day": not "type the answer"
+            if _ARTICLE.match(body) and not a_sentence or _TASKY.search(body):
                 return None
+            if a_sentence and (end := re.search(r"[.!]$", text.strip())):
+                body += end[0]
         if not body or len(body) > MAX_TYPE_CHARS or "\n" in body or not body.isprintable():
             return None
         return Intent("type", text=body)
@@ -1298,7 +1313,7 @@ def plan(
     if k == "repeat":
         return [f"scroll {x} {y} {_scaled(intent.dx, intent.scale)} {_scaled(intent.dy, intent.scale)}"]
     if k == "press":
-        line = "press " + "+".join(intent.keys)
+        line = "press " + "+".join("grave" if k == "`" else k for k in intent.keys)  # a "`" at the end is taken for the end of code
         if intent.count > 1 and len(intent.keys) == 1 and intent.keys[0] in REPEATED_KEYS:
             return [f"{line} x{intent.count}"]
         return [line] * intent.count

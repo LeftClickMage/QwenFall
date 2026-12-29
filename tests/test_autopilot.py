@@ -211,7 +211,7 @@ def test_a_task_that_acted_ends_with_its_summary(monkeypatch):
 
 
 def test_questions_instant_commands_and_opening_an_app_have_none(monkeypatch):
-    assert summary(monkeypatch, 'answer "Four."\ndone "answered"\n', text="what is two plus two?") is None
+    assert summary(monkeypatch, 'answer "Eight."\ndone "answered"\n', text="how many legs does a spider have?") is None
     assert summary(monkeypatch, 'open "Notes"\ndone "Opened Notes"\n', text="get Notes ready for me") is None
     assert summary(monkeypatch, 'click 1 1\ndone "never asked"\n', text="open Safari") is None  # instant
 

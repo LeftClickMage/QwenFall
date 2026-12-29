@@ -37,7 +37,7 @@ MAIN_WORDS, NEW_WORDS, LEAST_WORDS = 330, 240, 60
 PARTS = 5
 
 _SPLIT = re.compile(r"(?<=[.!?])[\"\u201d')\]]*\s+(?=[\"\u201c'(]?[A-Z\d$\u20ac\u00a3])")
-_SHORT = re.compile(r"(?:\b(?:Dr|Mr|Mrs|Ms|Prof|St|No|vs|approx|Inc|Ltd|Co|Corp|Jr|Sr|Fig|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)|\b[A-Z]|\be\.g|\bi\.e|\bU\.S|\bU\.K)\.$")
+_SHORT = re.compile(r"(?:\b(?:Dr|Mr|Mrs|Ms|Prof|St|No|vs|approx|c|ca|Inc|Ltd|Co|Corp|Jr|Sr|Fig|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)|\b[A-Z]|\be\.g|\bi\.e|\bU\.S|\bU\.K)\.$")
 _NUMBER = re.compile(r"(?<![^\W\d_])\d+(?:[.,:]\d+)*")
 _IN_WORDS = {w: str(n) for n, w in enumerate("two three four five six seven eight nine ten eleven twelve".split(), 2)}
 _NAME = re.compile(r"\b[A-Z][^\W_]*(?:[-'\u2019][^\W_]+)*")

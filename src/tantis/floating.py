@@ -24,6 +24,7 @@ import subprocess
 import sys
 import time
 
+from .act.quartz import OUR_TAG
 from .engines import engine
 from .passing import open_browsers, pick
 from .placing import _COURTESY, PlacingError, _by_id, _get, _keys, _to_front, _wait
@@ -257,7 +258,9 @@ def _press(app, button):
     AS.AXUIElementSetAttributeValue(button, "AXFocused", True)
     if _wait(lambda: _get(button, "AXFocused"), 0.6):
         for down in (True, False):
-            Quartz.CGEventPostToPid(app.processIdentifier(), Quartz.CGEventCreateKeyboardEvent(None, 49, down))
+            event = Quartz.CGEventCreateKeyboardEvent(None, 49, down)
+            Quartz.CGEventSetIntegerValueField(event, Quartz.kCGEventSourceUserData, OUR_TAG)
+            Quartz.CGEventPostToPid(app.processIdentifier(), event)
             time.sleep(0.03)
 
 

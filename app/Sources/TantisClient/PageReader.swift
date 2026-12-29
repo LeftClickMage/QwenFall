@@ -149,9 +149,17 @@ public final class PageReader: NSObject {
             guard committed else { return finish(.failure(Failure("timed out"))) }
             return extract()
         }
-        guard loaded, !looking else { return }
+        guard loaded || committed && view.url.map(Self.isPictures) == true, !looking else { return }
         looking = true
         let mine = round
+        if view.url.map(Self.isPictures) == true {  // enough to choose from: the page goes on adding more
+            view.evaluateJavaScript("document.querySelectorAll('figure img').length", in: nil, in: .defaultClient) { [weak self] r in
+                guard let self, mine == self.round else { return }
+                self.looking = false
+                if ((try? r.get()) as? Int ?? 0) >= Self.enoughPictures, !self.extracting { self.extract() }
+            }
+            if age < Self.picturesWait { return }
+        }
         view.evaluateJavaScript("document.body ? document.body.textContent.length : 0", in: nil, in: .defaultClient) { [weak self] r in
             guard let self, mine == self.round else { return }
             self.looking = false
@@ -193,6 +201,14 @@ public final class PageReader: NSObject {
     /// adding to it after the load.
     nonisolated static func isResults(_ url: URL) -> Bool {
         url.host()?.lowercased() == "www.google.com" && url.path == "/search"
+    }
+
+    /// DuckDuckGo's page of pictures, for a photo in the bubble (brain/pictures.py). With this many on it, it is read at
+    /// once; with fewer after `picturesWait` seconds, like any other page.
+    nonisolated static let enoughPictures = 12
+    nonisolated static let picturesWait: TimeInterval = 4
+    nonisolated static func isPictures(_ url: URL) -> Bool {
+        url.host()?.lowercased() == "duckduckgo.com" && url.query()?.contains("ia=images") == true
     }
 
     /// Why this address is not read; nil = it may be. Only https to a public

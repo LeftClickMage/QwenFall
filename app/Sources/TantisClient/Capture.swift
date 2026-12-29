@@ -336,8 +336,9 @@ public final class ScreenCapturer: NSObject, SCStreamOutput, SCStreamDelegate {
     /// this Mac even when no model looks at it. Full rate from the first word.
     public func rest(_ on: Bool) {
         queue.async { [weak self] in
-            guard let self, self.resting != on, !self.regionPending, let s = self.stream else { return }
+            guard let self, self.resting != on, let s = self.stream else { return }
             self.resting = on
+            guard !self.regionPending else { self.restChanged = true; return }  // the switch on its way has the old rate
             s.updateConfiguration(self.configuration(for: self.display)) { _ in }
         }
     }
@@ -387,6 +388,10 @@ public final class ScreenCapturer: NSObject, SCStreamOutput, SCStreamDelegate {
                     self.gate.reset()
                 }
                 self.regionPending = false
+                if self.restChanged {
+                    self.restChanged = false
+                    s.updateConfiguration(self.configuration(for: self.display)) { _ in }
+                }
             }
         }
     }
@@ -415,6 +420,7 @@ public final class ScreenCapturer: NSObject, SCStreamOutput, SCStreamDelegate {
 
     /// Capture-queue state for region switches (see refreshRegionIfDue).
     var regionPending = false
+    var restChanged = false
     var regionSince: UInt64 = 0
 
     /// The geometry `pb` was captured with, or nil when the frame may belong

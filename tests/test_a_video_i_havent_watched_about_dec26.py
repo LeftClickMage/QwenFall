@@ -24,7 +24,7 @@ def test_unwatched_is_pressed_and_then_a_video(monkeypatch, said):
 @pytest.mark.parametrize("what", ["a video", "a YouTube video", "a new video", "videos", "one video", "some video", "any video"])
 @pytest.mark.parametrize("wish", ["I haven't watched", "that I haven't watched yet", "I have not seen", "I haven't seen before", "I've never watched"])
 def test_what_is_asked_for_stays(what, wish):
-    for lead, topic in itertools.product(["Find me", "Play", "Can you play me", "Show me", "Search for", "I want"], ["about the Fly Cam Zest Pro", "on black holes", "by Mark Rober"]):
+    for lead, topic in itertools.product(["Find", "find", "Find me", "Play", "Can you play me", "Show me", "Search for", "I want"], ["about the Fly Cam Zest Pro", "on black holes", "by Mark Rober"]):
         plain = without_the_wish(f"{lead} {what} {wish} {topic}")
         assert plain.endswith(topic) and "video" in plain and "watched" not in plain and "seen" not in plain, (lead, topic, plain)
 

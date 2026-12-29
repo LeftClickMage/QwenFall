@@ -6,10 +6,13 @@ of many turns says here which part of it this is. Never private words: no answer
 
 from __future__ import annotations
 
+import asyncio
 import math
+import time
 from collections.abc import Awaitable, Callable
 
 from ..activity import short
+from ..instant import is_browser
 
 
 async def say_stage(brain, words: str) -> None:
@@ -32,6 +35,16 @@ class Stages:
     doing: Callable[[str], Awaitable] | None = None  # the session's
     hands_free: Callable[[], Awaitable] | None = None  # the session's: the mouse is the user's again
     stage_doing: str = ""  # said in this turn: it wins over the words of a single command
+
+    async def _browser_came(self, seconds: float = 8.0) -> bool:
+        """The browser is in front, or comes there soon: another app was, when the page was opened (29 December: a report asked for with
+        TextEdit in front was given up 10 ms after its search was opened)."""
+        until = time.monotonic() + seconds
+        while not is_browser(self.frontmost_app()):
+            if time.monotonic() > until or self._stopping():
+                return False
+            await asyncio.sleep(0.1)
+        return True
 
     async def _hands_off(self) -> None:
         """Only words are still to come, so the user can have the mouse back. For places where nothing is pressed after them."""

@@ -1,0 +1,876 @@
+{"said": "Center the current window", "want": "window center", "half": "tune"}
+{"said": "Center this app now", "want": "window center", "half": "tune"}
+{"said": "Move window to middle", "want": "window center", "half": "tune"}
+{"said": "Put window in center", "want": "window center", "half": "tune"}
+{"said": "Center the active window", "want": "window center", "half": "tune"}
+{"said": "Center this window please", "want": "window center", "half": "tune"}
+{"said": "Center the current app", "want": "window center", "half": "tune"}
+{"said": "Move window to center", "want": "window center", "half": "tune"}
+{"said": "Center this app window", "want": "window center", "half": "tune"}
+{"said": "Place window in center", "want": "window center", "half": "tune"}
+{"said": "Center my active window", "want": "window center", "half": "tune"}
+{"said": "Center current window now", "want": "window center", "half": "tune"}
+{"said": "Put window center screen", "want": "window center", "half": "tune"}
+{"said": "Center the active app", "want": "window center", "half": "tune"}
+{"said": "Place app in center", "want": "window center", "half": "tune"}
+{"said": "Move app to center", "want": "window center", "half": "tune"}
+{"said": "Center current app window", "want": "window center", "half": "tune"}
+{"said": "Center this window now", "want": "window center", "half": "tune"}
+{"said": "can u zoom in a bit", "want": "", "half": "tune"}
+{"said": "make the text bigger pls", "want": "", "half": "tune"}
+{"said": "scroll down for me", "want": "", "half": "tune"}
+{"said": "yo can u make this bigger", "want": "", "half": "tune"}
+{"said": "zoom in on that part", "want": "", "half": "tune"}
+{"said": "scroll down a sec", "want": "", "half": "tune"}
+{"said": "can u zoom in on the screen", "want": "", "half": "tune"}
+{"said": "make the words larger", "want": "", "half": "tune"}
+{"said": "hey zoom in on this", "want": "", "half": "tune"}
+{"said": "scroll down real quick", "want": "", "half": "tune"}
+{"said": "can u make the text huge", "want": "", "half": "tune"}
+{"said": "zoom in a little bit", "want": "", "half": "tune"}
+{"said": "scroll down a bit", "want": "", "half": "tune"}
+{"said": "make this easier to read", "want": "", "half": "tune"}
+{"said": "yo zoom in", "want": "", "half": "tune"}
+{"said": "can u scroll down for me", "want": "", "half": "tune"}
+{"said": "make the text way bigger", "want": "", "half": "tune"}
+{"said": "zoom in a little", "want": "", "half": "tune"}
+{"said": "scroll down please", "want": "", "half": "tune"}
+{"said": "can u make everything bigger", "want": "", "half": "tune"}
+{"said": "yo hide everything but safari", "want": "hide others safari", "half": "tune"}
+{"said": "can u clear the screen so i only see chrome?", "want": "hide others chrome", "half": "tune"}
+{"said": "hide all my apps except word", "want": "hide others word", "half": "tune"}
+{"said": "yo ditch all the other windows except spotify", "want": "hide others spotify", "half": "tune"}
+{"said": "make it so only notes is open", "want": "hide others notes", "half": "tune"}
+{"said": "hide everything but textedit for me", "want": "hide others textedit", "half": "tune"}
+{"said": "clear out the clutter and just leave calendar", "want": "hide others calendar", "half": "tune"}
+{"said": "yo hide all my stuff except messages", "want": "hide others messages", "half": "tune"}
+{"said": "can u show only chrome and hide the rest?", "want": "hide others chrome", "half": "tune"}
+{"said": "hide everything except safari pls", "want": "hide others safari", "half": "tune"}
+{"said": "yo make it so only spotify is visible", "want": "hide others spotify", "half": "tune"}
+{"said": "hide all the windows except word", "want": "hide others word", "half": "tune"}
+{"said": "only show me notes and hide everything else", "want": "hide others notes", "half": "tune"}
+{"said": "yo hide all the apps but chrome", "want": "hide others chrome", "half": "tune"}
+{"said": "can u just show me textedit and hide the others?", "want": "hide others textedit", "half": "tune"}
+{"said": "hide everything but safari for a sec", "want": "hide others safari", "half": "tune"}
+{"said": "yo make it so i only see messages", "want": "hide others messages", "half": "tune"}
+{"said": "hide all my stuff except calendar", "want": "hide others calendar", "half": "tune"}
+{"said": "can u hide everything except spotify?", "want": "hide others spotify", "half": "tune"}
+{"said": "yo only show chrome and hide the rest of my windows", "want": "hide others chrome", "half": "tune"}
+{"said": "make this window a little bigger", "want": "window bigger", "half": "tune"}
+{"said": "widen this window real quick", "want": "window wider", "half": "tune"}
+{"said": "make this window a bit chunkier", "want": "window bigger", "half": "tune"}
+{"said": "can u upscale this window?", "want": "window bigger", "half": "tune"}
+{"said": "make this window a bit wider", "want": "window wider", "half": "tune"}
+{"said": "stretch this window a little more", "want": "window bigger", "half": "tune"}
+{"said": "give me a bit more room on this window", "want": "window bigger", "half": "tune"}
+{"said": "Switch to the next window", "want": "cmd+`", "half": "tune"}
+{"said": "Change to the next window", "want": "cmd+`", "half": "tune"}
+{"said": "Hide my Chrome window", "want": "hide app chrome", "half": "tune"}
+{"said": "Minimize Safari now", "want": "hide app safari", "half": "tune"}
+{"said": "Hide Spotify immediately", "want": "hide app spotify", "half": "tune"}
+{"said": "Minimize my Calendar", "want": "hide app calendar", "half": "tune"}
+{"said": "Hide the Messages app", "want": "hide app messages", "half": "tune"}
+{"said": "Hide TextEdit for a moment", "want": "hide app textedit", "half": "tune"}
+{"said": "Minimize my Chrome browser", "want": "hide app chrome", "half": "tune"}
+{"said": "Hide this Safari window", "want": "hide app safari", "half": "tune"}
+{"said": "Hide my Notes app", "want": "hide app notes", "half": "tune"}
+{"said": "Minimize the Word app", "want": "hide app word", "half": "tune"}
+{"said": "Hide my Calendar window", "want": "hide app calendar", "half": "tune"}
+{"said": "Hide the Messages window", "want": "hide app messages", "half": "tune"}
+{"said": "Hide Chrome right now", "want": "hide app chrome", "half": "tune"}
+{"said": "Hide this TextEdit window", "want": "hide app textedit", "half": "tune"}
+{"said": "Minimize my Notes", "want": "hide app notes", "half": "tune"}
+{"said": "Hide the Safari window", "want": "hide app safari", "half": "tune"}
+{"said": "Hide this Spotify window", "want": "hide app spotify", "half": "tune"}
+{"said": "Minimize the Messages app", "want": "hide app messages", "half": "tune"}
+{"said": "um, hide everything except Safari, like, right now", "want": "hide others safari", "half": "tune"}
+{"said": "uh, can you, uh, clear the screen and just leave Word open?", "want": "hide others word", "half": "tune"}
+{"said": "hey, um, hide all the apps but, like, keep Spotify going", "want": "hide others spotify", "half": "tune"}
+{"said": "can you, uh, get rid of all the windows except Chrome?", "want": "hide others chrome", "half": "tune"}
+{"said": "like, hide everything else so I can just see my Notes", "want": "hide others notes", "half": "tune"}
+{"said": "uh, hide all the apps except, um, TextEdit", "want": "hide others textedit", "half": "tune"}
+{"said": "can you, like, minimize everything but the Calendar?", "want": "hide others calendar", "half": "tune"}
+{"said": "um, hide all the other windows, uh, except for Messages", "want": "hide others messages", "half": "tune"}
+{"said": "hey, uh, can you hide everything but, like, Word?", "want": "hide others word", "half": "tune"}
+{"said": "like, hide all my stuff and just leave Safari up", "want": "hide others safari", "half": "tune"}
+{"said": "uh, hide all the apps, but um, keep Chrome visible", "want": "hide others chrome", "half": "tune"}
+{"said": "can you, uh, clear the view except for, like, Spotify?", "want": "hide others spotify", "half": "tune"}
+{"said": "um, hide everything else, uh, so I can just see Notes", "want": "hide others notes", "half": "tune"}
+{"said": "hide all the windows, uh, but keep TextEdit open, like, please", "want": "hide others textedit", "half": "tune"}
+{"said": "uh, hide everything except, um, the Calendar", "want": "hide others calendar", "half": "tune"}
+{"said": "can you, like, hide all the apps except Messages?", "want": "hide others messages", "half": "tune"}
+{"said": "um, hide everything but, uh, Chrome for a sec", "want": "hide others chrome", "half": "tune"}
+{"said": "hey, uh, can you hide all the windows except, like, Safari?", "want": "hide others safari", "half": "tune"}
+{"said": "uh, hide everything else, like, except Word", "want": "hide others word", "half": "tune"}
+{"said": "um, hide all the apps but, uh, keep Spotify on the screen", "want": "hide others spotify", "half": "tune"}
+{"said": "how do i change my wallpaper to that cool aesthetic one?", "want": "", "half": "tune"}
+{"said": "can u help me find where all my files went?", "want": "", "half": "tune"}
+{"said": "is there a way to make my taskbar transparent?", "want": "", "half": "tune"}
+{"said": "why is my computer acting so slow all of a sudden?", "want": "", "half": "tune"}
+{"said": "how do i install this new game i just downloaded?", "want": "", "half": "tune"}
+{"said": "what's the shortcut to switch between all my open tabs?", "want": "", "half": "tune"}
+{"said": "how do i clear my cache so this site actually works?", "want": "", "half": "tune"}
+{"said": "is there a way to organize these messy icons on my desktop?", "want": "", "half": "tune"}
+{"said": "how do i screen record this video for my project?", "want": "", "half": "tune"}
+{"said": "can u tell me how to uninstall this app properly?", "want": "", "half": "tune"}
+{"said": "how do i get my windows to split perfectly on the screen?", "want": "", "half": "tune"}
+{"said": "is there a way to turn off these annoying notifications?", "want": "", "half": "tune"}
+{"said": "why is my laptop fan making such a loud noise?", "want": "", "half": "tune"}
+{"said": "how do i find a lost file i swear i saved yesterday?", "want": "", "half": "tune"}
+{"said": "can u show me how to change my dark mode settings?", "want": "", "half": "tune"}
+{"said": "how do i make my desktop look less cluttered?", "want": "", "half": "tune"}
+{"said": "is there a way to sync my phone with my computer?", "want": "", "half": "tune"}
+{"said": "how do i fix the Wi-Fi because it keeps dropping?", "want": "", "half": "tune"}
+{"said": "what's the best way to keep my desktop clean?", "want": "", "half": "tune"}
+{"said": "how do i add a widget to my home screen?", "want": "", "half": "tune"}
+{"said": "Return to my previous app", "want": "cmd+tab", "half": "tune"}
+{"said": "Open the last application", "want": "cmd+tab", "half": "tune"}
+{"said": "Switch back to the last app", "want": "cmd+tab", "half": "tune"}
+{"said": "Jump back to the last app", "want": "cmd+tab", "half": "tune"}
+{"said": "Show me the previous app", "want": "cmd+tab", "half": "tune"}
+{"said": "Return to the prior app", "want": "cmd+tab", "half": "tune"}
+{"said": "uh, can you like, change my wallpaper to something blue?", "want": "", "half": "tune"}
+{"said": "um, make the dock, uh, hide it automatically or something.", "want": "", "half": "tune"}
+{"said": "hey, could you, um, put a sunset on my desktop wallpaper?", "want": "", "half": "tune"}
+{"said": "so, like, can you make the menu bar icons smaller?", "want": "", "half": "tune"}
+{"said": "uh, I want, um, the dock to be on the left side instead.", "want": "", "half": "tune"}
+{"said": "make the wallpaper, uh, look like a forest or like, something green.", "want": "", "half": "tune"}
+{"said": "can you, uh, make the menu bar transparent, like, totally clear?", "want": "", "half": "tune"}
+{"said": "um, change my background to, uh, a picture of space.", "want": "", "half": "tune"}
+{"said": "so, like, can the dock be, um, much bigger than it is now?", "want": "", "half": "tune"}
+{"said": "uh, can you change the wallpaper to, um, a plain black color?", "want": "", "half": "tune"}
+{"said": "can you, uh, make the menu bar stay hidden until I, like, hover over it?", "want": "", "half": "tune"}
+{"said": "um, I think I want a, uh, mountain wallpaper instead.", "want": "", "half": "tune"}
+{"said": "so, like, make the dock icons, um, go away when I'm not using them.", "want": "", "half": "tune"}
+{"said": "hey, uh, can the menu bar be, like, a different color?", "want": "", "half": "tune"}
+{"said": "um, could you, uh, change my wallpaper to a city at night?", "want": "", "half": "tune"}
+{"said": "can you, like, move the dock to the top, uh, of the screen?", "want": "", "half": "tune"}
+{"said": "uh, change the wallpaper to, um, something with ocean waves.", "want": "", "half": "tune"}
+{"said": "so, um, can you make the menu bar, like, less distracting?", "want": "", "half": "tune"}
+{"said": "um, I want the, uh, dock to be translucent or something.", "want": "", "half": "tune"}
+{"said": "can you, uh, put a, like, cool abstract wallpaper on my screen?", "want": "", "half": "tune"}
+{"said": "Um, like, the window in the kitchen is, uh, always stuck.", "want": "", "half": "tune"}
+{"said": "I think, uh, the desk in the study is, like, way too high.", "want": "", "half": "tune"}
+{"said": "So, uh, the window upstairs is, um, making this weird creaking sound.", "want": "", "half": "tune"}
+{"said": "That desk, uh, it’s like, covered in so much dust, man.", "want": "", "half": "tune"}
+{"said": "Um, the living room window is, uh, lettting in way too much light.", "want": "", "half": "tune"}
+{"said": "It’s like, uh, the desk in the corner is, um, totally broken.", "want": "", "half": "tune"}
+{"said": "Uh, the window in my bedroom is, like, really drafty.", "want": "", "half": "tune"}
+{"said": "I was, uh, thinking, like, maybe we should move the desk.", "want": "", "half": "tune"}
+{"said": "Um, the window seal is, uh, like, leaking during the rain.", "want": "", "half": "tune"}
+{"said": "The desk, uh, it’s just, like, so cluttered right now.", "want": "", "half": "tune"}
+{"said": "So, uh, the window is, um, like, looking out at the fence.", "want": "", "half": "tune"}
+{"said": "I mean, uh, the desk in the hall is, like, really small.", "want": "", "half": "tune"}
+{"said": "Uh, the window gets, um, like, so much sun in the afternoon.", "want": "", "half": "tune"}
+{"said": "It's, uh, like, the desk is, um, wobbling whenever I type.", "want": "", "half": "tune"}
+{"said": "Um, the window pane is, uh, like, cracked or something.", "want": "", "half": "tune"}
+{"said": "The desk, uh, is like, sitting right by, um, the window.", "want": "", "half": "tune"}
+{"said": "Uh, the window is, like, really hard to, um, open.", "want": "", "half": "tune"}
+{"said": "I, uh, think the desk is, like, too close to the, um, wall.", "want": "", "half": "tune"}
+{"said": "Um, the window in the den is, uh, like, super dirty.", "want": "", "half": "tune"}
+{"said": "The desk, uh, it's, like, actually quite, um, comfortable.", "want": "", "half": "tune"}
+{"said": "yo clear my screen", "want": "hide desk", "half": "tune"}
+{"said": "hide everything so i can see my desktop", "want": "hide desk", "half": "tune"}
+{"said": "can u move all these windows away real quick", "want": "hide desk", "half": "tune"}
+{"said": "make everything disappear so i can see my wallpaper", "want": "hide desk", "half": "tune"}
+{"said": "clear the clutter pls", "want": "hide desk", "half": "tune"}
+{"said": "can u show me the desktop?", "want": "hide desk", "half": "tune"}
+{"said": "get these windows out of my face", "want": "hide desk", "half": "tune"}
+{"said": "hide all my stuff for a sec", "want": "hide desk", "half": "tune"}
+{"said": "yo, clear the deck", "want": "hide desk", "half": "tune"}
+{"said": "hide all these windows for a bit", "want": "hide desk", "half": "tune"}
+{"said": "make all this stuff go away", "want": "hide desk", "half": "tune"}
+{"said": "clear my workspace real quick", "want": "hide desk", "half": "tune"}
+{"said": "can u just show me the desktop?", "want": "hide desk", "half": "tune"}
+{"said": "everything's a mess, hide it all", "want": "hide desk", "half": "tune"}
+{"said": "minimize all my apps pls", "want": "hide desk", "half": "tune"}
+{"said": "get all these windows out of the way", "want": "hide desk", "half": "tune"}
+{"said": "make the desktop visible again", "want": "hide desk", "half": "tune"}
+{"said": "shut this down", "want": "", "half": "tune"}
+{"said": "get rid of this window", "want": "", "half": "tune"}
+{"said": "close this app", "want": "", "half": "tune"}
+{"said": "kill this program", "want": "", "half": "tune"}
+{"said": "close everything", "want": "", "half": "tune"}
+{"said": "get this out of my face", "want": "", "half": "tune"}
+{"said": "exit this", "want": "", "half": "tune"}
+{"said": "shut this window", "want": "", "half": "tune"}
+{"said": "close this out", "want": "", "half": "tune"}
+{"said": "turn this off", "want": "", "half": "tune"}
+{"said": "get this gone", "want": "", "half": "tune"}
+{"said": "close this for me", "want": "", "half": "tune"}
+{"said": "shut this thing down", "want": "", "half": "tune"}
+{"said": "exit this app", "want": "", "half": "tune"}
+{"said": "get rid of this", "want": "", "half": "tune"}
+{"said": "close this tab", "want": "", "half": "tune"}
+{"said": "kill this window", "want": "", "half": "tune"}
+{"said": "close this up", "want": "", "half": "tune"}
+{"said": "shutdown this app", "want": "", "half": "tune"}
+{"said": "get this closed", "want": "", "half": "tune"}
+{"said": "Could you please make this window a little larger?", "want": "window bigger", "half": "tune"}
+{"said": "Would you mind expanding this window slightly?", "want": "window bigger", "half": "tune"}
+{"said": "Can you enlarge this window just a bit?", "want": "window bigger", "half": "tune"}
+{"said": "Could you make this window a tad bigger?", "want": "window bigger", "half": "tune"}
+{"said": "Would it be possible to increase the size of this window?", "want": "window bigger", "half": "tune"}
+{"said": "Can you make this window slightly larger than it is now?", "want": "window bigger", "half": "tune"}
+{"said": "Could you expand this window a little more?", "want": "window bigger", "half": "tune"}
+{"said": "Would you be able to resize this window to be a bit bigger?", "want": "window bigger", "half": "tune"}
+{"said": "Can you give this window a bit more space?", "want": "window bigger", "half": "tune"}
+{"said": "Could you increase the width of this window slightly?", "want": "window wider", "half": "tune"}
+{"said": "Would you mind making this window a bit wider?", "want": "window wider", "half": "tune"}
+{"said": "Can you make this window slightly larger for me?", "want": "window bigger", "half": "tune"}
+{"said": "Could you enlarge the current window just a small amount?", "want": "window bigger", "half": "tune"}
+{"said": "Can you make this window a bit more expansive?", "want": "window bigger", "half": "tune"}
+{"said": "Could you adjust this window to be a little bigger?", "want": "window bigger", "half": "tune"}
+{"said": "Would it be possible to grow this window a bit?", "want": "window bigger", "half": "tune"}
+{"said": "Can you scale this window up slightly?", "want": "window bigger", "half": "tune"}
+{"said": "Could you make this window a little less small?", "want": "window bigger", "half": "tune"}
+{"said": "Would you mind increasing the window size a little?", "want": "window bigger", "half": "tune"}
+{"said": "Could you please center the main title on this page?", "want": "", "half": "tune"}
+{"said": "Would you mind enlarging the font size of this paragraph?", "want": "", "half": "tune"}
+{"said": "Can you hide the sidebar for a moment?", "want": "", "half": "tune"}
+{"said": "Could you please show the comments section at the bottom?", "want": "", "half": "tune"}
+{"said": "Would it be possible to center the image in the middle of the document?", "want": "", "half": "tune"}
+{"said": "Can you enlarge the second column to make it more readable?", "want": "", "half": "tune"}
+{"said": "Could you hide the navigation menu for this view?", "want": "", "half": "tune"}
+{"said": "Would you please show the hidden footnotes?", "want": "", "half": "tune"}
+{"said": "Can you center the text within this text box?", "want": "", "half": "tune"}
+{"said": "Could you enlarge the header image so it fills the screen?", "want": "", "half": "tune"}
+{"said": "Would you mind hiding the right column?", "want": "", "half": "tune"}
+{"said": "Can you show the sidebar again?", "want": "", "half": "tune"}
+{"said": "Could you please center the caption under this picture?", "want": "", "half": "tune"}
+{"said": "Would you be able to enlarge the font of the subheadings?", "want": "", "half": "tune"}
+{"said": "Can you hide the comment threads for now?", "want": "", "half": "tune"}
+{"said": "Could you show the table of contents?", "want": "", "half": "tune"}
+{"said": "Would you please center the logo on the webpage?", "want": "", "half": "tune"}
+{"said": "Can you enlarge the paragraph about the introduction?", "want": "", "half": "tune"}
+{"said": "Could you hide the footer area?", "want": "", "half": "tune"}
+{"said": "Would you mind showing the sidebar options?", "want": "", "half": "tune"}
+{"said": "Could you please switch to the next desktop?", "want": "control+right", "half": "tune"}
+{"said": "Would you mind moving to the previous space?", "want": "control+left", "half": "tune"}
+{"said": "Can you go to the next desktop for me?", "want": "control+right", "half": "tune"}
+{"said": "Could you please navigate to the next workspace?", "want": "control+right", "half": "tune"}
+{"said": "Would it be possible to switch to the previous desktop?", "want": "control+left", "half": "tune"}
+{"said": "Can you move to the next space, please?", "want": "control+right", "half": "tune"}
+{"said": "Could you jump to the previous desktop?", "want": "control+left", "half": "tune"}
+{"said": "Would you please move to the next space?", "want": "control+right", "half": "tune"}
+{"said": "Can you switch to my previous desktop?", "want": "control+left", "half": "tune"}
+{"said": "Could you please take me to the next space?", "want": "control+right", "half": "tune"}
+{"said": "Would you mind switching to the next desktop?", "want": "control+right", "half": "tune"}
+{"said": "Can you go back to the previous space?", "want": "control+left", "half": "tune"}
+{"said": "Could you move to the next desktop, please?", "want": "control+right", "half": "tune"}
+{"said": "Would you be able to switch to the previous space?", "want": "control+left", "half": "tune"}
+{"said": "Can you please change to the next desktop?", "want": "control+right", "half": "tune"}
+{"said": "Could you navigate to the previous workspace?", "want": "control+left", "half": "tune"}
+{"said": "Can you shift to the previous desktop?", "want": "control+left", "half": "tune"}
+{"said": "Could you go to the next desktop for me?", "want": "control+right", "half": "tune"}
+{"said": "Would you mind moving to the next space?", "want": "control+right", "half": "tune"}
+{"said": "Could you please center the current window on my screen?", "want": "window center", "half": "tune"}
+{"said": "Would you mind moving this application to the middle of the display?", "want": "window center", "half": "tune"}
+{"said": "Can you place the active window in the center of the screen?", "want": "window center", "half": "tune"}
+{"said": "Could you reposition this window so it is right in the middle?", "want": "window center", "half": "tune"}
+{"said": "Would it be possible to center this app at its current size?", "want": "window center", "half": "tune"}
+{"said": "Can you move this window to the center of my monitor?", "want": "window center", "half": "tune"}
+{"said": "Could you please center the window I am currently using?", "want": "window center", "half": "tune"}
+{"said": "Would you be able to put this window in the middle of the screen?", "want": "window center", "half": "tune"}
+{"said": "Can you center this application for me, please?", "want": "window center", "half": "tune"}
+{"said": "Could you move the current window to the center of my display?", "want": "window center", "half": "tune"}
+{"said": "Would you kindly center this window on the screen?", "want": "window center", "half": "tune"}
+{"said": "Can you center the active application at its present size?", "want": "window center", "half": "tune"}
+{"said": "Could you please align this window to the center of the screen?", "want": "window center", "half": "tune"}
+{"said": "Would you mind centering the current window for me?", "want": "window center", "half": "tune"}
+{"said": "Can you shift this window to the center of my monitor?", "want": "window center", "half": "tune"}
+{"said": "Could you center this app in the middle of the display?", "want": "window center", "half": "tune"}
+{"said": "Would you please center the window I have open?", "want": "window center", "half": "tune"}
+{"said": "Can you move this window so it is centered on my screen?", "want": "window center", "half": "tune"}
+{"said": "Could you place the current window in the middle of my screen?", "want": "window center", "half": "tune"}
+{"said": "Would it be possible to center this window at its current dimensions?", "want": "window center", "half": "tune"}
+{"said": "Could you please switch to the other window?", "want": "cmd+`", "half": "tune"}
+{"said": "Would it be alright to switch to the other window?", "want": "cmd+`", "half": "tune"}
+{"said": "uh, like, can you hide the Safari window for a sec?", "want": "hide app safari", "half": "tune"}
+{"said": "um, wait, could you minimize Word real quick?", "want": "hide app word", "half": "tune"}
+{"said": "oh, uh, can you just tuck away the Spotify app?", "want": "hide app spotify", "half": "tune"}
+{"said": "like, hide Chrome for a bit, please?", "want": "hide app chrome", "half": "tune"}
+{"said": "uh, can you, like, make TextEdit disappear for a minute?", "want": "hide app textedit", "half": "tune"}
+{"said": "wait, uh, hide the Calendar window, please?", "want": "hide app calendar", "half": "tune"}
+{"said": "like, hide the Chrome window right now, uh, thanks?", "want": "hide app chrome", "half": "tune"}
+{"said": "uh, can you just hide Word, like, quickly?", "want": "hide app word", "half": "tune"}
+{"said": "um, hide the Safari window, uh, if you can?", "want": "hide app safari", "half": "tune"}
+{"said": "like, hide the TextEdit app, please?", "want": "hide app textedit", "half": "tune"}
+{"said": "uh, can you, like, minimize the Spotify window?", "want": "hide app spotify", "half": "tune"}
+{"said": "um, hide the Messages app for a second, uh?", "want": "hide app messages", "half": "tune"}
+{"said": "like, hide the Calendar, um, if you don't mind?", "want": "hide app calendar", "half": "tune"}
+{"said": "um, could you hide Notes real fast, like?", "want": "hide app notes", "half": "tune"}
+{"said": "oh, uh, hide the Safari window, please?", "want": "hide app safari", "half": "tune"}
+{"said": "like, hide the Word app, um, right now?", "want": "hide app word", "half": "tune"}
+{"said": "uh, hide the Chrome window, like, immediately?", "want": "hide app chrome", "half": "tune"}
+{"said": "Show my desktop", "want": "hide desk", "half": "tune"}
+{"said": "Clear all windows", "want": "hide desk", "half": "tune"}
+{"said": "Minimize everything", "want": "hide desk", "half": "tune"}
+{"said": "Show the desktop now", "want": "hide desk", "half": "tune"}
+{"said": "Hide all open windows", "want": "hide desk", "half": "tune"}
+{"said": "Minimize all active apps", "want": "hide desk", "half": "tune"}
+{"said": "Clear the screen", "want": "hide desk", "half": "tune"}
+{"said": "Show desktop view", "want": "hide desk", "half": "tune"}
+{"said": "Clear my workspace", "want": "hide desk", "half": "tune"}
+{"said": "Minimize all current windows", "want": "hide desk", "half": "tune"}
+{"said": "Hide all my windows", "want": "hide desk", "half": "tune"}
+{"said": "Bring up the desktop", "want": "hide desk", "half": "tune"}
+{"said": "Clear all open apps", "want": "hide desk", "half": "tune"}
+{"said": "Show my desktop screen", "want": "hide desk", "half": "tune"}
+{"said": "Minimize every single window", "want": "hide desk", "half": "tune"}
+{"said": "Clear the desktop view", "want": "hide desk", "half": "tune"}
+{"said": "Show the desktop immediately", "want": "hide desk", "half": "tune"}
+{"said": "Hide all open programs", "want": "hide desk", "half": "tune"}
+{"said": "uh, can you like put this window on the left third?", "want": "window left-third", "half": "tune"}
+{"said": "um, move this over to the middle third, please", "want": "window middle-third", "half": "tune"}
+{"said": "so, like, put this on the right third of the screen?", "want": "window right-third", "half": "tune"}
+{"said": "uh, can you just, um, snap this to the right two thirds?", "want": "window right-two-thirds", "half": "tune"}
+{"said": "put this one on the left, like, the left two thirds if you can", "want": "window left-two-thirds", "half": "tune"}
+{"said": "um, move that to the middle, uh, the middle third", "want": "window middle-third", "half": "tune"}
+{"said": "can you like, uh, stick this window on the right third?", "want": "window right-third", "half": "tune"}
+{"said": "so, um, put this on the left third, okay?", "want": "window left-third", "half": "tune"}
+{"said": "uh, like, move it to the middle, the middle third", "want": "window middle-third", "half": "tune"}
+{"said": "can you, uh, put this on the right two thirds?", "want": "window right-two-thirds", "half": "tune"}
+{"said": "um, like, make this window the left third", "want": "window left-third", "half": "tune"}
+{"said": "so, uh, put that one on the right third?", "want": "window right-third", "half": "tune"}
+{"said": "can you like, um, move this to the middle third", "want": "window middle-third", "half": "tune"}
+{"said": "uh, put this on the, uh, right two thirds, please", "want": "window right-two-thirds", "half": "tune"}
+{"said": "um, let's put this on the left two thirds", "want": "window left-two-thirds", "half": "tune"}
+{"said": "so, like, move this to the middle third, uh, thanks", "want": "window middle-third", "half": "tune"}
+{"said": "can you, uh, put this on the right third of the screen?", "want": "window right-third", "half": "tune"}
+{"said": "um, like, put this on the left third", "want": "window left-third", "half": "tune"}
+{"said": "uh, move this to the, um, right two thirds", "want": "window right-two-thirds", "half": "tune"}
+{"said": "so, like, can you put this in the middle third?", "want": "window middle-third", "half": "tune"}
+{"said": "switch to the next space", "want": "control+right", "half": "tune"}
+{"said": "go to the next desktop", "want": "control+right", "half": "tune"}
+{"said": "move to the next space", "want": "control+right", "half": "tune"}
+{"said": "hit me with the next desktop", "want": "control+right", "half": "tune"}
+{"said": "slide to the next space", "want": "control+right", "half": "tune"}
+{"said": "jump to the next desktop", "want": "control+right", "half": "tune"}
+{"said": "switch to the next space please", "want": "control+right", "half": "tune"}
+{"said": "go back one desktop", "want": "control+left", "half": "tune"}
+{"said": "move to the previous space", "want": "control+left", "half": "tune"}
+{"said": "go to the last desktop", "want": "control+left", "half": "tune"}
+{"said": "hit the previous space", "want": "control+left", "half": "tune"}
+{"said": "back to the last desktop", "want": "control+left", "half": "tune"}
+{"said": "jump back a space", "want": "control+left", "half": "tune"}
+{"said": "go back one space", "want": "control+left", "half": "tune"}
+{"said": "move to the previous desktop", "want": "control+left", "half": "tune"}
+{"said": "go to the desktop before this one", "want": "control+left", "half": "tune"}
+{"said": "hit the previous space real quick", "want": "control+left", "half": "tune"}
+{"said": "take me back to the last space", "want": "control+left", "half": "tune"}
+{"said": "slide back to the previous desktop", "want": "control+left", "half": "tune"}
+{"said": "Split screen Safari and Notes", "want": "pair beside safari | notes", "half": "tune"}
+{"said": "Show Chrome and Word together", "want": "pair beside chrome | word", "half": "tune"}
+{"said": "Put Spotify and Messages side-by-side", "want": "pair beside spotify | messages", "half": "tune"}
+{"said": "Show TextEdit next to Chrome", "want": "pair beside textedit | chrome", "half": "tune"}
+{"said": "Display Calendar and Safari together", "want": "pair beside calendar | safari", "half": "tune"}
+{"said": "Side by side Safari and Spotify", "want": "pair beside safari | spotify", "half": "tune"}
+{"said": "Open Word and TextEdit split", "want": "pair beside word | textedit", "half": "tune"}
+{"said": "Put Messages next to Calendar", "want": "pair beside messages | calendar", "half": "tune"}
+{"said": "Show Chrome and Spotify together", "want": "pair beside chrome | spotify", "half": "tune"}
+{"said": "Split screen Word and Notes", "want": "pair beside word | notes", "half": "tune"}
+{"said": "Show TextEdit next to Safari", "want": "pair beside textedit | safari", "half": "tune"}
+{"said": "Put Calendar and Chrome together", "want": "pair beside calendar | chrome", "half": "tune"}
+{"said": "Display Safari and Messages side-by-side", "want": "pair beside safari | messages", "half": "tune"}
+{"said": "Show Notes and Word together", "want": "pair beside notes | word", "half": "tune"}
+{"said": "Put Spotify next to Chrome", "want": "pair beside spotify | chrome", "half": "tune"}
+{"said": "Split screen Calendar and Messages", "want": "pair beside calendar | messages", "half": "tune"}
+{"said": "Show TextEdit and Notes together", "want": "pair beside textedit | notes", "half": "tune"}
+{"said": "Display Word and Safari side-by-side", "want": "pair beside word | safari", "half": "tune"}
+{"said": "Put Chrome and Messages together", "want": "pair beside chrome | messages", "half": "tune"}
+{"said": "Show Spotify and Calendar together", "want": "pair beside spotify | calendar", "half": "tune"}
+{"said": "Open my desktop folder", "want": "", "half": "tune"}
+{"said": "Launch the project file", "want": "", "half": "tune"}
+{"said": "Open the folder on desktop", "want": "", "half": "tune"}
+{"said": "Show my desktop documents", "want": "", "half": "tune"}
+{"said": "Open the desktop icon", "want": "", "half": "tune"}
+{"said": "Start the readme file", "want": "", "half": "tune"}
+{"said": "Open my work folder", "want": "", "half": "tune"}
+{"said": "Open the excel file", "want": "", "half": "tune"}
+{"said": "Access my desktop folder", "want": "", "half": "tune"}
+{"said": "Show the desktop file", "want": "", "half": "tune"}
+{"said": "Run the project folder", "want": "", "half": "tune"}
+{"said": "Open my latest file", "want": "", "half": "tune"}
+{"said": "Launch the desktop document", "want": "", "half": "tune"}
+{"said": "Open the folder here", "want": "", "half": "tune"}
+{"said": "Open my notes folder", "want": "", "half": "tune"}
+{"said": "Run the desktop folder", "want": "", "half": "tune"}
+{"said": "Open the document on desktop", "want": "", "half": "tune"}
+{"said": "Show my desktop files", "want": "", "half": "tune"}
+{"said": "Open the desktop file now", "want": "", "half": "tune"}
+{"said": "Could you please take me back to the previous application?", "want": "cmd+tab", "half": "tune"}
+{"said": "Would you mind returning me to the last app I was using?", "want": "cmd+tab", "half": "tune"}
+{"said": "Can you please take me back to where I was working before?", "want": "cmd+tab", "half": "tune"}
+{"said": "Could you please return to the last application I used?", "want": "cmd+tab", "half": "tune"}
+{"said": "Would you be able to jump back to my previous app?", "want": "cmd+tab", "half": "tune"}
+{"said": "Could you please navigate back to the prior software?", "want": "cmd+tab", "half": "tune"}
+{"said": "Would you mind going back to the last thing I was using?", "want": "cmd+tab", "half": "tune"}
+{"said": "Can you please put me back in the previous application?", "want": "cmd+tab", "half": "tune"}
+{"said": "Could you please return to the app I was just in?", "want": "cmd+tab", "half": "tune"}
+{"said": "Can you please switch back to my last active program?", "want": "cmd+tab", "half": "tune"}
+{"said": "Could you please take me back to the application I just left?", "want": "cmd+tab", "half": "tune"}
+{"said": "Could you please move back to the last software I was using?", "want": "cmd+tab", "half": "tune"}
+{"said": "Would you be able to return me to my last used application?", "want": "cmd+tab", "half": "tune"}
+{"said": "move this window to the left third", "want": "window left-third", "half": "tune"}
+{"said": "can u move this to the left third", "want": "window left-third", "half": "tune"}
+{"said": "put this window in the middle third", "want": "window middle-third", "half": "tune"}
+{"said": "yeah so put this on the left third", "want": "window left-third", "half": "tune"}
+{"said": "put this window on the left two thirds", "want": "window left-two-thirds", "half": "tune"}
+{"said": "shift this to the right third", "want": "window right-third", "half": "tune"}
+{"said": "move this to the right third please", "want": "window right-third", "half": "tune"}
+{"said": "stick this one on the left two thirds", "want": "window left-two-thirds", "half": "tune"}
+{"said": "make this window occupy the left third", "want": "window left-third", "half": "tune"}
+{"said": "move this to the right two thirds", "want": "window right-two-thirds", "half": "tune"}
+{"said": "Could you please switch to the next tab?", "want": "", "half": "tune"}
+{"said": "Can you move to the previous tab for me?", "want": "", "half": "tune"}
+{"said": "Would you mind switching to the YouTube tab?", "want": "", "half": "tune"}
+{"said": "Can you go back to the first tab?", "want": "", "half": "tune"}
+{"said": "Could you please open the Gmail tab?", "want": "", "half": "tune"}
+{"said": "Would you be able to switch to my open spreadsheet?", "want": "", "half": "tune"}
+{"said": "Can you jump over to the news tab?", "want": "", "half": "tune"}
+{"said": "Could you move to the third tab, please?", "want": "", "half": "tune"}
+{"said": "Would it be possible to switch to the Facebook tab?", "want": "", "half": "tune"}
+{"said": "Can you navigate to the search results tab?", "want": "", "half": "tune"}
+{"said": "Could you please head over to the shopping tab?", "want": "", "half": "tune"}
+{"said": "Would you mind showing me the weather tab?", "want": "", "half": "tune"}
+{"said": "Can you switch back to my email?", "want": "", "half": "tune"}
+{"said": "Could you please go to the music tab?", "want": "", "half": "tune"}
+{"said": "Would you be able to switch to the document tab?", "want": "", "half": "tune"}
+{"said": "Can you move to the calendar tab?", "want": "", "half": "tune"}
+{"said": "Could you switch to the social media tab for a moment?", "want": "", "half": "tune"}
+{"said": "Would you mind opening the Wikipedia tab?", "want": "", "half": "tune"}
+{"said": "Can you switch to the latest open tab?", "want": "", "half": "tune"}
+{"said": "Could you please navigate to the settings tab?", "want": "", "half": "tune"}
+{"said": "um, can you like put safari and notes side by side?", "want": "pair beside safari | notes", "half": "tune"}
+{"said": "uh, i need to see chrome and word together, like, at the same time", "want": "pair beside chrome | word", "half": "tune"}
+{"said": "can you, uh, split the screen with spotify and messages?", "want": "pair beside spotify | messages", "half": "tune"}
+{"said": "so, like, put calendar and textedit next to each other, okay?", "want": "pair beside calendar | textedit", "half": "tune"}
+{"said": "um, hey, can you make it so i have safari and word open side by side?", "want": "pair beside safari | word", "half": "tune"}
+{"said": "uh, like, put chrome and notes on the screen together?", "want": "pair beside chrome | notes", "half": "tune"}
+{"said": "i need, uh, to have messages and spotify side by side, please", "want": "pair beside messages | spotify", "half": "tune"}
+{"said": "can you, um, put textedit and calendar next to each other?", "want": "pair beside textedit | calendar", "half": "tune"}
+{"said": "so, uh, like, put calendar and chrome side by side?", "want": "pair beside calendar | chrome", "half": "tune"}
+{"said": "can you, um, show me textedit and safari at once?", "want": "pair beside textedit | safari", "half": "tune"}
+{"said": "uh, like, put word and messages on the screen together?", "want": "pair beside word | messages", "half": "tune"}
+{"said": "um, put spotify and chrome next to each other, please", "want": "pair beside spotify | chrome", "half": "tune"}
+{"said": "i need, uh, to see calendar and notes together, like, split?", "want": "pair beside calendar | notes", "half": "tune"}
+{"said": "can you, like, put safari and textedit side by side?", "want": "pair beside safari | textedit", "half": "tune"}
+{"said": "uh, um, can you put messages and word together on the screen?", "want": "pair beside messages | word", "half": "tune"}
+{"said": "so, like, put chrome and spotify next to each other?", "want": "pair beside chrome | spotify", "half": "tune"}
+{"said": "um, can i have textedit and messages side by side, please?", "want": "pair beside textedit | messages", "half": "tune"}
+{"said": "um, can you like make this window a little bit bigger?", "want": "window bigger", "half": "held"}
+{"said": "uh, could you just, you know, expand this window just a tad?", "want": "window bigger", "half": "held"}
+{"said": "make this window, uh, slightly larger please?", "want": "window bigger", "half": "held"}
+{"said": "uh, I need this window to be, um, a little bit wider?", "want": "window wider", "half": "held"}
+{"said": "uh, can you just increase the size of this window a little?", "want": "window bigger", "half": "held"}
+{"said": "um, I think I need this window to be, uh, a bit bigger?", "want": "window bigger", "half": "held"}
+{"said": "could you, like, expand this window just a little bit more?", "want": "window bigger", "half": "held"}
+{"said": "just, uh, make this window a tiny bit bigger, please?", "want": "window bigger", "half": "held"}
+{"said": "uh, could you just, you know, stretch this window a little?", "want": "window bigger", "half": "held"}
+{"said": "um, like, can you make this window a bit more expansive?", "want": "window bigger", "half": "held"}
+{"said": "can you, uh, make this window, like, a little bit larger?", "want": "window bigger", "half": "held"}
+{"said": "Put this window on the left third", "want": "window left-third", "half": "held"}
+{"said": "Place this window in the left third of the screen", "want": "window left-third", "half": "held"}
+{"said": "Move this to the right two-thirds", "want": "window right-two-thirds", "half": "held"}
+{"said": "Put this on the left two-thirds", "want": "window left-two-thirds", "half": "held"}
+{"said": "Put this in the right-hand third", "want": "window right-third", "half": "held"}
+{"said": "Move this window to the center third", "want": "window middle-third", "half": "held"}
+{"said": "Place this in the right third", "want": "window right-third", "half": "held"}
+{"said": "Put this in the middle third", "want": "window middle-third", "half": "held"}
+{"said": "Move this to the left two-thirds of the screen", "want": "window left-two-thirds", "half": "held"}
+{"said": "Put this on the right third of the screen", "want": "window right-third", "half": "held"}
+{"said": "Move this to the left two thirds", "want": "window left-two-thirds", "half": "held"}
+{"said": "Change my wallpaper to a picture of a forest.", "want": "", "half": "held"}
+{"said": "Make the dock larger.", "want": "", "half": "held"}
+{"said": "Can you change the menu bar color?", "want": "", "half": "held"}
+{"said": "Set a new background for my desktop.", "want": "", "half": "held"}
+{"said": "I want a different wallpaper.", "want": "", "half": "held"}
+{"said": "Hide the dock for a bit.", "want": "", "half": "held"}
+{"said": "Change the menu bar to dark mode.", "want": "", "half": "held"}
+{"said": "Put a beach photo on my desktop.", "want": "", "half": "held"}
+{"said": "Make the dock appear on the right side.", "want": "", "half": "held"}
+{"said": "Can you switch my wallpaper?", "want": "", "half": "held"}
+{"said": "I need to change my background image.", "want": "", "half": "held"}
+{"said": "Move the dock to the top of the screen.", "want": "", "half": "held"}
+{"said": "Make the menu bar transparent.", "want": "", "half": "held"}
+{"said": "Set my wallpaper to something blue.", "want": "", "half": "held"}
+{"said": "Shrink the dock size.", "want": "", "half": "held"}
+{"said": "Update my desktop background.", "want": "", "half": "held"}
+{"said": "Change the menu bar settings.", "want": "", "half": "held"}
+{"said": "Can I get a new wallpaper?", "want": "", "half": "held"}
+{"said": "Put the dock on the left.", "want": "", "half": "held"}
+{"said": "Make the menu bar icons smaller.", "want": "", "half": "held"}
+{"said": "Switch to the previous space", "want": "control+left", "half": "held"}
+{"said": "Move to the next desktop", "want": "control+right", "half": "held"}
+{"said": "Show me the next space", "want": "control+right", "half": "held"}
+{"said": "Jump to the previous desktop", "want": "control+left", "half": "held"}
+{"said": "Move to the next monitor space", "want": "control+right", "half": "held"}
+{"said": "Slide to the next desktop", "want": "control+right", "half": "held"}
+{"said": "Switch to the desktop before this one", "want": "control+left", "half": "held"}
+{"said": "Go to the next screen space", "want": "control+right", "half": "held"}
+{"said": "Go to the next desktop space", "want": "control+right", "half": "held"}
+{"said": "Switch to the other desktop", "want": "control+right", "half": "held"}
+{"said": "Go to the next desktop view", "want": "control+right", "half": "held"}
+{"said": "Shift to the next space", "want": "control+right", "half": "held"}
+{"said": "Go back to the previous desktop", "want": "control+left", "half": "held"}
+{"said": "Switch to the next desktop space", "want": "control+right", "half": "held"}
+{"said": "Slide back to the previous space", "want": "control+left", "half": "held"}
+{"said": "put this window in the middle of the screen", "want": "window center", "half": "held"}
+{"said": "move the active window to the center", "want": "window center", "half": "held"}
+{"said": "center my current window at its current size", "want": "window center", "half": "held"}
+{"said": "place this window right in the middle", "want": "window center", "half": "held"}
+{"said": "center the window i am using", "want": "window center", "half": "held"}
+{"said": "move this window to the center of the display", "want": "window center", "half": "held"}
+{"said": "put the window in the middle of the screen", "want": "window center", "half": "held"}
+{"said": "center this app", "want": "window center", "half": "held"}
+{"said": "place the active window in the center", "want": "window center", "half": "held"}
+{"said": "move the current window to the middle", "want": "window center", "half": "held"}
+{"said": "center my window", "want": "window center", "half": "held"}
+{"said": "put this window in the center of the screen", "want": "window center", "half": "held"}
+{"said": "center the window i have open", "want": "window center", "half": "held"}
+{"said": "move this app window to the center", "want": "window center", "half": "held"}
+{"said": "center the active window on my screen", "want": "window center", "half": "held"}
+{"said": "place current window in the middle", "want": "window center", "half": "held"}
+{"said": "center this window right now", "want": "window center", "half": "held"}
+{"said": "move my window to the middle of the screen", "want": "window center", "half": "held"}
+{"said": "Jump across to the next window", "want": "cmd+`", "half": "held"}
+{"said": "Show Safari and Notes side by side", "want": "pair beside safari | notes", "half": "held"}
+{"said": "Split the screen between Chrome and Spotify", "want": "pair beside chrome | spotify", "half": "held"}
+{"said": "Put Word and Calendar next to each other", "want": "pair beside word | calendar", "half": "held"}
+{"said": "Place Chrome and TextEdit together", "want": "pair beside chrome | textedit", "half": "held"}
+{"said": "Position Spotify and Messages side by side", "want": "pair beside spotify | messages", "half": "held"}
+{"said": "Display Chrome and Calendar in split view", "want": "pair beside chrome | calendar", "half": "held"}
+{"said": "Show Safari and Spotify together", "want": "pair beside safari | spotify", "half": "held"}
+{"said": "Split Chrome and Notes on my screen", "want": "pair beside chrome | notes", "half": "held"}
+{"said": "Put Calendar and Messages next to each other", "want": "pair beside calendar | messages", "half": "held"}
+{"said": "Display Word and TextEdit side by side", "want": "pair beside word | textedit", "half": "held"}
+{"said": "Place Messages and Spotify together", "want": "pair beside messages | spotify", "half": "held"}
+{"said": "Split Chrome and Calendar on the screen", "want": "pair beside chrome | calendar", "half": "held"}
+{"said": "Position Safari and Notes side by side", "want": "pair beside safari | notes", "half": "held"}
+{"said": "Arrange Spotify and Chrome together", "want": "pair beside spotify | chrome", "half": "held"}
+{"said": "um, can you like center this title right here", "want": "", "half": "held"}
+{"said": "uh, make that paragraph way bigger, like, much larger", "want": "", "half": "held"}
+{"said": "could you, uh, hide the sidebar for a second", "want": "", "half": "held"}
+{"said": "so, like, show the comments section on this page", "want": "", "half": "held"}
+{"said": "um, move that whole column to the middle, please", "want": "", "half": "held"}
+{"said": "uh, can you just, like, enlarge the image a bit", "want": "", "half": "held"}
+{"said": "wait, uh, hide the menu bar, like, for now", "want": "", "half": "held"}
+{"said": "could you, like, center the text in this box", "want": "", "half": "held"}
+{"said": "um, make the sidebar, uh, disappear", "want": "", "half": "held"}
+{"said": "hey, can you like show the headings again", "want": "", "half": "held"}
+{"said": "uh, like, make that paragraph huge, you know?", "want": "", "half": "held"}
+{"said": "um, hide the ads on this web page, please", "want": "", "half": "held"}
+{"said": "could you, uh, center the logo, like, right in the middle", "want": "", "half": "held"}
+{"said": "so, like, enlarge the sidebar column", "want": "", "half": "held"}
+{"said": "uh, can you, like, show the sidebar?", "want": "", "half": "held"}
+{"said": "um, hide the, uh, comments for a bit", "want": "", "half": "held"}
+{"said": "like, could you make the title, uh, much bigger?", "want": "", "half": "held"}
+{"said": "uh, just, like, center this whole paragraph", "want": "", "half": "held"}
+{"said": "um, can you show the, uh, side menu?", "want": "", "half": "held"}
+{"said": "uh, like, hide that column over there", "want": "", "half": "held"}
+{"said": "uh, can you like, go to the next desktop?", "want": "control+right", "half": "held"}
+{"said": "um, switch to the next space, please.", "want": "control+right", "half": "held"}
+{"said": "hey, uh, move to the next desktop, like, right now.", "want": "control+right", "half": "held"}
+{"said": "can you, um, go back to the previous space?", "want": "control+left", "half": "held"}
+{"said": "uh, go to the desktop before this one, if you can.", "want": "control+left", "half": "held"}
+{"said": "like, move to the next desktop, uh, please.", "want": "control+right", "half": "held"}
+{"said": "um, switch to the other space, the one before this.", "want": "control+right", "half": "held"}
+{"said": "hey, uh, can you just, like, go to the next desktop?", "want": "control+right", "half": "held"}
+{"said": "um, I need to, uh, go to the previous space.", "want": "control+left", "half": "held"}
+{"said": "can you, like, jump to the next desktop?", "want": "control+right", "half": "held"}
+{"said": "um, go back to the previous desktop, uh, okay?", "want": "control+left", "half": "held"}
+{"said": "like, switch to the next space, um, please.", "want": "control+right", "half": "held"}
+{"said": "uh, can you, like, flip to the next desktop?", "want": "control+right", "half": "held"}
+{"said": "hey, uh, go to the next desktop, like, fast.", "want": "control+right", "half": "held"}
+{"said": "can you, um, slide to the previous space?", "want": "control+left", "half": "held"}
+{"said": "uh, like, move to the next desktop, please.", "want": "control+right", "half": "held"}
+{"said": "like, switch to the next space, um, thanks.", "want": "control+right", "half": "held"}
+{"said": "uh, can you like, just clear everything so I can see the desktop?", "want": "hide desk", "half": "held"}
+{"said": "um, could you, uh, minimize all these windows real quick?", "want": "hide desk", "half": "held"}
+{"said": "hey, can you like, hide all the stuff on my screen for a sec?", "want": "hide desk", "half": "held"}
+{"said": "so, um, like, show me the desktop, please?", "want": "hide desk", "half": "held"}
+{"said": "uh, like, just put everything away so I can see my wallpaper?", "want": "hide desk", "half": "held"}
+{"said": "can you, like, clear the view, um, hide all the active windows?", "want": "hide desk", "half": "held"}
+{"said": "um, let's, uh, get all these windows out of the way?", "want": "hide desk", "half": "held"}
+{"said": "could you like, minimize everything, um, I just need to see the desktop?", "want": "hide desk", "half": "held"}
+{"said": "so, uh, like, show the desktop, please?", "want": "hide desk", "half": "held"}
+{"said": "um, can you, uh, hide all these open programs?", "want": "hide desk", "half": "held"}
+{"said": "like, can you just, um, clear all the windows away?", "want": "hide desk", "half": "held"}
+{"said": "uh, can you, like, minimize all the stuff on my screen?", "want": "hide desk", "half": "held"}
+{"said": "um, I need to, uh, show the desktop, hide everything?", "want": "hide desk", "half": "held"}
+{"said": "could you like, um, put all these windows away, please?", "want": "hide desk", "half": "held"}
+{"said": "uh, can you, like, just, um, clear the screen for me?", "want": "hide desk", "half": "held"}
+{"said": "Switch to the next tab", "want": "", "half": "held"}
+{"said": "Move to my next open page", "want": "", "half": "held"}
+{"said": "Open the other tab for me", "want": "", "half": "held"}
+{"said": "Switch over to the second tab", "want": "", "half": "held"}
+{"said": "Go back to my previous tab", "want": "", "half": "held"}
+{"said": "Show me the other browser tab", "want": "", "half": "held"}
+{"said": "Go to the next tabbed page", "want": "", "half": "held"}
+{"said": "Switch to my other tab", "want": "", "half": "held"}
+{"said": "Go to my next tab", "want": "", "half": "held"}
+{"said": "Check the other tab", "want": "", "half": "held"}
+{"said": "Switch tabs for me", "want": "", "half": "held"}
+{"said": "Show the next tab", "want": "", "half": "held"}
+{"said": "Move to the next open tab", "want": "", "half": "held"}
+{"said": "Switch to the other tab", "want": "", "half": "held"}
+{"said": "Go to my other tab", "want": "", "half": "held"}
+{"said": "um, can you like, just put this window right in the middle?", "want": "window center", "half": "held"}
+{"said": "hey, uh, could you just, you know, center this window for me?", "want": "window center", "half": "held"}
+{"said": "uh, I need this window, like, right in the center of the screen, please.", "want": "window center", "half": "held"}
+{"said": "um, like, can you just center this app real quick?", "want": "window center", "half": "held"}
+{"said": "so, uh, just put this window in the center, keep the size the same, thanks.", "want": "window center", "half": "held"}
+{"said": "uh, can you just, you know, center this app window for me?", "want": "window center", "half": "held"}
+{"said": "um, let's like, put this window right in the center, please.", "want": "window center", "half": "held"}
+{"said": "so, uh, could you just, like, center this window right now?", "want": "window center", "half": "held"}
+{"said": "um, just, like, put this window in the dead center, okay?", "want": "window center", "half": "held"}
+{"said": "so, um, could you just center this window for me, like, right now?", "want": "window center", "half": "held"}
+{"said": "uh, can you, like, put this window in the middle, just, you know, exactly how it is?", "want": "window center", "half": "held"}
+{"said": "Return to what I was doing", "want": "cmd+tab", "half": "held"}
+{"said": "Go back to the last program", "want": "cmd+tab", "half": "held"}
+{"said": "Head back to my prior application", "want": "cmd+tab", "half": "held"}
+{"said": "Toggle back to the last app", "want": "cmd+tab", "half": "held"}
+{"said": "Navigate back to my previous app", "want": "cmd+tab", "half": "held"}
+{"said": "Jump into my last application", "want": "cmd+tab", "half": "held"}
+{"said": "Pop back to my previous program", "want": "cmd+tab", "half": "held"}
+{"said": "how do i change my wallpaper", "want": "", "half": "held"}
+{"said": "where did my desktop icons go", "want": "", "half": "held"}
+{"said": "why is my computer running so slow", "want": "", "half": "held"}
+{"said": "how do i install a new application", "want": "", "half": "held"}
+{"said": "can you open chrome for me", "want": "", "half": "held"}
+{"said": "how do i take a screenshot", "want": "", "half": "held"}
+{"said": "where is the start menu", "want": "", "half": "held"}
+{"said": "how do i uninstall this app", "want": "", "half": "held"}
+{"said": "how do i organize my desktop folders", "want": "", "half": "held"}
+{"said": "why is my screen frozen", "want": "", "half": "held"}
+{"said": "how do i resize this window", "want": "", "half": "held"}
+{"said": "is there a way to pin this app to the taskbar", "want": "", "half": "held"}
+{"said": "how do i find my lost files", "want": "", "half": "held"}
+{"said": "how do i change the desktop resolution", "want": "", "half": "held"}
+{"said": "can you show me my recent documents", "want": "", "half": "held"}
+{"said": "how do i clear my cache", "want": "", "half": "held"}
+{"said": "why is the taskbar missing", "want": "", "half": "held"}
+{"said": "how do i update my windows", "want": "", "half": "held"}
+{"said": "how do i open the settings menu", "want": "", "half": "held"}
+{"said": "can you search for my files", "want": "", "half": "held"}
+{"said": "the sunlight is hitting the desk right now", "want": "", "half": "held"}
+{"said": "i can see my reflection in the window glass", "want": "", "half": "held"}
+{"said": "there is a coffee stain on the wooden desk", "want": "", "half": "held"}
+{"said": "the window is slightly cracked open", "want": "", "half": "held"}
+{"said": "my desk is cluttered with way too many papers", "want": "", "half": "held"}
+{"said": "i can see the trees through the living room window", "want": "", "half": "held"}
+{"said": "the window pane is a little bit dusty", "want": "", "half": "held"}
+{"said": "i need to move my desk closer to the window", "want": "", "half": "held"}
+{"said": "the blinds on the window are halfway down", "want": "", "half": "held"}
+{"said": "the desk lamp is making the workspace too bright", "want": "", "half": "held"}
+{"said": "it is raining heavily outside the window", "want": "", "half": "held"}
+{"said": "the desk feels very wobbly today", "want": "", "half": "held"}
+{"said": "i can hear the wind hitting the window", "want": "", "half": "held"}
+{"said": "the window looks out over the backyard", "want": "", "half": "held"}
+{"said": "i should clean the glass on the window", "want": "", "half": "held"}
+{"said": "the desk is made of dark oak wood", "want": "", "half": "held"}
+{"said": "there is a small crack in the window frame", "want": "", "half": "held"}
+{"said": "i left my laptop on the desk all night", "want": "", "half": "held"}
+{"said": "the window view is beautiful this morning", "want": "", "half": "held"}
+{"said": "the desk drawer is stuck again", "want": "", "half": "held"}
+{"said": "go back to the last app", "want": "cmd+tab", "half": "held"}
+{"said": "back to what i was doing before", "want": "cmd+tab", "half": "held"}
+{"said": "take me back to the last application", "want": "cmd+tab", "half": "held"}
+{"said": "go back to the last app i had open", "want": "cmd+tab", "half": "held"}
+{"said": "return to the app i was just in", "want": "cmd+tab", "half": "held"}
+{"said": "go back to the previous app", "want": "cmd+tab", "half": "held"}
+{"said": "take me back to the prior app", "want": "cmd+tab", "half": "held"}
+{"said": "um, can you like, hide this Safari window real quick", "want": "hide app safari", "half": "held"}
+{"said": "like, can you hide the Spotify for a sec?", "want": "hide app spotify", "half": "held"}
+{"said": "uh, wait, hide the Chrome window, please", "want": "hide app chrome", "half": "held"}
+{"said": "um, like, put the Messages app away for a bit", "want": "hide app messages", "half": "held"}
+{"said": "uh, can you just, uh, minimize this TextEdit?", "want": "hide app textedit", "half": "held"}
+{"said": "um, hide the Safari window, uh, if you can", "want": "hide app safari", "half": "held"}
+{"said": "um, uh, hide the Chrome app, please", "want": "hide app chrome", "half": "held"}
+{"said": "like, can you, uh, put the Notes app away?", "want": "hide app notes", "half": "held"}
+{"said": "uh, can you hide the Spotify window, like, right now?", "want": "hide app spotify", "half": "held"}
+{"said": "um, can you just, uh, hide this TextEdit thing?", "want": "hide app textedit", "half": "held"}
+{"said": "um, can you, uh, hide the Messages window?", "want": "hide app messages", "half": "held"}
+{"said": "like, can you hide Chrome, um, quickly?", "want": "hide app chrome", "half": "held"}
+{"said": "uh, hide the Word window, please, uh, thanks", "want": "hide app word", "half": "held"}
+{"said": "um, like, put the Notes away", "want": "hide app notes", "half": "held"}
+{"said": "uh, can you hide the Safari browser, like, for a second?", "want": "hide app safari", "half": "held"}
+{"said": "um, hide the Spotify, uh, just for now", "want": "hide app spotify", "half": "held"}
+{"said": "show me the desktop", "want": "hide desk", "half": "held"}
+{"said": "hide all windows", "want": "hide desk", "half": "held"}
+{"said": "show desktop now", "want": "hide desk", "half": "held"}
+{"said": "hide all open apps", "want": "hide desk", "half": "held"}
+{"said": "minimize all active windows", "want": "hide desk", "half": "held"}
+{"said": "clear everything off my screen", "want": "hide desk", "half": "held"}
+{"said": "get me to the desktop", "want": "hide desk", "half": "held"}
+{"said": "make all windows disappear", "want": "hide desk", "half": "held"}
+{"said": "show the desktop please", "want": "hide desk", "half": "held"}
+{"said": "clear the clutter", "want": "hide desk", "half": "held"}
+{"said": "minimize all my windows", "want": "hide desk", "half": "held"}
+{"said": "hide all windows for a second", "want": "hide desk", "half": "held"}
+{"said": "show my desktop view", "want": "hide desk", "half": "held"}
+{"said": "clear all my windows", "want": "hide desk", "half": "held"}
+{"said": "um, can you like hide everything but Safari?", "want": "hide others safari", "half": "held"}
+{"said": "uh, hide all the windows except for my Notes app", "want": "hide others notes", "half": "held"}
+{"said": "like, could you just clear everything away so I only see Word?", "want": "hide others word", "half": "held"}
+{"said": "um, hey, can you hide all the other apps but Spotify?", "want": "hide others spotify", "half": "held"}
+{"said": "uh, hide all the windows, just leave Chrome open, please", "want": "hide others chrome", "half": "held"}
+{"said": "like, can you hide everything except my TextEdit window?", "want": "hide others textedit", "half": "held"}
+{"said": "um, hide all the apps except for my Calendar, okay?", "want": "hide others calendar", "half": "held"}
+{"said": "uh, just like, hide all the other stuff and leave Messages up", "want": "hide others messages", "half": "held"}
+{"said": "can you, uh, hide everything but the Chrome window?", "want": "hide others chrome", "half": "held"}
+{"said": "like, hide all the apps except for Safari, please", "want": "hide others safari", "half": "held"}
+{"said": "uh, can you like make everything else disappear except Notes?", "want": "hide others notes", "half": "held"}
+{"said": "hide all the apps, but, uh, keep Spotify visible", "want": "hide others spotify", "half": "held"}
+{"said": "like, can you hide everything except for my Calendar?", "want": "hide others calendar", "half": "held"}
+{"said": "um, hide all the windows except TextEdit, okay?", "want": "hide others textedit", "half": "held"}
+{"said": "uh, hide all the apps but Messages, please", "want": "hide others messages", "half": "held"}
+{"said": "like, could you hide everything except the Chrome window?", "want": "hide others chrome", "half": "held"}
+{"said": "um, hide everything else, just like, leave Safari open", "want": "hide others safari", "half": "held"}
+{"said": "uh, can you hide all the windows except for my Word app?", "want": "hide others word", "half": "held"}
+{"said": "like, hide everything except for the Notes app, please", "want": "hide others notes", "half": "held"}
+{"said": "open the folder on the desktop", "want": "", "half": "held"}
+{"said": "open my documents folder on the desktop", "want": "", "half": "held"}
+{"said": "launch the work folder from the desktop", "want": "", "half": "held"}
+{"said": "open that folder sitting on the desktop", "want": "", "half": "held"}
+{"said": "open the folder on my desktop", "want": "", "half": "held"}
+{"said": "open the file on the desktop", "want": "", "half": "held"}
+{"said": "show me the folder on the desktop", "want": "", "half": "held"}
+{"said": "open the folder located on the desktop", "want": "", "half": "held"}
+{"said": "open the desktop folder", "want": "", "half": "held"}
+{"said": "open the project folder on the desktop", "want": "", "half": "held"}
+{"said": "open that file on my desktop", "want": "", "half": "held"}
+{"said": "get me into the folder on the desktop", "want": "", "half": "held"}
+{"said": "open the icon on the desktop", "want": "", "half": "held"}
+{"said": "open my desktop files", "want": "", "half": "held"}
+{"said": "access the folder on the desktop", "want": "", "half": "held"}
+{"said": "open the readme file on the desktop", "want": "", "half": "held"}
+{"said": "open the folder on my desktop screen", "want": "", "half": "held"}
+{"said": "open the folder that is on the desktop", "want": "", "half": "held"}
+{"said": "open the document on my desktop", "want": "", "half": "held"}
+{"said": "Make this window a little larger", "want": "window bigger", "half": "held"}
+{"said": "Resize this window slightly bigger", "want": "window bigger", "half": "held"}
+{"said": "Can you expand this window a bit?", "want": "window bigger", "half": "held"}
+{"said": "Make the window a tiny bit smaller", "want": "window smaller", "half": "held"}
+{"said": "Increase the size of this window a little", "want": "window bigger", "half": "held"}
+{"said": "Shrink this window down slightly", "want": "window smaller", "half": "held"}
+{"said": "Give this window a bit more space", "want": "window bigger", "half": "held"}
+{"said": "Make this window a tad bigger", "want": "window bigger", "half": "held"}
+{"said": "Can you make this window a little smaller?", "want": "window smaller", "half": "held"}
+{"said": "Expand the window a bit more", "want": "window bigger", "half": "held"}
+{"said": "Make this window slightly larger", "want": "window bigger", "half": "held"}
+{"said": "Reduce the size of this window a little", "want": "window smaller", "half": "held"}
+{"said": "Shrink this window a little bit", "want": "window smaller", "half": "held"}
+{"said": "Enlarge the window just a little", "want": "window bigger", "half": "held"}
+{"said": "Could you make this window a bit bigger?", "want": "window bigger", "half": "held"}
+{"said": "Make this window a small amount larger", "want": "window bigger", "half": "held"}
+{"said": "Scale this window up slightly", "want": "window bigger", "half": "held"}
+{"said": "Make this window a bit smaller please", "want": "window smaller", "half": "held"}
+{"said": "Could you resize this window to be a bit bigger?", "want": "window bigger", "half": "held"}
+{"said": "put window on the left third", "want": "window left-third", "half": "held"}
+{"said": "move this to the middle third", "want": "window middle-third", "half": "held"}
+{"said": "put it on the right third", "want": "window right-third", "half": "held"}
+{"said": "place this window in the left third", "want": "window left-third", "half": "held"}
+{"said": "move window to center third", "want": "window middle-third", "half": "held"}
+{"said": "make this take up the left third", "want": "window left-third", "half": "held"}
+{"said": "put this app in the right third", "want": "window right-third", "half": "held"}
+{"said": "put this in the right third", "want": "window right-third", "half": "held"}
+{"said": "send this to the left third", "want": "window left-third", "half": "held"}
+{"said": "move this to the right third", "want": "window right-third", "half": "held"}
+{"said": "split screen left third", "want": "window left-third", "half": "held"}
+{"said": "put window in the middle third", "want": "window middle-third", "half": "held"}
+{"said": "move this to the right side third", "want": "window right-third", "half": "held"}
+{"said": "place window on left third", "want": "window left-third", "half": "held"}
+{"said": "put this on the right third", "want": "window right-third", "half": "held"}
+{"said": "make window the left third", "want": "window left-third", "half": "held"}
+{"said": "move window to middle third", "want": "window middle-third", "half": "held"}
+{"said": "open the next window", "want": "cmd+`", "half": "held"}
+{"said": "show the next window", "want": "cmd+`", "half": "held"}
+{"said": "open the other window", "want": "cmd+`", "half": "held"}
+{"said": "Minimize everything except Safari", "want": "hide others safari", "half": "held"}
+{"said": "Hide all windows but Chrome", "want": "hide others chrome", "half": "held"}
+{"said": "Clear away everything but Word", "want": "hide others word", "half": "held"}
+{"said": "Get rid of all windows except TextEdit", "want": "hide others textedit", "half": "held"}
+{"said": "Minimize everything but Messages", "want": "hide others messages", "half": "held"}
+{"said": "Make everything disappear except Safari", "want": "hide others safari", "half": "held"}
+{"said": "Hide all the clutter except Chrome", "want": "hide others chrome", "half": "held"}
+{"said": "Minimize all the windows but Spotify", "want": "hide others spotify", "half": "held"}
+{"said": "Toss all the other apps away to show Word", "want": "hide others word", "half": "held"}
+{"said": "Hide all windows except Calendar", "want": "hide others calendar", "half": "held"}
+{"said": "Sweep all other apps aside to show Messages", "want": "hide others messages", "half": "held"}
+{"said": "Push all other apps away to show Chrome", "want": "hide others chrome", "half": "held"}
+{"said": "Hide everything else so I can see Word", "want": "hide others word", "half": "held"}
+{"said": "Zoom in on this paragraph", "want": "", "half": "held"}
+{"said": "Make the font larger", "want": "", "half": "held"}
+{"said": "Enlarge the image", "want": "", "half": "held"}
+{"said": "Push the page down", "want": "", "half": "held"}
+{"said": "Stretch the view", "want": "", "half": "held"}
+{"said": "Expand the text", "want": "", "half": "held"}
+{"said": "Magnify this section", "want": "", "half": "held"}
+{"said": "Slide the page down", "want": "", "half": "held"}
+{"said": "Increase the size of the letters", "want": "", "half": "held"}
+{"said": "Dive deeper into the page", "want": "", "half": "held"}
+{"said": "Go further down", "want": "", "half": "held"}
+{"said": "Pull the text closer", "want": "", "half": "held"}
+{"said": "Scale up the view", "want": "", "half": "held"}
+{"said": "Move through the content", "want": "", "half": "held"}
+{"said": "Bump up the magnification", "want": "", "half": "held"}
+{"said": "Go down the list", "want": "", "half": "held"}
+{"said": "Open up the view", "want": "", "half": "held"}
+{"said": "Grow the text size", "want": "", "half": "held"}
+{"said": "Walk down the page", "want": "", "half": "held"}
+{"said": "Hide Safari", "want": "hide app safari", "half": "held"}
+{"said": "Can you minimize this Chrome window?", "want": "hide app chrome", "half": "held"}
+{"said": "Put Word away for a second", "want": "hide app word", "half": "held"}
+{"said": "Hide my Messages app", "want": "hide app messages", "half": "held"}
+{"said": "Minimize Spotify", "want": "hide app spotify", "half": "held"}
+{"said": "Can you tuck this Notes window away?", "want": "hide app notes", "half": "held"}
+{"said": "Hide the Calendar", "want": "hide app calendar", "half": "held"}
+{"said": "Minimize TextEdit", "want": "hide app textedit", "half": "held"}
+{"said": "Make Safari disappear for a bit", "want": "hide app safari", "half": "held"}
+{"said": "Put my Messages window away", "want": "hide app messages", "half": "held"}
+{"said": "Hide Spotify real quick", "want": "hide app spotify", "half": "held"}
+{"said": "Can you minimize the Notes app?", "want": "hide app notes", "half": "held"}
+{"said": "Hide this Calendar window", "want": "hide app calendar", "half": "held"}
+{"said": "Tuck Chrome away", "want": "hide app chrome", "half": "held"}
+{"said": "Hide my TextEdit window", "want": "hide app textedit", "half": "held"}
+{"said": "Hide the Word app", "want": "hide app word", "half": "held"}
+{"said": "close this window", "want": "", "half": "held"}
+{"said": "quit the application", "want": "", "half": "held"}
+{"said": "exit program", "want": "", "half": "held"}
+{"said": "shut down this app", "want": "", "half": "held"}
+{"said": "close the current tab", "want": "", "half": "held"}
+{"said": "kill the process", "want": "", "half": "held"}
+{"said": "close this window now", "want": "", "half": "held"}
+{"said": "get rid of this app", "want": "", "half": "held"}
+{"said": "stop this program", "want": "", "half": "held"}
+{"said": "close up this window", "want": "", "half": "held"}
+{"said": "exit this window", "want": "", "half": "held"}
+{"said": "shut this app down", "want": "", "half": "held"}
+{"said": "close the window", "want": "", "half": "held"}
+{"said": "quit this software", "want": "", "half": "held"}
+{"said": "exit current window", "want": "", "half": "held"}
+{"said": "shutdown this application", "want": "", "half": "held"}
+{"said": "stop running this app", "want": "", "half": "held"}
+{"said": "close the active window", "want": "", "half": "held"}
+{"said": "exit the program now", "want": "", "half": "held"}
+{"said": "Put Safari and Notes side by side.", "want": "pair beside safari | notes", "half": "held"}
+{"said": "Can you show me Chrome and Word at the same time?", "want": "pair beside chrome | word", "half": "held"}
+{"said": "Split the screen between Spotify and Messages.", "want": "pair beside spotify | messages", "half": "held"}
+{"said": "Show me TextEdit and Calendar together.", "want": "pair beside textedit | calendar", "half": "held"}
+{"said": "Put Chrome and Safari next to each other.", "want": "pair beside chrome | safari", "half": "held"}
+{"said": "I need to see Word and Notes on one screen.", "want": "pair beside word | notes", "half": "held"}
+{"said": "Arrange Spotify and Chrome side by side.", "want": "pair beside spotify | chrome", "half": "held"}
+{"said": "Can you put Messages and Calendar side by side?", "want": "pair beside messages | calendar", "half": "held"}
+{"said": "Show me Safari and TextEdit on the screen at once.", "want": "pair beside safari | textedit", "half": "held"}
+{"said": "Split the view with Word and Chrome.", "want": "pair beside word | chrome", "half": "held"}
+{"said": "Put Spotify and Notes next to each other.", "want": "pair beside spotify | notes", "half": "held"}
+{"said": "Can I see Calendar and Safari together?", "want": "pair beside calendar | safari", "half": "held"}
+{"said": "Show Chrome and Messages side by side.", "want": "pair beside chrome | messages", "half": "held"}
+{"said": "I want to see Safari and Spotify at the same time.", "want": "pair beside safari | spotify", "half": "held"}
+{"said": "Place Notes and Chrome side by side.", "want": "pair beside notes | chrome", "half": "held"}
+{"said": "Put Messages and Word on the screen together.", "want": "pair beside messages | word", "half": "held"}
+{"said": "Show me TextEdit and Spotify next to each other.", "want": "pair beside textedit | spotify", "half": "held"}
+{"said": "Can you split the screen for Calendar and Chrome?", "want": "pair beside calendar | chrome", "half": "held"}
+{"said": "Put Safari and Messages side by side.", "want": "pair beside safari | messages", "half": "held"}

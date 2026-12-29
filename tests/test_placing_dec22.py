@@ -30,7 +30,7 @@ def test_the_wordings_of_a_local_model():
     [
         ("don't move this window to the left", "Safari", None),
         ("move this window to the left half of my other monitor", "Safari", None),
-        ("put Safari on the left and Notes on the right", "Safari", None),
+        ("put Safari on the left and Notes on the right", "Safari", "pair beside safari | notes"),
         ("move this word to the left side of the screen", "Notes", None),
         ("move the Word window to the left side of the screen", "Notes", "window left word"),
         ("switch to the tab on the left side", "Safari", None),

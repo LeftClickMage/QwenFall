@@ -60,6 +60,7 @@ HANDLE_PROMPT = (
 CREATOR_PROMPT = (
     'Is "{name}" the name of a YouTube channel or of a person who makes videos, and not a topic? Reply yes or no.'
 )
+PLACE_PROMPT = 'Is "{name}" a place, such as a country, a city or a planet, and not a channel, a company or a person? Reply yes or no.'
 
 DAYS = {"s": 1 / 86400, "mi": 1 / 1440, "h": 1 / 24, "d": 1.0, "w": 7.0, "mo": 365 / 12, "y": 365.0}
 _LABEL = re.compile(
@@ -891,6 +892,11 @@ async def name_and_topic(provider, name: str) -> tuple[str, str]:
 async def is_creator(provider, name: str) -> bool:
     said = (await _ask(provider, CREATOR_PROMPT.format(name=name), None, 5)).lower()
     return said.startswith("yes") or not said and name != name.lower()
+
+
+async def is_place(provider, name: str) -> bool:
+    """ "A video from Japan" is of the place, "a video from Veritasium" is theirs."""
+    return (await _ask(provider, PLACE_PROMPT.format(name=name), None, 5)).lower().startswith("yes")
 
 
 async def page_kind(provider, frame: Frame) -> str:

@@ -43,8 +43,13 @@ def without_the_wish(task: str) -> str:
         return ""
     plain = said
     for wish in (_SKIPS, _AGAIN, _WISH, _WORD, _NEW_TO_ME):
-        if (m := wish.search(plain)) and plain[: m.start()].strip(" .,"):  # "I haven't watched a nature video today" says something else
-            before, after = plain[: m.start()], plain[m.end() :]
+        if not (m := wish.search(plain)):
+            continue
+        # "Find a video I haven't watched about X": the pattern takes a "find" before the wish too ("find one I haven't seen").
+        first = re.match(r"\W*find\b", m[0], re.I) if not plain[: m.start()].strip(" .,") else None
+        at = m.start() + (first.end() if first else 0)
+        if plain[:at].strip(" .,"):  # "I haven't watched a nature video today" says something else
+            before, after = plain[:at], plain[m.end() :]
             # "Find me a video I haven't watched about X": that "a video" is what is asked for, not a second mention of it.
             if _ASKS_FOR.search(before) and _IT.search(m[0]) and _TOPIC.match(after):
                 before += " a video"

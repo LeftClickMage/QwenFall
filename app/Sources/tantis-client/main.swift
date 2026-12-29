@@ -148,6 +148,11 @@ case "words":
 case "doctor":
     Doctor.run()
 case "connect":
+    // "connect --help" went to the brain of the running app and stayed there.
+    if CommandLine.arguments.contains(where: { ["-h", "--help"].contains($0) }) {
+        print(usage)
+        exit(0)
+    }
     Connect.run(args)
 case "overlay-demo":
     OverlayDemo.run(args)

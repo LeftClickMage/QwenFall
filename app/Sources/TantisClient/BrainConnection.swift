@@ -9,7 +9,13 @@ public final class BrainConnection: NSObject, URLSessionWebSocketDelegate {
     public var onMedia: ((MediaFrame) -> Void)?
     public var onOpen: (() -> Void)?
     public var onClose: ((String) -> Void)?
-    var task: URLSessionWebSocketTask?
+    /// The microphone's thread sends too, while the main thread or the network's may be closing.
+    private let lock = NSLock()
+    private var open: URLSessionWebSocketTask?
+    var task: URLSessionWebSocketTask? {
+        get { lock.withLock { open } }
+        set { lock.withLock { open = newValue } }
+    }
     lazy var session = URLSession(configuration: .ephemeral, delegate: self, delegateQueue: nil)
     public private(set) var isOpen = false
     public private(set) var sentFrames = 0
@@ -53,8 +59,8 @@ public final class BrainConnection: NSObject, URLSessionWebSocketDelegate {
     }
 
     public func send(media: MediaFrame) {
-        sentFrames += 1
-        task?.send(.data(media.encoded())) { [weak self] err in
+        let t = lock.withLock { sentFrames += 1; return open }
+        t?.send(.data(media.encoded())) { [weak self] err in
             if let err { self?.closed("send failed: \(err.localizedDescription)") }
         }
     }

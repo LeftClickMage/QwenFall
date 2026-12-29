@@ -99,6 +99,7 @@ def _hear_name(text: str) -> str:
 # video", "And and open it" (19 December). Not words that are meant twice.
 _TWICE = re.compile(r"\b((?:[\w']+\s+){1,4}[\w']+)(?:[\s,.]+)\1\b", re.I)
 _WORD_TWICE = re.compile(r"\b(and|the|to|a|an|of|in|on|can|could|you|i|it|is|my|then|for|with)(?:[\s,]+\1)+\b", re.I)
+_COUNTS = re.compile(r"\d|[+*/=]|\b(?:plus|minus|times|divided|percent|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|forty|fifty|hundred|thousand)\b", re.I)
 _AS_IS = re.compile(r"\b(?:type|write|spell|exactly|say|word for word)\b|[\"“”]", re.I)
 # Names that speech-to-text hears as other letters.
 _HEARD_AS = [
@@ -118,6 +119,8 @@ def heard_once(text: str) -> str:
 
     def one(m: re.Match) -> str:
         words = m[1].lower().split()
+        if _COUNTS.search(m[1]) or m[1].istitle() and m.start():
+            return m[0]  # "2 plus 2 plus 2", "a flight to New York, New York"
         return m[1] if len(set(words)) > 1 else m[0]  # "ha ha ha ha", "bye bye bye bye"
 
     return _WORD_TWICE.sub(lambda m: m[1], _TWICE.sub(one, text))

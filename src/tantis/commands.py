@@ -959,6 +959,14 @@ def _quotes(text: str) -> int:
     return len(re.findall(r'(?<!\\)(?:\\\\)*"', text))
 
 
+# answer ## How to pick the size: a heading, with the text on the lines below it and no quote around them.
+_HEADED = re.compile(r"answer:?\s+(#{1,4}\s+[^\"].*|[^\"'\s][^\"]{2,80}:)$", re.I)
+
+
+def _escaped(text: str) -> str:
+    return re.sub(r'(?<!\\)"', r'\"', text)
+
+
 @dataclass
 class LineParser:
     """Feed streamed text; get complete, validated commands back immediately.
@@ -986,6 +994,7 @@ class LineParser:
     _part: str = ""
     _breaks: int = 0
     _sent: bool = False
+    _bare: bool = False  # an answer that was begun without a quote
 
     def __post_init__(self) -> None:
         if self.space not in COORDINATE_SPACES:
@@ -1018,7 +1027,7 @@ class LineParser:
             if not self._verb:
                 return out
             if self._verb == "answer":
-                return [*out, *self._cut_answer()]
+                return [*out, *(self._end() if self._bare else self._cut_answer())]
             # The reply ended inside this paragraph (the model's length limit).
             cut, self._part, self._verb = self._part, "", ""
             self.count += 1
@@ -1027,6 +1036,10 @@ class LineParser:
         return self._end()
 
     def _start(self, line: str) -> list[Parsed]:
+        self._bare = False
+        if m := _HEADED.match(line.translate(_SMART).strip()):  # 29 December: only "How to pick the plot size" was shown, its steps were lost
+            self._verb, self._part, self._seen, self._breaks, self._sent, self._bare = "answer", _escaped(m[1]), 0, 1, False, True
+            return []
         m = _TEXT_LINE.match(_clean(line))
         closed = m and m[2].endswith('"') and not m[2].endswith('\\"')
         if m is None or closed:
@@ -1050,6 +1063,8 @@ class LineParser:
             text = line.translate(_SMART).rstrip()  # the indentation is part of the code
             if in_code:
                 text = text.replace("\\n", "\\\\n")  # a \n in a string of that code, not a line break
+            if self._bare:
+                text = _escaped(text)
         out = []
         if self._verb in ("type", "write"):
             out = self._send("\\n" * self._breaks)
@@ -1057,6 +1072,8 @@ class LineParser:
         else:
             self._part += "\\n" * self._breaks + text
         self._breaks = 1
+        if self._bare:
+            return out  # it ends with the next command, or with the reply
         self._seen += _quotes(text)
         # Code may have an odd number of quotes ('"'), so its closing fence decides.
         fences = self._part.count("```") if answer else 0

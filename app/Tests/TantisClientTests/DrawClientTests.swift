@@ -45,14 +45,13 @@ import Testing
         await run(s, done, [#"box 100 100 200 100 "Save" @save keep"#, #"step 1 300 300 "First""#, "pen 100 400 100 0 0 -50",
                             "answer \"## Export\\n1. File > Export\\n2. Pick PDF\"", "arrow 50 50 300 150 color=blue"])
         #expect(done.value.allSatisfy { $0.1.ok && $0.1.via == "overlay" }, "\(done.value.map(\.1.error))")
-        #expect(store.items.count == 5)
+        #expect(store.items.count == 4 && s.overlay?.model.bubble?.text.hasPrefix("## Export") == true)  // the answer stands in the corner box
         let box = try #require(store.items.first { $0.name == "save" })
         #expect(box.keep && box.window == 9 && abs(box.place.rect.width - 100) < 0.01)  // 200 px = 100 pt
-        #expect(store.items.first { $0.spec.shape == .answer }?.keep == true)
         #expect(store.items.first { $0.spec.shape == .arrow }?.spec.color == "blue")
         // erase @id, then clear.
         await run(s, done, ["erase @save"])
-        #expect(store.items.count == 4 && !store.items.contains { $0.name == "save" })
+        #expect(store.items.count == 3 && !store.items.contains { $0.name == "save" })
         await run(s, done, ["clear"])
         #expect(store.items.isEmpty)
         #expect(s.executor.postedCount == 0)
@@ -99,9 +98,9 @@ import Testing
 
     @Test func escOnceClearsDrawingsAndTheBrainHearsIt() async throws {
         let (s, done, events) = session()
-        await run(s, done, ["box 10 10 20 20 @a keep", #"answer "Hi""#])
+        await run(s, done, ["box 10 10 20 20 @a keep", "circle 60 60 8", #"answer "Hi""#])
         let store = try #require(s.overlay?.drawing.store)
-        #expect(store.items.count == 2)
+        #expect(store.items.count == 2 && s.overlay?.model.bubble?.written == true)  // the answer is no drawing
         s.escapePressed()
         #expect(store.items.isEmpty)
         #expect(events.value.last == DrawEvent(kind: .cleared, ids: ["a"], byUser: true))

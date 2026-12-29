@@ -34,7 +34,6 @@ from urllib.parse import urlsplit
 
 from .. import documents, fronting, search_engine
 from ..commands import quote
-from ..instant import is_browser
 from ..providers.base import Message
 from ..websites import google_search, is_results
 from . import destination
@@ -266,7 +265,7 @@ def _pages(sources) -> list[_Page]:
 
 # ------------------------------------------------------------------ is it borne out?
 _QUOTED = re.compile(r"[\u201c\"]([^\u201c\u201d\"]{3,400})[\u201d\"]")
-_SHORT = re.compile(r"\b(?:Dr|Mr|Mrs|Ms|Prof|St|Mt|Ft|Lt|Col|Gen|Maj|Capt|Cmdr|Sgt|Adm|Rev|Sen|Gov|Rep|Hon|al|ca|cf|Vol|vs|No|Fig|Inc|Ltd|Co|Corp|Jr|Sr|approx|etc|e\.g|i\.e|U\.S|U\.K|[A-Z])\.$")
+_SHORT = re.compile(r"\b(?:Dr|Mr|Mrs|Ms|Prof|St|Mt|Ft|Lt|Col|Gen|Maj|Capt|Cmdr|Sgt|Adm|Rev|Sen|Gov|Rep|Hon|al|c|ca|cf|Vol|vs|No|Fig|Inc|Ltd|Co|Corp|Jr|Sr|approx|etc|e\.g|i\.e|U\.S|U\.K|[A-Z])\.$")
 
 
 def _plain(said: str) -> str:
@@ -1795,7 +1794,7 @@ class PaperSteps(Stages):
             await self._does(f"Searching {search_engine.name_for(self)} for {w.subject}")
             return self._paper_search(w, w.subject)
         if w.stage == "results":
-            if not is_browser(self.frontmost_app()):
+            if not await self._browser_came():
                 w.stage = "over"
                 return f"say {quote('No browser came to the front, so I could not look for pages.')}"
             line, said = await self._ai_overview()
@@ -1804,7 +1803,8 @@ class PaperSteps(Stages):
                 return line
             w.overview = w.overview or said
             await self._does("Looking through the results")
-            await self._paper_links(w)
+            if await self._results_in_front(exact=True):
+                await self._paper_links(w)
         elif w.stage == "page":
             now = self._sources.now
             texts = (await self._page_sentences(*w.letters)).splitlines() if now is not None else []
@@ -1849,6 +1849,7 @@ class PaperSteps(Stages):
         if len(w.read) < LEAST:
             return f"say {quote(f'I found too few pages with text about it for a {w.kind}.')}"
         w.docs = destination.google_docs(self)
+        await self._hands_off()  # 29 December: half a second later a touch of the mouse still ended the report, with all pages read
         return f"done {quote(f'Read {len(w.read)} pages for the {w.kind.split()[-1]}')}"
 
     async def _paper_fetched(self, w: PaperWork, late: bool) -> None:

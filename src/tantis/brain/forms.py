@@ -22,6 +22,7 @@ from ..commands import quote
 from ..types import Frame
 from .aim import _usable
 from .cards import name_of
+from .look import _ask
 from .sheet import _mid, _same_row, _spot, is_on, list_lines
 from .stages import Stages
 
@@ -70,10 +71,55 @@ _ATTACH = re.compile(r"\W*(?:select files?|choose files?|upload(?: (?:a |your )?
 _SEARCHES = re.compile(r"\b(?:search|address and search|find in page)\b", re.I)
 
 
+# What is to be written in it, said along with the order: "Fill this out. My name is ..., my email is ..., I want the large one".
+_FACT = r"(?:my|our|the|his|her|their)\s+(?!best\b)[\w'-]+(?:\s+[\w'-]+){0,4}?\s+(?:is|are|was|will\s+be|should\s+be)\b|(?:it's|its|i'm|i\s+am|i\s+(?:want|need|like|love|live|work|go|bring|have|prefer|would|heard|can|will|don't|do\s+not|speak|study)|i'd|i've|i'll|name|first\s+name|last\s+name|e-?mail|phone|address)\b"
+_FACTS = re.compile(rf"(?:[.:;,!?]\s*|\s[-\u2013\u2014]\s+|\s+(?:and|with|using|as|say(?:ing)?|where|that)\s+)(?:(?:and|so|also|then|use|put|say|write|with|the|these|for|okay|um|uh)[\s,]+)*(?={_FACT})", re.I)
+
+
+def split_facts(task: str) -> tuple[str, str]:
+    """(the order, what they dictate for the form); the second is "" when nothing is dictated. 29 December: "fill out this form.
+    My name is ..., my email is ... Don't send it" was no form at all, for the word e-mail in it. The model did it by eye,
+    missed a box, and pressed Return, which sent it."""
+    said = " ".join(task.replace("\u2019", "'").split())
+    order, colon, facts = said.partition(": ")
+    if colon and 2 <= len(order.split()) <= 14 and len(facts.split()) >= 3 and (form_request(order) or may_be_form(order)):
+        return order.strip(), facts.strip()  # "fill out this form: favorite vegetable is leeks, a small plot, and ..."
+    m = _FACTS.search(said)
+    order, facts = (said[: m.start()].strip(), said[m.end() :].strip()) if m else (said, "")
+    return (order, facts) if len(order.split()) >= 2 and len(facts.split()) >= 3 else (said, "")
+
+
+_LABELS = re.compile(
+    r"\b(?:(?:first|last|full|middle|nick|user)\s?names?|names?|e-?mail(?:\s+address)?|(?:phone|telephone|mobile|cell)(?:\s+number)?|number|address|street|city|town|state|country|zip(?:\s?code)?|postal\s+code|size|date(?:\s+of\s+birth)?|birthday|birth\s?date"
+    r"|age|gender|occupation|job(?:\s+title)?|profession|company|school|major|nationality|reason(?:\s+for\s+\w+)?|arrival(?:\s+(?:time|date))?|departure(?:\s+(?:time|date))?|quantity|guests?|fav(?:ou?rite|e)?(?:\s+(?!is\b|as\b|for\b)\w+)?|hobby|interests?|website|comments?|username|allerg\w+|diet\w*|password)\b",
+    re.I,
+)
+_AN_ADDRESS, _A_NUMBER = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+|\b\w+\s+at\s+\w+\s+dot\s+\w+\b", re.I), re.compile(r"\b(?:\(?\d{3}\)?[ -]?)?\d{3}[ -]\d{4}\b")
+_ELSEWHERE = re.compile(
+    r"\b(?:write|send|text|message|draft|compose|reply|respond|call|remind|schedule|invite|forward)\s+(?!it\b|this\b|that\b|the\s+form|yet\b|anything|now\b|for\b)(?:an?|the|my|to|him|her|them|[A-Z])|\b(?:e-?mail)\s+(?:to|the|my|him|her|them|[A-Z]\w+\s+(?:that|about|and))\b"
+    r"|\b(?:contacts?|calendar|reminders?|events?|meeting|appointment|spreadsheet|cells?|columns?|rows?|table|letter|essay|note|notes|list|folder|files?|search|look\s+up|find|open|show|google|who|what|when|where|why|how|is\s+there|does|did)\b", re.I,
+)  # fmt: skip
+_PUTS = re.compile(r"\b(?:put|enter|input|type|fill|add|use|set|provide|say|write|register|sign|create|apply|submit|send|go\s+with|insert|include|give|select|pick|choose|make)\b", re.I)
+
+
+def dictates(task: str) -> bool:
+    """Only what is to go into the fields: "name is Beatrice, beatrice@example.com, city Paris, but don't submit it". A form only when a page
+    with such fields is in front, and only that is filled in."""
+    said = " ".join(task.replace("\u2019", "'").split())
+    if len(said) > 700 or said.endswith("?") and not re.match(r"\W*(?:(?:um|uh|okay|so|hey|please)\W+)*(?:can|could|would|will)\b", said, re.I):
+        return False
+    bare = _AN_ADDRESS.sub(" ", re.sub(r"\b(?:do\s+not|don'?t|without|not\s+to|wait\s+to|before\s+i)\b.*$", " ", said, flags=re.I))
+    if _ELSEWHERE.search(bare):
+        return False
+    labels = {m[0].lower().split()[0] for m in _LABELS.finditer(bare)}
+    given = len(labels | ({"email"} if _AN_ADDRESS.search(said) else set()) | ({"phone"} if _A_NUMBER.search(said) else set()))
+    return given >= 2 or given == 1 and len(_PUTS.findall(bare)) > 0 and re.search(r"\b(?:as|is|to\s+be|field|box|@)\b|@|\bnames?\s+\w", said, re.I) is not None
+
+
 def form_request(task: str) -> bool:
     """ "Apply to this internship for me", "fill out this form"."""
-    said = task.replace("\u2019", "'")
-    return len(said) <= 700 and _APPLIES.search(said) is not None and _NOT_FORM.search(said) is None
+    said, facts = split_facts(task)
+    return len(said) <= 700 and len(facts) <= 1500 and _APPLIES.search(said) is not None and _NOT_FORM.search(said) is None
 
 
 _FILLERS = "um uh yo hey bro dude man like so just please ok okay well and then can could would you u i i'd need want to real quick fast now right here lol ya know kinda guess think maybe".split()
@@ -97,10 +143,10 @@ def just_go_on(task: str) -> bool:
 def may_be_form(task: str) -> bool:
     """ "Finish this for me", "do the rest", or a long and polite sentence with a form in it: a form only when a page
     that asks who somebody is, is on the screen."""
-    said = task.replace("\u2019", "'")
+    said = split_facts(task)[0]
     if len(said) <= 500 and _FILLS.search(said) and _THINGS.search(said) and not _NOT_FORM.search(said) and "?" not in re.sub(r"^\W*(?:(?:um|uh|hey|yo|so|like)\W+)*(?:can|could|would|will|may i|is it possible|if|please|i)\b.*\?\W*$", "", said, flags=re.I):
         return True
-    return just_go_on(task)
+    return just_go_on(task) or dictates(task)
 
 
 @dataclass
@@ -637,10 +683,34 @@ class Form:
     placed: set[tuple] = field(default_factory=set)  # where everything stood before it was scrolled
     entered: list[str] = field(default_factory=list)  # the boxes just typed in
     rewound: bool = False  # up to the top once more, for an answer whose field is above
+    asked: set[str] = field(default_factory=set)  # the fields that were held against what the user dictated
+    ticks: set[str] = field(default_factory=set)  # ... and the boxes that this ticks
 
 
 # All others are filling it in, also "check": that is a look after each few boxes, and the words would go to and fro.
 _STAGES = {"start": "Opening the form", "onwards": "Going to the next page", "arrived": "Going to the next page"}
+
+
+DICTATED = """A form on the user's screen has these fields:
+{questions}
+
+The user says what to write in it: "{text}"
+
+Which fields do they give something for? One line for each of those: <number> | <what to write>. Copy it from the user's words, without "my name is" and the like, and split a full name into first and last name where the form does. For a box to tick, write Yes when what they say agrees with it. Leave out every field that they say nothing about."""
+
+
+def for_the_list(value: str, field: str) -> str:
+    """ "A small plot", for the list "Plot size": "small" is what the list may have."""
+    about = {w for w in re.findall(r"[a-z]+", field.lower())} | {"a", "an", "the", "one", "my", "please"}
+    kept = [w for w in value.split() if w.lower().strip(",.") not in about]
+    return " ".join(kept) if kept and len(value.split()) <= 5 else value
+
+
+_WHO = re.compile(r"name|mail|phone|mobile|contact|sign|who\b|applicant|person|initial|user|login|account|call you|handle", re.I)
+
+
+def _words_of(text: str) -> set[str]:
+    return set(re.findall(r"[\w.@+-]+", text.casefold()))
 
 
 class FormSteps(Stages):
@@ -727,8 +797,10 @@ class FormSteps(Stages):
                 return ""
             fields, controls = await self._fields_now(frame)
             if not sure:
-                if sum(bool(details.kind_of(f.label)) for f in fields) < 2:
+                if sum(bool(details.kind_of(f.label) or _LABELS.search(f.label)) for f in fields) < 2:
                     return ""  # not a page that asks who somebody is
+                if dictates(self.task):  # only that: they did not ask for the rest of it
+                    self.form_details = details.plain_facts(self.task)
                 self.cfg.max_turns += TURNS
                 self.cfg.max_seconds = max(self.cfg.max_seconds, LONGEST_S)
             start = self._form_button(controls, _STARTS, frame)
@@ -803,12 +875,19 @@ class FormSteps(Stages):
     async def _form_fill(self, w: Form, frame: Frame) -> str | None:
         """The next field on the screen that has an answer; the others are noted."""
         fields, controls = await self._fields_now(frame)
+        await self._form_dictated(w, fields)
         lines: list[str] = []
         for f in fields:
             if f.key in w.seen:
                 continue
             if f.kind == "check":
                 w.seen.add(f.key)
+                if not f.value and f.key in w.ticks:
+                    lines.append(self._click(*_mid(f.el), frame, details.clean_label(f.label)))
+                    w.filled.append(f.name)
+                    if len(lines) >= 8:
+                        break
+                    continue
                 if not f.value and (f.required or _AGREES.search(f.label)):
                     self._form_missing(w, f, "a box that only you can tick")
                 continue
@@ -871,6 +950,40 @@ class FormSteps(Stages):
                 w.missing["Your resume or another file"] = "attach it yourself"
         w.stage = "down"
         return None
+
+    async def _form_dictated(self, w: Form, fields: list[Field]) -> None:
+        """What the user said along with the order, for the fields that are on the screen now: the model says which fact is for
+        which field, and only words of the user's own are taken (details.dictated)."""
+        order, facts = split_facts(self.task)
+        if not form_request(order) and not may_be_form(order) or not facts:  # "name is Hugo Frost, email ...": all of it is facts
+            facts = self.task if dictates(self.task) else ""
+        new = [f for f in fields if f.key not in w.asked and f.key not in w.seen and not f.value.strip() and f.name] if facts else []
+        w.asked |= {f.key for f in new}
+        plain = details.plain_facts(facts) if new else {}  # "my name is ..., hugo@example.com": read by rule
+        if plain:
+            self.form_details = {**(self.form_details or {}), **plain}
+        new = [f for f in new if f.kind == "check" or not f.answer(plain)]
+        new = [f for f in new if f.kind == "check" and not _AGREES.search(f.label) or f.kind != "check" and not details.is_secret(f.label) and not _SIGNS.search(f.label)]
+        if not new:
+            return
+        rows = "\n".join(f"{i}. {f.name}" + (" (a box to tick: Yes or No)" if f.kind == "check" else f" ({' / '.join(n for n, _ in f.options[:8])})" if f.options else "") for i, f in enumerate(new, 1))
+        said = await _ask(self.provider, DICTATED.format(questions=rows, text=facts), None, 60 + 30 * len(new), 15.0, lines=True)
+        found = details.dictated(said, facts, [(f.asks.split("|")[0].strip() or f.whole or f.label, "check" if f.kind == "check" else "", [n for n, _ in f.options]) for f in new])
+        # 29 December: only a name and an address were said, and "Hugo Example" went into "Favorite vegetable".
+        theirs = _words_of(" ".join(v for k, v in plain.items() if re.search(r"name|mail|phone", k)))
+        found = {i: v for i, v in found.items() if not theirs or not _words_of(v) <= theirs or _WHO.search(f"{new[i].name} {new[i].asks}")}
+        self._log("form_dictated", fields=len(new), found=len(found))
+        known = self.form_details if self.form_details is not None else {}
+        for i, value in found.items():
+            if new[i].kind == "check":
+                w.ticks |= {new[i].key} if value == "Yes" else set()
+            else:
+                if new[i].kind == "popup" or new[i].options:
+                    value = for_the_list(value, new[i].name)
+                for name in {new[i].asks.split("|")[0], new[i].whole or new[i].label}:
+                    if name.strip():
+                        known[details.clean_label(name).lower()] = value
+        self.form_details = known
 
     def _form_missing(self, w: Form, f: Field, why: str) -> None:
         label = f.name
@@ -1050,6 +1163,8 @@ class FormSteps(Stages):
     def _form_unplaced(self, names) -> list[str]:
         """What they just said, and none of these fields took."""
         placed = {t for f in names for t in (f.lower(), details.kind_of(f))}
+        if {"first name", "last name"} & placed:
+            placed.add("full name")  # it went into those two
         return [k for k in self.form_answers if k not in placed]
 
     def _form_moved_on(self, w: Form, texts: list[str]) -> bool:

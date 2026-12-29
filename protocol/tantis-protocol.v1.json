@@ -368,6 +368,7 @@
         "frame": {"$ref": "#/$defs/Size"},
         "text": {"type": "array", "items": {"type": "string"}, "description": "Only for a query with text: the static texts of the window in reading order, also those scrolled away. Never from a password field."},
         "buttons": {"type": "array", "items": {"type": "string"}, "description": "Only for a query with text: the names of its buttons."},
+        "document": {"type": "string", "maxLength": 200000, "description": "Only for a query with text: what is written in the document that an editor has open, up to 200,000 characters. Never a field of a web page or a password field."},
         "url": {"type": "string", "description": "Only for a query with page: the http(s) address of the page in the front window, without a user name or password in it."},
         "title": {"type": "string", "description": "The title of the app's front window. Not for a query with text or page."}
       },
@@ -500,9 +501,10 @@
         "text": {"type": "string"},
         "written": {"type": "boolean", "description": "An answer with paragraphs, lists or headings in it (the Markdown of the answer card): shown as one, not run together into a line."},
         "sources": {"type": "array", "maxItems": 5, "description": "Where a looked-up answer was read. Shown small under it, not part of the text and not spoken.",
-          "items": {"type": "object", "required": ["name"], "additionalProperties": false, "properties": {"name": {"type": "string"}, "url": {"type": "string"}}}}
+          "items": {"type": "object", "required": ["name"], "additionalProperties": false, "properties": {"name": {"type": "string"}, "url": {"type": "string"}}}},
+        "pictures": {"type": "boolean", "description": "true: the pictures in the Markdown may be loaded, as code put their addresses there and no model did. With as many sources as pictures, each source is the page of its picture, which a click on it opens. Only to a client with the capability `pictures`."}
       },
-      "examples": [{"text": "This is a dry run."}, {"text": "Boil it for six minutes.\n- Start in cold water.", "written": true, "sources": [{"name": "example.com", "url": "https://example.com/eggs"}]}]
+      "examples": [{"text": "This is a dry run."}, {"text": "Seal\n\n![Harbor seal](https://example.com/seal.jpg)", "written": true, "pictures": true, "sources": [{"name": "example.com", "url": "https://example.com/seals"}]}, {"text": "Boil it for six minutes.\n- Start in cold water.", "written": true, "sources": [{"name": "example.com", "url": "https://example.com/eggs"}]}]
     },
     "TaskUpdated": {
       "x-events": ["task.updated"], "x-direction": "brain-to-client", "x-swift": "TaskUpdated",

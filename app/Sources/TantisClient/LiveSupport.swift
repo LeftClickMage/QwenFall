@@ -415,15 +415,17 @@ public enum AXSearch {
     /// is a long list in a small panel. Of a split view only the page that has
     /// the keys. Nothing from a password field. Stops
     /// after `seconds`, so a huge page gives what was read until then.
-    public static func text(of a: NSRunningApplication?, seconds: Double = 6, maxNodes: Int = 40_000, maxChars: Int = 400_000) -> (texts: [String], buttons: [String]) {
-        guard let a else { return ([], []) }
+    public static func text(of a: NSRunningApplication?, seconds: Double = 6, maxNodes: Int = 40_000, maxChars: Int = 400_000)
+        -> (texts: [String], buttons: [String], document: String) {
+        guard let a else { return ([], [], "") }
         let root = AXNode.application(pid: a.processIdentifier)
-        guard let window = root.node(kAXFocusedWindowAttribute) ?? root.node(kAXMainWindowAttribute) ?? root.allWindows.first else { return ([], []) }
+        guard let window = root.node(kAXFocusedWindowAttribute) ?? root.node(kAXMainWindowAttribute) ?? root.allWindows.first else { return ([], [], "") }
         let buttonRoles: Set<String> = ["AXButton", "AXMenuItem", "AXPopUpButton", "AXCheckBox", "AXRadioButton"]
         // Over a window that asks for a file, not the names of its files: 2,785 of them took all of the 6 s (24 December).
         let asksForFile = window.role == "AXSheet"
         let until = Date().addingTimeInterval(seconds)
         var texts: [String] = [], buttons: [String] = [], chars = 0, seen = 0
+        var typed: [String] = [], onAPage = false  // the document of an editor; in a browser it is a field of a page
         var raised = RaisedText()
         // The last text under a button without a name of its own belongs to that button.
         var stack: [(node: AXNode, button: Int?)] = [(SplitPages.of(window, in: root)?.pages.first ?? window, nil)]
@@ -439,7 +441,11 @@ public enum AXSearch {
                 if let button { buttons[button] += buttons[button].isEmpty ? own : " " + own } else { texts.append(own) }
                 continue
             }
-            if AXNode.textRoles.contains(facts.role) { continue }  // what the user typed
+            if facts.role == "AXWebArea" { onAPage = true }
+            if AXNode.textRoles.contains(facts.role) {  // what the user typed
+                if facts.role == "AXTextArea", let own = n.value, own.count >= 40 { typed.append(String(own.prefix(200_000))) }
+                continue
+            }
             var inside = button
             if button == nil, buttonRoles.contains(facts.role) {
                 var name = String((facts.title.isEmpty ? facts.label : facts.title).prefix(2000))
@@ -451,7 +457,7 @@ public enum AXSearch {
             }
             stack.append(contentsOf: facts.children.reversed().map { ($0, inside) })
         }
-        return (texts, buttons.filter { !$0.isEmpty })
+        return (texts, buttons.filter { !$0.isEmpty }, onAPage ? "" : String(typed.joined(separator: "\n").prefix(200_000)))
     }
 
     /// The app's open menus, popovers, sheets and dialogs, found cheaply
@@ -569,12 +575,12 @@ public final class VoicePlayer {
         let dst = buf.floatChannelData![0]
         for i in 0..<n { dst[i] = Float(Int16(littleEndian: samples[i])) / 32768 }
         onLevel?(AudioLevel.level(samples))
-        if !started {
-            engine.attach(node)
+        if !started || !engine.isRunning {  // headphones that come or go stop the engine: `play` on its node then ends the app
+            if !started { engine.attach(node) }
             engine.connect(node, to: engine.mainMixerNode, format: format)
+            started = true
             do { try engine.start() } catch { return }
             node.play()
-            started = true
         }
         node.scheduleBuffer(buf)
     }
@@ -583,13 +589,14 @@ public final class VoicePlayer {
     public func flush() {
         guard started else { return }
         node.stop()
-        node.play()
+        if engine.isRunning { node.play() }
     }
 
     public func stop() {
         guard started else { return }
         node.stop()
         engine.stop()
+        engine.detach(node)
         started = false
     }
 }

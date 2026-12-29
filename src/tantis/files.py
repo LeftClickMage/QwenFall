@@ -34,7 +34,7 @@ from difflib import SequenceMatcher
 from functools import lru_cache
 from pathlib import Path
 
-from . import cards, naming
+from . import at_once, cards, naming
 from .about_page import page_about
 from .floating import asked as floats_a_video
 from .here import known_name, site_here
@@ -48,6 +48,7 @@ SEARCH_ENTRIES = 40_000
 SEARCH_S = 5.0
 UNDO_S = 900.0
 MAX_ITEMS = 2000
+LISTED = 14  # lines of a folder that are told
 
 
 class FilesError(Exception):
@@ -170,6 +171,7 @@ class What:
     container: bool = False  # "that folder": the one the step before made, or moved into
     source: Place | None = None
     said: str = ""  # all the words, when they can be a folder's name too: "test video files"
+    count: int = 0  # "the three lab reports": as many as fit the name
 
 
 @dataclass(frozen=True)
@@ -184,6 +186,7 @@ class Step:
     at: tuple[str, ...] = ()  # ... and the one that "it" is afterwards
     other: Step | None = None  # what it means when there is no such folder: "inside of most recent shoot"
     added: naming.Added | None = None  # rename: words that are added to the old names, of one file or many
+    names: tuple[str, ...] = ()  # rename several: a new name for each, or one that is counted up
 
 
 def _strip(words: str) -> str:
@@ -380,6 +383,11 @@ def _what(words: str) -> What | None:
         if _OF_A_WINDOW.fullmatch(m["n"]):
             return None
         return What(name=_name(m["n"]), kind=_kind(m["k"]))
+    if m := re.fullmatch(rf"(?:all )?(?P<c>\d{{1,2}}|both|{'|'.join([*_NUMBERS][2:])})(?: of)?(?: (?:the|my|those|these))? (?P<n>\S.*[^\Ws]s)", bare, re.I):
+        n = 2 if m["c"].lower() == "both" else int(m["c"]) if m["c"].isdigit() else _NUMBERS[m["c"].lower()]
+        return What(name=_name(m["n"]), said=_name(bare), count=n) if n > 1 else What(name=_name(bare))
+    if not _NOT_A_FILE.search(bare) and not re.search(r"\be-?mails?\b", bare, re.I) and (m := re.fullmatch(r"all (?:of )?(?:the |my |those |these )?(?P<n>\S.*[^\Ws]s)", bare, re.I)):
+        return What(name=_name(m["n"]))
     return What(name=_name(bare))
 
 
@@ -441,18 +449,107 @@ _PAPER = re.compile(
     rf"\b(?:essay|resume|cv|cover letter|report|homework|assignment|worksheet|syllabus|transcript|script|screenplay|invoice|receipt|thesis|paper|draft|handout|poster|budget)$|\.(?:{'|'.join(_EXTENSIONS)})$",
     re.I,
 )
+# Said without "to", a name shows by its capital or its number: "rename this file real quick" has none.
+_A_NAME = re.compile(rf"^(?!(?:this|that|the|my|a|an|for|real|so|because|now|please|then|if|with|using|before|after|tab|sheet|layer|attachment|image|song|playlist|contact|variable|chat|project|channel|{_KIND})\b|\w+ (?:to|as)\b)(?-i:(?=.*[A-Z0-9_]))", re.I)
 _SHOWN = rf"(?:this|that|the (?:currently )?(?:selected|highlighted)) (?:{_KIND})"
 
 
 def _as_rename(said: str, finder: bool) -> str:
     """Other words for "rename WHAT to NAME"."""
-    if m := re.fullmatch(r"(?:change|set) the (?:file ?)?name of (.+?) (?:to|into) (.+)", said, re.I):
+    if m := re.fullmatch(r"(?:change|set|update|edit) the (?:file ?)?(?:names?|titles?) (?:of|for|on) (.+?) (?:to|into|as) (.+)", said, re.I):
+        return f"rename {m[1]} to {m[2]}"
+    if finder:  # the one that is selected, in other words (29 December)
+        one = rf"(?:this|that|the selected|the highlighted|it)(?: (?:one|single|{_KIND}))*"
+        if m := re.fullmatch(rf"(?:(?:re-?name|change|set|make|update|switch|fix|edit|put) )?(?:the |this |its )?(?:new )?(?:(?:{_KIND}) ?)?(?:name|title)(?: (?:of|for|on) {one})? (?:to|as|into|to be) (.+)|re-?name(?: (?:{_KIND}))? (?:to|as) (.+)", said, re.I):
+            return f"rename the selected file to {m[1] or m[2]}"
+        if m := re.fullmatch(rf"(?:re-?name|re-?title|call|name|title) {one} (?!to\b|as\b|into\b|back\b)(.+)|(?:(?:re-?name|re-?title|change|make|update|switch|turn|set) {one}(?: name)? )(?:to|into|as|say|be|called|named|be called|be named|to be) (.+)", said, re.I):
+            return f"rename the selected file to {m[1] or m[2]}" if m[2] or _A_NAME.search(m[1]) else said
+    said = re.sub(r"^(?:re-?label|re-?title|redesignate) (?=.+ (?:to|as) )", "rename ", said, flags=re.I)
+    said = re.sub(r"^(?:take|get|grab) (.+?) and (?:rename|call|name) (?:them|it) (?:to )?(.+)$", r"rename \1 to \2", said, flags=re.I)
+    said = re.sub(r"^i (?:need|want) (.+?) renamed (?:to|as) (.+)$", r"rename \1 to \2", said, flags=re.I)
+    # "Change the essay names to draft and final"
+    if m := re.fullmatch(r"(?:change|set|make|switch|update) (?:the |my |these |both )?(.+?) (?:file ?)?names (?:to|into|as) (.+)", said, re.I):
+        return f"rename the {m[1] + ('' if m[1].endswith('s') else 's')} to {m[2]}"
+    # "Change the two invoices to paid and unpaid", "call the three lab reports A, B and C": as many names as there are files
+    if (m := re.fullmatch(rf"(?:change|make|call|name|title|label|set|turn|update) ((?:both|all|(?:(?:the|these|those|my) )+(?:{'|'.join(_NUMBERS)}|\d+)) (?:of )?(?:(?:the|these|those|my) )*\S+(?: \S+)??s)(?: (?:to|into|as|say|be|be called|called|named))? (.+)", said, re.I)) and re.search(r",| and ", m[2]):
         return f"rename {m[1]} to {m[2]}"
     if m := re.fullmatch(r"(?:change|set) (.+?)(?:'s|s')(?: file)? ?name (?:to|into) (.+)", said, re.I):
         return f"rename {m[1]} to {m[2]}"
-    if finder and (m := re.fullmatch(rf"(?:rename|call|name) ({_SHOWN}) (?!to\b|as\b|into\b|back\b)(.+)", said, re.I)):
+    if finder and (m := re.fullmatch(rf"(?:rename|call|name) ({_SHOWN}) (?!to\b|as\b|into\b|back\b)(.+)", said, re.I)) and _A_NAME.search(m[2]):
         return f"rename {m[1]} to {m[2]}"
     return said
+
+
+# "Can I have you rename ...", "do you mind renaming ...", "would it be alright if you renamed ...", "um, can you like rename ..."
+_ASKS_RENAME = re.compile(
+    r"^(?:(?:hey|yo|so|like|wait|um|uh|ok|okay|please|also)[\s,]+)*(?:(?:(?:can|could|will|would) (?:you|i have you|i get you to)|would it be (?:ok|okay|alright|all right|possible) (?:to|if you)|(?:would|do) you mind(?: if you)?|i (?:think i )?(?:should|need to|want to|want you to|need you to|have to)|heyya|i was thinking|i'll|i will|let's|just|go ahead and|please|like)[\s,]+)*"
+    r"(?P<verb>re-?nam(?:e|ed|ing))\b[\s,]+", re.I
+)
+_NUMBERED = rf"(?: (?:\d+|[a-z]|{'|'.join(list(_NUMBERS)[1:])}))?"
+_BECOMES = re.compile(rf"(?:change|switch|update|turn|make|set|swap|fix|edit|call|name|title|modify|adjust|relabel|label|rebrand|convert|transform|map|reassign) (?=.+ \d|(?:the |my |these |those )*(?:both|{'|'.join(list(_NUMBERS)[2:])}) )", re.I)
+_TO = r" (?:to|as|into) "
+
+
+def _pairs(said: str, turns: bool) -> list[tuple[str, str]]:
+    """ "A to B, C to D and E to F" of a rename: [(A, B), (C, D), (E, F)]. A part without "to" belongs to the name before it."""
+    out: list[tuple[str, str]] = []
+    for part in re.split(r"\s*,\s*(?:and\s+)?(?:then\s+)?|\s+(?:and|plus)\s+(?:then\s+)?", said):
+        part = re.sub(r"^(?:also |then |rename )+", "", part, flags=re.I)
+        two = re.split(r" (?:to|into|for|as|called|named|be|become|becomes) " if turns else _TO, part, maxsplit=1, flags=re.I)
+        if len(two) == 2:
+            out.append((two[0], two[1]))
+        elif out:
+            out[-1] = (out[-1][0], said[said.index(out[-1][1]) : said.index(part, said.index(out[-1][1])) + len(part)])
+        else:
+            return []
+    return out
+
+
+def _is_paper(name: str) -> bool:
+    """ "Lab Report 1", "the essays", "notes.txt": a file's name without the word "file"."""
+    return bool(_PAPER.search(name) or _PAPER.search(re.sub(rf"{_NUMBERED}$", "", name, flags=re.I)) or _PAPER.search(name.removesuffix("s")))
+
+
+_AND_SO_ON = re.compile(r"[\s,]+(?:and\s+so\s+(?:on|forth)|et\s*c(?:etera)?\.?)$", re.I)
+_COUNTS_ON = {**{str(n): n for n in range(1, 100)}, **{w: n for n, w in enumerate("one two three four five six seven eight nine ten".split(), 1)}}
+
+
+def _with_its_words(names: tuple[str, ...], on: bool) -> tuple[str, ...]:
+    """ "Trip 1, 2, 3" is Trip 1, Trip 2 and Trip 3; "Trip 1, 2 and so on" is Trip, counted up."""
+    if not names or (m := re.fullmatch(r"(.*\S)\s+(\w+)", names[0])) is None or (first := _COUNTS_ON.get(m[2].lower())) is None:
+        return names
+    if [_COUNTS_ON.get(n.lower()) for n in names[1:]] != list(range(first + 1, first + len(names))):
+        return names
+    if on and first == 1:
+        return (m[1],)
+    return (names[0], *(f"{m[1]} {n}" for n in names[1:]))
+
+
+def _rename_several(said: str, finder: bool) -> list[Step] | None:
+    """ "Rename the three lab reports to week one, week two and week three", "rename Lab 1 to A and Lab 2 to B" (29 December: the
+    model clicked about in Finder for 38 s for the first, said that it was done, and nothing had a new name)."""
+    renames, turns = re.match(r"rename ", said, re.I), _BECOMES.match(said)
+    if not renames and not turns:
+        return None
+    pairs = _pairs(said[(renames or turns).end() :], not renames)
+    if len(pairs) > 1:
+        first = {w for w in words_of(pairs[0][0]) if len(w) > 2} - {"the", "file", "and"}
+        alike = all(first & set(words_of(what)) for what, _ in pairs)
+        if (alike or not renames) and (renames or all(re.search(rf"\d$|^(?:the |my |these |those )*(?:both|{'|'.join(list(_NUMBERS)[2:])}) ", what, re.I) and _is_paper(what) for what, _ in pairs)) or renames and all(_is_paper(what) for what, _ in pairs):
+            steps = [step for what, name in pairs for step in _rename_several(f"rename {what} to {name}", finder) or [_step(f"rename {what} to {name}", finder, "", True)]]
+            return steps if all(steps) else None
+    if not renames:
+        return None
+    if (m := re.fullmatch(r"rename (?P<what>.+?) (?:to|as|into) (?P<name>.+)", said, re.I)) is None:
+        return None
+    what, many = _what(m["what"]), re.sub(r"(?<=[^\Ws])s$", "", re.sub(r" (?:in|on|from) .+$", "", m["what"], flags=re.I))
+    several = what is not None and (what.count > 1 or what.every or what.selected and re.search(r"(?<!thi)s$|^these\b|^those\b", m["what"], re.I) or _PAPER.search(many) and many != m["what"])
+    if not several or what.before or _NOT_A_FILE.search(m["what"]) or not finder and (what.selected or not (what.kind or what.source or _PAPER.search(many))):
+        return None
+    wanted, on = _AND_SO_ON.subn("", m["name"])
+    names = tuple(n for n in (_name(n) for n in re.split(r"\s*,\s*(?:and\s+)?|\s+and\s+", wanted)) if n)
+    names = _with_its_words(names, bool(on))
+    return [Step("rename", what=what, names=names, name=names[0])] if names else None
 
 
 # "The most recent shoot folder": a name like any other
@@ -562,7 +659,7 @@ def _read_step(said: str, finder: bool, app: str, first: bool) -> Step | None:
         if (
             what is None
             or what.every
-            or not (what.kind or what.source or what.before or finder or _PAPER.search(m["what"]))
+            or not (what.kind or what.source or what.before or finder or _is_paper(m["what"]))
             or _NOT_A_FILE.search(m["what"])
             and not what.kind
         ):
@@ -1318,6 +1415,9 @@ def _paths_said(text: str) -> str:
 _IN_THIS_WINDOW = re.compile(r"\b(?:open|pull|bring|go|load|show|launch|get|visit)\b.*\bthis window\b", re.I)
 
 
+_NO_NEW_NAME = re.compile(r"(?:some|any)thing\b|whatever\b|what(?:ever)? |the (?:current|same|right|correct|first|title)\b|(?:the |today's )(?:current )?(?:date|name)\b|(?:a|an|its|their|our) (?:\w+ )*names?\b|match\b|make\b|include\b|requested\b|(?:he|she|they|i|we|you)\b.*\b(?:said|asked|wants?|like)|be (?!\w+$)", re.I)
+
+
 def file_request(text: str, app: str | None = None, recent: bool = False) -> list[Step] | None:
     if isinstance(text, str):
         if passes_a_page(text, is_browser, app or "") or to_place(text, app) or floats_a_video(text, is_browser):
@@ -1331,6 +1431,8 @@ def file_request(text: str, app: str | None = None, recent: bool = False) -> lis
             return _added_names(more, (app or "").lower() == "finder")
         text = "show my downloads" if asks_for_downloads(text) else plainer(text)
     steps = _file_request(text, app, recent)
+    if steps and any(s.do == "rename" and s.added is None and _NO_NEW_NAME.match(s.name) for s in steps):
+        return None  # "rename this to something better"
     if steps is None and isinstance(text, str):
         from . import filejobs
 
@@ -1367,6 +1469,10 @@ def _file_request(text: str, app: str | None = None, recent: bool = False) -> li
     if re.search(r"\bviews\b", text, re.I) and re.search(r"\b(?:videos?|vids?)\b", text, re.I):
         return None  # "select the video that has over 500,000 views": on YouTube
     said = " ".join(text.replace("\u2019", "'").split())
+    said = re.sub(r"\b(can|could|will|would) u\b", r"\1 you", said, flags=re.I)
+    said = _ASKS_RENAME.sub("rename ", said)
+    if re.match(r"rename\b", said):
+        said = re.sub(r"(?<=\w)[\s,]+(?:like|uh|um|you know),\s*", " ", said, flags=re.I)
     said = _PLEASE_SUFFIX.sub("", _POLITE.sub("", said).rstrip(" .,!?")).strip(" .,!?")
     said = re.sub(
         r"^(?:(?:(?:can|could|would|will) you|i (?:want|need) (?:you )?to|i'd like (?:you )?to|okay|ok|hey|hi|alright|now|just|so|uh|um|please|let's)[\s,]+)+(?=\S)",
@@ -1416,6 +1522,8 @@ def _added_names(more: naming.Added, finder: bool) -> list[Step] | None:
     what = _what(more.what) if more.what else What(selected=True)
     if what is None or what.before:
         what = What(selected=True)
+    if more.count > 1 and what.name and not (what.every or what.count):
+        what = replace(what, count=more.count, said=f"{more.count} {what.name}")
     if not finder and (what.selected or _NOT_A_FILE.search(more.what) or not (what.kind or what.source or _PAPER.search(more.what))):
         return None  # "these", with another app in front
     return [Step("rename", what=what, name=more.words, added=more)]
@@ -1466,6 +1574,8 @@ def _on_this_mac(said: str, app: str | None, recent: bool) -> list[Step] | None:
             return [replace(step, to=chain[1])]
     if re.search(r"\b(?:except|unless|but not|other than|besides|apart from)\b", said, re.I):
         return None  # leaving that out would move too much
+    if several := _rename_several(said, finder):
+        return several
     for part in _SPLIT.split(said):
         points_back = rf"\b(?:it|them)\b|^(?:{_MOVES}|{_COPIES}|{_MAKES}|open)\b.*\b(?:there|that(?: new)? {_FOLDER})$"
         first = not steps and not (recent and re.search(points_back, part.strip(" ,.!?"), re.I))
@@ -1549,6 +1659,52 @@ _PACKAGE = re.compile(
     r"\.(?:app|photoslibrary|photolibrary|musiclibrary|tvlibrary|bundle|framework|xcodeproj|playground|pages|numbers|key|rtfd|fcpbundle|imovielibrary|band|logicx|sparsebundle|aplibrary|lrdata|lrlibrary|cocatalog|theater|download|xcworkspace|xcarchive|workflow|dsym|m?pkg|plugin|kext|prefpane|dvdmedia)$",
     re.I,
 )
+
+
+# "What files are in my Downloads folder?": read from the folder (29 December: read off the screen, 13 s, with names that the model got wrong).
+_ALL_OF_IT = r"(?:(?:(?:all|some|any)(?:\s+of)?\s+)?(?:the\s+|my\s+|different\s+|specific\s+)*(?:(?:file|folder|document|item)\s+names?|names\s+of\s+(?:the\s+|all\s+(?:the\s+)?)?files|files?(?:\s+(?:and|or)\s+folders?)?|folders?|things?|stuff|items?|documents?|docs|contents|everything|anything|kinds?\s+of\s+(?:files|stuff|things)))"
+_THERE_IS = r"(?:(?:that\s+|which\s+)?(?:is|are|was|were|do\s+i\s+(?:currently\s+)?(?:have|keep)|i\s+(?:currently\s+)?(?:have|got|keep|saved|put)|i've\s+(?:got|saved|put)|have\s+i\s+(?:got|saved|put)|am\s+i\s+keeping|there(?:'s|\s+is|\s+are)?|saved|stored|sitting|located|living|kept|found|present|currently|all|right\s+now|exactly|actually|being)\s+)*"
+_WITHIN_IT = r"(?:in|inside(?:\s+of)?|within|on|under)"
+_LISTS = [
+    re.compile(rf"(?:what|which)(?:'s|\s+is|\s+are)?\s+(?:the\s+)?(?:up\s+)?(?:{_ALL_OF_IT}\s+)?{_THERE_IS}{_WITHIN_IT}\s+(?P<where>.+)", re.I),
+    re.compile(rf"(?:(?:list|name|read|count)(?:\s+(?:me|out|off))*\s+|a\s+list\s+of\s+)?(?:(?:are|is)\s+there\s+)?(?:{_ALL_OF_IT}|what(?:'s|\s+is|\s+files\s+are))\s+{_THERE_IS}(?:{_WITHIN_IT}|of)\s+(?P<where>.+)", re.I),
+    re.compile(rf"(?:how\s+many|(?:the\s+)?(?:total\s+)?(?:number|amount|count)\s+of|count(?:\s+up)?(?:\s+(?:all\s+)?(?:the|my))?|(?:is|are)\s+there\s+(?:a\s+lot\s+of|many|lots\s+of))\s+(?:total\s+|different\s+|the\s+|individual\s+|separate\s+)*(?P<count>{_KINDS_MANY}|things|items|files|folders|documents)\s+{_THERE_IS}{_WITHIN_IT}\s+(?P<where>.+)", re.I),
+    re.compile(rf"(?:what(?:'s|\s+is)\s+)?the\s+(?:total\s+)?(?P<count>file|pdf|screenshot|folder|item)\s+count\s+(?:{_WITHIN_IT}|for|of)\s+(?P<where>.+)", re.I),
+    re.compile(rf"(?:the\s+|my\s+)?total\s+(?P<count>{_KINDS_MANY}|things|items|files|folders|documents)\s+{_WITHIN_IT}\s+(?P<where>.+)", re.I),
+    re.compile(r"(?:count\s+)?(?:the\s+|my\s+)?(?P<where>desktop|downloads?|documents?|pictures)(?:\s+folder)?(?:'s)?\s+(?:(?P<count>file|pdf|screenshot|folder|item)s?\s+)?count", re.I),
+    re.compile(rf"count\s+(?:all\s+)?(?:the\s+|my\s+)?(?P<where>desktop|downloads?|documents?|pictures)(?:\s+folder)?(?:'s)?\s+(?P<count>{_KINDS_MANY}|things|items|files|folders|documents)", re.I),
+    re.compile(
+        rf"(?:(?:what|which)(?:'s|\s+is|\s+was)?\s+(?:is\s+|was\s+)?)?(?:the\s+|my\s+|that\s+)?(?:name\s+of\s+the\s+)?(?:very\s+)?(?:newest|latest|last|most\s+recent(?:ly\s+(?:added|downloaded))?)\s+(?P<new>{_KIND}|thing|item|download|addition)"
+        rf"(?:\s+(?:that\s+)?(?:i\s+|was\s+|got\s+|is\s+)?(?:just\s+)?(?P<got>downloaded|saved|added|got|have)?)?(?:\s+(?:that\s+)?(?:is\s+)?(?:in|on|to|from)\s+(?P<where>.+))?",
+        re.I,
+    ),
+    re.compile(r"what\s+(?:did\s+i\s+(?:just\s+)?(?P<got>download)(?:\s+(?P<new>last|most\s+recently|just\s+now))?|have\s+i\s+just\s+(?P<got2>downloaded))", re.I),
+    re.compile(rf"(?:which|what)\s+(?P<new>{_KIND}|thing|item)\s+(?:was|is|got|did\s+i)\s+(?:(?:the\s+)?(?:newest|latest|last|most\s+recent)(?:\s+(?:one\s+)?(?:in|on)\s+(?P<where>.+))?|(?P<got>download(?:ed)?|added|saved)(?:\s+(?:in|on|to|from)\s+(?P<where2>.+?))?\s+(?:last|most\s+recently|latest))", re.I),
+    re.compile(r"what\s+was\s+(?P<got>downloaded)\s+(?:last|most\s+recently|latest)", re.I),
+]
+
+
+def listing(text: str) -> tuple[Place, str, str] | None:
+    """(the folder, "list", "count" or "new", the kind of file) of a question about what a folder holds."""
+    said = at_once.core(re.sub(r"\bwhats\b", "what's", re.sub(r"[\s?.!]+$", "", " ".join(text.replace("\u2019", "'").split())), flags=re.I))
+    said = re.sub(r"^(?:check|look\s+(?:in|at|through)|go\s+through)\s+((?:my|the)\s+[\w ]+?)\s+and\s+(?:tell|let)\s+me\s+(?:know\s+)?what(?:'s|\s+is)\s+(?:in\s+)?(?:there|it|inside)$", r"what's in \1", said, flags=re.I)
+    said = re.sub(r"^(?:check|scan|search)\s+((?:my|the)\s+[\w ]+?)\s+for\s+(the\s+(?:newest|latest|last|most\s+recent)\s+\w+)$", r"\2 in \1", said, flags=re.I)
+    if len(said) > 160 or re.search(r"\b(?:show|display|open|pull\s+up|go\s+to|find\s+me)\b", text, re.I):
+        return None  # to be seen: in Finder
+    turned = re.sub(r"[\s,]+(?:there|then)$", "", said, flags=re.I) if re.search(r"\bdownload", said, re.I) else said
+    turned = re.sub(r"^((?:what|which)(?:\s+file)?)\s+(.+?)\s+(is|are|was)$", r"\1 \3 \2", turned, flags=re.I)  # "what the newest file in Downloads is"
+    for rx in _LISTS:
+        if m := rx.fullmatch(turned) or rx.fullmatch(said):
+            g = m.groupdict()
+            g["where"] = g.get("where") or g.get("where2")
+            if not g.get("where") and not (g.get("got") or g.get("got2") or g.get("new") == "download"):
+                return None  # "the latest file": where?
+            where = Place(known="Downloads") if not g.get("where") else _place(g["where"], sure=True)
+            if where is None or where.new or where.there or re.search(r"\b(?:and|then)\b", g.get("where") or "", re.I) and not where.name:
+                continue
+            kind = _kind(g.get("new") or g.get("count") or "") or ""
+            return where, "new" if g.get("new") or g.get("got") or g.get("got2") else "count" if g.get("count") or said.lower().endswith(" count") else "list", "" if g.get("got2") or g.get("new") in ("last", "download") else kind
+    return None
 
 
 def _key(name: str) -> str:
@@ -1773,6 +1929,13 @@ def show_in_finder(paths: list[Path], forward: bool = True, opens: bool = False)
     """A folder is opened, a file is shown selected in its folder, and so are several."""
     if sys.platform != "darwin" or not paths:
         return
+    try:
+        _show_in_finder(paths, forward, opens)
+    except subprocess.TimeoutExpired:  # the files are where they belong; only Finder does not answer
+        raise FilesError("Finder did not answer, so I could not show it there.") from None
+
+
+def _show_in_finder(paths: list[Path], forward: bool, opens: bool) -> None:
     if len(paths) > 1:
         done = subprocess.run(
             ["/usr/bin/osascript", "-e", _SELECT, *map(str, paths[:500])], capture_output=True, text=True, timeout=45
@@ -2207,7 +2370,7 @@ class Files:
                     if self.of_kind(p, kind)
                 ]
                 if (best := max((like for like, _ in found), default=0)) >= 2:
-                    return [self.one(what.name, [p for like, p in found if like == best], moves)]
+                    return self.some(what, [p for like, p in found if like == best], moves)
         found = self.search(what.name, folders, source, kind)
         if not found and moves and len(names := re.split(r"\s*,\s*(?:and\s+)?|\s+and\s+", what.name, flags=re.I)) > 1:
             # "the lab report and the essay"
@@ -2219,7 +2382,47 @@ class Files:
                 ]
             each = [self.find(p, finder_in_front) for p in parts]
             return list(dict.fromkeys(p for one in each for p in one))
+        return self.some(what, found, moves)
+
+    def some(self, what: What, found: list[Path], moves: bool) -> list[Path]:
+        """One, or as many as were said: "the three lab reports", "both essays". "The lab reports" are those in one folder."""
+        if not found and re.search(r"[^\Ws]s$", what.name):
+            inside = self.place(what.source, moves) if what.source else None
+            found = self.search(what.name[:-1], None, inside, what.kind if what.kind not in ("item", "document") else "")
+        if what.count:
+            if whole := [p for p in self.search(what.said, None) if likeness(what.said, p.name, _is_folder(p)) >= 3]:
+                return [self.one(what.said, whole, moves)]  # "3 Little Pigs" is a name
+            if found and len(found) != what.count:
+                some = ", ".join(_quoted(p) for p in found[:4])
+                raise FilesError(f"You said {what.count}, but {len(found)} {'thing fits' if len(found) == 1 else 'things fit'} \u201c{what.name}\u201d: {some}{' ...' if len(found) > 4 else ''}.")
+            return found or [self.one(what.name, found, moves)]
+        many = re.search(r"[^\Ws]s$", what.name) and 1 < len(found) <= MAX_ITEMS and len({p.parent for p in found}) == 1
+        if many and not any(likeness(what.name, p.name, _is_folder(p)) >= 4 for p in found):
+            return found
         return [self.one(what.name, found, moves)]
+
+    def told(self, place: Place, want: str, kind: str = "") -> str:
+        """What is in a folder, in words; the newest first."""
+        folder = self.place(place, moves=False)
+        if not self.allowed(folder) and folder != self.home:
+            raise FilesError(f"{folder.name} is not a folder that Tantis looks into.")
+        kind = "" if kind in ("item", "file") and want != "count" else kind
+        there = [p for p in self.entries(folder) if not kind or (not _is_folder(p) if kind == "file" else self.of_kind(p, kind))]
+        there.sort(key=self.added, reverse=True)
+        called, many = _called(folder), len(there)
+        if not there:
+            return f"There is nothing{' like that' if kind else ''} in {called}."
+        name = lambda p: p.name.replace(":", "/") + (" (folder)" if _is_folder(p) else "")  # noqa: E731
+        if want == "new":
+            return f"The newest in {called} is \u201c{name(there[0])}\u201d."
+        folders = sum(_is_folder(p) for p in there)
+        parts = [f"{n:,} {one if n == 1 else one + 's'}" for n, one in ((many - folders, "file"), (folders, "folder")) if n]
+        if want == "count":
+            of = {"screenshot": "screenshot", "pdf": "PDF", "image": "picture", "video": "video", "folder": "folder"}.get(kind)
+            return f"{called} has {f'{many:,} {of}' + ('' if many == 1 else 's') if of else ' and '.join(parts)}."
+        some = there if many <= LISTED else there[: LISTED - 2]
+        head = f"{called} has {' and '.join(parts)}" + (":" if some is there else ". The newest:")
+        return "\n".join([head, *(f"- {name(p)}" for p in some), *([f"- and {many - len(some):,} more"] if some is not there else [])])
 
     def everywhere(self, what: What, finder_in_front: bool) -> list[Path]:
         """ "The vibe test JPEGs": in the folder that is open, else wherever they are, when that is one folder."""
@@ -2375,6 +2578,9 @@ class Files:
             if step.added is not None:
                 self.look_up_added(step.added, act, found)
                 return act
+            if step.names:
+                self.look_up_names(step.names, act, found)
+                return act
             if len(found) != 1:
                 raise FilesError("Say which one to rename.")
             old = found[0]
@@ -2396,6 +2602,30 @@ class Files:
         for old, new in act.clones:
             self.check(old, new, False)
         return act
+
+    def look_up_names(self, names: tuple[str, ...], act: Action, found: list[Path]) -> None:
+        """A new name for each, in the order of the old ones: Lab Report 2 before Lab Report 10. One name for all is counted up."""
+        found = sorted(found, key=lambda p: [(0, int(w), "") if w.isdigit() else (1, 0, w) for w in words_of(p.name)])
+        if len(names) == 1 and len(found) > 1:
+            names = tuple(f"{names[0]} {i + 1}" for i in range(len(found)))
+        if len(names) != len(found):
+            raise FilesError(f"That is {len(names)} names for {len(found)} {'thing' if len(found) == 1 else 'things'}: {', '.join(_quoted(p) for p in found[:4])}{' ...' if len(found) > 4 else ''}. Nothing was renamed.")
+        for old, new in zip(found, names, strict=True):
+            name = " ".join(new.replace("/", "-").replace(":", "-").split())[:200]
+            name += "" if name.lower().endswith(_ending(old).lower()) else _ending(old)
+            if not name or name.startswith("."):
+                raise FilesError("That is not a name for a file.")
+            if name != old.name:
+                act.moves.append((old, old.with_name(name)))
+        if not act.moves:
+            raise FilesError("They have those names already.")
+        if len({str(new).lower() for _, new in act.moves}) < len(act.moves):
+            raise FilesError("Two of those names are the same. Nothing was renamed.")
+        for old, new in act.moves:
+            self.check(old, new, False, False)
+        act.show = [new for _, new in act.moves]
+        act.question = f"Rename {_count(found)}" if len(act.moves) > 1 else ""
+        act.words = "Renamed " + ", ".join(f"{_quoted(old)} to \u201c{new.name}\u201d" for old, new in act.moves[:4]) + (f" and {len(act.moves) - 4} more" if len(act.moves) > 4 else "")
 
     def look_up_added(self, more: naming.Added, act: Action, found: list[Path]) -> None:
         """The same words at the end, or in front, of every name; the ending ".pdf" stays the last."""

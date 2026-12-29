@@ -16,14 +16,17 @@ Say it the way you would say it to a person. These are examples, not fixed phras
 | **Browser** | "new tab", "reopen the tab I just closed", "open the tab that is playing a video", "open this page in Zen on the left" |
 | **Windows and sound** | "put Notes in the top right corner", "switch to the other window", "volume half" |
 | **YouTube** | "play a MrBeast video", "find a video I haven't watched about sourdough", "skip to where he talks about the price", "list the apps in this video", "play it in picture in picture" |
-| **Questions** | "how do I make a fire" is answered by the model on your Mac; "what's the weather tomorrow" is looked up for you out of sight |
-| **Look up** | "look up penguins" opens the search in your browser, "look up a photo of the Eiffel Tower" shows pictures, "look up a video by ..." finds the video |
+| **Questions** | "how do I make a fire" is answered by the model on your Mac; "what's the weather tomorrow" is looked up for you out of sight; "what is 15% of 80", "how many days until March 3" and "what's the shortcut for bold" come at once |
+| **The page or document you have open** | "summarize this page", "does it say anything about parking?", "find the word deposit" |
+| **Look up** | "look up penguins" opens the search in your browser, "look up a video by ..." finds the video |
+| **Photos** | "show me a photo of a red panda" shows it in the bubble, "another one" the next; "look up a photo of the Eiffel Tower" opens pictures in your browser |
 | **Showing you where** | "point out where the render button is", "how do I add a cube in Blender?": it marks the place on the screen, then the next one |
 | **Sharing** | "send this video to Nora", "share this with Nora on messages and do not send", "copy the link at this time" |
 | **Timers and reminders** | "set a timer for 10 minutes", "remind me at 5 to call Nora", "what's on my calendar tomorrow" |
 | **Documents** | "write a report on heat pumps in Word", "make a one-page summary of black holes in Word", "generate a research paper on sleep" |
 | **Product lists** | "a list of the Citizen ProMaster watches with photo, name and price, in Word" |
-| **Files** | "move the essay from Downloads to my Homework folder", "rename these three PDFs to have December 22 at the end", "put it back" |
+| **Files** | "move the essay from Downloads to my Homework folder", "rename these three PDFs to have December 22 at the end", "put it back", "what's the newest file in Downloads?" |
+| **Forms** | "fill out this form: my name is ..., a medium shirt, and don't send it" |
 | **Questions on a page** | "do questions 3 to 5, but do not submit" |
 | **Job applications** | "apply to this", on most application sites, "apply to this internship with help from Simplify". It asks what it does not know, and before it submits |
 | **Anything else** | say what you want: the model looks at the screen and clicks and types, step by step |

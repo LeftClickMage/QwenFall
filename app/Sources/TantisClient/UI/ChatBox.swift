@@ -45,7 +45,11 @@ struct ChatBoxContent: Equatable {
 
     /// What a click copies. Nothing while Tantis works: a box that takes
     /// clicks would stand in the way of its own clicks under it.
-    var copyText: String? { busy || confirm != nil || ask != nil ? nil : reply }
+    var copyText: String? {
+        if busy || confirm != nil || ask != nil { return nil }
+        guard pictures, let reply else { return reply }
+        return ([AnswerBlock.withoutPictures(reply)] + sources.compactMap(\.url)).filter { !$0.isEmpty }.joined(separator: "\n")
+    }
     var takesClicks: Bool { confirm != nil || ask != nil || copyText != nil }
     /// Autopilot wins over a lookup: its colour says the mouse is not the user's, which matters more.
     var liquid: Liquid? { autopilot ? .navy : lookup ? .violet : nil }

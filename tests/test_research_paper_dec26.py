@@ -284,6 +284,9 @@ SHOP = "\n".join([
 
 
 class Screen(rp.PaperSteps):
+    async def _results_in_front(self, exact=False):
+        return True
+
     def __init__(self, found, empty=(), stop=False, shops=(), kind="research paper"):
         self.found, self.empty, self.stop, self.shops = found, set(empty), stop, shops
         self.cfg, self.clock, self._started = SimpleNamespace(guide=False, dry_run=False, max_seconds=rp.PAPER_S), SimpleNamespace(now=lambda: 0), 0

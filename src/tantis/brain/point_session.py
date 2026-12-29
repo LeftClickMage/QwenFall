@@ -140,10 +140,10 @@ class Pointer:
         app = app or app_of(look.app) or look.app
         if not drawn and app in DRAWN:  # an app whose name was not known beforehand
             look = await self.look(app, front, words=True, picture=app == "Blender") or look
-        found = pointing.locate(thing, app, look)
+        found = await asyncio.to_thread(pointing.locate, thing, app, look)  # icons in a picture: half a second (Blender)
         if not found and look.app and app not in DRAWN and len(look.elements) < 12:
             look = await self.look(app, front, words=True) or look
-            found = pointing.locate(thing, app, look)
+            found = await asyncio.to_thread(pointing.locate, thing, app, look)
         return look, found, app
 
     async def answer(self, ask: Ask, front: str) -> str | None:
@@ -216,7 +216,7 @@ class Pointer:
                 return answer + later
             if later:  # nothing known: a lookup that found nothing is answered for by the session
                 return None if lookup is not None else f"I don't know the steps for that by myself. Open {app} and ask again, and I'll look for it there."
-            found = pointing.locate(ask.thing, app, look)
+            found = await asyncio.to_thread(pointing.locate, ask.thing, app, look)
             if not found:
                 return None
             await self.show(found.spots)

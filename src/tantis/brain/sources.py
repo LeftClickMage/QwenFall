@@ -99,14 +99,17 @@ class Sources:
 
 
 _NO_PAGE = re.compile(
-    r"(?:^|\.)(?:google|gstatic|googleusercontent|googleadservices|doubleclick|youtube|youtu|bing|facebook|instagram|tiktok|pinterest|twitter|x|linkedin|amazon|ebay|walmart|etsy|spotify)\.[a-z.]+$", re.I
+    r"(?:^|\.)(?:google|gstatic|googleusercontent|googleadservices|doubleclick|youtube|youtu|bing|facebook|instagram|tiktok|pinterest|twitter|x|linkedin|amazon|ebay|walmart|etsy|spotify|duckduckgo|duck|ecosia|startpage|qwant|kagi)\.[a-z.]+$|\binsideduckduckgo\b|^(?:help|support|accounts?|login|careers|jobs)\.", re.I
 )
 _AD = re.compile(r"\bsponsored\b|^ad\b|\bwhy this ad\b", re.I)
 
 
+_ADDRESS_ONLY = re.compile(r"(?:https?://)?(?:[\w-]+\.)+[a-z]{2,}(?:[/\u203a]\S*)?", re.I)
+
+
 def result_links(controls: list[dict]) -> list[Source]:
     """The websites on Google's page, from top to bottom, one page of each; no ads, videos, shops or Google's own links."""
-    out, hosts = [], set()
+    out, hosts, bare = [], set(), {}
     for el in sorted((el for el in controls if el.get("role") == "AXLink" and isinstance(el.get("y"), int)), key=lambda el: el["y"]):
         url, name = str(el.get("url") or ""), " ".join(name_of(el).split())
         parts = urlsplit(url)
@@ -114,6 +117,16 @@ def result_links(controls: list[dict]) -> list[Source]:
         if parts.scheme not in ("http", "https") or not host or _NO_PAGE.search(host) or of_an_engine(url) or _AD.search(name) or "/aclk" in url or parts.path.lower().endswith((".pdf", ".doc", ".docx", ".zip")):
             continue
         title = re.split(r"\s+(?:https?://|www\.)|\s+\u203a", name)[0].strip()
+        if _ADDRESS_ONLY.fullmatch(title):
+            # DuckDuckGo has a link with the address over the one with the title. 29 December: a report named its sources "https://www.example.com".
+            if host not in hosts:
+                hosts.add(host)
+                bare[host] = len(out)
+                out.append(Source(host, url))
+            continue
+        if host in bare and len(re.findall(r"[^\W\d_]", title)) >= 6 and out[bare[host]].url == url:
+            out[bare.pop(host)] = Source(title[:160], url)
+            continue
         if len(re.findall(r"[^\W\d_]", title)) < 6 or host in hosts or len(url) > 1500 or re.fullmatch(r"\W*(?:read more|more|translate this page|cached|jump to.*)\W*", title, re.I):
             continue
         hosts.add(host)

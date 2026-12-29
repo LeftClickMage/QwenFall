@@ -1,6 +1,7 @@
 import AppKit
 import ImageIO
 import SwiftUI
+import TantisCore
 
 // Pictures in a written answer (28 December 2026). The rule: nothing is asked for unless the
 // caller says code put the addresses there (`allowed`). An address a model wrote would send
@@ -142,11 +143,13 @@ struct PictureRow: Layout {
     /// Each picture's size in points at its own scale: it is never made bigger.
     let natural: [CGSize]
     static let gap: CGFloat = 8, height: CGFloat = 180
+    /// One alone is what was asked for.
+    static let alone: CGFloat = 260
 
     static func sizes(_ natural: [CGSize], width: CGFloat) -> [CGSize] {
         let aspects = natural.map { $0.width / max(1, $0.height) }
         let room = width - gap * CGFloat(natural.count - 1)
-        var h = min(height, room / max(0.01, aspects.reduce(0, +)))
+        var h = min(natural.count == 1 ? alone : height, room / max(0.01, aspects.reduce(0, +)))
         if natural.count == 1 { h = min(h, natural[0].height) }
         return zip(natural, aspects).map { n, a in
             let each = min(h, n.height)  // a small one stays small
@@ -168,9 +171,30 @@ struct PictureRow: Layout {
     }
 }
 
+/// The photos of the last answer, for the card in the menu: 29 December, a photo asked for by typing was only its name there.
+public struct AnswerPhotos: View {
+    let row: [(alt: String, address: String)]
+    let pages: [String: URL]
+
+    init?(_ bubble: BuddyModel.Bubble?) {
+        guard let bubble, bubble.written, bubble.pictures else { return nil }
+        let blocks = AnswerBlock.parse(bubble.text)
+        row = blocks.compactMap { if case .image(let alt, let address) = $0 { (alt, address) } else { nil } }.prefix(3).map { $0 }
+        guard !row.isEmpty else { return nil }
+        pages = AnswerView.pages(blocks, bubble.sources)
+    }
+
+    public var body: some View { AnswerPictures(row: row, allowed: true, pages: pages) }
+}
+
+extension BuddyModel {
+    public var photos: AnswerPhotos? { AnswerPhotos(bubble) }
+}
+
 struct AnswerPictures: View {
     let row: [(alt: String, address: String)]
     let allowed: Bool
+    var pages: [String: URL] = [:]
     @ObservedObject private var images = AnswerImages.shared
 
     var body: some View {
@@ -203,6 +227,17 @@ struct AnswerPictures: View {
     }
 
     @ViewBuilder private func picture(_ p: (alt: String, address: String)) -> some View {
+        if let page = pages[p.address] {
+            drawn(p).contentShape(Rectangle())
+                .onTapGesture { NSWorkspace.shared.open(page) }  // before the box's own, which copies
+                .accessibilityAddTraits(.isLink)
+                .accessibilityAction { NSWorkspace.shared.open(page) }
+        } else {
+            drawn(p)
+        }
+    }
+
+    @ViewBuilder private func drawn(_ p: (alt: String, address: String)) -> some View {
         let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
         Group {
             if case .ready(let image) = images.states[p.address] {

@@ -53,7 +53,19 @@ public struct ExecOutcome: Sendable {
 ///
 /// Tracks held keys and buttons and releases them on stop, NACK or crash.
 /// Every posted event carries `Tantis.eventTag`.
+/// Set on the main thread, read between two inputs on the executor's.
+final class StopFlag {
+    private let lock = NSLock()
+    private var on = false
+    var isSet: Bool {
+        get { lock.lock(); defer { lock.unlock() }; return on }
+        set { lock.lock(); on = newValue; lock.unlock() }
+    }
+}
+
 public final class Executor {
+    /// A stop: what is still to be pressed is not pressed, and nobody waits for an app that opens or quits.
+    static let stopping = StopFlag()
     public var mode: InputMode
     /// App name or bundle id to aim background input at; nil = the app under the point.
     public var targetApp: String?
@@ -292,6 +304,7 @@ public final class Executor {
         var began: Double?
         do {
             for e in evs {
+                if Self.stopping.isSet { break }  // Esc twice: what is held is let go by `releaseAll`
                 if case .system = target, let x = e.x, let y = e.y { OwnWindows.willPoint(at: CGPoint(x: x, y: y)) }
                 if began == nil, e.kind != .sleep, e.kind != .mouseMove { began = clock.now() }
                 try poster.post(e, to: target)
@@ -653,7 +666,11 @@ public final class Executor {
                 done.signal()
             }
         }
-        if done.wait(timeout: .now() + 5) == .timedOut { return "open_timeout" }
+        let end = Date().addingTimeInterval(5)
+        while done.wait(timeout: .now() + 0.05) == .timedOut {
+            if Executor.stopping.isSet { return "stopped" }
+            if Date() >= end { return "open_timeout" }
+        }
         return failed ? "open_failed" : nil
     }
 
@@ -765,6 +782,7 @@ public final class Executor {
         guard app.terminate() else { return "quit_failed" }
         for _ in 0..<30 {
             if kill(pid, 0) != 0 { return nil }
+            if Executor.stopping.isSet { return "stopped" }
             usleep(100_000)
         }
         if activate { app.activate() }

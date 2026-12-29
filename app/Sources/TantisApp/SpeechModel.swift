@@ -8,6 +8,8 @@ import SwiftUI
 /// The states live in `SpeechInstall` (TantisCore), which is tested.
 /// Used by Settings > Voice.
 final class SpeechModels: ObservableObject {
+    /// The app's own: a download goes on, and is still shown, when another page of the settings was open meanwhile.
+    static let shared = SpeechModels()
     @Published private(set) var flow = SpeechInstall()
     @Published var available = true
     @Published var needsRuntime = false  // this brain has no local-stt extra: nothing to download into
@@ -29,6 +31,7 @@ final class SpeechModels: ObservableObject {
     var working: String? { flow.working ?? removing }
 
     func refresh() {
+        guard process == nil else { return }  // a download or a removal says itself how it stands
         needsRuntime = false
         run(["status"]) { [weak self] line in
             if line == "unavailable" { self?.available = false }
@@ -116,7 +119,7 @@ final class SpeechModels: ObservableObject {
 /// Settings > Voice: who turns speech into text.
 struct SpeechRecognitionSection: View {
     @ObservedObject var state: AppState
-    @StateObject private var models = SpeechModels()
+    @ObservedObject private var models = SpeechModels.shared
 
     var body: some View {
         Section(header: FormHeader("Speech recognition")) {

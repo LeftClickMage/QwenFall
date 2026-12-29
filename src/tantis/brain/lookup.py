@@ -405,8 +405,8 @@ def _bare(line: str) -> str:
     return re.sub(r"\s+", " ", line.replace("**", "").replace("`", "").replace("__", "")).strip(" #\t")
 
 
-def checked_answer(said: str, known: str) -> str:
-    """The answer without the sentences that nothing read bears out; "" when too little is left."""
+def checked_answer(said: str, known: str, of_text: bool = False) -> str:
+    """The answer without the sentences that nothing read bears out; "" when too little is left. `of_text`: it may say "The article is about"."""
     if _is_none(said):
         return ""
     rows, lost, total = [], 0, 0
@@ -420,7 +420,7 @@ def checked_answer(said: str, known: str) -> str:
         kept = []
         for s in re.split(r"(?<=[.!?])\s+(?=[A-Z\d\"“])", body):
             total += 1
-            if not _SPEAKS_TO_US.search(s) and not _ADDRESS.search(s) and not _OF_THE_TEXT.search(s) and holds(s, known):
+            if not _SPEAKS_TO_US.search(s) and not _ADDRESS.search(s) and (of_text or not _OF_THE_TEXT.search(s)) and holds(s, known):
                 kept.append(s)
             else:
                 lost += 1

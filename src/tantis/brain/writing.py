@@ -38,9 +38,18 @@ _POLITELY = r"(?:(?:can|could|would|will) you |please |now |just |okay,? |ok,? |
 _HERE = r"(?: (?:in(?:to|side)?|on) (?:here|(?:this|the|my) (?:new |open )?(?:note|document|doc|page|file)|the notes? app|notes)| here)"
 _ASKS = re.compile(
     rf"{_POLITELY}(?P<verb>type|write)(?: (?:out|up))?(?: me)?(?: out)?(?P<here0>{_HERE})? (?:an? |the )?"
-    rf"(?:(?P<n1>{_NUMBER})[\s-]+words? (?:long )?)?(?P<kind>{_KIND})(?P<rest>\b.*)",
+    rf"(?:(?P<n1>{_NUMBER})[\s-]+words? (?:long )?)?(?P<mods>(?:(?:very|short|brief|quick|little|small|long|detailed|nice|good|simple|formal|funny|silly|sad|happy|new) )*)(?P<kind>{_KIND})(?P<rest>\b.*)",
     re.I | re.S,
 )
+# "... and type it here", "... and put it in this document": the same as "write it here" at the start (29 December, live: the
+# model clicked into the middle of a sentence, typed there, clicked on the title of the window and typed once more).
+_THEN_HERE = re.compile(
+    rf"[\s,]+(?:and |then |and then |so )?(?:please |just )*(?:type|write|put|insert|add|paste|enter|drop|stick|place) (?:it|that|them|this|those)(?: (?:in|down|out|right))?(?:{_HERE}| (?:at|where) (?:the|my) cursor(?: is)?)$", re.I
+)
+_MAKES = re.compile(
+    rf"{_POLITELY}(?:type|write|make|create|draft|compose|generate|give|come up with|think of|list|do)(?: (?:out|up|down))?(?: me)? (?P<what>.+)", re.I | re.S
+)
+_COUNTED = re.compile(rf"\b(?P<n>\d{{1,2}}|{'|'.join(_ONES)}|an?|some|a (?:few|couple(?: of)?)) (?:[\w-]+ ){{0,2}}?(?P<of>sentences?|lines?|bullet points?|bullets|things|ideas|items|reasons|examples|names|tips|questions|facts|steps|words)\b", re.I)
 _LONG = re.compile(
     rf"[\s,.]*(?:and |that (?:is|has) |with |of |make (?:it|sure it(?:'s| is)) |it should be |in )*(?:about |around |exactly |at least )?(?P<n>{_NUMBER}) words?(?: long| in length)?",
     re.I,
@@ -74,30 +83,53 @@ def writing_request(task: str, app: str | None) -> tuple[str, int] | None:
     if not app or not _TEXT_APPS.fullmatch(app) or len(task) > 300:
         return None
     said = " ".join(task.replace("\u2019", "'").split()).strip(" .!?")
+    said, there = _THEN_HERE.subn("", said)
     m = _ASKS.fullmatch(said)
     if m is None:
-        return None
+        return _anything(said, bool(there))
     rest, n = m["rest"], m["n1"]
     if hit := _LONG.search(rest):
         n, rest = n or hit["n"], rest[: hit.start()] + rest[hit.end() :]
     rest, places = re.subn(_HERE, "", rest, flags=re.I)
     rest = re.sub(r"\s+(?:please|for me)$", "", rest.strip(" ,.!?"), flags=re.I).strip(" ,.")
-    if m["verb"].lower() == "write" and not (places or m["here0"]):
+    if m["verb"].lower() == "write" and not (places or m["here0"] or there):
         return None
     if not re.match(r"(?:about|on|of|for|to|where|explaining|describing|saying) \S", rest, re.I) or _NOT_ALONE.search(
         rest
     ):
         return None
     kind = m["kind"].lower()
-    words = number(n) if n else _LENGTHS[kind]
+    mods = m["mods"].lower()
+    words = number(n) if n else round(_LENGTHS[kind] * (0.6 if re.search(r"short|brief|quick|little|small", mods) and kind != "short story" else 1.6 if re.search(r"long|detailed", mods) else 1))
     if not 20 <= words <= MOST_WORDS:
         return None
+    kind = f"{mods}{kind}"
     return f"{'an' if kind[0] in 'aeiou' else 'a'} {kind} {rest}", words
+
+
+def _anything(said: str, there: bool) -> tuple[str, int] | None:
+    """ "Make a list of three things to bring to the beach and put it in this document": what is no essay, poem or the like."""
+    bare, places = re.subn(rf"{_HERE}$", "", said, flags=re.I)
+    if not (there or places) or (m := _MAKES.fullmatch(bare)) is None:
+        return None
+    what = re.sub(r"\s+(?:please|for me)$", "", m["what"], flags=re.I).strip(" ,.")
+    if len(what.split()) < 3 or _NOT_ALONE.search(what) or _POINTS_AT.search(what) or re.match(r"(?:that|it|this|my|the (?!best|top|first|names|words))\b", what, re.I):
+        return None
+    m = _COUNTED.search(what)
+    n = 3 if m is None or not m["n"].isdigit() and m["n"].lower() not in _ONES else int(m["n"]) if m["n"].isdigit() else _ONES.index(m["n"].lower()) + 1
+    each = 0 if m is None else 20 if re.match(r"sentence|line|fact|reason|tip|step|question", m["of"], re.I) else 1 if m["of"].lower() == "words" else 8
+    return what, min(MOST_WORDS, max(20, n * each or 60))
+
+
+FREE = "Write {what}. Reply with only what was asked for, as plain text that goes straight into a document: no introduction, no comment, no Markdown. Write each item of a list on a line of its own."
 
 
 async def write_text(provider, what: str, words: int) -> str:
     """The text, of about that length; "" when the model wrote nothing usable."""
     text = ""
+    if not re.search(rf"\b{_KIND}\b", what.lower()[:60]):
+        said = await _ask(provider, FREE.format(what=what), None, words * 4 + 150, 30 + words / 8, lines=True)
+        return re.sub(r"(?m)^#+ +|\*\*|^(\s*)[*\u2022] +", r"\1", said).strip()
     for _ in range(2):
         said = await _ask(
             provider, PROMPT.format(what=what, n=words), None, round(words * 2.2) + 150, 30 + words / 8, lines=True

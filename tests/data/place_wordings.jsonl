@@ -688,34 +688,34 @@
 {"said": "Locate the button at the top right or on the left side."}
 {"said": "Try clicking the button at the top right or on the left side."}
 {"said": "Press the button at the top right or on the left side of the screen."}
-{"said": "Center this window."}
-{"said": "Put this window in the middle of the screen."}
-{"said": "Could you please center this window for me?"}
-{"said": "Move this window to the center of the screen."}
-{"said": "Please position this window in the middle."}
-{"said": "Can you center this window?"}
-{"said": "Center this window on my screen."}
-{"said": "Please place this window in the center of the display."}
-{"said": "Could you move this window to the middle of the screen?"}
-{"said": "Make this window centered."}
-{"said": "I'd like this window centered on the screen."}
-{"said": "Please center this window on my Mac."}
-{"said": "Center the current window."}
-{"said": "Position this window in the center of the screen, please."}
-{"said": "Could you make this window a little smaller?"}
-{"said": "Can you narrow this window a bit?"}
-{"said": "Please shrink this window slightly."}
-{"said": "Would you mind making this window narrower?"}
-{"said": "Make this window a bit more compact, please."}
-{"said": "Can you reduce the width of this window?"}
-{"said": "Could you resize this window to be a bit smaller?"}
-{"said": "I'd like this window to be a bit narrower, please."}
-{"said": "Shrink this window slightly for me."}
-{"said": "Please adjust the window to be a bit smaller."}
+{"said": "Center this window.", "want": "window center"}
+{"said": "Put this window in the middle of the screen.", "want": "window center"}
+{"said": "Could you please center this window for me?", "want": "window center"}
+{"said": "Move this window to the center of the screen.", "want": "window center"}
+{"said": "Please position this window in the middle.", "want": "window center"}
+{"said": "Can you center this window?", "want": "window center"}
+{"said": "Center this window on my screen.", "want": "window center"}
+{"said": "Please place this window in the center of the display.", "want": "window center"}
+{"said": "Could you move this window to the middle of the screen?", "want": "window center"}
+{"said": "Make this window centered.", "want": "window center"}
+{"said": "I'd like this window centered on the screen.", "want": "window center"}
+{"said": "Please center this window on my Mac.", "want": "window center"}
+{"said": "Center the current window.", "want": "window center"}
+{"said": "Position this window in the center of the screen, please.", "want": "window center"}
+{"said": "Could you make this window a little smaller?", "want": "window smaller"}
+{"said": "Can you narrow this window a bit?", "want": "window narrower"}
+{"said": "Please shrink this window slightly.", "want": "window smaller"}
+{"said": "Would you mind making this window narrower?", "want": "window narrower"}
+{"said": "Make this window a bit more compact, please.", "want": "window smaller"}
+{"said": "Can you reduce the width of this window?", "want": "window narrower"}
+{"said": "Could you resize this window to be a bit smaller?", "want": "window smaller"}
+{"said": "I'd like this window to be a bit narrower, please.", "want": "window narrower"}
+{"said": "Shrink this window slightly for me.", "want": "window smaller"}
+{"said": "Please adjust the window to be a bit smaller.", "want": "window smaller"}
 {"said": "Could you minimize the width of this window?"}
-{"said": "Make this window a little less wide."}
-{"said": "I need this window to be a bit narrower."}
-{"said": "Resize this window to be slightly smaller."}
+{"said": "Make this window a little less wide.", "want": "window narrower"}
+{"said": "I need this window to be a bit narrower.", "want": "window narrower"}
+{"said": "Resize this window to be slightly smaller.", "want": "window smaller"}
 {"said": "Please don't move this window."}
 {"said": "Keep this window where it is."}
 {"said": "Leave this window in its current position."}
@@ -1418,30 +1418,30 @@
 {"said": "Click the button situated at the top right or the left side."}
 {"said": "Try clicking the button at the top right or on the left side of the screen."}
 {"said": "Please click the button at the top right or on the left side of the screen."}
-{"said": "Can you center this window for me?"}
-{"said": "Move this window to the center."}
-{"said": "Place this window in the middle of the display."}
-{"said": "Center this window, please."}
-{"said": "Could you please center this window?"}
-{"said": "Please move this window to the center of the screen."}
-{"said": "I would like this window centered."}
-{"said": "Kindly center this window."}
-{"said": "Position this window in the center of the screen."}
-{"said": "Make this window centered on the screen."}
-{"said": "Could you center this window?"}
-{"said": "Can you make this window a bit smaller?"}
-{"said": "Make this window narrower, please."}
-{"said": "Could you shrink this window slightly?"}
-{"said": "Shrink this window a little bit."}
-{"said": "Please resize this window to be smaller."}
-{"said": "Could you reduce the width of this window?"}
-{"said": "Make this window a bit more compact."}
-{"said": "Can you scale this window down?"}
-{"said": "I'd like this window to be a little narrower."}
+{"said": "Can you center this window for me?", "want": "window center"}
+{"said": "Move this window to the center.", "want": "window center"}
+{"said": "Place this window in the middle of the display.", "want": "window center"}
+{"said": "Center this window, please.", "want": "window center"}
+{"said": "Could you please center this window?", "want": "window center"}
+{"said": "Please move this window to the center of the screen.", "want": "window center"}
+{"said": "I would like this window centered.", "want": "window center"}
+{"said": "Kindly center this window.", "want": "window center"}
+{"said": "Position this window in the center of the screen.", "want": "window center"}
+{"said": "Make this window centered on the screen.", "want": "window center"}
+{"said": "Could you center this window?", "want": "window center"}
+{"said": "Can you make this window a bit smaller?", "want": "window smaller"}
+{"said": "Make this window narrower, please.", "want": "window narrower"}
+{"said": "Could you shrink this window slightly?", "want": "window smaller"}
+{"said": "Shrink this window a little bit.", "want": "window smaller"}
+{"said": "Please resize this window to be smaller.", "want": "window smaller"}
+{"said": "Could you reduce the width of this window?", "want": "window narrower"}
+{"said": "Make this window a bit more compact.", "want": "window smaller"}
+{"said": "Can you scale this window down?", "want": "window smaller"}
+{"said": "I'd like this window to be a little narrower.", "want": "window narrower"}
 {"said": "Please minimize the width of this window."}
-{"said": "Could you adjust this window to be smaller?"}
-{"said": "Make this window less wide, please."}
-{"said": "Shrink the window size a bit."}
+{"said": "Could you adjust this window to be smaller?", "want": "window smaller"}
+{"said": "Make this window less wide, please.", "want": "window narrower"}
+{"said": "Shrink the window size a bit.", "want": "window smaller"}
 {"said": "Don't move this window."}
 {"said": "Please keep this window in place."}
 {"said": "Leave this window where it is."}
@@ -2123,24 +2123,24 @@
 {"said": "You can find the option at the top right or on the left side of the screen."}
 {"said": "Select the button at the top right or on the left side of your display."}
 {"said": "Choose the button located at the top right or on the left side of the screen."}
-{"said": "Could you center this window for me?"}
-{"said": "Please place this window in the middle of the screen."}
-{"said": "Center the active window, please."}
-{"said": "Align this window to the center of my display."}
-{"said": "Can you move this window to the center?"}
-{"said": "Shift this window to the middle of the screen."}
-{"said": "Please center the current window."}
-{"said": "Center this window on my Mac screen."}
-{"said": "Make this window a little narrower, please."}
-{"said": "I'd like this window to be a bit smaller."}
-{"said": "Resize this window to be narrower."}
-{"said": "Would you mind making this window smaller?"}
-{"said": "Please reduce the width of this window."}
-{"said": "Make this window less wide."}
-{"said": "Can you narrow this window for me?"}
-{"said": "Could you adjust this window to be narrower?"}
-{"said": "I need this window to be a bit smaller."}
-{"said": "Please make this window slightly narrower."}
+{"said": "Could you center this window for me?", "want": "window center"}
+{"said": "Please place this window in the middle of the screen.", "want": "window center"}
+{"said": "Center the active window, please.", "want": "window center"}
+{"said": "Align this window to the center of my display.", "want": "window center"}
+{"said": "Can you move this window to the center?", "want": "window center"}
+{"said": "Shift this window to the middle of the screen.", "want": "window center"}
+{"said": "Please center the current window.", "want": "window center"}
+{"said": "Center this window on my Mac screen.", "want": "window center"}
+{"said": "Make this window a little narrower, please.", "want": "window narrower"}
+{"said": "I'd like this window to be a bit smaller.", "want": "window smaller"}
+{"said": "Resize this window to be narrower.", "want": "window narrower"}
+{"said": "Would you mind making this window smaller?", "want": "window smaller"}
+{"said": "Please reduce the width of this window.", "want": "window narrower"}
+{"said": "Make this window less wide.", "want": "window narrower"}
+{"said": "Can you narrow this window for me?", "want": "window narrower"}
+{"said": "Could you adjust this window to be narrower?", "want": "window narrower"}
+{"said": "I need this window to be a bit smaller.", "want": "window smaller"}
+{"said": "Please make this window slightly narrower.", "want": "window narrower"}
 {"said": "Leave this window unmoved."}
 {"said": "Please refrain from moving this window."}
 {"said": "Do not relocate this window."}

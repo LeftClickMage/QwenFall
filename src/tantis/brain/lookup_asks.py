@@ -183,9 +183,14 @@ _PICTURES = re.compile(
 _LOOKED_UP = re.compile(r"^(?:look(?:(?:ing)?\s+|-)?up|search(?:ing)?\s+up)(?:\s+(?:online|for\s+me|quickly|real\s+quick|on\s+google(?:\s+images)?))?[\s,:]+(?P<what>.+?)(?:\s+(?:online|on\s+(?:the\s+(?:web|internet)|google(?:\s+images)?)))?$", re.I)
 
 
+# "Find me pictures of lighthouses in my browser": where it is wanted, and no word of the search (29 December: the model went
+# for them by itself, 16 s, and opened a page of wallpapers).
+_IN_BROWSER = re.compile(r"[\s,]+(?:(?:in|on|with|using|inside)\s+(?:my|the|a|this)\s+(?:(?:web|default|normal|own|regular|actual|internet)\s+)*browser|(?:in|on)\s+a(?:nother|\s+(?:new|separate|different))\s+tab)(?=[\s.!?]*$)", re.I)
+
+
 def shown(text: str) -> tuple[str, str] | None:
     """("pictures" or "web", the words) of a "look up ..." that is one search, to be put on the screen without a model."""
-    said = _said(text).rstrip(" .?!")
+    said = _IN_BROWSER.sub("", _said(text)).rstrip(" .?!")
     if len(said) > 200:
         return None
     m = _LOOKED_UP.match(said)
@@ -194,7 +199,7 @@ def shown(text: str) -> tuple[str, str] | None:
         if _AND_MORE.search(what) or _MINE.search(what) or _BEFORE.search(what) or _UNFINISHED.search(what) or re.match(r"my\b", what, re.I) or re.search(r"\b(?:and|then)\s+(?:save|send|download|put|open|copy|print|set|use|add|paste|make)\b", what, re.I):
             return None
         return "pictures", re.sub(r"^(?:an?|the)\s+(?=\S)", "", what, flags=re.I)
-    if not asked(text):
+    if not asked(said):
         return None
     what = next(next(g for g in m.groups() if g is not None) for rx in (_LOOKS_UP, _SPLIT, _AT_END, _ONLINE) if (m := rx.match(said))).strip(" ,.?!:;\"")
     if m := _LOOKED_UP.match(said):
@@ -269,7 +274,7 @@ def _pictures_of(said: str) -> str:
         return ""
     of = re.sub(r"^(?:an?|some)\s+(?=\S{2})", "", (m["of"] or m["kind"] or m["looks"]).strip(" ,.?!:;\""))
     if (how := (m["how"] or "").strip()) and not re.fullmatch(r"(?:(?:an?|some|good|nice|clear)\s*)+", how, re.I):
-        of = f"{how} {of}"  # "a night photo of the Eiffel Tower"
+        of = f"{of} {how}" if re.match(r"the\b", of, re.I) else f"{how} {of}"  # "a night photo of the Eiffel Tower"
     of += m["when"] or ""
     if re.search(r"\bhow\s+to\b|\b(?:instructions?|info(?:rmation)?|picture\s+in|(?:web\s?)?pages?|(?:web\s?)?sites?|articles?|videos?)\b|(?<![\w'])[a-z](?:[\s-]+[a-z]){2,}(?![\w'])", of, re.I):
         return ""  # Picture in Picture; a name that is spelled (spelled.py)
@@ -286,6 +291,7 @@ def finds(text: str, browsing: bool = True) -> tuple[str, str] | None:
     from .choosing import asked as chooses
 
     said = re.sub(r"[\s,.]+(?:would|could|can)\s+you$", "", _said(text), flags=re.I)
+    said = (where := _IN_BROWSER.search(said)) and said[: where.start()] or said
     if of := _pictures_of(said):
         return "pictures", of
     m = _FINDS.match(said)
@@ -318,6 +324,108 @@ def finds(text: str, browsing: bool = True) -> tuple[str, str] | None:
         return None
     plain = re.sub(r"^an?\s+(?=\S{2})", "", thing)  # "a ARRI cloth"; "A Quiet Place" keeps its own
     return shown(f"look up {'where to buy ' + thing if sold else plain}")
+
+
+# "Search for pictures of ...", "... on Bing", "... in my browser": a page of results is wanted (the owner's rule: "look up X"
+# opens on the screen). Otherwise the photo comes into the bubble (brain/pictures.py).
+_ON_A_PAGE = re.compile(
+    r"^(?:(?:please|just|quickly)\s+)*(?:search|look|google|browse|open)\b"
+    r"|\b(?:google|bing|duckduckgo|yahoo|brave\s+search|ecosia|startpage|kagi|browser|safari|chrome|zen|firefox|arc|tabs?|window|pinterest|instagram|flickr|unsplash|pexels|reddit|facebook|wikipedia|website|wallpapers?)\b",
+    re.I,
+)
+_NUMBERS = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "a couple of": 2, "a couple": 2}
+_COUNTED = re.compile(r"\b(?P<n>two|three|four|five|six|seven|eight|nine|ten|a\s+dozen|a\s+couple(?:\s+of)?|\d{1,3})\s+(?=(?:(?:good|nice|different|more|cute|real)\s+)*(?:pictures|pics|images|photos|photographs|shots)\b)", re.I)
+_PIC_WORD = re.compile(rf"\b(?:{_PIC}|videos?|clips?|shots?|lists?|examples?|steps|ways?|recipes?|info(?:rmation)?|facts?|links?|maps?|footage|calculators?|calendars?|manuals?|instructions?|news|near|nearby)\b", re.I)
+_PLURAL = re.compile(r"\b(?:pictures|pics|images|photos|photographs|shots|portraits)\b", re.I)
+# "What does a red panda look like?" Not of a day, a plan or a good resume, which are told and not shown.
+_LOOKS_HOW = re.compile(
+    r"^(?:(?:so|yo|hey|and|like)[\s,]+)*(?:what|how)\s+(?:does|do|did|would)\s+(?P<of>(?:an?\s+|the\s+(?=(?-i:[A-Z0-9]))|(?!(?:an?|the|it|its|this|that|these|those|he|she|they|i|we|you|my|our|your|his|her|their|everything|things?)\b))\S.{0,70}?)\s+look(?:\s+like)?(?P<when>\s+(?:at\s+(?:night|sunset|sunrise|dawn|dusk)|in\s+(?:the\s+)?(?:spring|summer|fall|autumn|winter|snow)|up\s+close|from\s+(?:above|space)|under\s?water))?(?:[\s,]+(?:please|exactly|for\s+real|in\s+real\s+life|irl|in\s+person|anyway|again|then))*$",
+    re.I,
+)
+# "Tell me what coral reefs look like", "what's a red panda supposed to look like": the same question.
+_ALSO_ASKED = [
+    (re.compile(r"^(?:(?:please|just|so|like|yo|hey|uh|um)[\s,]+)*(?:(?:can|could|would|will)\s+you\s+)?(?:please\s+)?(?:tell\s+me|let\s+me\s+(?:know|see)|show\s+me|do\s+you\s+know|(?:i\s+)?(?:wonder|want\s+to\s+(?:know|see)|wanna\s+(?:know|see)|need\s+to\s+(?:know|see)|forgot|have\s+no\s+idea)|i'm\s+(?:curious|wondering)|any\s+idea|curious)\s+(?:what|how)\s+(?P<of>(?!to\b|the\s+(?-i:[a-z])).+?)\s+(?:(?:is|are|was|were)\s+(?:supposed|meant)\s+to\s+look|looks?|looked)(?P<rest>\s+like.*|(?:\s+(?:at|in|up|from|please|exactly)\b.*)?)$", re.I), r"what does \g<of> look like\g<rest>"),
+    (re.compile(r"^(?:so\s+)?what(?:'s|\s+is|\s+are|\s+was|\s+were)\s+(?P<of>.+?)\s+(?:(?:supposed|meant)\s+to\s+)?look(?:ing)?\s+like(?P<rest>.*)$", re.I), r"what does \g<of> look like\g<rest>"),
+    (re.compile(r"^(?:(?:do\s+)?you\s+)?(?:got|have(?:\s+you\s+got)?|are\s+there)\s+(?:any|some|a)\s+(?=(?:\w+\s+){0,2}(?:pictures?|pics?|images?|photos?)\s+of\b)", re.I), "show me some "),
+]
+_TOLD_NOT_SHOWN = re.compile(
+    r"\b(?:good|typical|healthy|average|ideal|perfect|normal|successful|strong|best|days?|weeks?|months?|years?|morning|schedule|plan|diet|r[e\u00e9]sum[e\u00e9]|letter|process|success|budget|routine|life|future|code|career|timeline|relationship|workflow|strategy|business|market|economy|interview|contract|agreement|meeting|failure|leadership|weather|forecast|error|output|layout|format|syntax|url|e-?mail|message|answer|essay|report)\b",
+    re.I,
+)
+
+
+def for_the_bubble(text: str) -> tuple[str, int, bool] | None:
+    """(of what, how many, by its name) of a photo that is shown in the bubble: "show me a photo of a seal", "what does a red panda
+    look like?", "use look up, show me a seal". None where a page of results, or one of the user's own pictures, is meant."""
+    said = re.sub(r"[\s,.]+(?:would|could|can)\s+you$", "", _said(text), flags=re.I)
+    if not said or len(said) > 200 or _SHEET.search(said):
+        return None
+    said = _FILLER.sub("", said)
+    named, count = False, 0
+    for rx in (_BY_NAME, _NAMED_LAST):
+        if (m := rx.match(said)) and m["what"]:
+            said, named = _LEADS_IN.sub("", m["what"].strip(" ,.?!:;\"")), True
+            break
+    said = _LEADS_IN.sub("", said)
+    if m := _COUNTED.search(said):
+        n = " ".join(m["n"].lower().split())
+        count = _NUMBERS.get(n, int(n) if n.isdigit() else 99)
+        said = said[: m.start()] + said[m.end() :]
+    asked_how = said
+    for rx, plain in _ALSO_ASKED:
+        asked_how = re.sub(r"(?<=look like) like\b", "", rx.sub(plain, asked_how))
+    if asked_how.startswith("show me some "):
+        said = asked_how
+    if m := _LOOKS_HOW.match(asked_how):
+        if _TOLD_NOT_SHOWN.search(m["of"]) or _AND_MORE.search(m["of"]) or _MINE.search(m["of"]) or _BEFORE.search(m["of"]) or _POINTS_AT.search(m["of"]) or _PERSONAL.search(m["of"]):
+            return None
+        return re.sub(r"^an?\s+(?=\S{2})", "", m["of"], flags=re.I) + (m["when"] or ""), 1, named
+    if named and (m := re.match(r"(?:show|display|see|let\s+me\s+see|i\s+want\s+to\s+see)\s+(?:me\s+)?(?P<of>(?!(?:how|what|where|when|why|who|which|if|whether|me)\b)(?!the\s+(?-i:[a-z]))\S.{1,60})$", said, re.I)) and not _PIC_WORD.search(said):
+        said = f"show me a photo of {m['of']}"  # "use look up, show me a seal"
+    of = _pictures_of(said) or named and _pictures_of(f"show me {said}") or ""
+    if not of or not named and _ON_A_PAGE.search(said) or count > 6:
+        return None
+    return of, count or (3 if _PLURAL.search(said) else 1), named
+
+
+# "Uh, I was thinking, like, show me ..."
+_FILLER = re.compile(r"(?:(?<=[\s,])|^)(?:u+m+|u+h+|like|maybe|you\s+know|okay|ok|wait|hey|so)\s*,\s*", re.I)
+_LEADS_IN = re.compile(r"^(?:(?:and|then|please|maybe|can\s+you|could\s+you|would\s+you|i\s+was\s+(?:thinking|wondering)|i'm\s+thinking|let's\s+see(?=\s*,)|let\s+me\s+see(?=\s*,))[\s,]+)+", re.I)
+_TO_SEE = re.compile(
+    r"^(?:(?:please|just|uh|um|like|yo|hey|okay|ok|so)[\s,]+)*(?:(?:can|could|may)\s+(?:i|we)\s+(?:please\s+)?(?:see|look\s+at)|(?:show|display)(?:\s+(?:me|us))?|(?:let|lemme)(?:\s+(?:me|us))?\s+see|let's\s+see|(?:(?:i|we)(?:(?:'d|\s+would)\s+(?:like|love)|\s+want|\s+wanna|\s+need)\s+(?:to\s+)?)?(?:see|look\s+at))\s+"
+    r"(?P<of>(?!(?:me|us|how|what|where|when|why|who|which|if|whether|something|anything|it|this|that|these|those|my|our|your|his|her|their|all|every|everything|more|another|next)\b)(?!the\s+(?-i:[a-z]))\S.{1,50}?)(?:\s+(?:please|now|real\s+quick|or\s+something|on\s+(?:the|my)\s+screen))*$",
+    re.I,
+)
+PHOTO_PROMPT = """Someone tells the assistant on their computer: "{said}"
+Would a photo of it answer them? Yes for an animal, a person, a place, food, a plant, a vehicle, a product or another thing one can photograph. No for an app, a window, a file, a page, a list, a map, a document, a message, a setting, a video, news, a price or information. Reply with only yes or no."""
+
+
+def maybe_a_photo(text: str) -> str:
+    """ "Show me Saturn", "can I see some red pandas": as many words long as "show me Safari". The local model tells which."""
+    said = _LEADS_IN.sub("", _FILLER.sub("", re.sub(r"[\s,.]+(?:would|could|can)\s+you$", "", _said(text), flags=re.I)))
+    if not (m := _TO_SEE.match(said)) or len(said.split()) > 10 or _PIC_WORD.search(said) or re.search(r"\b[A-Za-z](?:-[A-Za-z]){2,}\b", said) or _ON_A_PAGE.search(said) or _MINE.search(said) or _POINTS_AT.search(said) or _PERSONAL.search(said) or _THEN_MORE.search(said) or _AND_MORE.search(said) or _BEFORE.search(said) or _UNFINISHED.search(said):
+        return ""
+    return re.sub(r"^(?:an?|some|a\s+few|a\s+couple\s+of)\s+(?=\S{2})", "", m["of"].strip(" ,.?!"), flags=re.I)
+
+
+# After a photo was shown: the next ones, or all of them on a page.
+_MORE_OF_THEM = re.compile(
+    r"^(?:(?:can|could|may)\s+(?:i|you|we)\s+(?:please\s+)?)?(?:(?:show|give|get|find)(?:\s+(?:me|us))?|see|have|let\s+me\s+see|try|i\s+want|i'd\s+like)?\s*(?:(?:some|a\s+few|two|three|an?|the|any)\s+)*"
+    r"(?P<which>more|others?|another|different|next)(?:\s+(?P<what>ones?|pictures?|pics?|images?|photos?|photographs?))?(?:\s+of\s+(?:it|them|that|those|these|him|her))?(?:\s+please)?$",
+    re.I,
+)
+_ON_THE_PAGE = re.compile(r"^(?:open|show|see|put|look\s+at)(?:\s+me)?\s+(?:it|them|these|those|that|this|all(?:\s+of\s+(?:it|them))?|more|(?:the|these|those)\s+(?:pictures?|photos?|images?|results?))\s+(?:up\s+)?(?:in|on|with)\s+(?:the|my|a)\s+(?:web\s+)?(?:browser|page|tab|screen)$", re.I)
+
+
+def after_a_photo(text: str) -> tuple[str, int] | None:
+    """("more", how many) or ("page", 0), for the photos that were just shown."""
+    said = _said(text).rstrip(" .?!")
+    if _ON_THE_PAGE.match(said):
+        return "page", 0
+    if (m := _MORE_OF_THEM.match(said)) and said.lower() not in ("next", "the next", "different", "other", "others"):
+        one = m["which"].lower() in ("another", "next") or (m["what"] or "s")[-1].lower() != "s"
+        return "more", 1 if one else 3
+    return None
 
 
 _FINDS_OUT = re.compile(r"^find\s+out(?:\s+for\s+me)?[\s,:]+(?P<what>.{3,})$", re.I)

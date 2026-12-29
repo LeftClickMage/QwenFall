@@ -20,7 +20,7 @@ SEAL = "https://www.google.com/search?q=seal&udm=2"
 
 
 @pytest.mark.parametrize("browsing", [True, False])
-@pytest.mark.parametrize("said, of", [(TASK, "seal"), ("can you find me some photos of red pandas", "red pandas"), ("find an image of a seal", "seal"), ("show me a picture of Saturn", "Saturn"), ("get me a seal image", "seal"), ("Show Saturn images", "Saturn"), ("show me what red pandas look like", "red pandas"), ("can I see a photo of Saturn", "Saturn"), ("show me what the Eiffel Tower looks like at night", "the Eiffel Tower at night"), ("find a night photo of the Eiffel Tower", "night the Eiffel Tower"), ("Would you please show me images of autumn forests?", "autumn forests")])
+@pytest.mark.parametrize("said, of", [(TASK, "seal"), ("can you find me some photos of red pandas", "red pandas"), ("find an image of a seal", "seal"), ("show me a picture of Saturn", "Saturn"), ("get me a seal image", "seal"), ("Show Saturn images", "Saturn"), ("show me what red pandas look like", "red pandas"), ("can I see a photo of Saturn", "Saturn"), ("show me what the Eiffel Tower looks like at night", "the Eiffel Tower at night"), ("find a night photo of the Eiffel Tower", "the Eiffel Tower night"), ("Would you please show me images of autumn forests?", "autumn forests")])
 def test_pictures_are_found_on_the_web(said, of, browsing):
     assert finds(said, browsing) == ("pictures", of)
 

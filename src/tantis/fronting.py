@@ -98,7 +98,7 @@ _HERE = re.compile(r"\b(?:from|of|on|in) (?:this|here|my screen|the current|the 
 # What brings a thing to the eye, when no "window" is said; the first ones ask for a window more than for a thing on the page.
 _FETCHES = re.compile(r"\b(?:bring|pull|switch|swap|raise|surface|summon|activate|focus|foreground|jump|flip|hop|uncover|unhide|pop)\b")
 _SHOWS = re.compile(r"\b(?:show|see|view|reveal|unveil|expose|display|present|go|take me|give me|get|access|let me (?:look|have)|look at|spotlight|unmask|showcase|put|visible|unfurl|evoke|produce|manifest)\b")
-_NOT_SHOWN = re.compile(r"\b(?:turn|volume|louder|quieter|sound|scroll|play|pause|search|look up|google|find|new|send|write|call|text|tell|not|don't|dont|never|without|website|online)\b")
+_NOT_SHOWN = re.compile(r"\b(?:turn|volume|louder|quieter|sound|scroll|play|pause|search|look up|google|find|new|send|write|call|text|tell|not|don't|dont|never|without|website|online)\b|\b(?:an?|some|any) (?:[\w'-]+ ){0,3}(?:videos?|clips?|pictures?|photos?|images?|movies?|songs?)\b")  # "a video by X" is not the window that has one
 # Names of apps that are also words of a page: "show messages" there is no wish for the app.
 _NOT_THERE = re.compile(r"\b(?:new|website|online|search (?:for|the web|google)|google (?:for|it|the)|not|don't|dont|never|without)\b")
 _PLAIN = _set("notes messages photos preview mail music maps calendar reminders numbers pages books news stocks weather home contacts phone settings finder terminal terminals inbox search comments chat")

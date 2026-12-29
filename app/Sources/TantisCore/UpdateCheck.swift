@@ -239,6 +239,11 @@ public enum UpdateCheck {
                 for (d, t) in found { progress(d, t) }
             }
             err.fileHandleForReading.readabilityHandler = { h in lines(h.availableData, flush: false) }
+            // Left in place after the end of the file, a handler is called without a pause: a whole core until quitting.
+            defer {
+                out.fileHandleForReading.readabilityHandler = nil
+                err.fileHandleForReading.readabilityHandler = nil
+            }
             do { try p.run() } catch { return nil }
             let deadline = Date().addingTimeInterval(timeout)
             while p.isRunning && Date() < deadline { Thread.sleep(forTimeInterval: 0.05) }

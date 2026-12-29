@@ -60,6 +60,8 @@ public final class BrainProcess {
                              arguments: arguments, exists: { FileManager.default.fileExists(atPath: $0) })
     }
 
+    private let quitting = StopFlag()
+
     public init() {}
 
     public var running: Bool { process?.isRunning == true }
@@ -146,8 +148,8 @@ public final class BrainProcess {
         let deadline = Date().addingTimeInterval(startTimeout)
         while Date() < deadline {
             if Self.listening(host: host, port: port) { return .started }
-            if !p.isRunning { break }
-            Thread.sleep(forTimeInterval: 0.2)
+            if !p.isRunning || quitting.isSet { break }
+            Thread.sleep(forTimeInterval: 0.1)
         }
         let tail = BrainLaunch.redact(logTail(), secrets: Array(keys.values))
         stopNow()
@@ -183,5 +185,11 @@ public final class BrainProcess {
     }
 
     /// Stop the brain we started (no-op for a brain someone else runs).
-    public func stop() { queue.sync { stopNow() } }
+    public func stop() {
+        quitting.isSet = true  // one that is still starting is not waited for: quitting took up to 25 s
+        queue.sync {
+            quitting.isSet = false
+            stopNow()
+        }
+    }
 }

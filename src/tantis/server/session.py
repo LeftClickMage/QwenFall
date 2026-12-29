@@ -10,6 +10,7 @@ import sys
 import time
 import unicodedata
 import uuid
+from urllib.parse import urlsplit
 from collections import deque
 from contextlib import AsyncExitStack, contextmanager, suppress
 from dataclasses import asdict, replace
@@ -93,6 +94,8 @@ HEADER = struct.Struct(">BdI")
 # The rules that read a request write hundreds of patterns, some anew at each call with the names put in. Python keeps the
 # last 512: over that, each sentence compiled some of them again.
 re._MAXCACHE = max(getattr(re, "_MAXCACHE", 0), 4096)
+# Players that hide their buttons while they play: there "mute" stays the player's.
+_HAS_VIDEOS = re.compile(r"(?:^|\.)(?:youtube|youtu|netflix|vimeo|twitch|disneyplus|hulu|max|hbomax|primevideo|amazon|peacocktv|paramountplus|tv\.apple|crunchyroll|dailymotion|tiktok|instagram|facebook|spotify|soundcloud|bbc|espn|plex)\b", re.I)
 _SAYS_YES = re.compile(
     r"(?:(?:um+|uh+|oh|well)\s+)*(?:(?:yes|yeah|yep|yup|yea|ya|sure thing|sure|of course|ok|okay|confirm|confirmed|approve|correct|go ahead|do it|go for it|please|please do|quit it|absolutely|definitely)\s*)+"
 )
@@ -451,6 +454,7 @@ class Session(Looking, Tidying):
         self.form_pending = ""  # "Yes", until they say which question it is for
         self.form_read: tuple[str, dict[str, str]] = ("", {})  # words, and what they answer in it
         self.form_needs: list[str] = []  # ... those that it insists on
+        self.document_read = ""  # what the document of an editor says, from the last page_text
         self.form_said: dict[str, str] = {}  # what the user said about themselves for it
         self.apply_left = None  # an application with Simplify's help that is not sent yet (brain/apply.py)
         self.apply_t = 0.0  # when it was left
@@ -1290,7 +1294,7 @@ class Session(Looking, Tidying):
         b.doing, b.hands_free = self.doing, self.hands_free
         b.heard_names, b.ask_name = self.heard_names, self.ask_name
         if "ax.query" in self.capabilities and not self.local:
-            b.page_text = self.page_text
+            b.page_text, b.document_text = self.page_text, lambda: self.document_read
             b.played = list(self.played)
             if "ax.form" in self.capabilities:
                 b.whole_page = self.whole_page
@@ -1851,7 +1855,8 @@ class Session(Looking, Tidying):
             if unclear is not None:
                 return self.start_asking_which(text, unclear, mode)
         ask = None
-        if plain and skip is None and not for_form and key is None and (mode or self.mode) != "guide" and "point" in getattr(self, "capabilities", ()) and not self.local:
+        # 29 December: in Guide mode too. There the small model said where a thing is after 3 s, from the picture; this is exact.
+        if plain and skip is None and not for_form and key is None and "point" in getattr(self, "capabilities", ()) and not self.local:
             front = self.state.get("frontmost_app")
             ask = point_asks.asks(text, front if isinstance(front, str) else None)
             if ask is not None and ask.sure and not ask.how:  # found by looking: no model is called
@@ -1925,7 +1930,7 @@ class Session(Looking, Tidying):
                     intent = None
             if intent is not None and intent.kind == "video" and intent.text in likes.KINDS and not intent.browser and plain and (mode or self.mode) == "drive":
                 pressing, intent = intent, None  # the model looks for the button where the page does not name one
-            if intent is not None and (ask is None or not ask.how):
+            if intent is not None and not behind and (ask is None or not ask.how):  # `behind`: tab_or_open, below
                 return self.start_instant(text, intent, mode, decider, user=user)
         if plain and not for_form and only_forbids(text) and self.revised(text) is None:
             await self.emit("error", code="audio", message="OK, I won't. Nothing was done.")
@@ -2000,8 +2005,10 @@ class Session(Looking, Tidying):
             self.job.add_done_callback(lambda _: ahead.cancel())
         return self.describe(t)
 
-    def in_its_way(self, b, t, text, ahead, decider=None, routine=None):
+    def in_its_way(self, b, t, text, ahead, decider=None, routine=None, photo=True):
         """What carries out a request that no other rule has taken (a coroutine)."""
+        if photo and (photo := self.photo_wanted(b, text)) is not None:
+            return (self.found_or_plan if isinstance(photo, instant.Intent) else self.photo_or_plan)(b, t, photo, ahead, decider)
         if self.looks_it_up(b, text) or with_simplify(text):
             return self.plan(b, t, None, ahead)  # not reworded, and no exam
         if not b.cfg.guide and self.has_files() and (files.about_files(text) or files.about_a_card(text)):
@@ -3065,6 +3072,34 @@ class Session(Looking, Tidying):
         await self.label("Listening")
         self.tidy_later(failed)  # what a task that failed has left open
 
+    _job: asyncio.Task | None = None
+
+    @property
+    def job(self) -> asyncio.Task | None:
+        """What carries out the current task."""
+        return self._job
+
+    @job.setter
+    def job(self, task) -> None:
+        self._job = task
+        if isinstance(task, asyncio.Task):
+            task.add_done_callback(self._job_over)
+
+    def _job_over(self, task: asyncio.Task) -> None:
+        """A job that ended with an error nobody caught: the bubble stayed on "Thinking" for good."""
+        if task.cancelled() or (exc := task.exception()) is None or self.current is None or self.stopping or task is not self._job:
+            return
+        self._rescue = asyncio.create_task(self._rescued(self.current, exc))
+
+    async def _rescued(self, key, exc: BaseException) -> None:
+        with suppress(Exception):
+            t = self.tasks.get(key)
+            await self.task_crashed(t, exc)
+            self.tasks.done(t.id)
+            self.current = None
+            await self.publish_tasks()
+            await self.label("Listening")
+
     async def task_crashed(self, t, exc: Exception) -> None:
         """An unexpected exception ended the task: name it instead of a bare "Task failed"."""
         message = f"Task failed: {error_text(exc)}"[:300]
@@ -3206,6 +3241,8 @@ class Session(Looking, Tidying):
         front, named = self.state.get("frontmost_app"), want.split(" ", 2)[2:]
         if self.target_app and named and named[0] != self.target_app.lower():
             raise placing.PlacingError(f"In Private mode only {self.target_app} can be moved.")
+        if self.target_app and want.startswith("hide "):
+            raise placing.PlacingError(f"In Private mode only {self.target_app} can be changed.")
         return placing.change(want, self.target_app or (front if isinstance(front, str) else ""))
 
     def _close(self, want):
@@ -3263,6 +3300,8 @@ class Session(Looking, Tidying):
     async def run_instant(self, t, intent, decider=None):
         """The matched lines go through the same safety gate, mode checks and
         client acknowledgements as a model's lines; no model is called."""
+        if intent.kind == "video" and intent.text in ("mute", "unmute") and await self.no_video_here():
+            return await self.run_by_mac(t, replace(intent, kind="volume"))
         if intent.kind == "open" and engine_of(intent.text):  # in the engine that is set in that browser, or that was named
             front = self.target_app or self.state.get("frontmost_app")
             intent = replace(intent, text=search_engine.theirs(intent.text, t.title, intent.browser or (front if instant.is_browser(front) else "")))
@@ -3392,6 +3431,20 @@ class Session(Looking, Tidying):
                 return frame, replace(intent, browser="")
             await asyncio.sleep(0.3)
         raise instant.InstantError(f"I see no video on the page that is open in {name}.")
+
+    async def no_video_here(self):
+        """A page is in front that surely has no player: "mute" is then the Mac's sound, and no M for the page (29 December)."""
+        frame = self.ring.newest()
+        if sys.platform != "darwin" or frame is None or "ax.query" not in self.capabilities or self.local or not instant.is_browser(self.state.get("frontmost_app")):
+            return False
+        with suppress(Exception):
+            async with asyncio.timeout(1.0):
+                address = await self.page_address()
+                if not address or not address.startswith("http") or _HAS_VIDEOS.search(urlsplit(address).hostname or ""):
+                    return False
+                controls = await self.controls(frame)
+                return len(controls or []) >= 5 and not instant.has_player(controls)
+        return False
 
     async def player_here(self, below=False):
         """A video is open on the page in front. `below`: also when the page is scrolled away from it."""
@@ -3662,6 +3715,8 @@ class Session(Looking, Tidying):
         reply = await self.request(key, "ax.query", 9.0, query_id=key, text=True)
         if not reply or not isinstance(reply.get("text"), list):
             return None
+        written = reply.get("document")  # of an editor: what the user typed, so only for requests about the document itself
+        self.document_read = written if isinstance(written, str) else ""
         return tuple([t for t in reply.get(k) or [] if isinstance(t, str)] for k in ("text", "buttons"))
 
     async def page_source(self, url):

@@ -10,6 +10,7 @@ from __future__ import annotations
 import asyncio
 import re
 import time
+from bisect import bisect_right
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -215,7 +216,7 @@ def checked(said: str, page: Page, columns: tuple[str, ...]) -> list[Entry]:
         if len(key) < 2 or len(name) > 120 or name.upper() == "NONE" or key in out or key not in whole:
             continue
         # A name can stand in a menu too: where it is a piece by itself, the last time; else the first time that it is said.
-        found = exact.get(key) or [max((i for i, s in enumerate(starts) if s <= whole.find(key)), default=0)]
+        found = exact.get(key) or [max(0, bisect_right(starts, whole.find(key)) - 1)]
         told, at = {}, found[-1]
         for label, value in zip(columns, cells[1:], strict=False):
             value = value.strip(" .,;")

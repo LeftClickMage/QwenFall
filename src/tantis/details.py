@@ -1455,6 +1455,54 @@ The user says: "{text}"
 Which of them does the user answer with this, and what is the answer? One line for each: <number> | <answer>. Copy the answer from the user's own words; for a question with Yes or No, write Yes or No. If they answer none of them, or want something else done, write only: none"""
 
 
+_MAIL_SAID = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}", re.I)
+
+
+def plain_facts(text: str) -> dict[str, str]:
+    """What can be read off a list of facts without asking anybody: "name is Hugo Frost, hugo@example.com, 555 0122"."""
+    out = said(text)
+    mails = list(dict.fromkeys(m[0] for m in _MAIL_SAID.finditer(text)))
+    if len(mails) == 1:
+        out["email"] = mails[0]
+    phones = re.findall(r"(?<![\d@])\(?\d{3}\)?[ -]\d{3}[ -]\d{4}\b|(?<!\d)(?<!\d[ -])\d{3}[ -]\d{4}\b", text)
+    if len(phones) == 1:
+        out.setdefault("phone", phones[0])
+    text = _MAIL_SAID.sub(" ", re.sub(r"\b(?:um+|uh+|er+|ah|oh|like)\b,?\s*", "", text, flags=re.I))
+    if m := re.search(r"(?<!first )(?<!last )(?<!pet )(?<!company )(?<!middle )(?<!user )(?<!team )(?<!school )(?<!business )\bname(?:'s| is| as|:)? (?P<v>[A-Z][\w'-]+(?: [A-Z][\w'-]+){1,2})\b", text):
+        out.setdefault("full name", m["v"])
+    for part in ("first", "last"):
+        if m := re.search(rf"\b{part} name(?:'s| is| as|:)? (?P<v>[A-Z][\w'-]+)\b|\b(?P<w>[A-Z][\w'-]+) (?:as|for|in|into) (?:the |my )?{part} name\b", text):
+            out.setdefault(f"{part} name", m["v"] or m["w"])
+    return out
+
+
+def dictated(said_: str, text: str, asked: list[tuple[str, str, list[str]]]) -> dict[int, str]:
+    """The model's lines "<number> | <answer>" for the fields (question, "check" for a box to tick, what it offers) of a form, from
+    what the user dictated for it: {place: answer}. Only their own words, and nothing that they did not name for a private field."""
+    bare = _MAIL_SAID.sub(" ", text)  # "Example" of hugo@example.com became his last name
+    heard, out = set(re.findall(r"[a-z0-9]+", f"{bare} {in_digits(bare)}".lower())), {}
+    for m in re.finditer(r"^\W*(\d{1,2})\s*\|\s*(.+?)\s*$", said_, re.M):
+        n, value = int(m[1]) - 1, m[2].strip(" \"'")
+        if not 0 <= n < len(asked) or n in out or value.lower().strip(".") in ("none", "n/a", "unknown", "not given", "not mentioned", ""):
+            continue
+        q, kind, offers = asked[n]
+        yes_no = value.lower().strip(".") in ("yes", "no")
+        if kind == "check":
+            # "I bring my own tools" for "I will bring my own tools": it is to be about the same.
+            if yes_no and (value.lower().startswith("n") or len(_stems(q) & _stems(text)) >= min(2, len(_stems(q)))):
+                out[n] = value.strip(".").capitalize()
+            continue
+        if not yes_no and not (_MAIL_SAID.fullmatch(value) and value in text) and not set(re.findall(r"[a-z0-9]+", value.lower())) <= heard | {w for o in offers for w in re.findall(r"[a-z0-9]+", o.lower())}:
+            continue
+        if yes_no and not (_YES_NO.match(q) or any(o.lower().startswith(value.lower()[:2]) for o in offers)) or not _may_fill(q, value, text):
+            continue
+        if kind_of(q) in ("first name", "last name") and len(value.split()) > 1:
+            value = value.split()[0] if kind_of(q) == "first name" else value.split(None, 1)[1]
+        if offers or yes_no or plausible(q, value):
+            out[n] = amount(q, value.strip(".").capitalize() if yes_no else value)
+    return out
+
+
 def asks_model(text: str, open_: dict[str, list[str]]) -> bool:
     """Words that may answer an open question in a way that the rules do not read."""
     return bool(open_) and len(text) < 400 and not _command(text) and (bool(_stems(text) & set().union(*(_stems(q) for q in open_))) or len(text.split()) <= 4 or re.match(r"\W*(?:yes|yeah|no|nope|for|put|say|write|answer|i|i'm|i'd|my|it'?s|tell them)\b", text, re.I) is not None or re.match(r"\W*[Tt]he [\w' ]{2,30} (?:is|are) [A-Z\d$]", text) is not None)

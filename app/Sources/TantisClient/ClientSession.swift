@@ -314,6 +314,7 @@ public final class ClientSession {
             c.append("draw")
             c.append("point")
             c.append("ask.choices")
+            c.append("pictures")
             if config.mode == .drive { c.append("autopilot") }
             if Tantis.capabilities.contains("page.read") { c.append("lookup") }  // `PageReader` does the looking
             if !config.isPrivate { c.append("calendar") }  // `CalendarReader`: the app asks macOS, not a headless client
@@ -345,8 +346,12 @@ public final class ClientSession {
             t.tolerance = config.takeoverTolerance
             t.agentBusy = { [weak self] in self?.acceptsTakeover ?? false }
             t.allowed = { [weak self] in self?.allows($0) ?? false }
-            t.onDecision = { [weak self] d, _ in
-                DispatchQueue.main.async { self?.userInput(d) }
+            t.onDecision = { [weak self] d, input in
+                DispatchQueue.main.async {
+                    // Which sort of input it was, never which key.
+                    if d == .interrupt { self?.events.log("your own input stops it: \(input.kind)") }
+                    self?.userInput(d)
+                }
             }
             t.onEscape = { [weak self] in
                 DispatchQueue.main.async { self?.escapePressed() }
@@ -440,14 +445,24 @@ public final class ClientSession {
             startBlankFrames()
         }
         stateTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
-            self?.tap?.repair()
-            self?.updateEscapeKey()
-            self?.publishState()
-            self?.superviseCapture()
-            self?.checkSight()
-            self?.followDisplay(pointer: Displays.containing(Displays.pointer)?.id)
-            self?.paceCapture()
+            guard let self else { return }
+            self.tap?.repair()
+            self.updateEscapeKey()
+            self.beat += 1
+            guard !self.atRest || self.beat % 4 == 0 else { return }
+            self.publishState()
+            self.superviseCapture()
+            self.checkSight()
+            self.followDisplay(pointer: Displays.containing(Displays.pointer)?.id)
+            self.paceCapture()
         }
+    }
+
+    private var beat = 0
+    /// Nothing is asked and nothing runs: what is in front is read every two seconds, not twice a second (battery).
+    /// `asked` and another app in front read it at once.
+    var atRest: Bool {
+        config.looksOnDemand && capturer == nil && !busy && !planning && live == nil && openTasks.isEmpty
     }
 
     private var lastAsked = -Double.infinity  // the last sound or text sent to the brain
@@ -470,6 +485,7 @@ public final class ClientSession {
     private func asked() {
         let resting = clock.now() - lastAsked >= 5
         lastAsked = clock.now()
+        if atRest { publishState() }
         wish.asked(now: lastAsked)
         if resting || capturer == nil { paceCapture() }
     }
@@ -548,7 +564,10 @@ public final class ClientSession {
         frontWatch = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
         ) { [weak self] _ in
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { self?.followDisplay() }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                self?.followDisplay()
+                if self?.atRest == true { self?.publishState() }
+            }
         }
     }
 
@@ -852,7 +871,8 @@ public final class ClientSession {
                     let read = AXSearch.text(of: app)
                     DispatchQueue.main.async {
                         self?.send(EventType.axResult, AXResult(queryID: q.query_id, app: app?.localizedName, elements: [],
-                                                                text: read.texts, buttons: read.buttons))
+                                                                text: read.texts, buttons: read.buttons,
+                                                                document: read.document.isEmpty ? nil : read.document))
                     }
                     return
                 }
@@ -1265,15 +1285,16 @@ public final class ClientSession {
     func say(_ s: SayEvent) {
         // A list sent as a plain line would be run together into one paragraph.
         guard s.written == true || s.sources?.isEmpty == false || s.text.contains("\n- ") else { return say(s.text) }
-        overlay?.model.answer(s.text, sources: s.sources ?? [])
-        if live == nil, !stopped { speaker?.speak(s.text) }
+        overlay?.model.answer(s.text, sources: s.sources ?? [], pictures: s.pictures == true)
+        if live == nil, !stopped { speaker?.speak(AnswerBlock.withoutPictures(s.text)) }
         events.say(Self.kept(s))
     }
 
     /// What the menu bar's history keeps: there the sites are a last line of the text.
     static func kept(_ s: SayEvent) -> String {
         let names = (s.sources ?? []).map(\.name)
-        return names.isEmpty ? s.text : s.text + "\n\nFrom \(names.formatted(.list(type: .and).locale(Locale(identifier: "en_US"))))."
+        let text = AnswerBlock.withoutPictures(s.text)
+        return names.isEmpty ? text : text + "\n\nFrom \(names.formatted(.list(type: .and).locale(Locale(identifier: "en_US"))))."
     }
 
     /// Where ink may land: the target app's windows (the process the capture
@@ -1355,8 +1376,8 @@ public final class ClientSession {
             done(ExecOutcome(ok: true, via: "overlay", postedAt: clock.now()))
             return
         }
-        // The corner box is where Tantis talks when its companion is hidden.
-        if spec.shape == .answer, spec.nums.isEmpty, element == nil, !o.model.visible, let text = spec.text {
+        // An answer without a place of its own stands in the corner box, and is no drawing: eight of those were the limit.
+        if spec.shape == .answer, spec.nums.isEmpty, element == nil, let text = spec.text {
             o.model.answer(text)
             events.say(text)  // also in the menu bar window, to read again or insert
             events.guide(GuideMark(kind: spec.shape.rawValue, label: text))
@@ -1662,7 +1683,9 @@ public final class ClientSession {
         inFlight = nil
         busy = false
         generation = UUID()
+        Executor.stopping.isSet = true  // the main thread waits below for what runs now
         let released = work.sync {
+            Executor.stopping.isSet = false
             simulation.releaseAll()
             return executor.releaseAll()
         }

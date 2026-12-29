@@ -9,7 +9,7 @@ import re
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
-from . import closing
+from . import at_once, closing
 from .cards import CAMERA, CARD, DRIVE
 from .wordings import without_ums
 
@@ -18,7 +18,7 @@ LONGEST_S = 24 * 3600
 
 @dataclass(frozen=True)
 class Chore:
-    kind: str  # timer, left, cancel, remind, calendar, dark, eject
+    kind: str  # timer, left, cancel, remind, calendar, dark, eject; told: `value` is the answer (at_once.py)
     seconds: int = 0  # a timer's length; of cancel and left: the timer that is meant
     name: str = ""  # a timer's, what to be reminded of, or the words for the disk
     when: datetime | None = None  # a reminder's time
@@ -413,4 +413,6 @@ def asked(text: str, now: datetime | None = None) -> Chore | None:
     if chore := _reminder(re.sub(r"[\s.!?]+$|,?\s+(?:please|thanks|thank\s+you)[\s.!?]*$", "", said, flags=re.I), now or datetime.now()):
         return chore  # its own words keep "for me" and the like: they are what is to be remembered
     said = _TAIL.sub("", said)
-    return _timer(said) or _dark(said) or _calendar(said) or _eject(text.replace("\u2019", "'"), said)
+    if chore := _timer(said) or _dark(said) or _calendar(said) or _eject(text.replace("\u2019", "'"), said):
+        return chore
+    return Chore("told", value=told) if (told := at_once.answer(text, now) or at_once.answer(without_ums(text), now)) else None

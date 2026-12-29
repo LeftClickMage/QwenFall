@@ -28,6 +28,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     /// The command box as a floating window, when the menu-bar icon cannot hold the popover.
     var commandPanel: NSPanel?
     private var indicatorObserver: AnyCancellable?
+    var indicatorDue = false
     private var missingObserver: AnyCancellable?
     private var missingTimer: Timer?
     private var missingTicks = 0
@@ -93,8 +94,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         indicatorObserver = state.$status.combineLatest(state.$live, state.$captureMode, state.$privateApp)
             .combineLatest(state.$label, state.$listening)
             .sink { [weak self] _ in
-                // Published emits before the properties are set.
-                DispatchQueue.main.async { self?.refreshIndicator() }
+                self?.indicatorChanged()
             }
         state.showDisclosure = { [weak self] in
             self?.state.settingsPane = .permissions
@@ -109,7 +109,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         MicStreamer.warmUp()
         state.refreshMissing()
         SightReader.prepare(store: state.defaults)
-        missingObserver = state.$missing.sink { [weak self] _ in DispatchQueue.main.async { self?.refreshIndicator() } }
+        missingObserver = state.$missing.sink { [weak self] _ in self?.indicatorChanged() }
         // Often while something is missing (a permission given in System
         // Settings takes its sign away at once) or a window shows it.
         missingTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
@@ -225,13 +225,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
 
     func applicationWillTerminate(_ n: Notification) {
         state.session?.close()
+        HistoryStore.flush(now: true)
         state.brain.stop()  // only stops a brain this app started
+    }
+
+    /// Published emits before the properties are set, and one step of a task sets several: the title is made once for them
+    /// (it looks at the keychain and the brain's settings).
+    func indicatorChanged() {
+        guard !indicatorDue else { return }
+        indicatorDue = true
+        DispatchQueue.main.async { [weak self] in self?.refreshIndicator() }
     }
 
     /// "Screen → OpenAI" next to the icon while frames stream, with the full
     /// sentence as tooltip and accessibility label; the bare icon otherwise,
     /// also when nothing leaves this Mac.
     func refreshIndicator() {
+        indicatorDue = false
         guard let item = statusItem, let b = item.button else { return }
         let activity = state.menuBarActivity, warning = state.missing.contains(where: \.stops)
         b.image = StatusIcon.image(running: activity.isActive)

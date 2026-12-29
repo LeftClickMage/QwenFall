@@ -12,17 +12,20 @@ import uuid
 from contextlib import asynccontextmanager, suppress
 from dataclasses import replace
 
-from .. import online
-from ..brain import careful_asks, choosing, known, lookup, lookup_asks, named_lookup, solver, thing_asks
+from .. import files, instant, online
+from ..brain import careful_asks, choosing, known, lookup, lookup_asks, named_lookup, pictures, solver, thing_asks
 from ..brain.look import _ask
 from ..brain.loop import RunResult
 from ..brain.research_paper import SOLVER
 from ..brain.unsure import unsure
 from ..providers import get_provider
+from ..reword import read_by_a_rule
+from ..websites import picture_search
 
 ASK_S = 60
 AGAIN_S = 600.0  # so long "look it up" and "and tomorrow?" mean the question before
 OFFER_S = 90.0
+PHOTO_S = 180.0  # so long "another one" and "show me more" mean the photo in the bubble
 _YES = re.compile(r"^\W*(?:(?:yes|yeah|yep|yup|sure|ok|okay|please|go ahead|do it)\b[\s,.!]*)+(?:(?:please|thanks|do that|search)\b[\s.!]*)*$", re.I)
 _POINTS_BACK = re.compile(r"\b(?:it|he|she|they|him|her|them|his|its|their|that|those)\b", re.I)
 _MESSAGES = re.compile(r"\b(?:messages?|texts?|texted|e-?mails?|mail|reply|replied|inbox)\b|\b(?:tell|ask|text) (?-i:[A-Z])\w+", re.I)
@@ -35,8 +38,23 @@ _WHY = {
 NOT_SENT = "I did not look that up: it holds something of yours that I will not send to a search engine."
 
 
+class Photos:
+    """What was shown in the bubble, and what is left for "show me more"."""
+
+    def __init__(self, of: str, asked: str, there: list[pictures.Photo], count: int, sure: bool = True, left: list[pictures.Photo] | None = None):
+        self.of, self.asked, self.rest, self.count, self.sure = of, asked, there, count, sure
+        self.left = left or []  # on the page of results, and not looked at yet
+        self.at = 0.0
+
+    def take(self) -> list[pictures.Photo]:
+        shown, self.rest = self.rest[: self.count], self.rest[self.count :]
+        return shown
+
+
 class Looking:
     """Mixed into Session."""
+
+    pictured: Photos | None = None  # the photos in the bubble
 
     looked: tuple[float, str] | None = None  # (when, the question that was looked up)
     lookup_offer: tuple[float, str] | None = None  # (when, the question the browser was offered for)
@@ -79,8 +97,69 @@ class Looking:
             return bool(self._recent(self.lookup_offer, OFFER_S))
         return bool(self._recent(self.looked, AGAIN_S) and (lookup_asks.AGAIN.match(said.rstrip(" .?!")) or lookup_asks.goes_on(said)))
 
+    def photo_wanted(self, b, text: str) -> Photos | instant.Intent | None:
+        """ "Show me a photo of a seal": into the bubble (the owner, 29 December), or None. An intent is the page of results."""
+        if not self.can_look_up(b) or "pictures" not in self.capabilities or self.stay_local or self.form_waits() or getattr(b, "revising", False):
+            return None
+        had = self.pictured
+        if had is not None and self.clock.now() - had.at <= PHOTO_S and (then := lookup_asks.after_a_photo(text)) is not None:
+            if then[0] == "page" or not (had.rest or had.left):
+                return instant.Intent("open", text=picture_search(had.of))
+            return Photos(had.of, had.asked, had.rest, then[1], left=had.left)
+        if (found := lookup_asks.for_the_bubble(text)) is None and (thing := lookup_asks.maybe_a_photo(text)) and not read_by_a_rule(text, lookups=False):
+            some = bool(re.search(r"\b(?:some|a\s+few)\b", text, re.I))
+            found = None if lookup.private(thing) or files.about_files(text) else (thing, 3 if some else 1, False)
+            return Photos(thing, text.strip(), [], found[1], sure=False) if found and self.state.get("frontmost_app") not in ("Photos", "Finder", "Preview") else None
+        if found is None or lookup.private(found[0]):
+            return None
+        of, count, named = found
+        front = self.state.get("frontmost_app")
+        if not named and (front in ("Photos", "Finder", "Preview") or files.about_files(text)):
+            return None  # one of the user's own
+        return Photos(of, text.strip(), [], count)
+
+    async def photo_or_plan(self, b, t, want: Photos, ahead, decider=None):
+        """No photo to be had: the page of results on the screen, as before."""
+        try:
+            await self.publish_tasks()
+            await self.label("Working")
+            if not want.sure and (await _ask(b.provider, lookup_asks.PHOTO_PROMPT.format(said=want.asked), None, 4, 6.0)).lower()[:3] != "yes":
+                return await self.in_its_way(b, t, t.title, ahead, decider, photo=False)
+            if want.left and len(want.rest) < want.count:
+                good, want.left = await self._out_of_sight("Looking for a photo", pictures.checked(want.left, want.of, b.provider, want.asked))
+                want.rest = want.rest + good
+            if not want.rest:
+                offline = await online.offline()
+                said_yes = not offline and await self._may_look_up(f"photos of {want.of}")
+                if not offline and not said_yes:
+                    b.photo = await self._told(b, "OK, I did not look it up.")
+                elif not offline:
+                    want.rest, want.left = await self._out_of_sight("Looking for a photo", pictures.find(want.of, self.page_source, b.provider, want.asked))
+        except asyncio.CancelledError:
+            await self._cancelled_job(t)
+            raise
+        shown = want.take()
+        if self.telemetry:
+            self.telemetry.event("photo", found=len(shown))
+        if not shown and getattr(b, "photo", None) is None:
+            return await self.found_or_plan(b, t, instant.Intent("open", text=picture_search(want.of)), ahead, decider)
+        if ahead is not None:
+            ahead.cancel()
+        self.follow_up = False
+        if shown:
+            caption = want.of[0].upper() + want.of[1:]
+            await self.emit("say", text=pictures.written(caption, shown), written=True, pictures=True, sources=[{"name": p.site, "url": p.page} for p in shown])
+            words = f"Showed {'a photo' if len(shown) == 1 else f'{len(shown)} photos'} of {want.of}, from {lookup.site_names([(p.title, p.page) for p in shown])}."
+            b.said.append(words)
+            b.photo = RunResult("done", words)
+            want.at, self.pictured = self.clock.now(), want
+            self.read_on = tuple((p.title, p.page) for p in shown)
+        await self.plan(b, t, None, None)
+
     async def check_lookup(self, b, t, task: str) -> tuple[str, RunResult | None]:
         """(the request, what came of looking it up). Without a result the request goes on as before, maybe in other words."""
+        if (photo := getattr(b, "photo", None)) is not None:
+            return task, photo  # it is in the bubble already
         offered, self.lookup_offer = self._recent(self.lookup_offer, OFFER_S), None
         if self.stay_local or not self.can_look_up(b) or self.form_waits():  # "in Chicago" may answer the form's question
             return task, None
@@ -227,27 +306,39 @@ class Looking:
         begins and, however it ends, when it is over."""
         if "page.read" not in self.capabilities or self.local or self.stay_local:
             return None
-        if "lookup" in self.capabilities:
-            key = uuid.uuid4().hex
-            await self.label("Waiting for you")
-            self.asking = (key, question)
-            try:
-                said = await self.request(key, "confirm.request", ASK_S, confirm_id=key, cmd_id=key, summary=f"Look up \u201c{lookup.without_the_order(question)[:160]}\u201d online", countdown_s=ASK_S, lookup=True)
-            finally:
-                self.asking = None
-            await self.label("Working")
-            if said is not True:
-                return None
-        try:
-            await self.emit("computer.label.updated", label=self.status or "Working", detail="Looking it up", lookup=True)
+        if not await self._may_look_up(question):
+            return None
+
+        async def looking():
             if name and named_lookup.keys(name)[0]:
-                looked = await named_lookup.look_up(question, name, self.page_source, b.provider, priced=thing_asks.asks_the_price(question), progress=self.doing)
-            else:
-                async with self._larger(b, steps or lookup.is_how_to(question) or lookup.wants_more(question) or choosing.writes(lookup.without_the_order(question))) as writer:
-                    looked = await lookup.look_up(question, self.page_source, b.provider, steps=steps, progress=self.doing, writer=writer)
-        finally:
-            with suppress(Exception):  # a client that is gone must not hide why this ended
-                await self.emit("computer.label.updated", label=self.status or "Working", lookup=False)
+                return await named_lookup.look_up(question, name, self.page_source, b.provider, priced=thing_asks.asks_the_price(question), progress=self.doing)
+            async with self._larger(b, steps or lookup.is_how_to(question) or lookup.wants_more(question) or choosing.writes(lookup.without_the_order(question))) as writer:
+                return await lookup.look_up(question, self.page_source, b.provider, steps=steps, progress=self.doing, writer=writer)
+
+        looked = await self._out_of_sight("Looking it up", looking())
         if self.telemetry:
             self.telemetry.event("lookup", found=bool(looked), why=getattr(looked, "why", ""))
         return looked
+
+    async def _may_look_up(self, question: str) -> bool:
+        """The app says yes by itself, unless the user wants to be asked (Settings)."""
+        if "lookup" not in self.capabilities:
+            return True
+        key = uuid.uuid4().hex
+        await self.label("Waiting for you")
+        self.asking = (key, question)
+        try:
+            said = await self.request(key, "confirm.request", ASK_S, confirm_id=key, cmd_id=key, summary=f"Look up \u201c{lookup.without_the_order(question)[:160]}\u201d online", countdown_s=ASK_S, lookup=True)
+        finally:
+            self.asking = None
+        await self.label("Working")
+        return said is True
+
+    async def _out_of_sight(self, doing: str, work):
+        """The result of `work`. The app is told when it begins and, however it ends, when it is over."""
+        try:
+            await self.emit("computer.label.updated", label=self.status or "Working", detail=doing, lookup=True)
+            return await work
+        finally:
+            with suppress(Exception):  # a client that is gone must not hide why this ended
+                await self.emit("computer.label.updated", label=self.status or "Working", lookup=False)

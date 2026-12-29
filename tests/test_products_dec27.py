@@ -311,6 +311,9 @@ def controls(links):
 
 class Screen(ps.ProductSteps):
     """The brain's side of the step."""
+    async def _results_in_front(self, exact=False):
+        return True
+
 
     def __init__(self, links=LINKS, front="Google Chrome", stop=False):
         self.products = ps.ProductWork(ProductAsk(SUBJECT, "Word", True, photo=True, price=True))
