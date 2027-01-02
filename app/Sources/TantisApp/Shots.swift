@@ -99,6 +99,10 @@ enum Shots {
         w.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         w.center()
         w.orderFrontRegardless()
+        if argv.contains("--focus") {  // as the app opens it: some things look different with the focus
+            w.makeKeyAndOrderFront(nil)
+            app.activate(ignoringOtherApps: true)
+        }
         keep.append(w)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
             let mainH = CGDisplayBounds(CGMainDisplayID()).height

@@ -60,6 +60,9 @@ struct SettingsView: View {
                 }
                 .tag(p)
             }
+            // The first row on one line with the page's title. macOS has a gap of its own here,
+            // and drops it as soon as the window has the focus: this one stays.
+            .safeAreaPadding(.top, 10)
             .navigationSplitViewColumnWidth(190)
         } detail: {
             // The title stands above the page, not on it: rows never scroll through it.
