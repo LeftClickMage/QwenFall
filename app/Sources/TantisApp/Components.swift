@@ -1,3 +1,4 @@
+import Combine
 import TantisClient
 import TantisCore
 import SwiftUI
@@ -124,6 +125,22 @@ extension InputMode {
         case .guide: return "Explains, points and draws. You do the clicking; it never acts."
         }
     }
+}
+
+/// Draws a small part of a view again at a steady pace, such as a clock. Put it around that part
+/// and nothing that scrolls. A plain timer: a `TimelineView` around the card of the running task
+/// drew it again without end on macOS 26, and the app hung while the popover was open.
+struct Ticking<Content: View>: View {
+    @ViewState private var now = Date()
+    @ViewState private var timer: Publishers.Autoconnect<Timer.TimerPublisher>
+    private let content: (Date) -> Content
+
+    init(every seconds: Double, @ViewBuilder content: @escaping (Date) -> Content) {
+        _timer = ViewState(initialValue: Timer.publish(every: seconds, on: .main, in: .common).autoconnect())
+        self.content = content
+    }
+
+    var body: some View { content(now).onReceive(timer) { now = $0 } }
 }
 
 /// 16 pt status glyph for a step or task.

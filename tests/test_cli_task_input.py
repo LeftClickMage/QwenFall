@@ -25,7 +25,8 @@ def test_text_and_voice_requests_reach_session_setup_unchanged(monkeypatch, args
     start = AsyncMock(return_value=0)
     monkeypatch.setattr(cli, "_run_async", start)
 
-    assert cli.main(["run", "--provider", "fake:demo", *args]) == 0
+    # fake speech: the default needs the local-stt extra, which GitHub's checks do not install
+    assert cli.main(["run", "--provider", "fake:demo", "--stt", "fake:hi", *args]) == 0
     start.assert_awaited_once()
     request, _ = start.await_args.args
     assert request.text == ("  keep spaces  " if "--text" in args else None)

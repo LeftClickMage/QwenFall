@@ -284,46 +284,51 @@ struct PopoverView: View {
     }
 
     func now(_ t: TaskRecord) -> some View {
-        TimelineView(.periodic(from: .now, by: 0.25)) { ctx in
-            VStack(alignment: .leading, spacing: 8) {
-                SectionHeader(text: "Now")
-                VStack(alignment: .leading, spacing: 0) {
-                    HStack {
-                        Text(t.title).font(T.headline).foregroundStyle(P.ink).lineLimit(1)
-                        Spacer()
-                        Text(elapsed(t.duration)).font(T.mono.monospacedDigit()).foregroundStyle(P.ink2)
-                        Button { state.stop() } label: {
-                            HStack(spacing: 4) {
-                                RoundedRectangle(cornerRadius: 1.5).fill(P.cutaway).frame(width: 7, height: 7)
-                                Text("Stop").font(T.label).foregroundStyle(P.ink)
-                            }
-                            .padding(.horizontal, 7).frame(height: 22)
-                            .background(Capsule().fill(P.surface))
-                            .overlay(Capsule().stroke(P.hairlineStrong, lineWidth: 0.5))
+        VStack(alignment: .leading, spacing: 8) {
+            SectionHeader(text: "Now")
+            VStack(alignment: .leading, spacing: 0) {
+                HStack {
+                    Text(t.title).font(T.headline).foregroundStyle(P.ink).lineLimit(1)
+                    Spacer()
+                    Ticking(every: 0.25) { _ in Text(elapsed(t.duration)).font(T.mono.monospacedDigit()).foregroundStyle(P.ink2) }
+                    Button { state.stop() } label: {
+                        HStack(spacing: 4) {
+                            RoundedRectangle(cornerRadius: 1.5).fill(P.cutaway).frame(width: 7, height: 7)
+                            Text("Stop").font(T.label).foregroundStyle(P.ink)
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Stop task")
+                        .padding(.horizontal, 7).frame(height: 22)
+                        .background(Capsule().fill(P.surface))
+                        .overlay(Capsule().stroke(P.hairlineStrong, lineWidth: 0.5))
                     }
-                    .padding(.bottom, 8)
-                    StepList(count: t.steps.count, maxHeight: stepsMaxHeight) {
-                        ForEach(t.steps) { s in
-                            stepRow(s, time: ctx.date.timeIntervalSinceReferenceDate)
-                                .id(s.id)
-                                .transition(.move(edge: .top).combined(with: .opacity))
-                        }
-                    }
-                    .id(t.id)  // another task starts at its own newest step
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Stop task")
                 }
-                .padding(10)
-                .background(RoundedRectangle(cornerRadius: Theme.Radius.card).fill(P.surfaceSunken))
-                .animation(Theme.Motion.soft, value: t.steps)
+                .padding(.bottom, 8)
+                StepList(count: t.steps.count, maxHeight: stepsMaxHeight) {
+                    ForEach(t.steps) { s in
+                        stepRow(s)
+                            .id(s.id)
+                            .transition(.move(edge: .top).combined(with: .opacity))
+                    }
+                }
+                .id(t.id)  // another task starts at its own newest step
             }
+            .padding(10)
+            .background(RoundedRectangle(cornerRadius: Theme.Radius.card).fill(P.surfaceSunken))
+            .animation(Theme.Motion.soft, value: t.steps)
         }
     }
 
-    func stepRow(_ s: Step, time: Double) -> some View {
+    func stepRow(_ s: Step) -> some View {
         HStack(spacing: 8) {
-            StepGlyph(status: s.status, time: time).background(Circle().fill(P.surfaceSunken))
+            Group {
+                if s.status == .active {
+                    Ticking(every: 0.25) { StepGlyph(status: .active, time: $0.timeIntervalSinceReferenceDate) }
+                } else {
+                    StepGlyph(status: s.status)
+                }
+            }
+            .background(Circle().fill(P.surfaceSunken))
             Text(s.text).font(s.status == .active || s.status == .waiting ? T.headline : T.body)
                 .foregroundStyle(s.status == .todo ? P.ink3 : P.ink).lineLimit(1)
             Spacer()

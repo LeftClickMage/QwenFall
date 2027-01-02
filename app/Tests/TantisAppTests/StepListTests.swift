@@ -42,8 +42,7 @@ private final class StepCount: ObservableObject {
 private struct ListHost: View {
     @ObservedObject var steps: StepCount
     var body: some View {
-        // Redrawn all the time, as the Now card is. By the test and not by a timer: on macOS 26
-        // a fast one in a window that is never shown redrew without end and blocked every test.
+        // Redrawn by the test. A `TimelineView` around the list drew it without end on macOS 26.
         let _ = steps.redraws
         StepList(count: steps.count, maxHeight: 204) {
             ForEach((0..<steps.count).map(String.init), id: \.self) { Text($0).frame(height: 24).id($0) }
@@ -95,8 +94,8 @@ private struct ListHost: View {
     #expect(offset == CGFloat(33 * 24 - 204))  // following again
 }
 
-/// The popover itself with a long task, whose Now card a timer redraws: open, then closed
-/// while the task goes on. It has to come to rest each time, and not hold up the app.
+/// The popover itself with a long task: open, then closed while the task goes on. It has to
+/// come to rest each time: on macOS 26 it once drew the Now card without end and the app hung.
 @MainActor @Test func thePopoverComesToRestWhileALongTaskRuns() async throws {
     _ = NSApplication.shared
     let state = testState()
@@ -114,14 +113,19 @@ private struct ListHost: View {
     window.ignoresMouseEvents = true
     window.orderFrontRegardless()
     defer { window.close() }
+    /// Adds steps and waits until they have slid in; true when the newest one is in view.
     func newest(_ n: Int) async throws -> Bool {
         state.tasks[0].steps = steps(n)
-        for _ in 0..<12 {
+        let height = CGFloat(n) * 24, start = Date()
+        func list() -> NSScrollView? { Shots.scrollViews(in: host).first }
+        func off() -> CGFloat { abs((list()?.documentView?.frame.height ?? 0) - height) }
+        while off() > 0.1, Date().timeIntervalSince(start) < 20 {
             host.layoutSubtreeIfNeeded()
             try await Task.sleep(nanoseconds: 50_000_000)
         }
-        let list = try #require(Shots.scrollViews(in: host).first { ($0.documentView?.frame.height ?? 0) >= CGFloat(n) * 24 })
-        return abs(list.contentView.bounds.maxY - (list.documentView?.frame.height ?? 0)) < 1
+        #expect(off() <= 0.1)
+        try await Task.sleep(nanoseconds: 200_000_000)
+        return abs((list()?.contentView.bounds.maxY ?? 0) - height) < 1
     }
     #expect(state.current != nil)
     #expect(try await newest(28))
@@ -137,4 +141,26 @@ private struct ListHost: View {
     try await Task.sleep(nanoseconds: 300_000_000)
     window.orderOut(nil)
     #expect(try await newest(40))
+}
+
+/// The clock of the running task goes on by itself, and only as often as it was told.
+@MainActor @Test func aTickingPartIsDrawnAgainAtItsPace() async throws {
+    final class Drawn { var dates: Set<Date> = [] }
+    let drawn = Drawn()
+    _ = NSApplication.shared
+    let host = NSHostingView(rootView: Ticking(every: 0.1) { now in
+        let _ = drawn.dates.insert(now)
+        Text("\(now.timeIntervalSince1970)")
+    })
+    let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 200, height: 40), styleMask: [.borderless], backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    window.contentView = host
+    defer { window.close() }
+    let start = Date()
+    while drawn.dates.count < 4, Date().timeIntervalSince(start) < 10 {
+        host.layoutSubtreeIfNeeded()
+        try await Task.sleep(nanoseconds: 50_000_000)
+    }
+    #expect(drawn.dates.count >= 4)
+    #expect(Double(drawn.dates.count) <= Date().timeIntervalSince(start) / 0.1 + 2)
 }
