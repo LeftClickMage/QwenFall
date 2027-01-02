@@ -171,14 +171,15 @@ def test_no_event_loop_means_no_early_run():
 @pytest.mark.parametrize(
     "stt,mode,expected",
     [
-        ("openai:gpt-4o-mini-transcribe", "auto", False),
+        ("parakeet:v3", "auto", True),
+        ("fake:hi", "auto", False),
         ("whisper-local", "auto", True),
         ("whisper:small", "auto", True),
-        ("openai:gpt-4o-mini-transcribe", "on", True),
+        ("fake:hi", "on", True),
         ("whisper-local", "off", False),
     ],
 )
-def test_auto_is_on_only_when_speech_stays_on_this_computer(stt, mode, expected):
+def test_auto_is_on_for_every_real_speech_model(stt, mode, expected):
     assert early_enabled(Config(stt=stt, stt_early=mode)) is expected
 
 
@@ -238,25 +239,6 @@ def test_push_to_talk_that_continues_after_a_pause_is_transcribed_in_full(monkey
     total = asyncio.run(run())
     # The early run, then the whole recording.
     assert len(stt.calls) == 2 and stt.calls[-1] == total, stt.calls
-
-
-def test_early_transcription_is_off_for_cloud_speech_by_default(monkeypatch):
-    stt = CountingSTT()
-    monkeypatch.setattr("tantis.server.session.make_stt", lambda *a, **kw: stt)
-
-    async def run():
-        async with client() as (ws, s):
-            assert s.cfg.stt_early == "auto"  # stt is fake:search, not local
-            seq = 1
-            for chunk in (voiced(500), quiet(400)):
-                for i in range(0, len(chunk), 960):
-                    await ws.send(HEADER.pack(2, 0, seq) + chunk[i : i + 960])
-                    seq += 1
-            await send(ws, "input.audio.end")
-            await until(ws, "task.updated", title="search for jev")
-
-    asyncio.run(run())
-    assert len(stt.calls) == 1 and stt.calls[0] == len(voiced(500)) + len(quiet(400))
 
 
 def test_voice_pipeline_transcribes_the_final_during_the_hangover():

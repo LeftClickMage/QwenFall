@@ -43,7 +43,7 @@ def run(tmp_path, monkeypatch, pcm, base_url="http://127.0.0.1:8000/v1"):
     script.write_text('press cmd+t\ndone "opened a new tab"\n')
     monkeypatch.setenv("TANTIS_FAKE_SCRIPT_FILE", str(script))
     monkeypatch.setenv("TANTIS_OPENAI_COMPATIBLE_BASE_URL", base_url)
-    monkeypatch.setenv("OPENAI_COMPATIBLE_API_KEY", "test-key")  # keyless works too once #101 lands
+    monkeypatch.setenv("OPENAI_COMPATIBLE_API_KEY", "test-key")
     conf = tmp_path / "c.toml"
     conf.write_text(f'data_dir = "{tmp_path.as_posix()}"\nruns_dir = "{(tmp_path / "runs").as_posix()}"\n')
     _fake_capture(monkeypatch)
@@ -117,7 +117,6 @@ def test_a_200_transcript_runs_the_task(tmp_path, monkeypatch, capsys):
         (httpx.ConnectError("refused"), "no server answered"),
         (httpx.ReadTimeout("slow"), "timed out"),
         (httpx.RemoteProtocolError("bad"), "network error"),
-        (RuntimeError("no API key for STT openai:gpt-4o-mini-transcribe"), "no API key"),
         (ValueError("anything else, with details"), "ValueError"),
     ],
 )
@@ -136,7 +135,7 @@ def test_an_http_error_never_carries_the_key_or_the_response_body():
 
     key = "sk-proj-secret-do-not-print"
     body = f'{{"error": {{"message": "Incorrect API key provided: {key}"}}}}'
-    rec = stt_mod.OpenAITranscription("whisper-1", key, "http://127.0.0.1:8000/v1", "openai-compatible")
+    rec = stt_mod.ServerTranscription("whisper-1", key, "http://127.0.0.1:8000/v1", "openai-compatible")
     with mocked(lambda req: httpx.Response(401, text=body)), pytest.raises(RuntimeError) as err:
         asyncio.run(rec.transcribe(tone(0.2), RATE))
     assert "401" in str(err.value) and key not in str(err.value)

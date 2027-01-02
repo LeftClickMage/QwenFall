@@ -23,10 +23,9 @@ Only the decision of when to start is new: the same STT object transcribes
 the same audio (minus trailing quiet), so the result goes through the same
 cleaning, stop-word and safety handling as any other transcript.
 
-`stt_early` in the config: "auto" (default) only for speech-to-text that
-stays on this computer (an on-device model or the loopback Whisper server),
-where a discarded early run costs nothing but CPU; "on" for any vendor (a
-cloud service may then be called twice for one request); "off" never.
+`stt_early` in the config: "auto" (default) for every speech model (they all
+run on this computer, so a discarded early run costs nothing but CPU), not for
+scripted text; "on" always; "off" never.
 """
 
 from __future__ import annotations
@@ -36,7 +35,7 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
-from .stt import STT, voice_stays_local
+from .stt import STT, hears
 from .utterance import SILENCE_DBFS
 from .vad import rms_dbfs
 
@@ -59,10 +58,7 @@ def early_enabled(config) -> bool:
         return False
     if mode == "on":
         return True
-    try:
-        return voice_stays_local(config)
-    except Exception:
-        return False
+    return hears(config)
 
 
 @dataclass

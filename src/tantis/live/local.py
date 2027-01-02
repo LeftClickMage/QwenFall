@@ -1,4 +1,4 @@
-"""Live on this computer: no company hears the microphone.
+"""Live on this computer: the microphone stays open.
 
     mic PCM -> voice detection -> speech-to-text on this Mac -> is it for Tantis?
             -> Session.start: instant commands, else the planner, which sees the screen
@@ -147,14 +147,12 @@ async def for_tantis(provider, text: str) -> bool | None:
 
 
 class LocalLive:
-    """What Session keeps in `live`: the same calls as LiveAgent."""
+    """What Session keeps in `live`."""
 
     name = "local"
-    max_fps = 0.0  # it sends no video anywhere: the planner reads the newest frame
 
     def __init__(self, session, stt=None):
         self.s = session
-        self.backend = self  # Session reads the provider's name there
         self.stt = stt or make_stt(session.cfg.stt, session.cfg)
         self.audio: asyncio.Queue[bytes] = asyncio.Queue(maxsize=500)
         self.heard: asyncio.Queue[bytes] = asyncio.Queue(maxsize=3)
@@ -391,8 +389,6 @@ class LocalLive:
         return await for_tantis(get_provider(self.s.cfg.provider, self.s.cfg), text)
 
     async def _run(self, text: str, show: bool = True) -> None:
-        from ..server.dispatch import MissingKey
-
         s = self.s
         self.shown = False
         if show:
@@ -406,9 +402,8 @@ class LocalLive:
         try:
             self.task_id = (await s.start(text, user=True))["task_id"]  # spoken by the user
         except Exception as exc:
-            code = "missing_key" if isinstance(exc, MissingKey) else "live"
             s.last_error = f"{type(exc).__name__}: {exc}"[:300]
-            await s.emit("error", code=code, message=str(exc)[:300] or "That request did not start")
+            await s.emit("error", code="live", message=str(exc)[:300] or "That request did not start")
 
     def summary(self) -> dict[str, Any]:
         return {"provider": self.name, "cost_usd": 0.0}

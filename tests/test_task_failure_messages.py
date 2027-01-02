@@ -92,7 +92,7 @@ FAKE_PASS = "-".join(["synthetic", "proxy", "pass"])  # built at runtime, not a 
 
 @pytest.mark.parametrize("sep", ["/", "@", "/c@x:"])
 def test_planner_proxy_error_hides_the_password(monkeypatch, capsys, sep):
-    # --provider openai-realtime behind a SOCKS proxy: a malformed proxy URL
+    # A connection behind a SOCKS proxy: a malformed proxy URL
     # comes back in the task error and must not reach the client, History or
     # brain.log, even where the error quotes the password outside the URL.
     from urllib.parse import quote
@@ -114,12 +114,10 @@ def test_message_is_bounded():
 def test_model_failure_names_the_model_not_verification(capsys):
     # A provider error (bad key, rate limit, network, unreadable reply) says
     # the model call failed and why; never "without verification".
-    result = RunResult("error", error="HTTP 429 from api.openai.com: Rate limit reached (rate_limit_exceeded)")
-    result.failed_model = "openai:gpt-6-luna"
+    result = RunResult("error", error="HTTP 503 from localhost: model is loading")
+    result.failed_model = "ollama:qwen3.5:4b"
     errors, notes, state = finish(result)
-    message = (
-        "Model call failed (openai:gpt-6-luna): HTTP 429 from api.openai.com: Rate limit reached (rate_limit_exceeded)"
-    )
+    message = "Model call failed (ollama:qwen3.5:4b): HTTP 503 from localhost: model is loading"
     assert errors == [{"code": "error", "message": message}]
     assert notes == [message] and state == "stopped"
     assert f"error: {message}" in capsys.readouterr().err

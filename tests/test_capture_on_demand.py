@@ -49,7 +49,7 @@ def test_a_request_waits_for_a_new_picture(monkeypatch):
 
     async def go():
         async with client("drive", drive_consent=True) as (ws, s):
-            s.confirmations, s.cfg.provider = False, "openrouter:test/planner"
+            s.confirmations, s.cfg.provider = False, "lmstudio:test/planner"
             look(s)
             await looks_away(ws, s)
             await send(ws, "input.text.append", text="archive it")

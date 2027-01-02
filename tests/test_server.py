@@ -466,13 +466,10 @@ def test_confirmation_approval_and_task_events(monkeypatch):
     # A background task needs a non-scripted planner (fake: runs in dry-run only),
     # so stand one in under a real-looking spec.
     monkeypatch.setattr("tantis.server.session.get_provider", lambda *_: FakeProvider())
-    monkeypatch.setenv(
-        "OPENROUTER_API_KEY", "test-key"
-    )  # stand-in planner: no real key, but a task's start checks that one is set (missing_key)
 
     async def run():
         async with client("background") as (ws, s):
-            s.cfg.provider = "openrouter:test/planner"
+            s.cfg.provider = "lmstudio:test/planner"
             work = asyncio.create_task(s.call("act", lines=[DELETE]))
             q = await until(ws, "confirm.request")
             await send(ws, "confirm.reply", confirm_id=q["confirm_id"], approved=True)
@@ -593,34 +590,11 @@ def test_port_probes_do_not_log_handshake_tracebacks(monkeypatch):
         log.removeHandler(handler)
 
 
-@pytest.mark.parametrize(
-    "stt, label",
-    [
-        ("openai:gpt-4o-mini-transcribe", "OpenAI"),
-        ("groq:whisper-large-v3-turbo", "Groq"),
-        ("gemini:gemini-3.5-flash-lite", "Gemini"),
-        ("deepseek:asr", "DeepSeek"),
-    ],
-)
-def test_missing_speech_key_names_the_configured_vendor(monkeypatch, stt, label):
-    async def run():
-        async with client() as (ws, s):
-            s.cfg.stt = stt
-            monkeypatch.setattr(Config, "api_key", lambda self, vendor: None)
-            # Not silence: the brain never transcribes a silent recording.
-            await ws.send(HEADER.pack(2, 0, 1) + b"\x00\x10\x00\xf0" * 40)
-            await send(ws, "input.audio.end")
-            message = (await until(ws, "error", code="audio"))["message"]
-            assert message.startswith(f"No key for {label} speech to text.") and message.endswith("You can still type.")
-
-    asyncio.run(run())
-
-
 def test_push_to_talk_over_the_cap_says_so_and_sends_nothing(monkeypatch):
-    """Past 120 s (DeepSeek's cap, and the most the brain keeps) push to talk
+    """Past 120 s (the most the brain keeps) push to talk
     used to answer every extra chunk with "Invalid event or busy session".
-    Now the rest is dropped quietly, the end says so plainly, and no audio
-    leaves the Mac."""
+    Now the rest is dropped quietly, the end says so plainly, and nothing
+    is transcribed."""
     from tantis.audio import stt as stt_mod
 
     sent = []
@@ -628,8 +602,7 @@ def test_push_to_talk_over_the_cap_says_so_and_sends_nothing(monkeypatch):
 
     async def run():
         async with client() as (ws, s):
-            s.cfg.stt = "deepseek:asr"
-            monkeypatch.setattr(Config, "api_key", lambda self, vendor: "test-key" if vendor == "deepseek" else None)
+            s.cfg.stt = "openai-compatible:asr"
             # 121 s at 24 kHz, 16-bit mono: audible, sent in chunks like the app does.
             chunk = b"\x00\x10\x00\xf0" * 12000  # 1 s
             for i in range(121):

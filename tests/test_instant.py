@@ -412,9 +412,8 @@ class NoNetwork:
 
 @asynccontextmanager
 async def client(mode="dry-run", **cfg):
-    # A real provider and decider spec with no key set: instant commands must
-    # not need either.
-    config = Config(**{"provider": "openai:gpt-6-luna", "decider": "openai:gpt-6-luna", "stt": "fake:search", **cfg})
+    # A real provider spec with no server behind it: instant commands must not need one.
+    config = Config(**{"provider": "lmstudio:test", "decider": "local", "stt": "fake:search", **cfg})
     hub = Hub(config)
     with socket_dir() as tmp:
         async with ws_connection(hub.websocket, tmp + "/ws") as ws:
@@ -464,8 +463,6 @@ def test_no_network_passes_only_this_process_listeners_and_only_on_windows(monke
 def test_done_check_scroll_down_text_to_posted_event_under_50_ms_no_network(monkeypatch):
     """Done check: typed "scroll down" -> `computer.commands` posted to the
     client and acknowledged, under 50 ms, with zero network calls."""
-    for name in ("OPENAI_API_KEY", "OPENROUTER_API_KEY", "ANTHROPIC_API_KEY", "GEMINI_API_KEY"):
-        monkeypatch.delenv(name, raising=False)
     net = NoNetwork(monkeypatch)
     to_command, to_ack = [], []
 
@@ -593,9 +590,6 @@ def test_unmatched_text_still_goes_to_the_model(monkeypatch):
         return Planner()
 
     monkeypatch.setattr("tantis.server.session.get_provider", provider)
-    monkeypatch.setenv(
-        "OPENAI_API_KEY", "test-key"
-    )  # stand-in planner: no real key, but a task's start checks that one is set (missing_key)
 
     async def run():
         async with client("dry-run", decider="fake") as (ws, s):
@@ -610,7 +604,7 @@ def test_unmatched_text_still_goes_to_the_model(monkeypatch):
             await asyncio.wait_for(s.job, 3)
 
     asyncio.run(run())
-    assert built == ["openai:gpt-6-luna", "openai:gpt-6-luna"]
+    assert built == ["lmstudio:test", "lmstudio:test"]
 
 
 @pytest.mark.parametrize(

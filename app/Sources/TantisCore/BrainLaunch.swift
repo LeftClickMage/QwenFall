@@ -1,27 +1,26 @@
 import Foundation
 
-/// Pure logic for starting the local brain from the app: which provider spec,
-/// which keys, which command, and what to tell the user when it fails.
+/// Pure logic for starting the local brain from the app: which model, which
+/// command, and what to tell the user when it fails.
 /// The process itself lives in TantisClient/BrainProcess.swift.
 public enum BrainLaunch {
-    /// A provider the app offers, with the brain's vendor prefix and key name.
+    /// What can plan: a model on this Mac, or the scripted Demo. Nothing else:
+    /// Tantis uses local models only.
     public struct Provider: Equatable, Sendable {
         public let name: String  // shown in the UI and stored in UserDefaults
         public let vendor: String  // brain spec prefix
-        public let keyAccount: String?  // Keychain account = env var name
         public let defaultModel: String
-        public let keyHint: String  // where to get a key, plain words
         /// Replays a fixed script without looking at the screen: dry run only.
         public var scripted: Bool { vendor == "fake" }
     }
 
-    /// What a change of provider, model or key does to a running setup.
+    /// What a change of the model does to a running setup.
     public enum SettingsChange: Equatable, Sendable {
         /// Nothing is connected (first run): the next connect uses the new settings.
         case nothing
         /// A brain someone else started: reopen the session (re-applies the mode; Demo = dry run).
         case reconnect
-        /// The brain the app started: stop it and start it again with the new model and keys.
+        /// The brain the app started: stop it and start it again with the new model.
         case restart
     }
 
@@ -39,29 +38,27 @@ public enum BrainLaunch {
         return requested
     }
 
-    /// Local first: it is what Tantis is made for, and the choice when none is saved.
+    public static let localName = "Local", demoName = "Demo"
     public static let providers: [Provider] = [
-        Provider(name: localName, vendor: "ollama", keyAccount: nil,
-                 defaultModel: localModels[0].id, keyHint: "Runs on this Mac with Ollama, no key needed"),
-        Provider(name: "OpenRouter", vendor: "openrouter", keyAccount: "OPENROUTER_API_KEY",
-                 defaultModel: "google/gemini-3.1-flash-lite", keyHint: "One key for many models: openrouter.ai/keys"),
-        Provider(name: "OpenAI", vendor: "openai", keyAccount: "OPENAI_API_KEY",
-                 defaultModel: "gpt-6-luna", keyHint: "platform.openai.com/api-keys"),
-        Provider(name: "Anthropic", vendor: "anthropic", keyAccount: "ANTHROPIC_API_KEY",
-                 defaultModel: "claude-haiku-5-5", keyHint: "console.anthropic.com/settings/keys"),
-        Provider(name: "Gemini", vendor: "gemini", keyAccount: "GEMINI_API_KEY",
-                 defaultModel: "gemini-3.1-flash-lite", keyHint: "aistudio.google.com/apikey"),
-        Provider(name: "DeepSeek", vendor: "deepseek", keyAccount: "DEEPSEEK_API_KEY",
-                 defaultModel: "deepseek-flash", keyHint: "platform.deepseek.com/api_keys"),
-        Provider(name: ChatGPTPlan.providerName, vendor: "chatgpt", keyAccount: nil,
-                 defaultModel: "default", keyHint: "Uses your own Codex CLI (codex login), no API key"),
-        Provider(name: "Demo", vendor: "fake", keyAccount: nil,
-                 defaultModel: "demo", keyHint: "A scripted model for a first look: no key, no network"),
+        Provider(name: localName, vendor: "ollama", defaultModel: localModels[0].id),
+        Provider(name: demoName, vendor: "fake", defaultModel: "demo"),
     ]
 
-    public static let localName = "Local"
-    /// The companies' models (Settings > Models > Online models), below the ones on this Mac.
-    public static var online: [Provider] { providers.filter { $0.name != localName } }
+    /// Ollama also passes requests on to models in its cloud, by their name ("gpt-oss:120b-cloud").
+    public static func runsHere(model: String) -> Bool {
+        model.trimmingCharacters(in: .whitespacesAndNewlines).range(of: "[:-]cloud$", options: [.regularExpression, .caseInsensitive]) == nil
+    }
+    public static func inACloud(_ model: String) -> String {
+        "\(model) runs in Ollama's cloud. Tantis uses models on this Mac only."
+    }
+
+    /// The saved model, or the default one for a choice from before 0.15, when
+    /// Tantis could also use a company's models.
+    public static func saved(provider name: String?, model: String?) -> (provider: String, model: String) {
+        let p = provider(named: name ?? localName)
+        guard name == nil || p.name == name, let model, !model.isEmpty, runsHere(model: model) else { return (p.name, p.defaultModel) }
+        return (p.name, model)
+    }
 
     /// The Qwen models Tantis is tuned for, best choice first.
     public struct LocalModel: Equatable, Sendable, Identifiable {
@@ -78,68 +75,24 @@ public enum BrainLaunch {
     /// Finds buttons for a small Qwen model; used by itself when Ollama has it (src/tantis/brain/eyes.py).
     public static let pointingModel = "lfm3-vl:2b"
 
-    /// Every Keychain account the app can store (Settings > Models > API keys).
-    public static var keyAccounts: [String] { providers.compactMap(\.keyAccount) }
-
-    /// The accounts handed to the brain the app starts: the selected
-    /// provider's key, the Live model's key, and the OpenAI key, which the
-    /// brain uses for push-to-talk speech-to-text and the safety checker (it
-    /// falls back to an offline checker without one). Other saved keys stay
-    /// in the Keychain.
-    public static func brainKeyAccounts(provider name: String, liveProvider: String) -> [String] {
-        let liveVendor = liveProvider.split(separator: ":").first.map { $0.lowercased() } ?? ""
-        let liveKey = ["gemini-live": "GEMINI_API_KEY", "gemini": "GEMINI_API_KEY",
-                       "openai-realtime": "OPENAI_API_KEY", "realtime": "OPENAI_API_KEY",
-                       "openai": "OPENAI_API_KEY"][liveVendor]
-        var out: [String] = []
-        for a in [provider(named: name).keyAccount, liveKey, "OPENAI_API_KEY"].compactMap({ $0 }) where !out.contains(a) {
-            out.append(a)
-        }
-        return out
-    }
-
     /// Environment for the brain the app starts: the app's own environment,
-    /// plus the Keychain keys (child process only; never arguments, files or
-    /// the WebSocket), plus the key names (never values) so the brain can say
-    /// where its key came from, plus the exit-with-app switch: the brain quits
-    /// when the app closes its stdin, so a crashed app never leaves a brain
-    /// with stale keys behind.
-    public static func childEnvironment(base: [String: String], keys: [String: String]) -> [String: String] {
+    /// plus the exit-with-app switch: the brain quits when the app closes its
+    /// stdin, so a crashed app never leaves a brain behind.
+    public static func childEnvironment(base: [String: String]) -> [String: String] {
         var env = base
-        let given = keys.filter { !$0.value.isEmpty }
-        for (k, v) in given { env[k] = v }
-        env["TANTIS_APP_KEYS"] = given.keys.sorted().joined(separator: ",")
         env["TANTIS_EXIT_WITH_APP"] = "1"
         env["PYTHONUNBUFFERED"] = "1"
         return env
     }
 
-    /// In-memory fingerprint of the keys a brain was started with, so a
-    /// changed key restarts it. Hasher is seeded per process; never persisted.
-    public static func fingerprint(_ keys: [String: String]) -> Int {
-        var h = Hasher()
-        for (k, v) in keys.filter({ !$0.value.isEmpty }).sorted(by: { $0.key < $1.key }) {
-            h.combine(k)
-            h.combine(v)
-        }
-        return h.finalize()
+    /// When the app talks to a brain it did not start.
+    public static func externalBrainNote(brainURL: String) -> String {
+        "Using the brain already running at \(brainURL)."
     }
 
-    /// Plain words when the app talks to a brain it did not start: keys saved
-    /// in the app are not pushed to it.
-    public static func externalBrainNote(brainURL: String, provider name: String, keySaved: Bool) -> String {
-        let p = provider(named: name)
-        var note = "Using the brain already running at \(brainURL)."
-        if let account = p.keyAccount, keySaved {
-            note += " Your \(p.name) key is saved in Tantis, but this brain was started outside the app and uses its own environment (\(account))."
-        }
-        return note
-    }
-
-    /// Scrub key values and common token shapes from text shown in the UI.
-    public static func redact(_ text: String, secrets: [String]) -> String {
+    /// Scrub common token shapes from text shown in the UI.
+    public static func redact(_ text: String) -> String {
         var t = text
-        for s in secrets where s.count >= 8 { t = t.replacingOccurrences(of: s, with: "[redacted]") }
         let patterns = [(#"\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=\-]{6,}"#, "$1 [redacted]"),
                         (#"\bsk-[A-Za-z0-9_\-]{8,}"#, "[redacted]"),
                         (#"\bAIza[0-9A-Za-z_\-]{30,}"#, "[redacted]"),
@@ -154,7 +107,7 @@ public enum BrainLaunch {
         providers.first { $0.name.lowercased() == name.lowercased() } ?? providers[0]
     }
 
-    /// "OpenRouter" + "google/gemini-3.1-flash-lite" -> "openrouter:google/gemini-3.1-flash-lite".
+    /// "Local" + "qwen3.5:4b" -> "ollama:qwen3.5:4b".
     public static func spec(provider name: String, model: String) -> String {
         let p = provider(named: name)
         let m = model.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -220,20 +173,23 @@ public enum BrainLaunch {
             .deletingLastPathComponent().path
     }
 
-    /// Voice settings for the brain the app starts. `local` keeps the audio on
-    /// this Mac: speech-to-text goes to a Whisper server on 127.0.0.1 (the
-    /// brain refuses any other host). `language` is an ISO 639-1 code, "" =
-    /// detect. Command and setting names stay English whatever it is.
+    /// Voice settings for the brain the app starts. `model` is a speech model
+    /// the brain runs itself (LocalSpeechModel id), "" = a Whisper server on
+    /// 127.0.0.1 (the brain refuses any other host). `language` is an ISO
+    /// 639-1 code, "" = detect. Command and setting names stay English
+    /// whatever it is.
     public struct Voice: Equatable, Sendable {
-        public var local: Bool
         public var language: String
-        /// A speech model the brain runs on this Mac (LocalSpeechModel id),
-        /// "" = none. When set it is the speech-to-text, whatever `local` says.
         public var model: String
-        public init(local: Bool = false, language: String = "", model: String = "") {
-            self.local = local
+        public init(language: String = "", model: String = "") {
             self.language = language
             self.model = model
+        }
+
+        /// The saved speech model. `whisperServer`: the switch for it that the
+        /// settings had before 0.15. Neither was speech in the cloud then: the default model now.
+        public static func saved(model: String?, whisperServer: Bool) -> String {
+            LocalSpeechModel.named(model)?.id ?? (whisperServer ? "" : LocalSpeechModel.all[0].id)
         }
 
         public static let localSTT = "whisper-local"
@@ -249,25 +205,13 @@ public enum BrainLaunch {
         /// Extra `serve` arguments. Only known codes pass, so a stored value
         /// can never inject another flag.
         public var serveArguments: [String] {
-            var out: [String] = []
-            if let m = LocalSpeechModel.named(model) {
-                out += ["--stt", m.id]  // a speech model the brain runs itself
-            } else if local {
-                out += ["--stt", Self.localSTT]
-            }
+            var out = ["--stt", LocalSpeechModel.named(model)?.id ?? Self.localSTT]
             if Self.languages.contains(where: { $0.code == language && !$0.code.isEmpty }) {
                 out += ["--stt-language", language]
             }
             return out
         }
 
-        /// Whether the disclosure may say "your voice stays on this Mac" and
-        /// leave out the Live model's company. The setting alone is not
-        /// enough (a brain someone else started ignores it, and our own may
-        /// not have restarted yet): true only when the connected brain
-        /// reported local speech-to-text (`session.created.voice_local`).
-        /// Before it reports, or for an older brain, false.
-        public static func staysLocal(brainReported: Bool?) -> Bool { brainReported == true }
     }
 
     /// The choices for a model on this Mac, in percent of the GPU; the first is the default.
@@ -277,12 +221,6 @@ public enum BrainLaunch {
     /// runs on this Mac, and only a known choice.
     public static func gpuArguments(provider: String, percent: Int) -> [String] {
         provider == "Local" && gpuLimits.contains(percent) ? ["--gpu-limit", String(percent)] : []
-    }
-
-    /// With a model on this Mac the safety check stays here too, also when an
-    /// OpenAI key is saved for something else.
-    public static func deciderArguments(provider: String) -> [String] {
-        provider == localName ? ["--decider", "local"] : []
     }
 
     /// The bigger local models that only solve problems (src/tantis/brain/solver.py),

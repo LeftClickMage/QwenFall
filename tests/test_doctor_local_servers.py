@@ -44,5 +44,5 @@ def test_local_servers_loopback_does_not_hit_proxy(monkeypatch):
             )
         )
     )
-    assert seen_trust_env == [False, True]
+    assert seen_trust_env == [False]
     assert all(not msg.startswith("reachable") for msg in status.values())

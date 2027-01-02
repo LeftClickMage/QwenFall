@@ -615,7 +615,7 @@ class RunResult:
     timings: list[ActionTiming] = field(default_factory=list)
     error: str | None = None
     verified_p: float | None = None  # step_done probability when the model said done
-    # status "error": the provider's name ("openai:gpt-6-luna") when the model
+    # status "error": the provider's name ("ollama:qwen3.5:4b") when the model
     # call itself failed (bad key, rate limit, network, a reply that could not
     # be read); "" for any other failure.
     failed_model: str = ""

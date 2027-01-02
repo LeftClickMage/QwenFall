@@ -324,10 +324,10 @@
       "x-events": ["live.start"], "x-direction": "client-to-brain", "x-swift": "LiveStart",
       "type": "object", "additionalProperties": false,
       "properties": {
-        "provider": {"type": ["string", "null"]},
-        "speak": {"type": ["boolean", "null"], "description": "Play the live model's voice. Spoken replies are opt-in: anything but true keeps it silent (transcripts still arrive)."}
+        "provider": {"type": ["string", "null"], "description": "Live always runs on the brain's computer. Clients may say \"local\" here; the brain does not read it."},
+        "speak": {"type": ["boolean", "null"], "description": "Not read by the brain: the client speaks the replies itself."}
       },
-      "examples": [{}, {"provider": "gemini-live", "speak": true}]
+      "examples": [{}, {"provider": "local"}]
     },
     "AXElement": {
       "x-swift": "AXElementInfo", "x-direction": "client-to-brain",
@@ -398,9 +398,9 @@
         "provider": {"type": ["string", "null"]},
         "decider": {"type": ["string", "null"]},
         "routines": {"type": "boolean", "description": "The brain accepts routines.set from this client."},
-        "voice_local": {"type": "boolean", "description": "speech-to-text runs on this Mac (whisper-local); Live is refused"}
+        "voice_local": {"type": "boolean", "description": "Speech-to-text runs on the brain's computer. Always true since brain 0.15."}
       },
-      "examples": [{"session": "s_1", "brain": "tantis/0.2", "provider": "fake:demo", "decider": "local", "voice_local": false}]
+      "examples": [{"session": "s_1", "brain": "tantis/0.2", "provider": "fake:demo", "decider": "local", "voice_local": true}]
     },
     "LabelUpdated": {
       "x-events": ["computer.label.updated"], "x-direction": "brain-to-client", "x-swift": "LabelUpdated",
@@ -553,7 +553,7 @@
         "audio_rate": {"type": "integer"},
         "error": {"type": "string"}
       },
-      "examples": [{"on": true, "provider": "fake-live", "fps": 1, "audio_rate": 24000}]
+      "examples": [{"on": true, "provider": "local", "fps": 0, "audio_rate": 24000}]
     },
     "LiveTranscript": {
       "x-events": ["live.transcript"], "x-direction": "brain-to-client", "x-swift": "LiveTranscript",

@@ -1,8 +1,0 @@
-{
-  "about": "Models that passed the Tantis benchmark (item 395). tantis models marks them 'tested with Tantis'. Add an id only after it passes the benchmark.",
-  "updated": "2026-12-15",
-  "models": {
-    "openrouter": [],
-    "vercel": []
-  }
-}

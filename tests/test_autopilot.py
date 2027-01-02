@@ -22,7 +22,6 @@ def planner(monkeypatch, *turns):
             yield turns[min(Planner.n, len(turns)) - 1]
 
     monkeypatch.setattr("tantis.server.session.get_provider", lambda *_: Planner())
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")  # a task's start checks that one is set
 
 
 def drive(**kw):
@@ -56,7 +55,7 @@ async def events(ws, answer=True, front=None):
 def run(answer=True, text="do the thing", again=None, **kw):
     async def go():
         async with drive(**kw) as (ws, s):
-            s.confirmations, s.cfg.provider = False, "openrouter:test/planner"
+            s.confirmations, s.cfg.provider = False, "lmstudio:test/planner"
             await send(ws, "input.text.append", text=text)
             out = await events(ws, answer)
             if again:
@@ -126,7 +125,7 @@ def test_keys_do_not_follow_the_user_into_another_app(monkeypatch, front, typed)
 
     async def go():
         async with drive() as (ws, s):
-            s.confirmations, s.cfg.provider = False, "openrouter:test/planner"
+            s.confirmations, s.cfg.provider = False, "lmstudio:test/planner"
             await send(ws, "client.state", drive_consent=True, frontmost_app="Notes")
             await send(ws, "input.text.append", text="do the thing")
             return await events(ws, front=front)
@@ -171,7 +170,7 @@ def test_a_client_that_cannot_ask_is_not_asked(monkeypatch):
 
     async def go():
         async with client("drive", drive_consent=True) as (ws, s):
-            s.confirmations, s.cfg.provider = False, "openrouter:test/planner"
+            s.confirmations, s.cfg.provider = False, "lmstudio:test/planner"
             await send(ws, "input.text.append", text="do the thing")
             c = (await until(ws, "computer.commands"))["cmds"][0]
             assert c["line"] == "click 10 10"
@@ -186,7 +185,7 @@ def summary(monkeypatch, script, text="turn off Bluetooth", mode="drive"):
 
     async def go():
         async with client(mode, drive_consent=True, capabilities=["autopilot"]) as (ws, s):
-            s.confirmations, s.cfg.provider = False, "openrouter:test/planner"
+            s.confirmations, s.cfg.provider = False, "lmstudio:test/planner"
             await send(ws, "input.text.append", text=text)
             found = []
             async with asyncio.timeout(8):

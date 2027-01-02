@@ -1,5 +1,5 @@
 """OpenAI-compatible Chat Completions streaming: Ollama, LM Studio, vLLM, any
-server that speaks /v1/chat/completions. OpenRouter subclasses this."""
+server on this computer that speaks /v1/chat/completions."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from urllib.parse import urlsplit
 from PIL import Image
 
 from ..commands import NORM1000, model_space
-from ..config import _is_loopback, split_spec
+from ..config import split_spec
 from ..gpu_limit import GpuLimit, limiter
 from ..redact import redact_provider_text
 from ._http import post_json, sse_json
@@ -183,8 +183,6 @@ class OpenAICompatibleProvider:
         self.small_pictures = small_pictures and model_space(model) == NORM1000
         self.brief = small_pictures and reads_brief(model)  # brain/prompt.py BRIEF_PROMPT
         self.gpu = gpu  # holds a model on this Mac to its share of the GPU
-        # Config reasoning_effort, only from create() below: the OpenRouter,
-        # DeepSeek and Vercel subclasses build their own and never send it.
         self.reasoning_effort = reasoning_effort.strip()
         self.model = model
         self.name = f"{self.vendor}:{model}"
@@ -393,8 +391,6 @@ async def load(config, spec: str) -> bool:
         return False
     try:
         url = config.base_url(vendor)
-        if not _is_loopback(urlsplit(url).hostname):
-            return False
         await post_json(
             f"{url.rstrip('/').removesuffix('/v1')}/api/generate",
             headers={},
@@ -412,8 +408,7 @@ def is_ollama(vendor: str, base_url: str) -> bool:
     if vendor == "ollama":
         return True
     try:
-        parts = urlsplit(base_url)
-        return parts.port == OLLAMA_PORT and _is_loopback(parts.hostname)
+        return urlsplit(base_url).port == OLLAMA_PORT
     except ValueError:
         return False
 
@@ -431,5 +426,5 @@ def create(model: str, config, vendor: str = "openai-compatible") -> OpenAICompa
         think_off=think_off,
         reasoning_effort=config.reasoning_effort,
         small_pictures=ollama,
-        gpu=limiter(config.gpu_limit) if ollama and _is_loopback(urlsplit(base_url).hostname) else None,
+        gpu=limiter(config.gpu_limit) if ollama else None,
     )

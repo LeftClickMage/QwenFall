@@ -1,28 +1,20 @@
-"""Pluggable speech-to-text. Specs:
+"""Pluggable speech-to-text, on this computer only. Specs:
 
-  openai:<model>          OpenAI /v1/audio/transcriptions (e.g. gpt-4o-mini-transcribe)
-  groq:<model>            any OpenAI-compatible transcription endpoint via base_urls
-  gemini:<model>          Google Gemini generateContent with inline WAV audio
-  whisper-local[:<model>] a Whisper server on this Mac (whisper.cpp or faster-whisper),
-                          loopback only: the audio never leaves the machine (docs/REFERENCE.md: Voice that stays on your Mac)
-  openai-compatible:<model> a local or self-hosted server; the key is optional
-  deepseek:asr            DeepSeek /v1/tools/asr (one model, up to 120 s per request;
-                          only when DeepSeek is the model, see cli.serve_notes)
   parakeet:v3, canary:180m-flash, whisper:small, whisper:turbo
-                          a speech model on this computer, no key (audio/local_speech.py)
+                          a speech model the brain runs itself (audio/local_speech.py)
+  whisper-local[:<model>] a Whisper server on this Mac (whisper.cpp or faster-whisper),
+                          loopback only (docs/REFERENCE.md: Voice that stays on your Mac)
+  openai-compatible:<model> another transcription server on this Mac; the key is optional
   fake:<text>             returns fixed text (tests)
 
 `stt_language` (config, `--stt-language`) is an ISO 639-1 code such as "es"
-sent as the transcription `language` (Gemini: named in its prompt); empty
-means the service detects it.
+sent as the transcription `language`; empty means the model detects it.
 """
 
 from __future__ import annotations
 
-import base64
 import io
 import ipaddress
-import math
 import re
 import time
 import wave
@@ -79,26 +71,6 @@ def language_name(code: str | None) -> str:
     return LANGUAGES.get(base, base)
 
 
-VENDOR_LABELS = {"openai": "OpenAI", "groq": "Groq", "deepseek": "DeepSeek", "gemini": "Gemini"}
-
-
-class MissingSTTKey(RuntimeError):
-    """The configured speech-to-text vendor has no key."""
-
-    def __init__(self, name: str):
-        super().__init__(f"no API key for STT {name}")
-        vendor = split_spec(name)[0]
-        self.vendor_label = VENDOR_LABELS.get(vendor, vendor)
-
-
-def missing_key(stt: object) -> bool:
-    """True when `stt` would refuse every utterance for want of a key, so a
-    caller can say so before recording instead of after each utterance.
-    Local, scripted and keyless backends have no key to miss. The backends'
-    own transcribe() checks the same `key_missing`, so the two never disagree."""
-    return getattr(stt, "key_missing", False) is True
-
-
 class STT(Protocol):
     name: str
 
@@ -115,17 +87,14 @@ def pcm_to_wav(pcm: bytes, rate: int) -> bytes:
     return buf.getvalue()
 
 
-# Local OpenAI-compatible servers (LiteLLM, vLLM, faster-whisper-server, ...)
-# often run without a key, like the openai-compatible planner provider.
-KEYLESS_VENDORS = {"openai-compatible"}
+class ServerTranscription:
+    """A server on this computer that speaks /v1/audio/transcriptions."""
 
-
-class OpenAITranscription:
-    def __init__(self, model: str, api_key: str | None, base_url: str, vendor: str = "openai", language: str = ""):
+    def __init__(self, model: str, api_key: str | None, base_url: str, vendor: str = "openai-compatible", language: str = ""):
         self.model = model
         self.vendor = vendor
         self.name = f"{vendor}:{model}"
-        self._key = api_key
+        self._key = api_key  # most local servers run without one
         self.base_url = base_url
         self.language = normalize_language(language)
         self.last_ms = 0.0
@@ -137,13 +106,7 @@ class OpenAITranscription:
             data["language"] = self.language
         return data
 
-    @property
-    def key_missing(self) -> bool:
-        return not self._key and self.vendor not in KEYLESS_VENDORS
-
     async def transcribe(self, pcm: bytes, rate: int) -> str:
-        if self.key_missing:
-            raise MissingSTTKey(self.name)
         t0 = time.perf_counter()
         data = self.form()
         self.last_request = data
@@ -158,62 +121,6 @@ class OpenAITranscription:
         if resp.status_code >= 400:
             raise RuntimeError(f"STT HTTP {resp.status_code}: {_safe_error_text(resp.content, 200)}")
         return (resp.json().get("text") or "").strip()
-
-
-class GeminiTranscription:
-    _PROMPT = "Transcribe this audio verbatim. Return only the spoken words, or an empty string if there is no speech."
-
-    def __init__(self, model: str, api_key: str | None, base_url: str, language: str = ""):
-        self.model = (model or "gemini-3.5-flash-lite").removeprefix("models/")
-        self.name = f"gemini:{self.model}"
-        self._key = api_key
-        self.base_url = base_url
-        self.language = normalize_language(language)
-        self.last_ms = 0.0
-
-    @property
-    def prompt(self) -> str:
-        if not self.language:
-            return self._PROMPT
-        return f"The speaker uses {language_name(self.language)}. " + self._PROMPT
-
-    @property
-    def key_missing(self) -> bool:
-        return not self._key
-
-    async def transcribe(self, pcm: bytes, rate: int) -> str:
-        if self.key_missing:
-            raise MissingSTTKey(self.name)
-        audio_b64 = base64.b64encode(pcm_to_wav(pcm, rate)).decode("ascii")
-        payload = {
-            "contents": [
-                {
-                    "role": "user",
-                    "parts": [
-                        {"inline_data": {"mime_type": "audio/wav", "data": audio_b64}},
-                        {"text": self.prompt},
-                    ],
-                }
-            ],
-            "generationConfig": {"temperature": 0.0, "maxOutputTokens": 256},
-        }
-        t0 = time.perf_counter()
-        resp = await client(self.base_url).post(
-            f"{self.base_url}/models/{self.model}:generateContent",
-            headers={"x-goog-api-key": self._key, "content-type": "application/json"},
-            json=payload,
-            timeout=httpx.Timeout(30.0),
-        )
-        self.last_ms = (time.perf_counter() - t0) * 1000
-        if resp.status_code >= 400:
-            raise RuntimeError(f"STT HTTP {resp.status_code}: {_safe_error_text(resp.content, 200)}")
-        parts = [
-            part.get("text", "")
-            for cand in resp.json().get("candidates", [])
-            for part in cand.get("content", {}).get("parts", [])
-            if part.get("text") and not part.get("thought")
-        ]
-        return "".join(parts).strip()
 
 
 class LocalURLError(ValueError):
@@ -243,7 +150,7 @@ def loopback_url(url: str) -> str:
     return str(u).rstrip("/")
 
 
-class LocalWhisper(OpenAITranscription):
+class LocalWhisper(ServerTranscription):
     """OpenAI-compatible transcription on a Whisper server bound to loopback.
 
     Audio stays on this Mac: the URL must be 127.0.0.1 or ::1, redirects are
@@ -253,10 +160,6 @@ class LocalWhisper(OpenAITranscription):
     def __init__(self, model: str, base_url: str, language: str = "", timeout_s: float = 60.0):
         super().__init__(model or LOCAL_DEFAULT_MODEL, None, loopback_url(base_url), LOCAL_VENDOR, language)
         self.timeout_s = timeout_s
-
-    @property
-    def key_missing(self) -> bool:
-        return False  # a Whisper server on this Mac takes no key
 
     def _client(self) -> httpx.AsyncClient:
         return httpx.AsyncClient(
@@ -310,57 +213,6 @@ async def probe_local(base_url: str, timeout_s: float = 1.0) -> str:
     return f"answers at {base} (HTTP {r.status_code} on GET; transcription not checked)"
 
 
-class AudioTooLong(RuntimeError):
-    """The speech service takes shorter audio than this. Nothing was sent."""
-
-    def __init__(self, vendor_label: str, seconds: float, limit_s: float):
-        super().__init__(
-            f"{vendor_label} speech-to-text takes at most {limit_s:.0f} s at a time; "
-            f"this was {math.ceil(seconds)} s, so nothing was sent"
-        )
-        self.vendor_label, self.seconds, self.limit_s = vendor_label, seconds, limit_s
-
-
-def pcm_seconds(pcm: bytes, rate: int) -> float:
-    """Length of 16-bit mono PCM."""
-    return len(pcm) / (2 * rate) if rate > 0 else 0.0
-
-
-class DeepSeekTranscription:
-    """The endpoint has no model field and detects the language itself."""
-
-    MAX_SECONDS = 120.0  # DeepSeek's per-request audio cap
-
-    def __init__(self, api_key: str | None, base_url: str):
-        self.name = "deepseek:asr"
-        self._key = api_key
-        self.base_url = base_url
-        self.last_ms = 0.0
-
-    @property
-    def key_missing(self) -> bool:
-        return not self._key
-
-    async def transcribe(self, pcm: bytes, rate: int) -> str:
-        if self.key_missing:
-            raise MissingSTTKey(self.name)
-        # Checked before upload: a longer recording would only come back as an
-        # error after leaving the Mac. (Push to talk can run past 2 minutes.)
-        if (seconds := pcm_seconds(pcm, rate)) > self.MAX_SECONDS:
-            raise AudioTooLong("DeepSeek", seconds, self.MAX_SECONDS)
-        t0 = time.perf_counter()
-        resp = await client(self.base_url).post(
-            f"{self.base_url}/v1/tools/asr",
-            headers={"authorization": f"Bearer {self._key}"},
-            files={"file": ("audio.wav", pcm_to_wav(pcm, rate), "audio/wav")},
-            timeout=httpx.Timeout(30.0),
-        )
-        self.last_ms = (time.perf_counter() - t0) * 1000
-        if resp.status_code >= 400:
-            raise RuntimeError(f"STT HTTP {resp.status_code}: {_safe_error_text(resp.content, 200)}")
-        return (resp.json().get("text") or "").strip()
-
-
 class FakeSTT:
     def __init__(self, text: str = ""):
         self.text = text
@@ -376,11 +228,9 @@ class FakeSTT:
         return " ".join(words[:n])
 
 
-def voice_stays_local(config: Config) -> bool:
-    """True when speech-to-text is the loopback Whisper server or a speech
-    model the brain runs itself ("Voice stays on this Mac"). Live mode, which
-    streams the mic to its model, is refused then."""
-    return split_spec(config.stt)[0] == LOCAL_VENDOR or is_local(config.stt)
+def hears(config: Config) -> bool:
+    """Whether a speech model is set that hears the microphone. Not for the scripted one of the tests."""
+    return split_spec(config.stt)[0] != "fake"
 
 
 def make_stt(spec: str, config: Config) -> STT:
@@ -390,12 +240,8 @@ def make_stt(spec: str, config: Config) -> STT:
         return FakeSTT(model)
     if vendor == LOCAL_VENDOR:
         return LocalWhisper(model, config.base_url_unchecked(LOCAL_VENDOR), language)
-    if vendor in {"openai", "groq", "openai-compatible"}:
-        return OpenAITranscription(model, config.api_key(vendor), config.base_url(vendor), vendor, language)
-    if vendor == "deepseek":
-        return DeepSeekTranscription(config.api_key("deepseek"), config.base_url("deepseek"))
+    if vendor == "openai-compatible":
+        return ServerTranscription(model, config.api_key(vendor), config.base_url(vendor), vendor, language)
     if is_local(spec):
         return LocalTranscription(spec, normalize_language(language))
-    if vendor == "gemini":
-        return GeminiTranscription(model, config.api_key("gemini"), config.base_url("gemini"), language)
-    raise ValueError(f"unknown STT {spec!r}")
+    raise ValueError(f"unknown STT {spec!r}. Tantis turns speech into text on this computer only, for example parakeet:v3")

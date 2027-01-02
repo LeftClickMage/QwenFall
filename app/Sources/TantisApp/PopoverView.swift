@@ -77,7 +77,7 @@ struct PopoverView: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// The selected model cannot do real work (the Demo model, or no key):
+    /// The selected model cannot do real work (the Demo model):
     /// say so plainly and offer one click to a model that can.
     func modelOffer(_ offer: ModelChoice.Offer) -> some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -89,16 +89,13 @@ struct PopoverView: View {
             .accessibilityElement(children: .combine)
             HStack(spacing: 10) {
                 Button(offer.title) { if !state.acceptModelOffer() { openSettings() } }.buttonStyle(PrimaryButton())
-                if offer.provider != nil {
-                    Button("Other models") { openSettings() }.buttonStyle(LinkButton())
-                }
+                Button("Other models") { openSettings() }.buttonStyle(LinkButton())
             }
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: Theme.Radius.card).fill(P.surfaceSunken))
         .overlay(RoundedRectangle(cornerRadius: Theme.Radius.card).stroke(P.hold.opacity(0.6), lineWidth: 1))
-        .onAppear { if state.chatgptSignIn == .unchecked { state.checkChatGPTPlan() } }
     }
 
     /// What is missing, without what has its own notice here (model offer, shortcut).

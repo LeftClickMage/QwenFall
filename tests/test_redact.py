@@ -23,9 +23,6 @@ GOOGLE_KEY = "AIza" + "S" * 35
 
 @pytest.fixture
 def keys(monkeypatch):
-    for name in ("OPENAI_API_KEY", "ANTHROPIC_API_KEY", "CLAUDE_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY"):
-        monkeypatch.delenv(name, raising=False)
-    monkeypatch.setenv("OPENROUTER_API_KEY", OR_KEY)
     monkeypatch.setenv("OPENAI_COMPATIBLE_API_KEY", ODD_KEY)
 
 
@@ -50,7 +47,7 @@ def fail_with(provider):
 def test_json_message_echoing_the_key_is_scrubbed(keys, mock):
     body = {"error": {"message": f"Invalid API key: {OR_KEY}", "code": 401}, "user_id": "u_123"}
     mock(lambda r: httpx.Response(401, json=body))
-    msg = fail_with(get_provider("openrouter:x/y", Config()))
+    msg = fail_with(get_provider("lmstudio:x/y", Config()))
     assert OR_KEY not in msg and "sk-or" not in msg and "u_123" not in msg
     assert "HTTP 401" in msg and "Invalid API key" in msg and MARK in msg
 
@@ -61,7 +58,7 @@ def test_plain_text_body_echoing_headers_and_query_is_scrubbed(keys, mock):
         f"Authorization: Bearer {OR_KEY}\nx-api-key: {ODD_KEY}\n"
     )
     mock(lambda r: httpx.Response(502, content=body.encode(), headers={"content-type": "text/plain"}))
-    msg = fail_with(get_provider("openrouter:x/y", Config()))
+    msg = fail_with(get_provider("lmstudio:x/y", Config()))
     for secret in (OR_KEY, ODD_KEY, GOOGLE_KEY):
         assert secret not in msg
     assert "HTTP 502" in msg and "502 Bad Gateway" in msg and "alt=sse" in msg
@@ -70,20 +67,20 @@ def test_plain_text_body_echoing_headers_and_query_is_scrubbed(keys, mock):
 
 def test_configured_value_without_a_known_shape_is_scrubbed(keys, mock):
     mock(lambda r: httpx.Response(400, json={"error": {"message": f"bad token {ODD_KEY}", "type": "auth_error"}}))
-    msg = fail_with(get_provider("openrouter:x/y", Config()))
+    msg = fail_with(get_provider("lmstudio:x/y", Config()))
     assert ODD_KEY not in msg and "bad token" in msg
 
 
 def test_key_at_the_cut_off_is_not_left_half_visible(keys):
-    body = json.dumps({"error": {"message": "x" * 380 + OR_KEY}}).encode()
+    body = json.dumps({"error": {"message": "x" * 380 + ODD_KEY}}).encode()
     text = _http._safe_error_text(body)
-    assert len(text) <= 400 and "sk-or" not in text and OR_KEY[:12] not in text
+    assert len(text) <= 400 and ODD_KEY[:9] not in text
 
 
 def test_stream_error_event_is_scrubbed(keys, mock):
     events = f"data: {json.dumps({'error': {'message': 'upstream said ' + OR_KEY}})}\n\n"
     mock(lambda r: httpx.Response(200, content=events.encode(), headers={"content-type": "text/event-stream"}))
-    msg = fail_with(get_provider("openrouter:x/y", Config()))
+    msg = fail_with(get_provider("lmstudio:x/y", Config()))
     assert OR_KEY not in msg and "upstream said" in msg
 
 
@@ -99,9 +96,9 @@ def test_error_codes_survive(keys):
 
 
 def test_redact_shapes_and_custom_key_env(monkeypatch):
-    monkeypatch.setenv("MY_CLAUDE", "plain-value-without-shape-42")
+    monkeypatch.setenv("MY_SERVER", "plain-value-without-shape-42")
     cfg = Config()
-    cfg.set_key_env("anthropic", "MY_CLAUDE")  # --key-env anthropic=MY_CLAUDE
+    cfg.set_key_env("openai-compatible", "MY_SERVER")  # --key-env openai-compatible=MY_SERVER
     body = {"api_key": "ab" * 6, "note": "plain-value-without-shape-42 " + "sk-ant-api03-" + "a" * 8}
     out = redact(json.dumps(body))
     assert "ab" * 6 not in out and "plain-value-without-shape-42" not in out and "sk-ant" not in out

@@ -2,7 +2,7 @@
 
 <p align="center"><b>Talk, and your Mac does it.</b></p>
 
-Tantis is a voice assistant for the Mac (said like *Jarvis*). It lives in the menu bar as a small bubble, sees your screen, hears you while you hold the talk keys, and clicks and types for you. It is made to work well with small models that run on your own Mac, and also works with OpenAI, Anthropic, Google Gemini, OpenRouter and others.
+Tantis is a voice assistant for the Mac (said like *Jarvis*). It lives in the menu bar as a small bubble, sees your screen, hears you while you hold the talk keys, and clicks and types for you. It uses only models that run on your own Mac, and is made to work well with small ones. There is no account, no key and no model in the cloud.
 
 It is a modified version of [Freefall](https://github.com/walidboulanouar/freefall) by Walid Boulanouar and its contributors. For Macs only.
 
@@ -65,10 +65,7 @@ You need a Mac with macOS 14 or later.
 curl -fsSL https://raw.githubusercontent.com/LeftClickMage/Tantis/main/scripts/get.sh | sh
 ```
 
-**2. Give it a model.** Either one:
-
-- **Free, on your Mac:** install [Ollama](https://ollama.com/download), open it, then run `ollama pull qwen3.5:4b`. Settings > Models recommends a set for your Mac's memory.
-- **A company's model:** paste your key in Settings > Models.
+**2. Give it a model.** Install [Ollama](https://ollama.com/download) (free), open it, then run `ollama pull qwen3.5:4b`. Settings > Models recommends a set for your Mac's memory.
 
 **3. Allow the permissions.** Click the bubble, then the button next to each warning sign ⚠️: Screen Recording (to see), Accessibility (to click and type), Microphone (to hear you) and Input Monitoring (to notice when you use the mouse or keyboard yourself).
 
@@ -102,8 +99,7 @@ With git instead: `git clone https://github.com/LeftClickMage/Tantis.git && cd T
 
 ## Privacy
 
-- With a model in Ollama and a speech model on your Mac, your screen and your voice stay on your Mac.
-- With a company's model, your screen, the text of the app you are using, and your voice, unless a speech model on your Mac hears it, go to that company while Tantis works for you. Nothing is sent before you click Allow, and the menu bar shows what goes where.
+- Every model runs on your Mac, so your screen, your voice and the text of the app you are using stay there.
 - It looks at your screen only from the moment you ask for something until 10 seconds after it is done. Private mode shows it one app only.
 - A Hidden Lookup sends the words of your question to Google, or to DuckDuckGo when Google does not answer, and opens the pages it reads. A question that holds a password, a phone number or an address is not sent.
 - Documents, searches and product lists open web pages, as you would in a browser. A document that goes into Google Docs is in your Google account.
@@ -122,7 +118,7 @@ Report vulnerabilities privately; see [SECURITY.md](SECURITY.md).
 
 ## More
 
-- [Reference](docs/REFERENCE.md): every feature in detail, the command line, all models, the command grammar, and use from other agents (MCP)
+- [Reference](docs/REFERENCE.md): every feature in detail, the command line, the models, the command grammar, and use from other agents (MCP)
 - [Benchmarks](BENCHMARKS.md)
 - [Contributing](CONTRIBUTING.md): `make test` runs the Python and Swift tests
 

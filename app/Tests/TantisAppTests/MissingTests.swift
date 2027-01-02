@@ -12,11 +12,11 @@ import Testing
 
 @Test func everyMissingThingHasItsOwnLineAndPage() {
     let none = Missing.Grants(screen: false, accessibility: false, input: false, microphone: false)
-    let all = Missing.list(grants: none, sendsTo: ["OpenAI"], model: "No model.", speech: true, shortcut: "Taken.")
+    let all = Missing.list(grants: none, sendsTo: ["the brain at studio.lan"], model: "No model.", speech: true, shortcut: "Taken.")
     #expect(all.map(\.kind) == [.screen, .accessibility, .microphone, .input, .consent, .model, .speech, .shortcut])
     #expect(all.prefix(5).allSatisfy { $0.pane == .permissions })
     #expect(all.suffix(3).map(\.pane) == [.models, .voice, .shortcuts])
-    #expect(all.first { $0.kind == .consent }?.title.contains("OpenAI") == true)
+    #expect(all.first { $0.kind == .consent }?.title.contains("studio.lan") == true)
     // The menu-bar icon shows it only for what nothing works without.
     #expect(all.filter(\.stops).map(\.kind) == [.screen, .accessibility, .consent, .model])
 }
@@ -41,30 +41,30 @@ import Testing
     #expect(!s.missing.contains { $0.kind == .accessibility })
 }
 
-/// At launch nothing connects to a company the user did not allow, and no
+/// At launch nothing connects to another computer the user did not allow, and no
 /// window opens by itself: only a request shows why nothing happens.
 @MainActor
 @Test func nothingIsSentBeforeItIsAllowedAndLaunchOpensNoWindow() {
     let s = testState()
-    s.consent = Disclosure.Consent()
-    var shown = 0, starts = 0
+    s.brainURL = "ws://0.0.0.0:9/v1/session"  // no loopback address, and nothing leaves this Mac
+    var shown = 0
     s.showDisclosure = { shown += 1 }
-    s.ensureBrain = { _, done in starts += 1; done(.failed("not in tests")) }
+    s.ensureBrain = { _, _ in Issue.record("the brain of another computer is not started here") }
     s.connect()
-    #expect(shown == 0 && starts == 0 && s.session == nil && s.needsDisclosure)
+    #expect(shown == 0 && s.session == nil && s.needsDisclosure)
     #expect(s.missing.contains { $0.kind == .consent })
     s.ask("what is this?")
-    #expect(shown == 1 && starts == 0 && s.session == nil)
+    #expect(shown == 1 && s.session == nil)
     s.acceptDisclosure()
-    #expect(starts == 1)
+    #expect(s.session != nil && !s.needsDisclosure)
     #expect(!s.missing.contains { $0.kind == .consent })
+    s.session?.close()
+    s.session = nil
 }
 
-/// With a model on this Mac there is nobody to ask about.
+/// With the brain on this Mac there is nobody to ask about.
 @MainActor
-@Test func aModelOnThisMacNeedsNoConsent() {
+@Test func aBrainOnThisMacNeedsNoConsent() {
     let s = testState()
-    s.consent = Disclosure.Consent()
-    s.useDemoModel()
     #expect(s.shownRecipients.isEmpty && s.disclosureAccepted)
 }

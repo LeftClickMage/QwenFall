@@ -86,7 +86,7 @@ def leaks() -> list[str]:
             if MACHINE_PATH.search(line):
                 problems.append(f"{rel}:{i}: machine path: {line.strip()[:160]}")
             for m in EMAIL.finditer(line):
-                if not EMAIL_OK.search(m.group(0)):
+                if not EMAIL_OK.search(m.group(0).rstrip(".")):  # "... to user@example.com."
                     problems.append(f"{rel}:{i}: email: {line.strip()[:160]}")
     return problems
 

@@ -341,7 +341,7 @@ def skips(monkeypatch, task, shows, app="Orion", field=False, video=None):
 
     async def run():
         async with client("drive", platform="macos", drive_consent=True) as (ws, s):
-            s.cfg.provider = "openrouter:test/planner"
+            s.cfg.provider = "lmstudio:test/planner"
             s.confirmations = False
             real = s.brain
 

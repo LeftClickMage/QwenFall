@@ -2,78 +2,51 @@ import Testing
 @testable import TantisCore
 
 /// Regression: an install left on the Demo model planned and never acted, with
-/// one small line to say so, while a Codex CLI signed in with ChatGPT sat unused.
+/// one small line to say so.
 @Suite struct ModelChoiceTests {
-    let noKeys: (String) -> Bool = { _ in false }
-
     @Test func demoSaysPlainlyThatItNeverActs() {
         #expect(ModelChoice.demoNotice.contains("Demo model"))
         #expect(ModelChoice.demoNotice.contains("never clicks or types"))
-        #expect(ModelChoice.needsRealModel(provider: "Demo", keySaved: { _ in true }))
     }
 
-    @Test func demoWithCodexSignedInOffersTheChatGPTPlan() {
-        let offer = ModelChoice.offer(provider: "Demo", chatgpt: .chatgpt, keySaved: noKeys)
-        #expect(offer?.provider == ChatGPTPlan.providerName)
-        #expect(offer?.title == "Use my ChatGPT plan")
-        #expect(offer?.note.contains("never clicks or types") == true)
+    @Test func demoOffersTheModelOnThisMacAndARealOneOffersNothing() {
+        let offer = ModelChoice.offer(provider: BrainLaunch.demoName)
+        #expect(offer?.provider == BrainLaunch.localName)
+        #expect(offer?.note.contains("Ollama") == true && offer?.note.contains(ModelChoice.demoNotice) == true)
+        #expect(ModelChoice.offer(provider: BrainLaunch.localName) == nil)
     }
 
-    @Test func chatGPTPlanIsOfferedOnlyWithAChatGPTSignIn() {
-        for state in [ChatGPTPlan.SignIn.unchecked, .missing, .apiKey, .signedOut, .unknown] {
-            let offer = ModelChoice.offer(provider: "Demo", chatgpt: state, keySaved: noKeys)
-            #expect(offer != nil, "\(state)")
-            #expect(offer?.provider == BrainLaunch.localName, "\(state)")
-            #expect(offer?.title == "Use Qwen on this Mac", "\(state)")
+    @Test func onlyModelsOnThisMacCanBeChosen() {
+        #expect(BrainLaunch.providers.map(\.vendor) == ["ollama", "fake"])
+    }
+
+    /// What an install from before 0.15 may have saved.
+    @Test func aSavedOnlineModelBecomesTheLocalDefault() {
+        let standard = BrainLaunch.localModels[0].id
+        for name in ["OpenRouter", "OpenAI", "Anthropic", "Gemini", "DeepSeek", "ChatGPT plan (experimental)"] {
+            #expect(BrainLaunch.saved(provider: name, model: "x/y") == (BrainLaunch.localName, standard), "\(name)")
         }
+        #expect(BrainLaunch.saved(provider: nil, model: nil) == (BrainLaunch.localName, standard))
+        #expect(BrainLaunch.saved(provider: "Local", model: "") == (BrainLaunch.localName, standard))
+        #expect(BrainLaunch.saved(provider: "Local", model: "gemma4:26b") == (BrainLaunch.localName, "gemma4:26b"))
+        #expect(BrainLaunch.saved(provider: "Demo", model: "demo") == (BrainLaunch.demoName, "demo"))
+        #expect(BrainLaunch.saved(provider: "Local", model: "gpt-oss:120b-cloud") == (BrainLaunch.localName, standard))
     }
 
-    @Test func demoWithASavedKeyOffersThatProvider() {
-        let offer = ModelChoice.offer(provider: "Demo", chatgpt: .missing, keySaved: { $0 == "GEMINI_API_KEY" })
-        #expect(offer?.provider == "Gemini")
-        #expect(offer?.title == "Use Gemini")
+    @Test func ollamasOwnCloudModelsAreRefused() {
+        for name in ["gpt-oss:120b-cloud", "qwen3-coder:480b-cloud", "glm-4.6:cloud", " kimi-k2:1t-Cloud "] {
+            #expect(!BrainLaunch.runsHere(model: name), "\(name)")
+        }
+        for name in ["qwen3.5:4b", "gemma4:26b", "cloudy:7b", "my-cloud-notes:latest"] { #expect(BrainLaunch.runsHere(model: name), "\(name)") }
+        #expect(BrainLaunch.inACloud("gpt-oss:120b-cloud").contains("this Mac only"))
     }
 
-    @Test func missingKeyWithCodexSignedInOffersTheChatGPTPlan() {
-        let offer = ModelChoice.offer(provider: "OpenAI", chatgpt: .chatgpt, keySaved: noKeys)
-        #expect(offer?.provider == ChatGPTPlan.providerName)
-        #expect(offer?.note.contains("OpenAI needs a key") == true)
-    }
-
-    @Test func missingKeyWithoutCodexOffersTheModelOnThisMac() {
-        let offer = ModelChoice.offer(provider: "OpenAI", chatgpt: .signedOut, keySaved: noKeys)
-        #expect(offer?.provider == "Local")
-        #expect(offer?.note.contains("nothing leaves it") == true)
-    }
-
-    @Test func modelsOnThisMacComeFirst() {
-        #expect(BrainLaunch.providers[0].name == "Local" && BrainLaunch.providers[0].defaultModel == "qwen3.5:4b")
-        #expect(!BrainLaunch.online.contains { $0.name == "Local" } && BrainLaunch.online.count == BrainLaunch.providers.count - 1)
-        #expect(BrainLaunch.provider(named: "gone").name == "Local")
-        // The safety check stays here too, whatever keys are saved.
-        #expect(BrainLaunch.deciderArguments(provider: "Local") == ["--decider", "local"])
-        #expect(BrainLaunch.deciderArguments(provider: "OpenAI").isEmpty)
-    }
-
-    @Test func aWorkingModelGetsNoOffer() {
-        #expect(ModelChoice.offer(provider: "OpenAI", chatgpt: .chatgpt, keySaved: { $0 == "OPENAI_API_KEY" }) == nil)
-        #expect(ModelChoice.offer(provider: ChatGPTPlan.providerName, chatgpt: .chatgpt, keySaved: noKeys) == nil)
-        #expect(ModelChoice.offer(provider: "Local", chatgpt: .missing, keySaved: noKeys) == nil)
-    }
-
-    @Test func savingAKeyLeavesTheDemoModel() {
-        #expect(ModelChoice.providerAfterSavingKey(current: "Demo", account: "ANTHROPIC_API_KEY") == "Anthropic")
-        #expect(ModelChoice.providerAfterSavingKey(current: "Demo", account: "OPENAI_API_KEY") == "OpenAI")
-        // A real provider the user picked is kept (the OpenAI key also serves voice).
-        #expect(ModelChoice.providerAfterSavingKey(current: "Gemini", account: "OPENAI_API_KEY") == nil)
-        #expect(ModelChoice.providerAfterSavingKey(current: "Demo", account: "NOT_A_KEY") == nil)
-    }
-
-    @Test func turningTheChatGPTPlanOffNeverGoesBackToDemo() {
-        #expect(ModelChoice.providerAfterChatGPTOff(previous: "Demo") == "Local")
-        #expect(ModelChoice.providerAfterChatGPTOff(previous: nil) == "Local")
-        #expect(ModelChoice.providerAfterChatGPTOff(previous: ChatGPTPlan.providerName) == "Local")
-        #expect(ModelChoice.providerAfterChatGPTOff(previous: "Anthropic") == "Anthropic")
-        #expect(ModelChoice.providerAfterChatGPTOff(previous: "gone") == "Local")
+    @Test func speechInTheCloudBecomesTheModelOnThisMac() {
+        let standard = LocalSpeechModel.all[0].id
+        #expect(BrainLaunch.Voice.saved(model: "", whisperServer: false) == standard)
+        #expect(BrainLaunch.Voice.saved(model: nil, whisperServer: false) == standard)
+        #expect(BrainLaunch.Voice.saved(model: "", whisperServer: true) == "")  // the Whisper server stays chosen
+        let other = LocalSpeechModel.all[1].id
+        #expect(BrainLaunch.Voice.saved(model: other, whisperServer: true) == other)
     }
 }

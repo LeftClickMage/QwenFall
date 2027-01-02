@@ -130,12 +130,6 @@ async def probe(url: str, key: str | None = None, timeout: float = 3.0, connect:
     return f"model {cfg.model or 'unnamed'}, {cfg.control_hz} Hz, handshake {ms:.0f} ms"
 
 
-def cleartext_remote(url: str) -> bool:
-    """ws:// to a host other than this Mac: frames would cross the network unencrypted."""
-    parts = urlsplit(url)
-    return parts.scheme == "ws" and not is_loopback(parts.hostname)
-
-
 def lit_bbox(img: Image.Image) -> tuple[int, int, int, int] | None:
     return img.convert("L").point(lambda v: 255 if v > LIT else 0).getbbox()
 

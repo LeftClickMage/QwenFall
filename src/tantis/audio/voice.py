@@ -67,8 +67,6 @@ def stt_failure_reason(exc: BaseException) -> str:
     text = str(exc)
     if m := re.search(r"\bHTTP (\d{3})\b", text):
         return f"HTTP {m.group(1)}"
-    if "no API key" in text:
-        return "no API key"
     return type(exc).__name__
 
 

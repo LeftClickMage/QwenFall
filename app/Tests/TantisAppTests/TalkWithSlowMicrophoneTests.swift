@@ -122,7 +122,6 @@ import TantisCore
     @Test func liveTurnsOffWhenTheMicrophoneNeverOpens() async {
         let gate = DispatchSemaphore(value: 0), s = connected(gate: gate, wait: 0.02)
         defer { gate.signal() }
-        s.consent = Disclosure.Consent(accepted: Set(s.recipients(includeLive: true)))
         s.setLive(true)
         #expect(s.live)
         await until("off") { !s.live }

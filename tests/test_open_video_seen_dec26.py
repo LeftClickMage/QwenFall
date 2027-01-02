@@ -39,7 +39,7 @@ def test_the_reading_ends_with_its_request(monkeypatch, ends):
 
     async def run():
         async with client("drive", platform="macos", drive_consent=True) as (_ws, s):
-            s.cfg.provider = "openrouter:test/planner"
+            s.cfg.provider = "lmstudio:test/planner"
             s.may_reword = lambda *_a: True
             ring, reader = FrameRing(), Reader()
             ring.push(picture(0, t=1.0))
@@ -125,7 +125,7 @@ def test_the_model_is_not_asked_again(monkeypatch, app):
 
     async def run():
         async with client("drive", platform="macos", drive_consent=True) as (ws, s):
-            s.cfg.provider = "openrouter:test/planner"
+            s.cfg.provider = "lmstudio:test/planner"
             s.confirmations, real = False, s.brain
 
             def brain(*a, **kw):

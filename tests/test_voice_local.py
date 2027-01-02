@@ -18,20 +18,18 @@ from email.policy import HTTP
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-import httpx
 import pytest
 
 from tantis.audio import write_wav
 from tantis.audio.stt import (
     LocalURLError,
     LocalWhisper,
-    OpenAITranscription,
+    hears,
     language_name,
     loopback_url,
     make_stt,
     normalize_language,
     probe_local,
-    voice_stays_local,
 )
 from tantis.brain.prompt import system_prompt
 from tantis.cli import build_parser, main, serve_notes, voice_check
@@ -270,13 +268,12 @@ def test_whisper_local_is_the_default_loopback_spec():
     assert isinstance(stt, LocalWhisper) and stt.name == "whisper-local:whisper-1"
     assert stt.base_url == "http://127.0.0.1:8178/v1" and stt.language == "es"
     assert make_stt("whisper-local:Systran/faster-whisper-small", cfg).model == "Systran/faster-whisper-small"
-    assert voice_stays_local(cfg) and not voice_stays_local(Config())
-    for spec in ("parakeet:v3", "canary:180m-flash", "whisper:small", "whisper:turbo"):
-        assert voice_stays_local(Config(stt=spec)), spec
+    for spec in ("parakeet:v3", "canary:180m-flash", "whisper:small", "whisper:turbo", "whisper-local"):
+        assert hears(Config(stt=spec)), spec
 
 
 def test_local_transcription_sends_language_and_16k_audio_and_no_key(offline, whisper, tmp_path, monkeypatch):
-    monkeypatch.setenv("OPENAI_API_KEY", "sk-test-not-sent-anywhere-000000")
+    monkeypatch.setenv("OPENAI_COMPATIBLE_API_KEY", "sk-test-not-sent-anywhere-000000")
     monkeypatch.setenv("HTTPS_PROXY", "http://10.9.9.9:3128")  # a proxy would carry audio off the Mac
     monkeypatch.setenv("HTTP_PROXY", "http://10.9.9.9:3128")
     monkeypatch.setenv("ALL_PROXY", "http://10.9.9.9:3128")
@@ -316,40 +313,6 @@ def test_local_transcription_says_what_to_do_when_no_server_runs(offline, monkey
         asyncio.run(make_stt(cfg.stt, cfg).transcribe(b"\0\0" * 1600, 16000))
 
 
-def test_cloud_transcription_gets_the_language_too(monkeypatch):
-    seen = {}
-
-    def handler(request: httpx.Request):
-        seen["body"] = request.read()
-        seen["url"] = str(request.url)
-        return httpx.Response(200, json={"text": "hola"})
-
-    urls = []
-
-    def fake_client(base_url=""):
-        urls.append(base_url)
-        return httpx.AsyncClient(transport=httpx.MockTransport(handler))
-
-    monkeypatch.setattr("tantis.audio.stt.client", fake_client)
-    monkeypatch.setenv("OPENAI_API_KEY", "sk-test-0000000000000000")
-    cfg = Config(stt="openai:gpt-4o-mini-transcribe", stt_language="pt-BR")
-    cfg.stt_language = normalize_language(cfg.stt_language)
-    stt = make_stt(cfg.stt, cfg)
-    assert isinstance(stt, OpenAITranscription) and not isinstance(stt, LocalWhisper)
-    assert asyncio.run(stt.transcribe(b"\0\0" * 1600, 16000)) == "hola"
-    assert stt.last_request["language"] == "pt"
-    assert b'name="language"\r\n\r\npt\r\n' in seen["body"]
-    assert seen["url"].endswith("/audio/transcriptions") and urls == ["https://api.openai.com/v1"]
-
-
-def test_gemini_transcription_names_the_language_in_its_prompt():
-    from tantis.audio.stt import GeminiTranscription
-
-    es = make_stt("gemini:gemini-3.5-flash-lite", Config(stt_language="es"))
-    assert isinstance(es, GeminiTranscription) and es.prompt.startswith("The speaker uses Spanish.")
-    assert make_stt("gemini:x", Config()).prompt == GeminiTranscription._PROMPT
-
-
 # ------------------------------------------------------------------ doctor
 def test_doctor_says_whether_the_local_server_answers(offline, whisper):
     cfg = Config(stt="whisper-local", stt_language="es")
@@ -363,8 +326,8 @@ def test_doctor_says_whether_the_local_server_answers(offline, whisper):
 
     line, fix = voice_check(cfg, probe=down)
     assert "not running" in line and "whisper-server --host 127.0.0.1" in fix
-    line, fix = voice_check(Config(stt="openai:gpt-4o-mini-transcribe"))
-    assert "sent to https://api.openai.com/v1" in line
+    line, fix = voice_check(Config(stt="openai-compatible:whisper-1"))
+    assert "http://localhost:8000/v1, audio stays on this computer" in line and fix is None
     assert asyncio.run(probe_local("http://10.0.0.1:8178/v1")).startswith("REFUSED")
 
 
@@ -372,11 +335,7 @@ def test_doctor_prints_the_voice_line(offline, whisper, capsys, monkeypatch):
     import tantis.cli as cli
 
     monkeypatch.setattr(cli, "_perm_checks", lambda: [])
-    monkeypatch.setattr(cli, "app_selection", lambda: (None, None))
     monkeypatch.setattr(cli, "_port_open", lambda *a: False)
-    # No real codex, claude or agy runs in tests.
-    monkeypatch.setattr(cli, "chatgpt_plan_check", lambda cfg: ("not used", None))
-    monkeypatch.setattr(cli, "agent_accounts_check", lambda: [])
     assert main(["doctor", "--stt", "whisper-local", "--stt-language", "es"]) == 0
     out = capsys.readouterr().out
     assert "Voice (speech-to-text): whisper-local, audio stays on this Mac: answers at" in out
@@ -559,55 +518,6 @@ def test_spanish_request_drives_a_dry_run_session_through_the_scripted_model(off
     assert offline == []
 
 
-def test_live_mode_is_refused_while_voice_stays_on_the_mac():
-    from tantis.server.session import Session
-
-    class WS:
-        sent = []
-
-        async def send(self, msg):
-            self.sent.append(json.loads(msg))
-
-    async def run():
-        s = Session(Config(stt="whisper-local", live_provider="gemini-live:gemini-4-live"), ws=WS())
-        with pytest.raises(ValueError, match="voice stays on this Mac"):
-            await s.live_start()
-        assert s.live is None
-        return WS.sent
-
-    sent = asyncio.run(run())
-    assert sent[-1]["type"] == "live.state" and sent[-1]["data"]["on"] is False
-
-
-def test_instant_commands_never_open_live_while_voice_stays_local():
-    """Instant commands (no model) run next to the Live refusal: they take
-    their own path, never create a live agent, and a live.start on the wire
-    after one is still refused."""
-    from tantis.server.session import Session
-
-    class WS:
-        sent = []
-
-        async def send(self, msg):
-            self.sent.append(json.loads(msg))
-
-    async def run():
-        cfg = Config(stt="whisper-local", live_provider="gemini-live:gemini-4-live", decider="local", max_seconds=0.5)
-        s = Session(cfg, ws=WS())
-        task = await s.start("scroll down")
-        assert task and s.job is not None
-        await s.job  # no frame here, so it stops with a plain error; it never reaches a model
-        assert s.live is None
-        with pytest.raises(ValueError, match="voice stays on this Mac"):
-            await s.receive(json.dumps({"type": "live.start", "data": {}}))
-        assert s.live is None
-        return WS.sent
-
-    sent = asyncio.run(run())
-    assert not any(e["type"] == "live.state" and e["data"].get("on") for e in sent)
-    assert [e for e in sent if e["type"] == "live.state"][-1]["data"]["on"] is False
-
-
 I18N = Path(__file__).resolve().parents[1] / "docs" / "i18n"  # dev repo only, not exported
 
 
@@ -636,42 +546,6 @@ def test_translated_quick_starts_match_the_product(code):
         "Russian",
     }
     assert f"[{code}.md]({code}.md)" in (I18N / "README.md").read_text()
-
-
-def test_session_created_reports_whether_voice_stays_local():
-    """The app says "your voice stays on this Mac" only when its brain says so."""
-    from jsonschema import Draft202012Validator
-
-    from tantis.server.session import Session
-
-    spec = json.loads((Path(__file__).resolve().parents[1] / "protocol" / "tantis-protocol.v1.json").read_text())
-    validator = Draft202012Validator(spec)
-
-    class WS:
-        def __init__(self):
-            self.sent = []
-
-        async def send(self, msg):
-            self.sent.append(json.loads(msg))
-
-    async def created(stt):
-        ws = WS()
-        await Session(Config(stt=stt, provider="fake:demo", decider="local"), ws=ws).create(
-            {"mode": "dry-run", "modes": ["dry-run"]}
-        )
-        return next(e for e in ws.sent if e["type"] == "session.created")
-
-    # A speech model the brain runs itself (public #115) keeps the voice here too.
-    cases = (
-        ("whisper-local", True),
-        ("parakeet:v3", True),
-        ("openai:gpt-4o-mini-transcribe", False),
-        ("fake:x", False),
-    )
-    for stt, want in cases:
-        ev = asyncio.run(created(stt))
-        assert ev["data"]["voice_local"] is want, stt
-        assert not list(validator.iter_errors(ev)), ev
 
 
 def test_cli_flags_exist():

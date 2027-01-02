@@ -421,7 +421,6 @@ def whole(monkeypatch, tmp_path, said=ASKED, model=None):
     from tantis.providers.fake import FakeProvider
 
     as_brain_host(monkeypatch, "macos")
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")  # no real key: a task's start checks that one is set
     planner = FakeProvider(script=['done "The planner had it"'])
     planner.brief = True
     monkeypatch.setattr("tantis.server.session.get_provider", lambda *_: planner)
@@ -441,7 +440,7 @@ def whole(monkeypatch, tmp_path, said=ASKED, model=None):
 
     async def talk():
         async with client("drive", platform="macos", drive_consent=True, confirmations=False) as (ws, s):
-            s.cfg.provider = "openrouter:test/planner"  # the scripted one may not drive
+            s.cfg.provider = "lmstudio:test/planner"  # the scripted one may not drive
             s.release_solver = lambda *spec: released.append(spec)
             await send(ws, "input.text.append", text=said)
             async with asyncio.timeout(60):

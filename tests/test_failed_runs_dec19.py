@@ -35,7 +35,7 @@ def drive(monkeypatch, task, replies, refused, front):
 
     async def run():
         async with client("drive", platform="macos", drive_consent=True) as (ws, s):
-            s.cfg.provider = "openrouter:test/planner"
+            s.cfg.provider = "lmstudio:test/planner"
             s.cfg.app_response_timeout_s = 0.01
             s.confirmations = False
             seq = 18

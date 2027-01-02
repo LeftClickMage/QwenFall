@@ -83,22 +83,6 @@ SECTIONS = (
         ),
     ),
     Section(
-        "Speed with the Codex planner: first request after launch",
-        "The same requests with the Codex planner, on a stand-in for the Codex CLI (no model, no network). Every run "
-        "starts a fresh app-server that waits the injected start time before it answers, like the first request "
-        "after the app launches. The stand-in answers at once, so these runs carry no model time.",
-        (
-            Step("speed-codex-baseline", "Baseline", "The app-server starts on the first request."),
-            Step(
-                "speed-codex-step3-warm-provider",
-                "App-server started when the session opens",
-                "The app-server starts while you are still talking, so the first request does not wait for it.",
-                vs="speed-codex-baseline",
-                watch=(("search", "action_ms"), ("answer", "answer_ms"), ("click", "action_ms")),
-            ),
-        ),
-    ),
-    Section(
         "Frames to the model on a busy screen",
         "While the planner writes, the brain checks whether a screen change made its plan stale, by asking the "
         "safety decider about the new frame. A video, a ticker or an animated ad changes the screen all the time. "
@@ -163,8 +147,6 @@ def command(args: dict) -> str:
     parts = [".venv/bin/python scripts/bench_speed.py"]
     if args.get("replay"):
         parts.append("--replay")
-    if args.get("planner") == "codex-stub":
-        parts.append(f"--planner codex-stub --codex-start-ms {args['codex_start_ms']:.0f}")
     if args.get("busy_screen"):
         parts.append("--busy-screen")
         if args.get("busy_ms", 250) != 250:
@@ -185,13 +167,8 @@ def settings(data: dict) -> str:
     unit = "audio" if a.get("replay") else "scenario"
     line = f"{a['runs']} runs per {unit}, seed {a['seed']}"
     if not a.get("replay"):
-        planner = (
-            f"Codex stand-in, app-server start {a['codex_start_ms']:.0f} ms"
-            if a.get("planner") == "codex-stub"
-            else f"model {a['ttft_ms']:.0f} ms to first token"
-        )
         line += (
-            f"; speech to text {a['stt_ms']:.0f} ms, {planner}, safety decision {a['decide_ms']:.0f} ms, "
+            f"; speech to text {a['stt_ms']:.0f} ms, model {a['ttft_ms']:.0f} ms to first token, safety decision {a['decide_ms']:.0f} ms, "
             f"jitter ±{a['jitter'] * 100:.0f}%; the simulated app acknowledges in {a['exec_ms']:.0f} ms, "
             f"sends a frame {a['render_ms']:.0f} ms after a change and its element table {a['ax_ms']:.0f} ms "
             "after each frame"
@@ -239,7 +216,6 @@ def render(runs_dir: Path = RUNS) -> str:
         "",
         "```sh",
         "make bench-speed                                   # the speed tables",
-        ".venv/bin/python scripts/bench_speed.py --planner codex-stub   # with the Codex planner",
         ".venv/bin/python scripts/bench_speed.py --replay   # end of speech only",
         "```",
         "",

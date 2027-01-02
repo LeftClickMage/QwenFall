@@ -172,24 +172,10 @@ public enum Pace: String, Sendable {
 
 // MARK: - Live mode (docs/REFERENCE.md: Live on this Mac)
 
-/// Live backends the app may start. Untested ones (the Qwen Omni stub) and
-/// the offline fake stay reachable from `tantis-client` for development only.
+/// Live runs on this Mac: the brain hears the microphone with its own speech
+/// model and the chosen model does the work (live/local.py).
 public enum LiveProviders {
-    public static let appDefault = "gemini-live:gemini-4-live"
-    public static let appVendors: Set<String> = ["gemini-live", "gemini", "openai-realtime", "realtime", "openai"]
-
-    /// Live without a company: the brain hears the microphone with its own
-    /// speech model and the chosen model does the work (live/local.py).
     public static let onThisMac = "local"
-
-    /// `spec` when the app may use it, else the default. With the voice kept
-    /// on this Mac it is always `onThisMac`: the microphone is never streamed.
-    public static func forApp(_ spec: String?, voiceLocal: Bool = false) -> String {
-        if voiceLocal { return onThisMac }
-        guard let s = spec, let vendor = s.split(separator: ":").first.map(String.init),
-              appVendors.contains(vendor.lowercased()) else { return appDefault }
-        return s
-    }
 }
 
 /// A speech model the brain can run on this Mac (src/tantis/audio/local_speech.py).
@@ -210,7 +196,7 @@ public struct LocalSpeechModel: Equatable, Sendable, Identifiable {
               note: "Accurate, 99 languages. Slow without a recent Mac: about 10 s a sentence on Intel. Uses up to 4 GB of memory."),
     ]
 
-    /// The saved choice, or nil (cloud) when it names no model here.
+    /// The saved choice, or nil when it names no model here.
     public static func named(_ id: String?) -> LocalSpeechModel? { all.first { $0.id == id } }
 
     /// `speech-model status` lines: "<spec> ready" or "<spec> missing".
@@ -255,8 +241,7 @@ public enum SpeechModelState: Equatable, Sendable {
 
 public struct LiveStart: Codable, Equatable, Sendable {
     public var provider: String?
-    /// Play the live model's voice. Spoken replies are opt-in: the brain sends
-    /// no voice unless this is true.
+    /// Not read by the brain (0.15): the client speaks the replies itself.
     public var speak: Bool?
     public init(provider: String? = nil, speak: Bool? = nil) {
         self.provider = provider
@@ -1000,7 +985,7 @@ public struct ErrorEvent: Codable, Equatable, Sendable {
 }
 
 public enum Tantis {
-    public static let version = "0.14.0"
+    public static let version = "0.15.0"
     public static let clientName = "Tantis.app/\(version)"
     /// Value put in kCGEventSourceUserData on every event Tantis posts, so the
     /// listen-only tap can tell agent input from user input. Same as the Python core.

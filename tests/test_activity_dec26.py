@@ -135,12 +135,11 @@ def heard(text, monkeypatch, *turns, front="Notes"):
             yield turns[min(Planner.n, len(turns)) - 1]
 
     monkeypatch.setattr("tantis.server.session.get_provider", lambda *_: Planner())
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
 
     async def go():
         labels = []
         async with client("drive", drive_consent=True) as (ws, s):
-            s.confirmations, s.cfg.provider = False, "openrouter:test/planner"
+            s.confirmations, s.cfg.provider = False, "lmstudio:test/planner"
             await send(ws, "client.state", drive_consent=True, frontmost_app=front)
             await send(ws, "input.text.append", text=text)
             async with asyncio.timeout(8):

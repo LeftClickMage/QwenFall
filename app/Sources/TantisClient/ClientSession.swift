@@ -50,12 +50,8 @@ public struct SessionConfig {
     /// Applies in Drive and Dry-run; Background keeps Standard.
     public var pointerTolerance: PointerTolerance = .standard
     public var takeoverTolerance: PointerTolerance { pointerTolerance.effective(for: mode) }
-    /// Live mode: play the agent's voice (brain -> client PCM). Off for tantis-client.
-    public var speakLive = false
     /// Spoken `say` lines (Settings > Voice). nil = silent (tantis-client default).
     public var speech: SpeechSettings?
-    /// The OpenAI key for the optional cloud voice, read only when it is picked.
-    public var speechKey: () -> String? = { nil }
     /// Install the listen-only takeover tap. Drive always installs it; only
     /// the app's `--self-test` (a dry run) turns it off, so the test never
     /// asks for Input Monitoring.
@@ -121,9 +117,6 @@ public final class ClientSession {
     /// The delay before Autopilot, copied from `config` for the same reason.
     public var autopilotDelay: Double
     public var askBeforeLookup: Bool
-    /// Live voice playback, copied from `config` so turning spoken replies off
-    /// in Settings silences the session that is already open.
-    public var speakLive: Bool { didSet { if oldValue, !speakLive { voice.flush() } } }
     public var events = SessionEvents()
     public let clock = SessionClock()
     public let executor: Executor
@@ -184,7 +177,6 @@ public final class ClientSession {
         guard !stopped, yielding || running || planning || busy || reading || !executor.held.isEmpty else { return false }
         let told = takeoverPending && !yielding  // the mouse or a key stopped it a moment ago
         unanswered += 1
-        voice.flush()
         halt(nack: told ? nil : .userInput, always: true)
         takeoverPending = true
         // Not "Paused": the microphone is about to open.
@@ -230,7 +222,6 @@ public final class ClientSession {
     let work = DispatchQueue(label: "tantis.exec")
     let axWork = DispatchQueue(label: "tantis.ax")
     public private(set) var live: LiveState?
-    lazy var voice = VoicePlayer()
     var lastState: ClientState?
     var lastFocus: (role: String, title: String, context: String)?
     var lastFocusAfter: String?  // the last command run when `lastFocus` was read
@@ -258,7 +249,6 @@ public final class ClientSession {
         confirmCountdown = config.confirmCountdown
         autopilotDelay = config.autopilotDelay
         askBeforeLookup = config.askBeforeLookup
-        speakLive = config.speakLive
         self.overlay = overlay
         executor = Executor(mode: config.mode, targetApp: config.targetApp, clock: clock)
         executor.restrictClicksToTarget = config.captureMode.restrictsClicks(targetApp: config.targetApp)
@@ -280,16 +270,13 @@ public final class ClientSession {
         }
         executor.targetBrowser = browser
         simulation.targetBrowser = browser
-        if let s = config.speech { setSpeech(s, key: config.speechKey) }
+        if let s = config.speech { setSpeech(s) }
     }
 
     /// Swap the voice (Settings > Voice changed): stops the old one first.
-    public func setSpeech(_ settings: SpeechSettings?, key: () -> String?) {
+    public func setSpeech(_ settings: SpeechSettings?) {
         speaker?.stop()
-        speaker = settings.flatMap { Speech.make($0, openAIKey: key) }
-        if let cloud = speaker as? OpenAISpeech {
-            cloud.onError = { [weak self] m in DispatchQueue.main.async { self?.events.log(m) } }
-        }
+        speaker = settings.flatMap(Speech.make)
     }
 
     /// Silence now (talk shortcut, Esc). Queued lines are dropped too.
@@ -332,10 +319,6 @@ public final class ClientSession {
         KeyboardLayout.shared.warmUp()
         connection.onOpen = { [weak self] in self?.opened() }
         connection.onEvent = { [weak self] in self?.handle($0) }
-        connection.onMedia = { [weak self] m in
-            guard let self, m.kind == .voice, self.speakLive, !self.stopped else { return }
-            self.voice.play(m.payload)
-        }
         connection.onClose = { [weak self] why in
             self?.events.disconnected(why)
             self?.close()
@@ -811,18 +794,17 @@ public final class ClientSession {
         return "off_target_app: Private mode inserts only into \(app); switch to it and try again"
     }
 
-    /// Start the always-on live session (voice + screen). Audio then goes to
-    /// the live model continuously via `sendAudio`; no `endAudio` needed.
-    public func startLive(provider: String? = nil) {
+    /// Start Live: the microphone then goes to the brain continuously via
+    /// `sendAudio`; no `endAudio` needed.
+    public func startLive() {
         stopped = false
         tap?.resetKillSwitch()
         asked()
-        send(EventType.liveStart, LiveStart(provider: provider, speak: speakLive))
+        send(EventType.liveStart, LiveStart(provider: LiveProviders.onThisMac))  // named for a brain from before 0.15, which had others
     }
 
     public func stopLive() {
         send(EventType.liveStop, [String: String]())
-        voice.flush()
     }
 
     func answerAX(_ q: AXQuery) {
@@ -1179,7 +1161,6 @@ public final class ClientSession {
         case EventType.liveState:
             if let l = try? env.payload(LiveState.self) {
                 live = l.on ? l : nil
-                if !l.on { voice.flush() }
                 overlay?.model.set(state: l.on ? .listening : .idle)
                 if let e = l.error { overlay?.model.showError(e) }
                 events.liveState(l)
@@ -1191,7 +1172,6 @@ public final class ClientSession {
             }
         case EventType.liveActivity:
             if let a = try? env.payload(LiveActivity.self) {
-                if a.interrupted == true { voice.flush() }
                 if a.who == "user", a.active { asked() }
                 if a.who == "user", a.active, !busy { overlay?.model.set(state: .listening) }
                 events.liveActivity(a)
@@ -1274,7 +1254,7 @@ public final class ClientSession {
                            clip: inkClip(m)))
     }
 
-    /// A `say` line: the bubble, and the voice unless Live is talking itself.
+    /// A `say` line: the bubble, and the voice unless Live is on (its microphone would hear it).
     func say(_ text: String) {
         overlay?.model.say(text)
         if live == nil, !stopped { speaker?.speak(text) }
@@ -1677,7 +1657,6 @@ public final class ClientSession {
         queue.removeAll()
         insertPending = false
         if scope == .escape {
-            voice.flush()
             escapePressed()
         }
         inFlight = nil

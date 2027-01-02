@@ -2,12 +2,8 @@
 
 Specs:
   local                          offline heuristics (default, no network)
-  openai:gpt-6-luna              OpenAI Decisions API
-  structured:<provider spec>     JSON answers from any provider, e.g.
-                                 structured:openrouter:google/gemini-2.5-flash
-  jev[:<model>]                  TypeSafe Jev (optional)
-  jev:openrouter:<model>         Jev through OpenRouter's Decisions API,
-                                 e.g. jev:openrouter:typesafe/jev-1.14
+  structured:<provider spec>     JSON answers from any local model, e.g.
+                                 structured:ollama:qwen3.5:4b
   nemotron[:<model>]             NVIDIA Nemotron 3.5 Decision on your own
                                  vLLM or SGLang server (text only, no key)
 """
@@ -27,12 +23,7 @@ DECIDERS: dict[str, str] = {
     "heuristic": "local",
     "none": "local",
     "fake": "fake",
-    "openai": "openai_decisions",
-    "openai-decisions": "openai_decisions",
-    "decisions": "openai_decisions",
     "structured": "structured",
-    "jev": "jev",
-    "typesafe": "jev",
     "nemotron": "nemotron",
 }
 

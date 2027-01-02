@@ -362,7 +362,7 @@ def talk(monkeypatch, home, run, mode="drive", **kw):
             ws,
             s,
         ):
-            s.cfg.provider = "openrouter:test/planner"
+            s.cfg.provider = "lmstudio:test/planner"
             await run(ws, s)
 
     asyncio.run(go())

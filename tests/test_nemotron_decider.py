@@ -23,7 +23,6 @@ import pytest
 from tantis.audio.voice import VoicePipeline
 from tantis.commands import parse_line
 from tantis.decide.base import Answer, MalformedDecision, Question
-from tantis.decide.jev import JevDecider
 from tantis.decide.nemotron import MODEL, NemotronDecider
 from tantis.safety.gate import SafetyGate, Verdict
 from brain_host import as_brain_host
@@ -61,11 +60,7 @@ def server(reply, seen=None):
         return reply(request) if callable(reply) else reply
 
     client = httpx.AsyncClient(transport=httpx.MockTransport(handle))
-    # Jev opens its own httpx.AsyncClient; Nemotron uses the pooled one.
-    with (
-        patch("httpx.AsyncClient", return_value=client),
-        patch("tantis.decide.nemotron.client", return_value=client),
-    ):
+    with patch("tantis.decide.nemotron.client", return_value=client):
         yield
 
 
@@ -74,21 +69,14 @@ def ok(body) -> httpx.Response:
 
 
 # ------------------------------------------------ same shape as the other deciders
-def test_answers_have_the_same_shape_as_jev():
+def test_answers_are_the_ones_every_decider_gives():
     with server(ok(GOOD)):
         nemo = asyncio.run(NemotronDecider().decide(QUESTIONS, text="hi"))
-    with server(ok(GOOD)):
-        jev = asyncio.run(JevDecider(api_key="test").decide(QUESTIONS, text="hi"))
-    assert all(type(a) is Answer for a in nemo)
-
-    def shape(rows):
-        return [{k: v for k, v in vars(a).items() if k not in ("backend", "latency_ms")} for a in rows]
-
-    assert shape(nemo) == shape(jev)
+    assert nemo and all(type(a) is Answer for a in nemo)
     assert {a.backend for a in nemo} == {f"nemotron:{MODEL}"}
 
 
-def test_gate_verdict_has_the_same_shape_as_with_jev():
+def test_the_gate_reads_its_answer():
     reply = ok({"answers": {"risk": {"type": "score", "score": 4}}})
 
     def verdict(decider):
@@ -99,13 +87,9 @@ def test_gate_verdict_has_the_same_shape_as_with_jev():
                 )
             )
 
-    nemo, jev = verdict(NemotronDecider()), verdict(JevDecider(api_key="test"))
-    assert type(nemo) is type(jev) is Verdict
-    assert (
-        (nemo.action, nemo.risk, nemo.reason)
-        == (jev.action, jev.risk, jev.reason)
-        == ("confirm", 1.0, "risk 1.00 >= 0.6")
-    )
+    nemo = verdict(NemotronDecider())
+    assert type(nemo) is Verdict
+    assert (nemo.action, nemo.risk, nemo.reason) == ("confirm", 1.0, "risk 1.00 >= 0.6")
     assert nemo.backend == f"nemotron:{MODEL}"
 
 

@@ -486,7 +486,7 @@ def test_in_a_session_it_asks_once_and_no_model_is_used(monkeypatch, home):
 
     async def go():
         async with client("drive", platform="macos", drive_consent=True) as (ws, s):
-            s.cfg.provider = "openrouter:test/none"
+            s.cfg.provider = "lmstudio:test/none"
             started = time.perf_counter()
             await send(ws, "input.text.append", text=ASKED[0][0])
             async with asyncio.timeout(8):

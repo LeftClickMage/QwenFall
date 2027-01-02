@@ -5,9 +5,8 @@ user speaks, and the text goes to the client to be shown. Nothing is planned
 or run from it: the request is the full transcription after the release
 (session.listen), which never uses this text.
 
-Only with a speech model Tantis runs itself. A cloud service would be sent,
-and charge for, the same words many times over, and a Whisper server on this
-computer may still be busy with them when the request arrives.
+Only with a speech model Tantis runs itself: a Whisper server may still be busy
+with the same words when the request arrives.
 
 A pass covers at most MAX_PASS_S. Before a recording grows past that, its
 first part is cut at a quiet moment, transcribed once more, and kept, so a

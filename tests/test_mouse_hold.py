@@ -4,9 +4,8 @@ import pytest
 
 from tantis.act.events import HeldState, plan_events, release_all
 from tantis.act.mapping import Mapping
-from tantis.commands import Command, Rejected, parse_line
+from tantis.commands import Rejected, parse_line
 from tantis.decide.fake import FakeDecider
-from tantis.providers.gemini_computer_use import action_to_lines
 from tantis.safety.gate import SafetyGate
 from brain_host import as_brain_host
 
@@ -19,20 +18,6 @@ def _mac_brain(monkeypatch):
 
 
 M = Mapping(1280, 800, 0, 0, 1440, 900)
-
-
-def test_gemini_mouse_down_up_map_to_hold_release():
-    assert action_to_lines("mouse_down", {"x": 500, "y": 500}, width=1280, height=800) == [
-        "move 640 400",
-        "hold mouse left",
-    ]
-    assert action_to_lines("mouse_up", {"x": 500, "y": 500}, width=1280, height=800) == [
-        "move 640 400",
-        "release mouse",
-    ]
-    assert action_to_lines("mouse_up", {}, width=1280, height=800) == ["release mouse"]
-    for line in ("move 640 400", "hold mouse left", "release mouse"):
-        assert isinstance(parse_line(line, width=1280, height=800), Command)
 
 
 def test_mouse_hold_drag_release_events():
@@ -53,12 +38,3 @@ def test_mouse_hold_is_risk_checked():
     d = FakeDecider({"risk": 0})
     asyncio.run(SafetyGate(d, platform="macos").check(parse_line("hold mouse")))
     assert d.calls and d.calls[0]["questions"] == ["risk"]
-
-
-def test_gemini_vendors_registered(monkeypatch):
-    from tantis.config import Config
-    from tantis.providers import get_provider
-
-    monkeypatch.setenv("GEMINI_API_KEY", "g")
-    assert "gemini" in get_provider("gemini-live:gemini-4-live", Config()).name
-    assert "gemini" in get_provider("gemini-computer-use:gemini-3.5-flash-lite", Config()).name

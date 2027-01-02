@@ -34,7 +34,7 @@ import Testing
     @Test func theSetsSolversGoToTheBrain() {
         let set = ModelSets.named("gemma4")!
         #expect(BrainLaunch.solverArguments(provider: "Local", on: true, solvers: set.solvers) == ["--solver", "ollama:gemma4:26b,ollama:qwen3.5:9b"])
-        #expect(BrainLaunch.solverArguments(provider: "OpenAI", on: true, solvers: set.solvers).isEmpty)
+        #expect(BrainLaunch.solverArguments(provider: "Demo", on: true, solvers: set.solvers).isEmpty)
     }
 
     @Test func memoryIsReadInWholeGigabytes() {

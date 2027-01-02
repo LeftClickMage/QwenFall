@@ -1,10 +1,10 @@
 """NVIDIA Nemotron 3.5 Decision on your own vLLM or SGLang server (`nemotron[:<model>]`).
 
-The same System One request as Jev (POST /systemone), with no key. The model
+A System One request (POST /systemone), with no key. The model
 reads text only, so frames are never sent: a screenshot question is judged from
 the text that comes with it (task, plan, accessibility state). A question with
-nothing but a screenshot fails, so Live mode's `check` tool and the MCP
-`decide` op do not work with this backend. `text_only` makes the safety gate
+nothing but a screenshot fails, so the MCP `decide` op does not work with
+this backend. `text_only` makes the safety gate
 keep its offline check as a floor: this model cannot see what a pixel click
 lands on.
 
@@ -20,10 +20,40 @@ from time import perf_counter
 
 from ..providers._http import client
 from .base import MalformedDecision
-from .jev import systemone_answers, systemone_questions
-from .structured import validate
+from .structured import answers, levels, validate
 
 MODEL = "nvidia/NVIDIA-Nemotron-3.5-Decision-8B-NVFP4"
+
+
+def systemone_questions(questions):
+    items = {}
+    for q in questions:
+        item = {"instructions": q.instructions, "type": q.kind}
+        if q.kind == "predicate":
+            item["type"] = "noul"
+        elif q.kind == "choice":
+            item["criteria"] = {option: option for option in q.options}
+        else:
+            item["criteria"] = levels(q)
+        items[q.name] = item
+    return items
+
+
+def systemone_answers(questions, reply, backend, start):
+    """Answers from a System One reply; ValueError when it is malformed."""
+    table = reply.get("answers") if isinstance(reply, dict) else None
+    if not isinstance(table, dict):
+        raise ValueError("System One reply has no answers object")
+    rows = []
+    for name, row in table.items():
+        if not isinstance(row, dict):
+            raise ValueError("Invalid decision answer")
+        if row.get("type") == "noul":
+            if "noul" not in row:
+                raise ValueError("Missing noul in decision answer")
+            row = {"type": "predicate", "probability": row["noul"]}
+        rows.append(dict(row, name=name))
+    return answers(questions, rows, backend, start)
 
 
 class NemotronDecider:

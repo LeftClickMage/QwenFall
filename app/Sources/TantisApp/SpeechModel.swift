@@ -30,14 +30,14 @@ final class SpeechModels: ObservableObject {
     /// The model being downloaded or removed.
     var working: String? { flow.working ?? removing }
 
-    func refresh() {
+    func refresh(then done: @escaping () -> Void = {}) {
         guard process == nil else { return }  // a download or a removal says itself how it stands
         needsRuntime = false
         run(["status"]) { [weak self] line in
             if line == "unavailable" { self?.available = false }
             if line == "needs-runtime" { self?.needsRuntime = true }
             if LocalSpeechModel.status(line: line) != nil { self?.available = true; self?.flow.status(line: line) }
-        } end: { _ in }
+        } end: { _ in done() }
     }
 
     /// Downloads one model (only when the user picked it); `done` gets it once ready.
@@ -125,15 +125,15 @@ struct SpeechRecognitionSection: View {
         Section(header: FormHeader("Speech recognition")) {
             Picker("Understand speech with", selection: $state.speechModel) {
                 ForEach(LocalSpeechModel.all.filter { models.state($0.id) == .ready || $0.id == state.speechModel }) {
-                    Text($0.name + " (on this Mac)").tag($0.id)
+                    Text($0.name).tag($0.id)
                 }
-                Text("Online").tag("")
+                Text("Whisper server on this Mac").tag("")
             }
             .disabled(state.taskRunning)
             Text(note).font(T.callout).foregroundStyle(P.ink2)
         }
         .onAppear { models.refresh() }
-        Section(header: FormHeader("Models on this Mac")) {
+        Section(header: FormHeader("Speech models")) {
             if models.available {
                 if models.needsRuntime {
                     Text("On-device speech is not part of this brain. Tantis.dmg includes it; for a source install with Python 3.12 or 3.13, run in the Tantis folder: make app")
@@ -165,8 +165,9 @@ struct SpeechRecognitionSection: View {
                 case .ready:
                     if state.speechModel == m.id { Text("In use").font(T.caption).foregroundStyle(P.landed) }
                     Button("Remove") {
-                        if state.speechModel == m.id { state.speechModel = "" }
-                        if state.speechModel != m.id { models.remove(m.id) }  // not the files a running task uses
+                        guard !(state.taskRunning && state.speechModel == m.id) else { return }  // not the files a running task uses
+                        if state.speechModel == m.id, let other = models.flow.installed.first(where: { $0 != m.id }) { state.speechModel = other }
+                        models.remove(m.id)
                     }
                     .disabled(models.working != nil || state.taskRunning && state.speechModel == m.id)
                 }
@@ -179,7 +180,7 @@ struct SpeechRecognitionSection: View {
 
     var note: String {
         state.speechModel.isEmpty
-            ? "Your voice goes to a cloud service. Download a model below (from Hugging Face) to transcribe on this Mac instead, with no key."
-            : "Used for the talk keys and for Live. Your voice stays on this Mac; the text of what you say still goes to your model."
+            ? "A Whisper server that you run on this Mac (\(BrainLaunch.Voice.localURL)) turns your speech into text. Set it up once: docs/REFERENCE.md, Voice that stays on your Mac."
+            : "Used for the talk keys and for Live. Your voice stays on this Mac. Models are downloaded from Hugging Face."
     }
 }

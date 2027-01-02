@@ -20,7 +20,6 @@ from tantis.providers.fake import FakeProvider
 def ask(monkeypatch, tmp_path, said, topic="", word=True):
     """Returns the Mac programs that were asked for, the lines sent to the Mac, all events, the paper's work and the released models."""
     as_brain_host(monkeypatch, "macos")
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")  # no real key: a task's start checks that one is set
     planner = FakeProvider(script=['done "The planner had it"'])
     planner.brief = True
     monkeypatch.setattr("tantis.server.session.get_provider", lambda *_: planner)
@@ -50,7 +49,7 @@ def ask(monkeypatch, tmp_path, said, topic="", word=True):
 
     async def talk():
         async with client("drive", platform="macos", drive_consent=True, confirmations=False) as (ws, s):
-            s.cfg.provider = "openrouter:test/planner"  # the scripted one may not drive
+            s.cfg.provider = "lmstudio:test/planner"  # the scripted one may not drive
             s.release_solver = lambda *spec: released.append(spec)
             if topic:
                 s.last_topic = (s.clock.now(), topic)

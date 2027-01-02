@@ -48,10 +48,8 @@ def local_pointer(planner) -> str:
     """The pointing model for `planner`, as a provider spec: POINTER when the
     planner is a small model on this Mac's Ollama (it reads the short prompt,
     whose clicks carry a label) and Ollama has it; else ""."""
-    from urllib.parse import urlsplit
-
     base = getattr(planner, "base_url", "") or ""
-    if not getattr(planner, "brief", False) or urlsplit(base).hostname not in ("localhost", "127.0.0.1", "::1"):
+    if not base or not getattr(planner, "brief", False):
         return ""
     root = base.rstrip("/").removesuffix("/v1")
     if root not in _installed:

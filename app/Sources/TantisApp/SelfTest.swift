@@ -6,12 +6,12 @@ import SwiftUI
 
 /// `Tantis --self-test DIR`: proves this copy of the app works on this Mac, without touching the user's setup.
 ///
-/// It picks a cloud model and asks to connect before the user allowed sending
-/// anything: the gate must hold (no brain, no session, so no frame). Then it
+/// It picks a brain on another computer and asks to connect before the user
+/// allowed sending anything: the gate must hold (no brain, no session, so no frame). Then it
 /// picks the Demo model and asks for a dry run: the app starts its own brain
 /// (the bundled one in a DMG build) on a free loopback port and waits for the
 /// scripted plan to finish. Settings live in a throwaway defaults suite,
-/// history is off, no Keychain item is read, and the session runs without
+/// history is off, and the session runs without
 /// screen capture or the input tap (it sends plain gray frames, which the
 /// scripted Demo model never looks at), so no permission is asked, nothing on
 /// screen is recorded, and nothing is clicked or typed (Demo is always a dry run).
@@ -38,15 +38,13 @@ enum SelfTest {
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
         let state = AppState.shared
-        state.brainKeys = { _ in [:] }
         state.quietSessions = true
         state.brain.logURL = out.appendingPathComponent("brain.log")
         result = ["bundle": Bundle.main.bundlePath, "port": port, "ok": false]
 
-        // A cloud model, and nobody allowed anything yet: the gate must hold.
-        state.provider = "Anthropic"
-        state.model = BrainLaunch.provider(named: "Anthropic").defaultModel
-        state.keyIsSaved = { _ in false }
+        // A brain on another computer, and nobody allowed anything yet: the gate must hold.
+        let here = state.brainURL
+        state.brainURL = "ws://brain.example:\(port)/v1/session"
         state.settingsPane = .permissions
         let w = window(SettingsView(state: state))
         result["disclosure_accepted_at_start"] = state.disclosureAccepted
@@ -55,6 +53,7 @@ enum SelfTest {
             png(w, to: out.appendingPathComponent("permissions.png"))
             result["disclosure_gate_held"] = !state.disclosureAccepted && state.session == nil && !state.brain.running
                 && state.brain.lastCommand == nil && state.needsDisclosure
+            state.brainURL = here
             state.useDemoModel()
             result["provider"] = state.provider
             result["provider_spec"] = state.providerSpec

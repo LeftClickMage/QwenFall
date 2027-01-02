@@ -107,7 +107,7 @@ step "Ready in $((END - START)) s"
 if [ "$APP_BUILD" = 1 ]; then
   echo "    open app/build/Tantis.app     the app starts its brain by itself"
 fi
-echo "    make doctor                     check permissions and keys, with fixes in plain words"
+echo "    make doctor                     check permissions and models, with fixes in plain words"
 echo "    make brain                      run the brain by hand (for the CLI or another client)"
 if [ "$OPEN" = 1 ] && [ "$APP_BUILD" = 1 ]; then
   open "$ROOT/app/build/Tantis.app"

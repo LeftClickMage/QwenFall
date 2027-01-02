@@ -134,13 +134,12 @@ class Mac:
 
 def go(monkeypatch, said, mac, *, approve=True, confirmations=True, address=VIDEO + "&list=RD1&pp=x", front="Zen", history=()):
     brain_host.as_brain_host(monkeypatch, "macos")
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
     monkeypatch.setattr("tantis.server.session.get_provider", lambda *_: FakeProvider())
     asked, errors, says = [], [], []
 
     async def run():
         async with client("drive", drive_consent=True, capabilities=["ax.query"]) as (ws, s):
-            s.cfg.provider = "openrouter:test/planner"  # a scripted one only plays dry runs
+            s.cfg.provider = "lmstudio:test/planner"  # a scripted one only plays dry runs
             s.confirmations, s.platform = confirmations, "macos"
             s.FRONT_SETTLE_S = 0
             mac.front = front

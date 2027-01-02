@@ -63,11 +63,13 @@ issue, never the whole job.
 5. **Pin exact versions** for any new dependency and explain why it is needed.
 6. **No secrets in code, tests, fixtures or git history.**
 
-## Adding a provider
+## Adding a local model server
+
+Tantis uses models on the user's own computer only. Adapters for online services are not accepted.
 
 1. Add `src/tantis/providers/<vendor>.py` with `create(model, config) -> Provider`.
-2. Register the vendor alias in `providers/__init__.py` (`VENDORS`).
-3. Add a key env var default in `config.py` (`DEFAULT_KEY_ENVS`) and a base URL if needed.
+2. Register the vendor alias in `providers/__init__.py` (`VENDORS`) and in `config.py` (`LOCAL_VENDORS`).
+3. Add its loopback address in `config.py` (`DEFAULT_BASE_URLS`).
 4. Add a mocked streaming test in `tests/test_providers.py`.
 
 ## Adding a decider

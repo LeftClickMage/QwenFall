@@ -3,12 +3,9 @@ import Foundation
 import TantisCore
 
 /// Starts the local brain when nothing listens on the brain port, and stops it
-/// when the app quits. Keys come in as environment variables for the child
-/// only (never arguments, files, logs or the WebSocket), and are read from the
-/// Keychain only when this class starts or checks its own brain: a brain
-/// someone else runs never gets them. Output goes to
-/// ~/Library/Logs/Tantis/brain.log. The child exits when the app goes away
-/// (its stdin closes), so a crash never leaves a brain with stale keys behind.
+/// when the app quits. Output goes to ~/Library/Logs/Tantis/brain.log. The
+/// child exits when the app goes away (its stdin closes), so a crash never
+/// leaves a brain behind.
 public final class BrainProcess {
     public enum Outcome: Equatable {
         case alreadyRunning  // someone else's brain answered; we use it as is
@@ -21,7 +18,6 @@ public final class BrainProcess {
     public private(set) var args: [String] = []
     /// The command of the brain this object started last (nil before the first start).
     public private(set) var lastCommand: BrainLaunch.Command?
-    private(set) var keysPrint: Int?
     private var stdinPipe: Pipe?
     public var startTimeout: TimeInterval = 25
     /// Overrides for tests; the app uses the defaults.
@@ -83,35 +79,27 @@ public final class BrainProcess {
 
     /// Make sure a brain answers at `brainURL`. Starts one with `providerSpec`
     /// when the URL is local and nothing listens; restarts our own child when
-    /// the spec or a key changed. `keys` (the Keychain read) is called only for
-    /// a brain this object starts or already owns. Calls `done` on the main queue.
+    /// the spec changed. Calls `done` on the main queue.
     /// `arguments`: extra `serve` flags (voice settings); a change restarts our child too.
     public func ensure(brainURL: String, providerSpec: String, arguments: [String] = [],
-                       keys: @escaping () -> [String: String], done: @escaping (Outcome) -> Void) {
+                       done: @escaping (Outcome) -> Void) {
         guard let ep = BrainLaunch.localEndpoint(brainURL) else {
             DispatchQueue.main.async { done(.alreadyRunning) }  // remote brain: not ours to start
             return
         }
         queue.async { [self] in
-            var current: [String: String]?
-            if running {
-                let k = keys()
-                current = k
-                if spec != providerSpec || args != arguments || keysPrint != BrainLaunch.fingerprint(k) { stopNow() }
-            }
+            if running, spec != providerSpec || args != arguments { stopNow() }
             if Self.listening(host: ep.host, port: ep.port) {
                 let mine = running
                 DispatchQueue.main.async { done(mine ? .started : .alreadyRunning) }
                 return
             }
-            let outcome = start(host: ep.host, port: ep.port, providerSpec: providerSpec, arguments: arguments,
-                                keys: current ?? keys())
+            let outcome = start(host: ep.host, port: ep.port, providerSpec: providerSpec, arguments: arguments)
             DispatchQueue.main.async { done(outcome) }
         }
     }
 
-    func start(host: String, port: Int, providerSpec: String, arguments: [String] = [],
-               keys: [String: String]) -> Outcome {
+    func start(host: String, port: Int, providerSpec: String, arguments: [String] = []) -> Outcome {
         let cmd: BrainLaunch.Command
         do {
             cmd = try BrainLaunch.command(
@@ -125,9 +113,9 @@ public final class BrainProcess {
         let p = Process()
         p.executableURL = URL(fileURLWithPath: cmd.executable)
         p.arguments = cmd.arguments
-        p.environment = BrainLaunch.childEnvironment(base: baseEnvironment, keys: keys)
+        p.environment = BrainLaunch.childEnvironment(base: baseEnvironment)
         let log = logURL
-        // Owner-only log (0600): it never holds keys, but it holds what the brain said.
+        // Owner-only log (0600): it holds what the brain said.
         FileManager.default.createFile(atPath: log.path, contents: nil, attributes: [.posixPermissions: 0o600])
         if let h = try? FileHandle(forWritingTo: log) {
             p.standardOutput = h
@@ -143,7 +131,6 @@ public final class BrainProcess {
         process = p
         spec = providerSpec
         args = arguments
-        keysPrint = BrainLaunch.fingerprint(keys)
         stdinPipe = pipe
         let deadline = Date().addingTimeInterval(startTimeout)
         while Date() < deadline {
@@ -151,7 +138,7 @@ public final class BrainProcess {
             if !p.isRunning || quitting.isSet { break }
             Thread.sleep(forTimeInterval: 0.1)
         }
-        let tail = BrainLaunch.redact(logTail(), secrets: Array(keys.values))
+        let tail = BrainLaunch.redact(logTail())
         stopNow()
         return .failed(BrainLaunch.explain(logTail: tail, port: port, bundled: cmd.bundled))
     }
@@ -181,7 +168,6 @@ public final class BrainProcess {
         process = nil
         spec = nil
         args = []
-        keysPrint = nil
     }
 
     /// Stop the brain we started (no-op for a brain someone else runs).

@@ -1,6 +1,6 @@
 """Pointer lanes: a fast model that does the mouse work for one instruction.
 
-The planner (any provider) writes `point "Click the Search button"`. The brain
+The planner writes `point "Click the Search button"`. The brain
 hands the instruction to the configured pointer, which watches the target
 app's frames and returns ordinary command lines (move, click, double, drag,
 scroll). Each line goes through the safety gate and the client like any other.
@@ -14,9 +14,10 @@ from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
 from typing import Protocol
+from urllib.parse import urlsplit
 
 from ..config import Config, split_spec
-from .dexter import DexterPointer, PointerError, PointResult, check_url, cleartext_remote
+from .dexter import DexterPointer, PointerError, PointResult, check_url, is_loopback
 
 __all__ = ["Pointer", "PointResult", "PointerError", "get_pointer", "pointer_url", "guard_for"]
 
@@ -42,11 +43,8 @@ def pointer_url(spec: str, cfg: Config) -> str:
     if not url:
         raise PointerError("pointer dexter needs TANTIS_DEXTER_URL (for example ws://127.0.0.1:8770/ws)")
     check_url(url)
-    if cleartext_remote(url) and not cfg.dexter_allow_cleartext:
-        raise PointerError(
-            f"{url} would send app frames to another host unencrypted. Use wss:// or an SSH tunnel to a "
-            "127.0.0.1 port, or set TANTIS_DEXTER_ALLOW_CLEARTEXT=1 on a network you trust"
-        )
+    if not is_loopback(urlsplit(url).hostname):
+        raise PointerError(f"{url} is not on this computer, and app frames stay here. Use an SSH tunnel to a 127.0.0.1 port")
     return url
 
 

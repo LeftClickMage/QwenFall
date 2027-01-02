@@ -120,24 +120,6 @@ final class MemoryDefaults: UserDefaults {
         }
     }
 
-    @Test func keyAnswersAreRememberedBrieflyAndClearedOnSave() {
-        var calls = 0
-        var clock = Date(timeIntervalSince1970: 1000)
-        var saved = false
-        let cache = KeyPresence(ttl: 5, now: { clock }, lookup: { _ in calls += 1; return saved })
-        #expect(!cache.has("OPENAI_API_KEY"))
-        #expect(!cache.has("OPENAI_API_KEY"))
-        #expect(calls == 1)
-        saved = true
-        #expect(!cache.has("OPENAI_API_KEY"))  // still the remembered answer
-        cache.clear()
-        #expect(cache.has("OPENAI_API_KEY"))
-        #expect(calls == 2)
-        clock = clock.addingTimeInterval(6)
-        #expect(cache.has("OPENAI_API_KEY"))
-        #expect(calls == 3)
-    }
-
     @Test func severalKeyboardsMoveTheDefaultTalkShortcut() {
         let talk = SystemShortcuts.defaultTalk(symbolicHotKeys: nil, keyboardSources: 2)
         #expect(talk == SystemShortcuts.fallbackTalk)

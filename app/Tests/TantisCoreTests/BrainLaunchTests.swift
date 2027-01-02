@@ -3,7 +3,6 @@ import Testing
 @testable import TantisCore
 
 @Suite struct BrainLaunchTests {
-    static let fake = "sk-or-v1-" + String(repeating: "x", count: 16)  // synthetic, built at runtime
     @Test func onlyWhatIsSelectedSaysSo() throws {
         let row = AXElementInfo(role: "AXRow", x: 1, y: 2, w: 3, h: 4, selected: true)
         #expect(String(decoding: try JSONEncoder().encode(row), as: UTF8.self).contains("\"selected\":true"))
@@ -14,7 +13,7 @@ import Testing
     @Test func onlyALocalModelIsHeldToAShareOfTheGPU() {
         #expect(BrainLaunch.gpuArguments(provider: "Local", percent: 50) == ["--gpu-limit", "50"])
         #expect(BrainLaunch.gpuArguments(provider: "Local", percent: 7).isEmpty)
-        #expect(BrainLaunch.gpuArguments(provider: "Anthropic", percent: 50).isEmpty)
+        #expect(BrainLaunch.gpuArguments(provider: "Demo", percent: 50).isEmpty)
     }
 
     @Test func onlyALocalModelGetsTheLocalSolver() {
@@ -23,7 +22,7 @@ import Testing
             == ["--solver", "ollama:qwen3.8:27b-nvfp4,ollama:qwen3.5:9b"])
         #expect(BrainLaunch.solverArguments(provider: "Local", on: true, solvers: []).isEmpty)
         #expect(BrainLaunch.solverArguments(provider: "Local", on: false).isEmpty)
-        #expect(BrainLaunch.solverArguments(provider: "Anthropic", on: true).isEmpty)
+        #expect(BrainLaunch.solverArguments(provider: "Demo", on: true).isEmpty)
     }
 
     @Test func theBrainIsToldWhatLiveActsOn() {
@@ -31,60 +30,21 @@ import Testing
             == [["--live-hears", "name"], ["--live-hears", "meant"], ["--live-hears", "all"]])
     }
 
-    @Test func liveStaysOnThisMacWhenTheVoiceDoes() {
-        #expect(LiveProviders.forApp("gemini-live:x", voiceLocal: true) == "local")
-        #expect(LiveProviders.forApp(nil, voiceLocal: false) != "local")
-    }
-
     @Test func providerSpecUsesModelOrDefault() {
-        #expect(BrainLaunch.spec(provider: "OpenRouter", model: "google/gemini-3.1-flash-lite") == "openrouter:google/gemini-3.1-flash-lite")
-        #expect(BrainLaunch.spec(provider: "Anthropic", model: "  ") == "anthropic:claude-haiku-5-5")
         #expect(BrainLaunch.spec(provider: "Local", model: "llava") == "ollama:llava")
+        #expect(BrainLaunch.spec(provider: "local", model: "  ") == "ollama:qwen3.5:4b")
         #expect(BrainLaunch.spec(provider: "Demo", model: "") == "fake:demo")
-        #expect(BrainLaunch.spec(provider: "openai", model: "gpt-6-luna") == "openai:gpt-6-luna")
-        #expect(BrainLaunch.keyAccounts == ["OPENROUTER_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GEMINI_API_KEY",
-                                            "DEEPSEEK_API_KEY"])
-        #expect(BrainLaunch.spec(provider: "DeepSeek", model: "") == "deepseek:deepseek-flash")
-        #expect(BrainLaunch.provider(named: "Demo").keyAccount == nil)
+        #expect(BrainLaunch.spec(provider: "OpenAI", model: "") == "ollama:qwen3.5:4b")  // a name it no longer knows
     }
 
-    @Test func brainGetsTheSelectedProvidersKeyNotEveryKey() {
-        #expect(BrainLaunch.brainKeyAccounts(provider: "OpenRouter", liveProvider: "gemini-live:gemini-4-live")
-            == ["OPENROUTER_API_KEY", "GEMINI_API_KEY", "OPENAI_API_KEY"])
-        #expect(BrainLaunch.brainKeyAccounts(provider: "Anthropic", liveProvider: "openai-realtime:gpt-realtime")
-            == ["ANTHROPIC_API_KEY", "OPENAI_API_KEY"])
-        #expect(BrainLaunch.brainKeyAccounts(provider: "Demo", liveProvider: "gemini-live:x") == ["GEMINI_API_KEY", "OPENAI_API_KEY"])
-        #expect(!BrainLaunch.brainKeyAccounts(provider: "OpenAI", liveProvider: "openai:x").contains("OPENROUTER_API_KEY"))
+    @Test func childEnvironmentQuitsWithTheApp() {
+        let env = BrainLaunch.childEnvironment(base: ["PATH": "/usr/bin"])
+        #expect(env == ["PATH": "/usr/bin", "TANTIS_EXIT_WITH_APP": "1", "PYTHONUNBUFFERED": "1"])
     }
 
-    @Test func childEnvironmentCarriesKeysAndOnlyTheirNames() {
-        let env = BrainLaunch.childEnvironment(base: ["PATH": "/usr/bin", "OPENAI_API_KEY": "inherited"],
-                                               keys: ["OPENROUTER_API_KEY": Self.fake, "OPENAI_API_KEY": ""])
-        #expect(env["OPENROUTER_API_KEY"] == Self.fake)
-        #expect(env["OPENAI_API_KEY"] == "inherited")  // an empty Keychain value never blanks the environment
-        #expect(env["TANTIS_APP_KEYS"] == "OPENROUTER_API_KEY")
-        #expect(env["TANTIS_EXIT_WITH_APP"] == "1" && env["PYTHONUNBUFFERED"] == "1" && env["PATH"] == "/usr/bin")
-        #expect(BrainLaunch.childEnvironment(base: [:], keys: [:])["TANTIS_APP_KEYS"] == "")
-    }
-
-    @Test func keyFingerprintChangesWithTheKey() {
-        let a = BrainLaunch.fingerprint(["OPENROUTER_API_KEY": "one"])
-        #expect(a == BrainLaunch.fingerprint(["OPENROUTER_API_KEY": "one", "OPENAI_API_KEY": ""]))
-        #expect(a != BrainLaunch.fingerprint(["OPENROUTER_API_KEY": "two"]))
-        #expect(a != BrainLaunch.fingerprint([:]))
-    }
-
-    @Test func externalBrainNoteSaysKeysStayInTheApp() {
-        let n = BrainLaunch.externalBrainNote(brainURL: "ws://127.0.0.1:8765/v1/session", provider: "OpenRouter", keySaved: true)
-        #expect(n.contains("already running") && n.contains("started outside the app") && n.contains("OPENROUTER_API_KEY"))
-        #expect(!BrainLaunch.externalBrainNote(brainURL: "u", provider: "OpenRouter", keySaved: false).contains("outside the app"))
-        #expect(!BrainLaunch.externalBrainNote(brainURL: "u", provider: "Demo", keySaved: true).contains("key"))
-    }
-
-    @Test func redactScrubsKeysAndTokenShapes() {
-        let key = "plain-synthetic-value-42"
-        let t = BrainLaunch.redact("bad \(key) Bearer abcdef123456 sk-or-v1-abcdef123 ?key=AIzaXYZ&alt=sse", secrets: [key, "short"])
-        #expect(!t.contains(key) && !t.contains("abcdef123456") && !t.contains("sk-or") && !t.contains("AIzaXYZ"))
+    @Test func redactScrubsTokenShapes() {
+        let t = BrainLaunch.redact("bad Bearer abcdef123456 sk-or-v1-abcdef123 ?key=AIzaXYZ&alt=sse")
+        #expect(!t.contains("abcdef123456") && !t.contains("sk-or") && !t.contains("AIzaXYZ"))
         #expect(t.contains("Bearer [redacted]") && t.contains("alt=sse") && t.hasPrefix("bad "))
     }
 
@@ -100,10 +60,10 @@ import Testing
         #expect(BrainLaunch.provider(named: "Demo").scripted)
         #expect(BrainLaunch.providers.filter(\.scripted).map(\.name) == ["Demo"])
         // Real models keep the requested mode; Drive still needs consent.
-        #expect(BrainLaunch.effectiveMode(requested: .drive, provider: "OpenAI", driveConsent: true) == .drive)
-        #expect(BrainLaunch.effectiveMode(requested: .drive, provider: "OpenAI", driveConsent: false) == .background)
+        #expect(BrainLaunch.effectiveMode(requested: .drive, provider: "Local", driveConsent: true) == .drive)
+        #expect(BrainLaunch.effectiveMode(requested: .drive, provider: "Local", driveConsent: false) == .background)
         #expect(BrainLaunch.effectiveMode(requested: .background, provider: "Local", driveConsent: false) == .background)
-        #expect(BrainLaunch.effectiveMode(requested: .dryRun, provider: "Gemini", driveConsent: true) == .dryRun)
+        #expect(BrainLaunch.effectiveMode(requested: .dryRun, provider: "Local", driveConsent: true) == .dryRun)
     }
 
     @Test func onlyLocalURLsAreStarted() {
@@ -159,48 +119,34 @@ import Testing
         let bundled = BrainLaunch.bundledPython(bundlePath: app)
         let cmd = try BrainLaunch.command(
             install: nil, bundlePath: app, uvCandidates: [], host: "127.0.0.1", port: 8765, providerSpec: "fake:demo",
-            extraArguments: BrainLaunch.Voice(local: true, language: "es").serveArguments, exists: { $0 == bundled })
+            extraArguments: BrainLaunch.Voice(language: "es").serveArguments, exists: { $0 == bundled })
         #expect(cmd.bundled && Array(cmd.arguments.prefix(3)) == ["-I", "-B", "-u"])
         #expect(Array(cmd.arguments.suffix(4)) == ["--stt", "whisper-local", "--stt-language", "es"])
     }
 
     @Test func voiceSettingsBecomeServeArguments() throws {
-        #expect(BrainLaunch.Voice().serveArguments == [])
-        #expect(BrainLaunch.Voice(local: true).serveArguments == ["--stt", "whisper-local"])
-        #expect(BrainLaunch.Voice(local: true, language: "es").serveArguments
+        #expect(BrainLaunch.Voice().serveArguments == ["--stt", "whisper-local"])  // the brain is always told which
+        #expect(BrainLaunch.Voice(language: "es").serveArguments
             == ["--stt", "whisper-local", "--stt-language", "es"])
-        #expect(BrainLaunch.Voice(language: "ja").serveArguments == ["--stt-language", "ja"])
+        #expect(BrainLaunch.Voice(language: "ja", model: "parakeet:v3").serveArguments == ["--stt", "parakeet:v3", "--stt-language", "ja"])
         // A stored value that is not a known code never reaches the command line.
-        #expect(BrainLaunch.Voice(language: "--provider").serveArguments == [])
-        #expect(BrainLaunch.Voice(language: "xx").serveArguments == [])
+        #expect(BrainLaunch.Voice(language: "--provider").serveArguments == ["--stt", "whisper-local"])
+        #expect(BrainLaunch.Voice(language: "xx", model: "openai:x").serveArguments == ["--stt", "whisper-local"])
         #expect(BrainLaunch.Voice.localURL.hasPrefix("http://127.0.0.1:"))
         let codes = BrainLaunch.Voice.languages.map(\.code)
         for c in ["es", "fr", "de", "pt", "ar", "hi", "zh", "ja", "ko", "ru"] { #expect(codes.contains(c)) }
         let cmd = try BrainLaunch.command(
             install: .init(python: "/x/.venv/bin/python", root: "/x"), bundlePath: app, uvCandidates: [],
             host: "127.0.0.1", port: 8765, providerSpec: "fake:demo",
-            extraArguments: BrainLaunch.Voice(local: true, language: "fr").serveArguments,
+            extraArguments: BrainLaunch.Voice(language: "fr").serveArguments,
             exists: { ["/x/.venv/bin/python", "/x/pyproject.toml"].contains($0) })
         #expect(Array(cmd.arguments.suffix(4)) == ["--stt", "whisper-local", "--stt-language", "fr"])
-    }
-
-    @Test func disclosureSaysVoiceStaysLocalOnlyWhenTheBrainReportsIt() throws {
-        // Only the connected brain's report counts: not the setting, not our launch flags.
-        #expect(BrainLaunch.Voice.staysLocal(brainReported: true))
-        #expect(!BrainLaunch.Voice.staysLocal(brainReported: false))
-        #expect(!BrainLaunch.Voice.staysLocal(brainReported: nil))  // not connected yet, or an older brain
-        // session.created carries it; older brains leave it out.
-        let new = try JSONDecoder().decode(SessionCreated.self, from: Data(#"{"session":"s","brain":"b","voice_local":true}"#.utf8))
-        #expect(BrainLaunch.Voice.staysLocal(brainReported: new.voice_local))
-        let old = try JSONDecoder().decode(SessionCreated.self, from: Data(#"{"session":"s","brain":"b"}"#.utf8))
-        #expect(old.voice_local == nil && !BrainLaunch.Voice.staysLocal(brainReported: old.voice_local))
-
     }
 
     @Test func passesTheSpeechToTextChoice() throws {
         let c = try BrainLaunch.command(install: .init(python: "/x/py", root: "/x"), bundlePath: app, uvCandidates: [],
                                         host: "127.0.0.1", port: 1, providerSpec: "fake:demo",
-                                        extraArguments: BrainLaunch.Voice(local: true, model: LocalSpeechModel.all[0].id).serveArguments,
+                                        extraArguments: BrainLaunch.Voice(model: LocalSpeechModel.all[0].id).serveArguments,
                                         exists: { $0 == "/x/py" })
         #expect(Array(c.arguments.suffix(4)) == ["--provider", "fake:demo", "--stt", "parakeet:v3"])
     }

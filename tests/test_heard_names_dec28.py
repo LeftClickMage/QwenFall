@@ -218,7 +218,6 @@ class Mac:
 def go(monkeypatch, tmp_path, mac, *said, before=None):
     """What is said one after the other; (questions of the gate, errors, seconds of the first)."""
     brain_host.as_brain_host(monkeypatch, "macos")
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
     monkeypatch.setattr("tantis.server.session.get_provider", lambda *_: FakeProvider())
     monkeypatch.setattr(share, "to_clipboard", lambda text: None)
 
@@ -230,7 +229,7 @@ def go(monkeypatch, tmp_path, mac, *said, before=None):
 
     async def run():
         async with client("drive", drive_consent=True, capabilities=["ax.query"]) as (ws, s):
-            s.cfg.provider = "openrouter:test/planner"
+            s.cfg.provider = "lmstudio:test/planner"
             s.confirmations, s.platform, s.FRONT_SETTLE_S = True, "macos", 0
             s.heard_names = HeardNames(str(tmp_path))
             if before:

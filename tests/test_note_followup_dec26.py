@@ -271,7 +271,6 @@ def talk(monkeypatch, *asks, first=None, before=None, confirmations=False):
     as_brain_host(monkeypatch, "macos")
     planner = FakeProvider(script=['done "The planner had it"'])
     monkeypatch.setattr("tantis.server.session.get_provider", lambda *_: planner)
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")  # no real key: a task's start checks that one is set
     real, runs = Brain.run, []
 
     async def run_brain(self, task):
@@ -284,7 +283,7 @@ def talk(monkeypatch, *asks, first=None, before=None, confirmations=False):
     async def run():
         async with client("drive", platform="macos", drive_consent=True, confirmations=confirmations) as (ws, s):
             s.capabilities.add("draw")
-            s.cfg.provider = "openrouter:test/planner"  # the scripted one may not drive
+            s.cfg.provider = "lmstudio:test/planner"  # the scripted one may not drive
             await send(ws, "memory.set", text="on")
             for i, said in enumerate(asks):
                 if i == len(asks) - 1:

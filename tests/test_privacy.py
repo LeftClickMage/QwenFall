@@ -38,14 +38,16 @@ def test_frame_guard_checks_window_rects_and_fails_closed():
     assert not FrameGuard([])(jpeg(app_only))  # no window rects: nothing passes
 
 
-def test_tripped_guard_ends_live_and_refuses_a_new_one():
+def test_tripped_guard_ends_live_and_refuses_a_new_one(monkeypatch):
     import asyncio
 
     from tantis.config import Config
     from tantis.server.session import HEADER, Session
 
+    monkeypatch.setattr("tantis.live.local.make_stt", lambda *_: object())  # no speech model is loaded
+
     async def run():
-        s = Session(Config(provider="fake:scripted", decider="local", grounder="", live_provider="fake:fixture"))
+        s = Session(Config(provider="fake:scripted", decider="local"))
         s.frame_guard = FrameGuard([[250, 150, 130, 130]], size=(400, 300))
         await s.live_start()
         assert s.live is not None

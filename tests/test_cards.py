@@ -275,7 +275,7 @@ def test_the_session_copies_longer_than_a_task_may_take(monkeypatch, home, card)
 
     async def go():
         async with client("drive", platform="macos", drive_consent=True) as (ws, s):
-            s.cfg.provider, s.cfg.max_seconds = "openrouter:test/planner", 0.5
+            s.cfg.provider, s.cfg.max_seconds = "lmstudio:test/planner", 0.5
             await send(ws, "input.text.append", text=FIRST)
             label = await until(ws, "computer.label.updated", label="Copying 3 of 3")
             data = await until(ws, "task.updated", state="done")

@@ -217,13 +217,13 @@ struct SettingsView: View {
             Toggle(isOn: $state.autoStartBrain) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Start the brain automatically")
-                    Text("When nothing answers at a local brain URL, Tantis starts one with your model and keys.")
+                    Text("When nothing answers at a local brain URL, Tantis starts one with your model.")
                         .font(T.callout).foregroundStyle(P.ink2)
                 }
             }
             LabeledContent("Model") {
                 HStack(spacing: 8) {
-                    Text(state.provider == BrainLaunch.localName ? "\(state.model), on this Mac" : "\(state.model), \(state.provider)")
+                    Text(usesLocal ? state.model : "Demo")
                         .foregroundStyle(P.ink2)
                     if pane != .models { Button("Change") { pane = .models } }
                 }
@@ -263,21 +263,16 @@ struct SettingsView: View {
     /// What runs on this Mac: the first thing on the page.
     var localModels: some View {
         Section(header: FormHeader("Models on this Mac")) {
-            if !usesLocal {
-                HStack(alignment: .firstTextBaseline) {
-                    Text("An online model is in use: \(state.provider).").foregroundStyle(P.ink2)
-                    Spacer()
-                    Button("Use a model on this Mac") { pick(provider: BrainLaunch.localName, model: BrainLaunch.localModels[0].id) }
-                }
-            }
             if usesLocal { modelSetPicker }
-            Picker(selection: Binding(get: { usesLocal ? state.model : "" }, set: { pick(provider: BrainLaunch.localName, model: $0) })) {
-                if !usesLocal { Text("None").tag("") }
+            Picker(selection: Binding(get: { usesLocal ? state.model : "" }, set: {
+                pick(provider: $0.isEmpty ? BrainLaunch.demoName : BrainLaunch.localName, model: $0.isEmpty ? "demo" : $0)
+            })) {
                 ForEach(localChoices) { Text($0.title).tag($0.id) }
+                Text("Demo (scripted)").tag("")
             } label: {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Main model")
-                    Text((usesLocal ? localChoices.first { $0.id == state.model }?.note : nil) ?? "Looks at the screen and does the work. Nothing leaves this Mac.")
+                    Text(usesLocal ? localChoices.first { $0.id == state.model }?.note ?? "" : "Shows a plan for a first look, and never clicks or types.")
                         .font(T.callout).foregroundStyle(P.ink2)
                 }
             }
@@ -286,6 +281,7 @@ struct SettingsView: View {
                     TextField("", text: typedModel, prompt: Text("name:tag")).font(T.mono).textFieldStyle(.roundedBorder).frame(width: 190)
                         .onSubmit { state.enterTypedModel() }
                 }
+                if let note = state.modelNote { Text(note).font(T.callout).foregroundStyle(.orange) }
                 LabeledContent {
                     Text("Automatic").foregroundStyle(P.ink2)
                 } label: {
@@ -350,28 +346,6 @@ struct SettingsView: View {
         return "Maths and code go to \(first)\(fallback), which thinks first and then leaves memory. Say \u{201C}use a stronger model\u{201D} for anything else, or \u{201C}quickly\u{201D} to skip it."
     }
 
-    /// Companies' models, last and off unless one is chosen.
-    var onlineModels: some View {
-        Section(header: FormHeader("Online models")) {
-            Text("Optional. With one of these, pictures of your screen and what you say go to that company.")
-                .font(T.callout).foregroundStyle(P.ink2)
-            Picker("Use an online model", selection: Binding(get: { usesLocal ? "" : state.provider }, set: { name in
-                let p = BrainLaunch.provider(named: name.isEmpty ? BrainLaunch.localName : name)
-                pick(provider: p.name, model: p.defaultModel)
-            })) {
-                Text("No, stay on this Mac").tag("")
-                ForEach(BrainLaunch.online, id: \.name) { Text($0.name).tag($0.name) }
-            }
-            if !usesLocal {
-                LabeledContent("Model") {
-                    TextField("", text: typedModel).font(T.mono).textFieldStyle(.roundedBorder).frame(width: 190)
-                        .onSubmit { state.enterTypedModel() }
-                }
-            }
-            ChatGPTPlanRow(state: state)
-        }
-    }
-
     var statusDot: some View {
         let (text, color): (String, Color) = {
             switch state.status {
@@ -387,41 +361,11 @@ struct SettingsView: View {
         }
     }
 
-    @ViewState var keyDraft = KeychainDraft()
-    @ViewState var keyAccount = "OPENAI_API_KEY"
-
     var models: some View {
         Form {
             missingRows(.models)
             taskNote("models")
             localModels.disabled(state.taskRunning)
-            onlineModels.disabled(state.taskRunning)
-            Section(header: FormHeader("Keys for online models")) {
-                Picker("Key", selection: $keyAccount) {
-                    ForEach(BrainLaunch.keyAccounts, id: \.self) { Text($0).font(T.mono) }
-                }
-                .onChange(of: keyAccount) { _, _ in
-                    keyDraft = KeychainDraft()
-                }
-                if KeychainStore.has(account: keyAccount) && !keyDraft.replacing {
-                    LabeledContent("Saved in Keychain") {
-                        Button("Replace") { keyDraft.beginReplacement() }.disabled(state.taskRunning)
-                    }
-                } else {
-                    HStack {
-                        SecureField("Paste the key", text: $keyDraft.value)
-                        Button("Save") {
-                            // Not saved either: the brain would not have it.
-                            if !state.taskRunning, keyDraft.save(using: { KeychainStore.save($0, account: keyAccount) }) {
-                                state.keySaved(account: keyAccount)
-                            }
-                        }.disabled(!keyDraft.canSave || state.taskRunning)
-                    }
-                }
-                if keyDraft.saveFailed { Text("Could not save to Keychain. Try again.").foregroundStyle(.red) }
-                Text("Keys stay in your login Keychain. Tantis hands the selected model's key (and the OpenAI key, for voice) only to the brain it starts on this Mac, as that process's environment: never over the network, never to files or logs. Saving a key or changing the model restarts that brain. A brain you start yourself, or a remote one, uses its own environment.")
-                    .font(T.callout).foregroundStyle(P.ink2)
-            }
         }
     }
 
@@ -450,8 +394,8 @@ struct SettingsView: View {
                 }
                 Text(state.sendingText + ".").font(T.callout).foregroundStyle(P.ink2)
                 Text(state.captureMode == .screen
-                     ? "Every window on the display you are using streams to the model while Tantis runs, plus your voice and the text of the app you are using."
-                     : "Only that app's windows are sent; everything else is blacked out, and Tantis reads and acts in that app only.")
+                     ? "The model sees every window on the display you are using while Tantis runs, hears your voice and reads the text of the app you are using."
+                     : "The model sees only that app's windows; everything else is blacked out, and Tantis reads and acts in that app only.")
                     .font(T.callout).foregroundStyle(P.ink2)
                 if state.companion.memoryEnabled {
                     Text(state.shownRecipients.isEmpty ? Disclosure.memoryLocal : Disclosure.memorySent)
@@ -471,7 +415,7 @@ struct SettingsView: View {
         }
     }
 
-    /// What macOS has to allow, and who the user allowed the screen to go to.
+    /// What macOS has to allow, and whether the screen goes anywhere.
     var permissions: some View {
         Form {
             Section(header: FormHeader("This Mac")) {
@@ -486,7 +430,7 @@ struct SettingsView: View {
             }
             Section(header: FormHeader("What leaves your Mac")) {
                 if state.shownRecipients.isEmpty {
-                    Label("Nothing. The model runs here.", systemImage: "checkmark.circle.fill").foregroundStyle(P.ink)
+                    Label("Nothing. Every model runs here.", systemImage: "checkmark.circle.fill").foregroundStyle(P.ink)
                 } else if state.disclosureAccepted {
                     LabeledContent("Your screen may go to \(Disclosure.list(state.shownRecipients))") {
                         Image(systemName: "checkmark.circle.fill").foregroundStyle(P.landed)
@@ -587,25 +531,16 @@ struct SettingsView: View {
                 Text("The microphone opens while you hold the talk keys, and stays open while Live is on. A chosen microphone that is unplugged falls back to the system default.")
                     .font(T.callout).foregroundStyle(P.ink2)
             }
-            if state.voiceKeptLocal {
-                Section(header: FormHeader("Live")) {
-                    Picker("Live responds to", selection: $state.liveHears) {
-                        ForEach(BrainLaunch.LiveHears.allCases, id: \.self) { Text($0.title).tag($0) }
-                    }
-                    .disabled(state.taskRunning)
-                    Text(state.liveHears.note + " Changing this turns Live off; turn it on again in the menu.")
-                        .font(T.callout).foregroundStyle(P.ink2)
+            Section(header: FormHeader("Live")) {
+                Picker("Live responds to", selection: $state.liveHears) {
+                    ForEach(BrainLaunch.LiveHears.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
+                .disabled(state.taskRunning)
+                Text(state.liveHears.note + " Changing this turns Live off; turn it on again in the menu.")
+                    .font(T.callout).foregroundStyle(P.ink2)
             }
             SpeechRecognitionSection(state: state)
-            Section(header: FormHeader("Language and Whisper server")) {
-                Toggle(isOn: Binding(get: { state.voiceLocal }, set: { on in state.setVoiceLocal(on) })) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Voice stays on this Mac")
-                        Text("Your speech is turned into text by a Whisper server on this Mac (\(BrainLaunch.Voice.localURL)), never sent to a cloud service. The text of your request still goes to the model you picked. Live listens on this Mac too while this is on. Set up the server once: docs/REFERENCE.md, Voice that stays on your Mac.")
-                            .font(T.callout).foregroundStyle(P.ink2)
-                    }
-                }
+            Section(header: FormHeader("Language")) {
                 Picker("Language", selection: Binding(get: { state.voiceLanguage }, set: { code in
                     state.voiceLanguage = code
                     state.applyBrainSettings()
@@ -624,19 +559,9 @@ struct SettingsView: View {
                             .font(T.callout).foregroundStyle(P.ink2)
                     }
                 }
-                Picker("Voice engine", selection: $state.voiceEngine) {
-                    Text("On this Mac").tag(SpeechSettings.Engine.system)
-                    Text("OpenAI (cloud)").tag(SpeechSettings.Engine.openai)
-                }
-                .disabled(!state.voiceOn)
-                .onChange(of: state.voiceEngine) { _, _ in state.voiceName = "" }
                 Picker("Voice", selection: $state.voiceName) {
                     Text("Default").tag("")
-                    if state.voiceEngine == .system {
-                        ForEach(SystemSpeech.voices, id: \.id) { v in Text(v.name).tag(v.id) }
-                    } else {
-                        ForEach(SpeechSettings.cloudVoices, id: \.self) { Text($0.capitalized).tag($0) }
-                    }
+                    ForEach(SystemSpeech.voices, id: \.id) { v in Text(v.name).tag(v.id) }
                 }
                 .disabled(!state.voiceOn)
                 HStack {
@@ -653,11 +578,7 @@ struct SettingsView: View {
                         .accessibilityHint("Speaks one sample line in the chosen voice. No microphone needed.")
                 }
                 .disabled(!state.voiceOn)
-                Text(state.voiceEngine == .system
-                     ? "Spoken on this Mac: no key, nothing leaves your computer. The talk keys or Esc stop it at once."
-                     : (KeychainStore.has(account: "OPENAI_API_KEY")
-                        ? "Each reply's text goes to OpenAI with your OpenAI key and plays as it streams. The talk keys or Esc stop it at once."
-                        : "Needs an OpenAI key (Settings > Models). Until then replies are spoken on this Mac."))
+                Text("Spoken on this Mac: nothing leaves your computer. The talk keys or Esc stop it at once.")
                     .font(T.callout).foregroundStyle(P.ink2)
             }
         }
@@ -696,7 +617,7 @@ struct SettingsView: View {
             Toggle(isOn: $state.companion.memoryEnabled) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Remember my recent tasks and preferences")
-                    Text("Kept only on this Mac in ~/.tantis/memory.json (readable by you alone). A short summary goes to the model you picked with each request, so it plans with your context. Nothing else leaves the Mac.")
+                    Text("Kept only on this Mac in ~/.tantis/memory.json (readable by you alone). The model gets a short summary with each request, so it plans with your context.")
                         .font(T.callout).foregroundStyle(P.ink2)
                 }
             }
@@ -723,11 +644,11 @@ struct SettingsView: View {
     /// only while that app is the one Tantis works in or the one in front.
     var appNotesSection: some View {
         Section(header: FormHeader("Notes for one app")) {
-            Text("Instructions the model follows in one app only, such as how to sign emails in your mail app. An app's notes are sent only with requests while that app is the one Tantis works in or the one in front, never for other apps. They never turn confirmations off.")
+            Text("Instructions the model follows in one app only, such as how to sign emails in your mail app. The model gets an app's notes only while that app is the one Tantis works in or the one in front, never for other apps. They never turn confirmations off.")
                 .font(T.callout).foregroundStyle(P.ink2)
             Text(Disclosure.appNotesLine(recipient: state.notesRecipient)).font(T.callout).foregroundStyle(P.ink2)
             if !appNotes.answer.enabled {
-                Text("Notes are off in the brain's config (app_notes = false), so none are sent.")
+                Text("Notes are off in the brain's config (app_notes = false), so none are used.")
                     .font(T.callout).foregroundStyle(P.ink3)
             }
             ForEach(appNotes.answer.appNames, id: \.self) { app in

@@ -4,24 +4,20 @@ import TantisCore
 import Testing
 @testable import TantisApp
 
-/// A state with its own settings, no keys and no `codex` process.
+/// A state with its own settings.
 @MainActor
 func testState() -> AppState {
-    KeychainStore.service = "ai.tantis.app-tests"  // never the real keys
     let suite = "ai.tantis.app.state-tests"
     let store = UserDefaults(suiteName: suite)!  // never the real settings
     store.removePersistentDomain(forName: suite)
     let folder = FileManager.default.temporaryDirectory.appendingPathComponent("tantis-state-tests")
     let s = AppState(store: store, memory: MemoryStore(directory: folder))  // never the real memory
-    s.keyIsSaved = { _ in false }
-    s.chatgptSignIn = .chatgpt
     s.grants = { Missing.Grants() }
     s.speechModel = ""
-    s.provider = "OpenAI"
-    s.model = "gpt-6-luna"
+    s.provider = BrainLaunch.localName
+    s.model = "qwen3.5:4b"
     s.captureMode = .screen
     s.voiceOn = true
-    s.consent = Disclosure.Consent(accepted: Set(s.recipients(includeLive: false)))
     return s
 }
 
@@ -38,26 +34,27 @@ func testState() -> AppState {
     guard let store = UserDefaults(suiteName: suite) else { return }
     store.removePersistentDomain(forName: suite)
     defer { store.removePersistentDomain(forName: suite) }
-    store.set("OpenAI", forKey: "provider")  // an install from before, never touched voice
+    store.set("OpenAI", forKey: "provider")  // an install from before 0.15, never touched voice
     #expect(!AppState(store: store).voiceOn)
     store.set(true, forKey: "voiceOn")  // someone who turned it on keeps it
     #expect(AppState(store: store).voiceOn)
 }
 
-/// The Live model's voice follows Speak replies: off by default, on only for
-/// someone who turned spoken replies on, and never in a quiet session.
+/// What an install from before 0.15 saved: an online model, speech in the cloud.
 @MainActor
-@Test func liveVoiceIsOptInLikeSpokenReplies() {
-    let suite = "ai.tantis.app.live-voice-default-tests"
+@Test func savedOnlineChoicesBecomeTheOnesOnThisMac() {
+    let suite = "ai.tantis.app.online-settings-tests"
     guard let store = UserDefaults(suiteName: suite) else { return }
     store.removePersistentDomain(forName: suite)
     defer { store.removePersistentDomain(forName: suite) }
-    #expect(!AppState(store: store).liveVoice)
-    store.set(true, forKey: "voiceOn")
-    let on = AppState(store: store)
-    #expect(on.liveVoice)
-    on.quietSessions = true
-    #expect(!on.liveVoice)
+    store.set("OpenRouter", forKey: "provider")
+    store.set("google/gemini-3.1-flash-lite", forKey: "model")
+    store.set("", forKey: "speechModel")
+    store.set(["OpenRouter (Google model)"], forKey: "disclosureRecipients")
+    let s = AppState(store: store)
+    #expect(s.provider == BrainLaunch.localName && s.model == BrainLaunch.localModels[0].id)
+    #expect(s.speechModel == LocalSpeechModel.all[0].id)
+    #expect(s.brainArguments.contains("--stt") && s.shownRecipients.isEmpty && s.disclosureAccepted)
 }
 
 /// A state with settings of its own neither reads nor writes the user's history.
@@ -99,7 +96,6 @@ final class Running {
     init() {
         state.provider = BrainLaunch.localName
         state.model = "qwen3-vl:8b"
-        state.consent = Disclosure.Consent(accepted: Set(state.recipients(includeLive: false)))
         state.applyBrainSettings = { [unowned self] in restarts += 1 }
         state.ensureBrain = { _, _ in }
         state.session = session
@@ -129,14 +125,13 @@ final class Running {
 /// the state shows, the value saved, and a change to it.
 @MainActor
 private let restartingSettings: [(key: String, shown: @MainActor (AppState) -> String, change: @MainActor (AppState) -> Void)] = [
-    ("provider", { $0.provider }, { $0.provider = "Anthropic" }),
+    ("provider", { $0.provider }, { $0.provider = BrainLaunch.demoName }),
     ("model", { $0.model }, { $0.model = "gemma4:26b" }),
     ("speechModel", { $0.speechModel }, { $0.speechModel = LocalSpeechModel.all[0].id }),
     ("gpuLimit", { "\($0.gpuLimit)" }, { s in s.gpuLimit = BrainLaunch.gpuLimits.first { $0 != s.gpuLimit }! }),
     ("modelSet", { $0.modelSet }, { s in s.modelSet = ModelSets.all.first { $0.id != s.modelSet }!.id }),
     ("solverOn", { "\($0.solverOn)" }, { $0.solverOn.toggle() }),
     ("liveHears", { $0.liveHears.rawValue }, { s in s.liveHears = BrainLaunch.LiveHears.allCases.first { $0 != s.liveHears }! }),
-    ("voiceLocal", { "\($0.voiceLocal)" }, { $0.setVoiceLocal(!$0.voiceLocal) }),
     ("voiceLanguage", { $0.voiceLanguage }, { $0.voiceLanguage = "de" }),
     ("mode", { $0.mode.rawValue }, { $0.mode = .guide }),
     ("speed", { "\($0.speed)" }, { $0.speed = 1 }),
@@ -209,23 +204,20 @@ private func saved(_ key: String, in state: AppState) -> String {
 }
 
 @MainActor
-@Test func thePickersTheOfferASavedKeyAndTheChatGPTPlanAreRefusedToo() {
+@Test func thePickersAndTheOfferAreRefusedToo() {
     let r = Running()
     r.state.provider = "Demo"  // so the popover has an offer
     r.state.model = "demo"
     r.restarts = 0
     r.start()
     let store = r.state.defaults
-    r.state.pickModel(provider: "Anthropic", model: "claude-sonnet-5-6")
-    r.state.setUseChatGPTPlan(true)
+    r.state.pickModel(provider: BrainLaunch.localName, model: "gemma4:26b")
     #expect(r.state.modelOffer != nil)
     #expect(!r.state.acceptModelOffer())
-    r.state.keySaved(account: "ANTHROPIC_API_KEY")
     r.state.useDemoModel()
     r.state.brainSettingsChanged()
     #expect(r.state.provider == "Demo" && r.state.model == "demo")
     #expect(store.string(forKey: "provider") == "Demo" && store.string(forKey: "model") == "demo")
-    #expect(store.string(forKey: "providerBeforeChatGPT") == nil)
     #expect(!r.state.restartingBrain && r.state.session === r.session)
     #expect(r.restarts == 0)
 }
@@ -316,6 +308,18 @@ func aTaskLeftOpenByALostConnectionDoesNotLock(status: ConnectionStatus) {
     r.state.enterTypedModel()
     #expect(r.state.model == "gemma4:26b" && r.state.typedModel == nil && r.restarts == 1)
     #expect(r.state.defaults.string(forKey: "model") == "gemma4:26b")
+}
+
+/// "gpt-oss:120b-cloud" would run on Ollama's servers.
+@MainActor
+@Test func aTypedCloudModelIsNotTakenAndSaysWhy() {
+    let r = Running()
+    r.state.typedModel = "gpt-oss:120b-cloud"
+    r.state.enterTypedModel()
+    #expect(r.state.model == "qwen3-vl:8b" && r.restarts == 0 && r.state.modelNote?.contains("cloud") == true)
+    r.state.typedModel = "gemma4:26b"
+    r.state.enterTypedModel()
+    #expect(r.state.model == "gemma4:26b" && r.state.modelNote == nil)
 }
 
 @MainActor

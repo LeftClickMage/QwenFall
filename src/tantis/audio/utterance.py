@@ -1,8 +1,7 @@
 """What a push-to-talk recording asks for, before anything is planned.
 
-  heard_speech(pcm, rate)   False for silence: nothing is transcribed (or sent
-                            to a cloud speech service) for a recording without
-                            a single loud enough moment
+  heard_speech(pcm, rate)   False for silence: nothing is transcribed for a
+                            recording without a single loud enough moment
   clean_transcript(text)    drops the non-speech tags speech-to-text writes for
                             noise ("[BLANK_AUDIO]", "(coughing)", "[gunshot]", "♪"),
                             and writes Tantis where the name was misheard

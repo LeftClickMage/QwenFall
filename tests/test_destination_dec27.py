@@ -424,7 +424,6 @@ def test_from_the_pages_to_google_docs_in_a_session(mac, monkeypatch, changed):
     from tantis.providers.fake import FakeProvider
 
     as_brain_host(monkeypatch, "macos")
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
     planner = FakeProvider(script=['done "The planner had it"'])
     planner.brief = True
     monkeypatch.setattr("tantis.server.session.get_provider", lambda *_: planner)
@@ -445,7 +444,7 @@ def test_from_the_pages_to_google_docs_in_a_session(mac, monkeypatch, changed):
 
     async def talk():
         async with client("drive", platform="macos", drive_consent=True, confirmations=False, capabilities=["ax.query", "autopilot"]) as (ws, s):
-            s.cfg.provider = "openrouter:test/planner"
+            s.cfg.provider = "lmstudio:test/planner"
             s.release_solver = lambda *_: None
             await send(ws, "client.state", frontmost_app="Safari", held=[])
             await send(ws, "input.text.append", text=f"Generate a research paper on {SUBJECT} in Google Docs")

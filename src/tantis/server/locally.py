@@ -6,7 +6,6 @@ have changed since the model learned it says that it is from memory. Work ("use 
 only without a search (`stay_local` of the session, which holds for that one request).
 
   start(session, text, ask, ...)  carries the request out, in place of Session.start
-  spec_here(session)              the planner's model if it runs on this Mac, else another one that does, else ""
   searches(session, cmd)          a line of the planner that would search the web (server/dispatch.py refuses it)
 """
 
@@ -17,15 +16,13 @@ import re
 from contextlib import asynccontextmanager
 from datetime import datetime
 from types import SimpleNamespace
-from urllib.parse import urlsplit
 
 from ..about_page import page_about
 from ..brain import careful_asks, from_memory, known, local_asks, lookup_asks, solver
 from ..brain.look import _ask
 from ..brain.unsure import may_be_unsure, unsure
-from ..config import Config, _is_loopback, split_spec
+from ..config import Config
 from ..providers import get_provider
-from ..providers._http import client
 from ..websites import is_results
 
 OLD = "From memory, as you asked. It may be out of date."
@@ -34,7 +31,6 @@ GUESS_OLD = "From memory, as you asked. I am not sure of it, and it may be out o
 ONLY_TODAY = "That changes from day to day, so the AI on this Mac can't know it. Shall I look it up?"
 UNKNOWN = "The AI on this Mac does not know that. Shall I look it up?"
 COULD_HURT = "I don't answer this from memory, because a wrong step could hurt someone. Shall I look it up?"
-NO_MODEL = "There is no AI model on this Mac that I can use, so I did not send your request anywhere."
 SLOW = "The AI on this Mac took too long to answer. Shall I look it up?"
 SILENT = "The AI model on this Mac did not answer. Is Ollama running?"
 WHAT = "What should the AI on this Mac answer? Say \u201cuse local AI\u201d and then your question."
@@ -43,52 +39,10 @@ NO_PAGES = "I read web pages for a {what}, and you asked me to use only the AI o
 NO_SITE = "To find a website I have to search the web, and you asked me to use only the AI on this Mac. Ask me again without that, and I will open one."
 HINT = "The user wants this done without the internet: never search the web, and open no page that they did not ask for."
 
-SMALL = "ollama:qwen3.5:4b"
 WAIT_S = 45.0  # nothing else answers here, and a Mac busy with another model took 14 s for "why is the sky blue"
-NOT_A_WRITER = re.compile(r"embed|bge-|rerank|whisper|ocr|cloud|guard|-vl\b", re.I)
 PROMPT = """Today is {today}. Someone asks: "{question}"
 
 Answer from what you know, in the language that the question itself is written in, not one that it asks about. {shape} Write only the answer, without an introduction, without offers, and without a word about yourself or about how old your knowledge is. If it changes over the years, give the newest that you know of. Leave out every detail that you are not certain of. If you have no idea of the answer, reply only: LOOKUP"""
-
-
-# ------------------------------------------------------------------ the model
-def on_this_mac(spec: str, cfg) -> bool:
-    """Whether the model behind this setting runs here. Ollama also passes requests on to models in a cloud, by their name."""
-    vendor, model = split_spec(spec)
-    if vendor == "fake":
-        return True
-    if vendor not in ("ollama", "lmstudio", "vllm", "openai-compatible") or re.search(r"[:-]cloud$", model, re.I):
-        return False
-    try:
-        return _is_loopback(urlsplit(cfg.base_url(vendor)).hostname)
-    except ValueError:
-        return False
-
-
-async def _installed(cfg) -> list[str]:
-    """The names of the models that Ollama has on this Mac."""
-    if not (api := solver._ollama_api(cfg)):
-        return []
-    try:
-        got = await client(cfg.base_url("ollama")).get(f"{api}/tags", timeout=3)
-        return [m["name"] for m in got.json()["models"] if not m.get("remote_host") and not m.get("remote_model")]
-    except Exception:
-        return []
-
-
-async def spec_here(session) -> str:
-    cfg = session.cfg or Config()
-    if on_this_mac(cfg.provider, cfg):
-        return cfg.provider
-    there = [f"ollama:{name.removesuffix(':latest')}" for name in await _installed(cfg)]
-    ours = [x for x in (SMALL, *solver.specs(cfg.solver)) if x in there]
-    return next((x for x in ours or there if on_this_mac(x, cfg) and not NOT_A_WRITER.search(x)), "")
-
-
-def sends_out(session) -> bool:
-    """In a request that is to stay on this Mac: one of the models for problems is in a cloud, so none is asked."""
-    cfg = session.cfg
-    return getattr(session, "stay_local", False) and not all(on_this_mac(x, cfg) for x in solver.specs(cfg.solver))
 
 
 @asynccontextmanager
@@ -169,11 +123,10 @@ async def _whole(session, b, question: str) -> str:
 
 # ------------------------------------------------------------------ the request
 async def start(session, text: str, ask: local_asks.Local, mode=None, decider=None, user: bool = False):
-    if ask.work and not page_about(ask.rest) and (spec := await spec_here(session)):
+    if ask.work and not page_about(ask.rest):
         session.stay_local = True
         try:
-            other = None if spec == session.cfg.provider else spec  # the planner's model is in a cloud: one on this Mac does it
-            told = await session.start(ask.rest, mode, provider=other, decider=decider, user=user)
+            told = await session.start(ask.rest, mode, decider=decider, user=user)
         except BaseException:
             session.stay_local = False
             raise
@@ -207,9 +160,8 @@ async def run(session, t, ask: local_asks.Local) -> None:
             words = NO_SITE
         elif ask.kind == "again" and not (question := _before(session)):
             words = WHAT
-        elif not (spec := await spec_here(session)):
-            words = NO_MODEL
-        b = SimpleNamespace(provider=None if words else get_provider(spec, session.cfg or Config()), said=[], answer=None, revising=False)
+        cfg = session.cfg or Config()
+        b = SimpleNamespace(provider=None if words else get_provider(cfg.provider, cfg), said=[], answer=None, revising=False)
         if not words:
             question = await _whole(session, b, question)
             words, answered = await answer(session, b, question)

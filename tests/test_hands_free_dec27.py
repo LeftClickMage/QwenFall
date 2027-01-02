@@ -19,7 +19,7 @@ def seen(monkeypatch, script, writes=None):
     async def go():
         out = []
         async with drive() as (ws, s):
-            s.confirmations, s.cfg.provider = False, "openrouter:test/planner"
+            s.confirmations, s.cfg.provider = False, "lmstudio:test/planner"
             if writes is not None:
                 async def paper(b, _task):
                     b.paper = SimpleNamespace(kind="report")

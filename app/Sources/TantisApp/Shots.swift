@@ -42,13 +42,11 @@ enum Shots {
         switch name {
         case "popover", "popover-demo", "popover-missing":
             if name == "popover-missing" { state.grants = { Self.nothingGranted } }
-            if name == "popover-demo" {  // the Demo model with a Codex CLI signed in
-                state.provider = "Demo"
-                state.model = "demo"
+            if name == "popover-demo" {
                 state.status = .off
-                state.tasks = []
-                state.chatgptSignIn = .chatgpt
-                state.keyIsSaved = { _ in false }
+                state.tasks = []  // first: the model is locked while a task runs
+                state.provider = BrainLaunch.demoName
+                state.model = "demo"
             }
             let host = NSHostingView(rootView: PopoverView(state: state)
                 .background(P.surface)
@@ -132,9 +130,7 @@ enum Shots {
     /// Sample tasks shaped like the design mock. Never saved to disk.
     static func sample() -> AppState {
         let s = AppState.shared
-        s.keyIsSaved = { _ in true }  // the sample has a working model: no Keychain read, no offer
-        s.chatgptSignIn = .missing  // and the Codex CLI is never run for a shot
-        s.grants = { Missing.Grants() }  // and nothing is missing unless the shot says so
+        s.grants = { Missing.Grants() }  // nothing is missing unless the shot says so
         s.consent.accept(s.shownRecipients)
         s.status = .connected
         s.label = .waiting

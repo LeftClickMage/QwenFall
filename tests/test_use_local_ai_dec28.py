@@ -11,7 +11,6 @@ import pytest
 from test_server import client, until
 
 from tantis.brain import careful_asks, local_asks, lookup
-from tantis.config import Config
 from tantis.server import locally
 from tantis.server.session import Session
 
@@ -180,31 +179,6 @@ def test_too_slow_is_not_called_unknown_and_an_unchecked_answer_is_not_called_su
     assert say(monkeypatch, Unchecked("x"), "Use local AI, what is the capital of Australia?") == [f"It is Canberra.\n\n{locally.GUESS}"]
 
 
-def test_only_a_model_on_this_mac_counts_as_local(monkeypatch):
-    cfg = Config(provider="ollama:qwen3.5:4b")
-    assert locally.on_this_mac("ollama:qwen3.5:4b", cfg)
-    assert not locally.on_this_mac("ollama:gpt-oss:120b-cloud", cfg) and not locally.on_this_mac("openai:gpt-5", cfg) and not locally.on_this_mac("gemini:flash", cfg)
-
-    def here(*names):
-        async def installed(cfg):
-            return list(names)
-
-        monkeypatch.setattr(locally, "_installed", installed)
-        return asyncio.run(locally.spec_here(SimpleNamespace(cfg=Config(provider="openai:gpt-5", solver=""))))
-
-    assert here("nomic-embed-text:latest", "gemma4:26b", "qwen3.5:4b") == "ollama:qwen3.5:4b"
-    assert here("nomic-embed-text:latest", "gemma4:26b") == "ollama:gemma4:26b" and here("nomic-embed-text:latest") == ""
-
-
-def test_without_a_model_here_the_question_goes_nowhere(monkeypatch, stays_here):
-    async def none(session):
-        return ""
-
-    monkeypatch.setattr(locally, "spec_here", none)
-    model = Local("x")
-    assert say(monkeypatch, model, OWNER, "Use local AI to summarize this page") == [locally.NO_MODEL] * 2 and not model.asked
-
-
 def test_work_is_done_as_ever_but_without_a_search(monkeypatch):
     seen = []
 
@@ -225,25 +199,3 @@ def test_work_is_done_as_ever_but_without_a_search(monkeypatch):
 
     assert say(monkeypatch, Local("x"), "Use local AI to summarize this page", mode="dry-run", then=after) == ["done"]
     assert seen[0][1] is True and seen[0][2] is None and "local AI" not in seen[0][0]
-
-
-def test_work_goes_to_a_model_here_when_the_planner_is_in_a_cloud(monkeypatch):
-    got = []
-
-    class Cloudy:
-        cfg = Config(provider="openai:gpt-5", solver="openai:gpt-5")
-        stay_local = False
-
-        async def start(self, text, mode=None, provider=None, **kw):
-            got.append((text, provider, self.stay_local, locally.sends_out(self)))
-
-        def turn_busy(self):
-            return False
-
-    async def installed(cfg):
-        return ["qwen3.5:4b"]
-
-    monkeypatch.setattr(locally, "_installed", installed)
-    s = Cloudy()
-    asyncio.run(locally.start(s, "", local_asks.Local("summarize this page", "work")))
-    assert got == [("summarize this page", "ollama:qwen3.5:4b", True, True)] and not s.stay_local

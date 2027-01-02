@@ -12,7 +12,7 @@ import unicodedata
 import uuid
 from urllib.parse import urlsplit
 from collections import deque
-from contextlib import AsyncExitStack, contextmanager, suppress
+from contextlib import AsyncExitStack, suppress
 from dataclasses import asdict, replace
 from datetime import date
 from functools import partial
@@ -30,13 +30,14 @@ from ..app_notes import AppNotes
 from ..audio.early import EarlyTranscriber, early_enabled
 from ..audio.live_words import LiveWords
 from ..audio.local_speech import LocalSpeechError, is_local
-from ..audio.stt import AudioTooLong, MissingSTTKey, make_stt, voice_stays_local
+from ..audio.stt import hears, make_stt
 from ..audio.utterance import clean_transcript, heard_speech, is_stop, only_forbids
 from ..wordings import wants_play, without_ums
 from ..brain import ask_panel, point_asks
 from ..brain.point_session import Pointer
 from ..brain import BrainConfig, destination, page_fetch, products, research_paper, solver
 from ..brain.ahead import ScreenAhead
+from ..brain.aim import FIELD_ROLES
 from ..brain.answers import (
     FOLLOWS_UP,
     asks_for_new,
@@ -69,10 +70,8 @@ from ..brain.writing import _TEXT_APPS, Written, document_request, type_lines, w
 from ..capture.ring import FrameRing
 from ..clock import SessionClock
 from ..commands import MAX_TYPE_CHARS, PIXELS, quote
-from ..config import split_spec
 from ..decide import Question, get_decider
 from ..elements import ElementStore
-from ..live.resolve import TEXT_ROLES
 from ..note_followup import KEPT_S, MAX_KEPT_CHARS, on_one_line, wants_note
 from ..platforms import PLATFORMS, resolve_platform  # `platform` in session.create (platforms.py)
 from ..providers import get_provider
@@ -86,7 +85,7 @@ from ..tasks.routines import Recording
 from ..types import Frame, Message
 from ..websites import engine_of, google_search, picture_search, searched_in
 from . import locally, routines
-from .dispatch import DryRunOnly, MissingKey, SessionBrain, WireGate, WireSink, hands_on, scripted
+from .dispatch import DryRunOnly, SessionBrain, WireGate, WireSink, hands_on, scripted
 from .looking import _MESSAGES, _WHY, Looking
 from .tidying import Tidying
 
@@ -107,9 +106,6 @@ _SAYS_NO = re.compile(
 ACTION_TIMES_KEPT = 200
 MODES = {"dry-run", "background", "drive", "guide"}
 GUIDE_HISTORY = 6  # earlier question/answer pairs a Guide follow-up sees
-# Planners with a local process to start before the first request (Codex's
-# app-server). HTTP providers already reuse one pooled connection.
-WARM_VENDORS = {"chatgpt", "codex"}
 # The last line of a task that says no more than that something was opened or quit.
 ONLY_OPENED = re.compile(
     r"(?!.*\bfound\b)(?:(?:opened|launched|started|quit|closed)\b|.* (?:is|are) (?:now )?(?:open|closed)\W*$)", re.I
@@ -355,7 +351,7 @@ def failure_note(result, message: str) -> str:
 
 # A task runs, and the app may say what it is doing (`Session.activity`).
 RUNNING = ("Thinking", "Working", "Waiting for you")
-# Longest push to talk transcribed (24 kHz PCM16 in the buffer); also DeepSeek's cap.
+# Longest push to talk transcribed (24 kHz PCM16 in the buffer).
 MAX_TALK_S = 120
 
 
@@ -384,12 +380,6 @@ class Session(Looking, Tidying):
         # Push to talk ran past MAX_TALK_S: the rest is dropped and input.audio.end says so.
         self.audio_overflow = False
         self.job = None
-        # A Live `act` or `draw` batch holds the turn (live_turn). idle()
-        # watches this as well as `job`: Live does not use `job`, and a second
-        # turn would share one cmd_id. acting_owner is the Live tool task that
-        # holds it, so its own live_act calls go through.
-        self.acting = False
-        self.acting_owner = None
         self.current = None
         self.stopping = False
         self.stopped = set()
@@ -416,7 +406,6 @@ class Session(Looking, Tidying):
         # It only transcribes: nothing is planned or run before the release.
         self.early = None
         self.live_words = None  # shows the words while the keys are held (audio/live_words.py)
-        self.warming = None  # the chosen provider getting ready (warm_provider)
         self.ahead: ScreenAhead | None = None  # reads the screen while the user speaks
         self.display = 0
         self.live = None
@@ -664,27 +653,10 @@ class Session(Looking, Tidying):
             brain="tantis/0.2",
             provider=self.cfg.provider,
             decider=self.cfg.decider,
-            # Speech-to-text runs on this Mac (whisper-local): the app says
-            # "your voice stays on this Mac" only when its brain reports this.
-            voice_local=voice_stays_local(self.cfg),
+            voice_local=True,  # all speech-to-text runs on this computer; asked for by apps from before 0.15
             **({"routines": True} if "routines" in self.capabilities else {}),
         )
         await self.emit("computer.label.updated", label=self.status)
-        if self.warming is None and split_spec(self.cfg.provider)[0] in WARM_VENDORS:
-            self.warming = asyncio.create_task(self.warm_provider())
-
-    async def warm_provider(self):
-        """Get the configured planner ready while the user is still speaking:
-        for Codex, start its app-server now (shared, so a request that comes
-        first waits for this start instead of a second one). Only that local
-        process starts; nothing about the screen is sent. Any failure is left
-        for the first request to report, as before."""
-        try:
-            await get_provider(self.cfg.provider, self.cfg).warm()
-        except asyncio.CancelledError:
-            raise
-        except Exception as exc:
-            log(f"provider warm-up skipped: {type(exc).__name__}")
 
     def media(self, msg):
         kind, ts, seq = HEADER.unpack_from(msg)
@@ -905,7 +877,7 @@ class Session(Looking, Tidying):
                 if text is not None and self.telemetry:
                     self.telemetry.event("stt_early", wait_ms=round(early.stats.wait_ms, 1))
             if text is None:
-                # Silence is never transcribed (nor sent to a cloud speech service).
+                # Silence is never transcribed.
                 text = await make_stt(self.cfg.stt, self.cfg).transcribe(pcm, 24000) if heard_speech(pcm, 24000) else ""
             # Speech-to-text writes noise as tags ("[BLANK_AUDIO]", "(coughing)"):
             # those are not a request, so nothing is planned for them.
@@ -936,31 +908,9 @@ class Session(Looking, Tidying):
                     await self.stop()  # something else instead of an answer: that is the new request
                 if text := await understood(await self.after_step(text), lambda: get_provider(self.cfg.provider, self.cfg)):
                     await self.start(text, user=True)  # spoken by the user
-        except MissingSTTKey as exc:
-            self.last_error = str(exc)
-            await self.emit(
-                "error",
-                code="audio",
-                message=f"No key for {exc.vendor_label} speech to text. Add it in Settings > Models, or pick "
-                "a speech model on this Mac in Settings > Voice. You can still type.",
-            )
-        except AudioTooLong as exc:
-            # DeepSeek takes 120 s at most: say so instead of failing silently.
-            self.last_error = str(exc)
-            await self.emit(
-                "error",
-                code="audio",
-                message=f"That was {math.ceil(exc.seconds)} s of speech; {exc.vendor_label} transcribes at most "
-                f"{exc.limit_s:.0f} s at a time. Nothing was sent. Say it in shorter parts, or type it.",
-            )
         except LocalSpeechError as exc:
             self.last_error = str(exc)
             await self.emit("error", code="audio", message=str(exc))
-        except MissingKey as exc:
-            # Speech was recognized; the model has no key. Same code and words
-            # as a typed request, so the app can send the user to Settings.
-            self.last_error = str(exc)
-            await self.emit("error", code="missing_key", message=str(exc))
         except Exception as exc:
             self.last_error = f"{type(exc).__name__}: {exc}"[:300]  # local only, for logs and benches
             await self.emit("error", code="audio", message=failure or _transcription_error(self.cfg.stt, exc))
@@ -1104,9 +1054,9 @@ class Session(Looking, Tidying):
                 self.draw_event(d)
             case "live.start":
                 # The client already has a live.state with the reason; keep the
-                # session open so it can retry. Direct callers (bench) still get it.
+                # session open so it can retry.
                 with suppress(LiveStartError):
-                    await self.live_start(d.get("provider"), speak=d.get("speak") is True)
+                    await self.live_start()
             case "live.stop":
                 await self.live_stop()
             case "ax.result" | "page.result" | "point.result" | "calendar.result":
@@ -1612,7 +1562,7 @@ class Session(Looking, Tidying):
         """A problem to work out goes to the solver, and so does a change to
         an answer the solver gave. True when it did."""
         before, self.solved = self.solved, False
-        if not self.cfg.solver or b.cfg.guide or locally.sends_out(self):
+        if not self.cfg.solver or b.cfg.guide:
             return False
         if solver.in_a_hurry(text):
             log("in a hurry: the planner's model answers")
@@ -1716,7 +1666,7 @@ class Session(Looking, Tidying):
             return None
         front, focus = self.state.get("frontmost_app"), self.state.get("ax_focus")
         front = front if isinstance(front, str) else ""
-        if ask.typed and (_TEXT_APPS.fullmatch(front) or isinstance(focus, dict) and focus.get("role") in TEXT_ROLES):
+        if ask.typed and (_TEXT_APPS.fullmatch(front) or isinstance(focus, dict) and focus.get("role") in FIELD_ROLES):
             return None
         return None if ask.into and front.removeprefix("Microsoft ") == ask.into else ask
 
@@ -1776,21 +1726,12 @@ class Session(Looking, Tidying):
         del self._history[:-TASK_HISTORY]
 
     def turn_busy(self):
-        """True while a planner task or a Live `act` owns the single turn."""
-        return self.stopping or self.acting or (self.job is not None and not self.job.done())
+        """True while a task owns the single turn."""
+        return self.stopping or (self.job is not None and not self.job.done())
 
     def idle(self):
         if self.turn_busy():
             raise ValueError("busy, stop the active task first")
-
-    def require_key(self, spec):
-        """Raise MissingKey when `spec` needs an API key that is not set."""
-        from ..cli import _key_vendor
-
-        vendor = _key_vendor(spec)
-        if vendor is not None and self.cfg.api_key(vendor) is None:
-            envs = self.cfg.key_envs.get(vendor) or [vendor.upper() + "_API_KEY"]
-            raise MissingKey(vendor, envs[0])
 
     def ask_name(self, heard: str, names, task: str) -> None:
         self.name_ask = heard_names.Asked(self.clock.now(), heard, tuple(names), task)
@@ -1935,7 +1876,6 @@ class Session(Looking, Tidying):
         if plain and not for_form and only_forbids(text) and self.revised(text) is None:
             await self.emit("error", code="audio", message="OK, I won't. Nothing was done.")
             return None
-        self.require_key(provider or self.cfg.provider)
         # A scripted planner (fake:demo and friends) replays fixed clicks and
         # keys without looking at the screen: never let them reach a real app.
         if scripted(provider or self.cfg.provider) and not self.scripted_ok(mode or self.mode):
@@ -2572,7 +2512,7 @@ class Session(Looking, Tidying):
             return
         until = time.monotonic() + self.NOTE_WAIT_S
         while time.monotonic() < until and not b.interrupted.is_set():
-            if (b.client_focus() or {}).get("role") in TEXT_ROLES:
+            if (b.client_focus() or {}).get("role") in FIELD_ROLES:
                 b._client_stale = False  # as at the start of a turn: the line that moved the focus has run
                 return
             await asyncio.sleep(0.05)
@@ -3471,7 +3411,7 @@ class Session(Looking, Tidying):
                 async with asyncio.timeout(0.8):
                     controls = await self.controls(frame)
         focus = self.state.get("ax_focus")
-        in_text = isinstance(focus, dict) and focus.get("role") in TEXT_ROLES
+        in_text = isinstance(focus, dict) and focus.get("role") in FIELD_ROLES
         if want == "skip_ad":
             if spot := instant.skip_ad_button(controls):
                 return [f'click {spot[0]} {spot[1]} "Skip ad"']
@@ -3599,71 +3539,16 @@ class Session(Looking, Tidying):
             log("Could not record instant command timings")
 
     # ------------------------------------------------------------- live mode
-    async def live_start(self, provider=None, speak=False):
-        from ..live import LiveAgent, ProviderGrounder, Resolver, make_backend
+    async def live_start(self):
+        """Live with the speech model on this computer and the chosen planner (live/local.py)."""
+        from ..live.local import LocalLive
 
         if self.live is not None or self.guard_tripped():
             return
         await self.pointing.cancel()  # no next step of an old how-to into a conversation
-        cfg = self.cfg
-        if provider is not None and not isinstance(provider, str):
-            raise ValueError("invalid live provider")
-        spec = provider or cfg.live_provider
-        if split_spec(spec)[0] == "local":
-            await self.live_start_local()
-            return
-        if voice_stays_local(cfg) and split_spec(spec)[0] != "fake":
-            # Live streams the microphone to its model; "voice stays on this
-            # Mac" (stt = whisper-local) rules that out, so refuse in code.
-            await self.emit(
-                "live.state",
-                on=False,
-                provider=spec,
-                error="Voice stays on this Mac is on: Live mode would stream your voice to its model",
-            )
-            raise ValueError("live mode is off while voice stays on this Mac")
-        backend = None
         try:
-            backend = make_backend(spec, cfg, silence_ms=cfg.live_silence_ms)
-            grounder = None
-            if cfg.grounder:
-                try:
-                    grounder = ProviderGrounder(cfg.grounder, cfg)
-                except Exception:
-                    grounder = None
-            ax = self.ax_query if "ax.query" in self.capabilities else None
-            decider = get_decider(cfg.decider, cfg)
-            elements = self.elements if self.target_app and not self.local else None
-            resolver = Resolver(ax, grounder, self.ring.newest, chooser=decider, elements=elements)
-            agent = LiveAgent(self, backend, resolver, decider, speak=speak)
-            await agent.start()
-        except Exception as exc:
-            # Say why (no key, a dead proxy) instead of a bare "cannot start".
-            # redact() scrubs URL credentials and the proxy passwords in use.
-            reason = " ".join(redact(f"{type(exc).__name__}: {exc}").split())[:300]
-            print(f"Live startup failed: {reason}", file=sys.stderr, flush=True)
-            if backend is not None:
-                with suppress(Exception):  # keep the original startup error
-                    await backend.close()
-            name = backend.name if backend is not None else spec
-            await self.emit("live.state", on=False, provider=redact(name), error=reason)
-            raise LiveStartError(reason) from None
-        self.live = agent
-        self.drop_audio()
-        self.audio_overflow = False
-        await self.emit("live.state", on=True, provider=backend.name, fps=backend.max_fps, audio_rate=24000)
-        # Listening tells clients to drop pending commands and release held input.
-        if not self.turn_busy():
-            await self.label("Listening")
-
-    async def live_start_local(self):
-        """Live with the speech model on this computer and the chosen planner
-        (live/local.py). The microphone goes to neither's company."""
-        from ..live.local import LocalLive
-
-        try:
-            if not voice_stays_local(self.cfg):
-                raise ValueError("Live on this Mac needs a speech model on this Mac: pick one in Settings > Voice")
+            if not hears(self.cfg):
+                raise ValueError("Live needs a speech model on this Mac: pick one in Settings > Voice")
             agent = LocalLive(self)
             await agent.start()
         except Exception as exc:
@@ -3688,7 +3573,7 @@ class Session(Looking, Tidying):
             # A replacement may have started while the old backend was closing.
             if notify and self.live is None:
                 detail = {"error": "live session closed"} if disconnected else {}
-                await self.emit("live.state", on=False, provider=agent.backend.name, **detail)
+                await self.emit("live.state", on=False, provider=agent.name, **detail)
 
     async def ax_query(self, form=False):
         """Actionable elements of the session's target app (only that app when
@@ -3791,49 +3676,6 @@ class Session(Looking, Tidying):
         await self.live_stop()
         await self.stop(False)
 
-    @contextmanager
-    def live_turn(self):
-        """Hold the one acting turn for a whole Live batch: every line of one
-        `act` or `draw` call, the target lookups between them, the safety gate
-        and any confirmation the user has not answered yet.
-
-        Yields False when the turn is taken (a planner task, an instant
-        command, an insert, another Live batch, or a stop in progress). The
-        task that holds it may call live_act again inside it.
-        """
-        owner = asyncio.current_task()
-        if self.acting and self.acting_owner is owner:
-            yield True
-            return
-        if self.turn_busy():
-            yield False
-            return
-        self.acting, self.acting_owner = True, owner
-        try:
-            yield True
-        finally:
-            self.acting, self.acting_owner = False, None
-
-    async def live_act(self, lines):
-        """Live tool `act`: the same path as MCP act (safety gate, modes).
-
-        Takes the one acting turn before the first await. Otherwise a typed
-        task, an instant command, or `task` delegate can start while this
-        click is in flight: both share `cmd_id`, the first acknowledgement is
-        dropped, and the model retries an action that already ran.
-        """
-        with self.live_turn() as held:
-            if not held:
-                return ["busy: another action is running (task stop to cancel it)"]
-            self.validate_mode(self.mode)
-            if self.live is not None and scripted(self.live.backend.name) and not self.scripted_ok(self.mode):
-                return ["denied: " + DryRunOnly.MESSAGE]
-            await self.fresh()
-            try:
-                return await self.brain().raw(lines)
-            finally:
-                await self.label("Listening")
-
     async def insert_answer(self, text):
         """Type an answer Tantis gave into the focused field: one `type`
         line through the same path as MCP act (safety gate, current mode,
@@ -3911,10 +3753,6 @@ class Session(Looking, Tidying):
             if self.capture:
                 cleanup.callback(self.capture.stop)
             cleanup.push_async_callback(self.live_stop, notify=False)
-            if self.warming and not self.warming.done():
-                self.warming.cancel()  # a half-started app-server is closed by shared_client
-                with suppress(asyncio.CancelledError):
-                    await self.warming
             self.forget_ahead()
             await self.stop(False)
             if self.releasing:  # before the brain goes: nobody else would drop it

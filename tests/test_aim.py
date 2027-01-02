@@ -232,7 +232,7 @@ def test_a_session_asks_the_client_and_ignores_another_frame_size(monkeypatch, s
 
     async def go():
         async with client("drive", drive_consent=True, capabilities=["ax.query"]) as (ws, s):
-            s.confirmations, s.cfg.provider, lines = False, "openrouter:test/planner", []
+            s.confirmations, s.cfg.provider, lines = False, "lmstudio:test/planner", []
             s.ring.push(Frame(b"\xff\xd8jpeg", 1280, 800, s.clock.now(), display=DISPLAY))
             await send(ws, "input.text.append", text="archive it")
             async with asyncio.timeout(8):

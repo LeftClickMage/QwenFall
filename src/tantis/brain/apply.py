@@ -25,10 +25,9 @@ from urllib.parse import urlsplit
 
 from .. import details
 from ..commands import NORM1000, quote
-from ..live.resolve import TEXT_ROLES
 from ..types import Frame
 from . import anyform, forms, mail_check, sight
-from .aim import _usable
+from .aim import FIELD_ROLES, _usable
 from .cards import name_of
 from .choices import by_meaning, by_what_they_are, office, offices_in, plain_question, says_itself, wants_office, yes_or_no
 from .forms import _AGREES, _BY_HAND, _COMPLAINS, _ONWARDS, _SENDS, _STARTS, Field, Form, _above, _text, other_words, pick_option
@@ -2586,7 +2585,7 @@ class Application(WorkHistory, Declarations):
             return False  # what such a list says while nothing is picked
         with suppress(Exception):
             focus = self.b.client_focus()
-            return not focus or focus.get("role") in TEXT_ROLES
+            return not focus or focus.get("role") in FIELD_ROLES
         return True
 
     async def choose(self, f: Field, ways: list[str], page: Page) -> bool:

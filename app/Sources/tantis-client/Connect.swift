@@ -37,15 +37,11 @@ enum Connect {
             guard let tol = PointerTolerance(rawValue: t) else { fail("--pointer-tolerance takes sensitive, standard or assistive") }
             cfg.pointerTolerance = tol
         }
-        cfg.speakLive = args.flags.contains("speak")
-        // --tts system|openai|off: speak `say` lines (off by default here).
+        // --tts system|off: speak `say` lines (off by default here).
         switch args.options["tts"] {
         case nil, "off": break
-        case "system": cfg.speech = SpeechSettings(enabled: true, engine: .system)
-        case "openai":
-            cfg.speech = SpeechSettings(enabled: true, engine: .openai)
-            cfg.speechKey = { ProcessInfo.processInfo.environment["OPENAI_API_KEY"] }
-        case let t?: fail("unknown --tts '\(t)' (system|openai|off)")
+        case "system": cfg.speech = SpeechSettings(enabled: true)
+        case let t?: fail("unknown --tts '\(t)' (system|off)")
         }
         if args.flags.contains("overlay") {
             let o = OverlayController()
@@ -61,7 +57,7 @@ enum Connect {
         s.events.log = log
         if cfg.captureEnabled {
             log(capture == .screen
-                ? "capture: the whole screen (every window) goes to the brain and its models; --capture app --target-app NAME sends one app only"
+                ? "capture: the whole screen (every window) goes to the brain; --capture app --target-app NAME sends one app only"
                 : "capture: Private mode, only \(args.app ?? "?")'s windows")
         }
         // "--text A --then B": B once the task of A is over, in the same session (the answer to a question of Tantis).
@@ -76,9 +72,9 @@ enum Connect {
                 // Give capture a moment so the brain has a frame to plan on.
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { log("input.text.append \"\(text)\""); s.sendText(text) }
             }
-            if args.flags.contains("live") || args.options["live-provider"] != nil {
-                log("live.start \(args.options["live-provider"] ?? "(brain default)")")
-                s.startLive(provider: args.options["live-provider"])
+            if args.flags.contains("live") {
+                log("live.start")
+                s.startLive()
             }
         }
         s.events.liveState = { l in log("live \(l.on ? "on" : "off") \(l.provider ?? "")\(l.fps.map { " fps=\($0)" } ?? "")\(l.error.map { " error=\($0)" } ?? "")") }

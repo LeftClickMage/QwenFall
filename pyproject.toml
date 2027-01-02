@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tantis"
-version = "0.14.0"
-description = "Open-source, model-agnostic voice-and-screen computer-use agent for macOS, with an experimental Windows CLI"
+version = "0.15.0"
+description = "Open-source voice-and-screen computer-use agent for macOS that runs on local models only, with an experimental Windows CLI"
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.11"
@@ -56,9 +56,6 @@ dependencies = [
   "idna==3.20",
   "typing-extensions==4.16.0",
   "websockets==15.0.1",
-  # Live: websockets needs this adapter when the OS selects a SOCKS proxy.
-  # Its [asyncio] extra only adds async-timeout on Python < 3.11, so no extra here.
-  "python-socks==3.2.2",
   # Dexter pointer lane: the dexter-server wire format is msgpack.
   "msgpack==1.2.4",
   "pillow==13.0.0",
@@ -106,9 +103,8 @@ tantis = "tantis.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-# tested_models.json: the providers catalog. update_keys.json: public keys that
-# sign the update manifest (design: src/tantis/update.py).
-tantis = ["tested_models.json", "update_keys.json"]
+# update_keys.json: public keys that sign the update manifest (design: src/tantis/update.py).
+tantis = ["update_keys.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -1,14 +1,13 @@
 """Decider contract: bounded, typed judgments answered by a fast backend.
 
-Backends: OpenAI Decisions API (`openai:<model>`), structured output on any
-provider (`structured:<provider spec>`), TypeSafe Jev (`jev:...`), Nemotron
-Decision on your own server (`nemotron[:<model>]`), and the
-offline `local` heuristic decider in `decide/local.py`.
+Backends: the `local` heuristic decider in `decide/local.py`, structured
+output on any local model (`structured:<provider spec>`), and Nemotron
+Decision on a server on this computer (`nemotron[:<model>]`).
 
 Adapter convention: each backend module exposes
 `create(spec_rest: str, config) -> Decider`, where `spec_rest` is the decider
-string after the first colon (for "structured:openrouter:x/y" it is
-"openrouter:x/y").
+string after the first colon (for "structured:ollama:qwen3.5:4b" it is
+"ollama:qwen3.5:4b").
 """
 
 from __future__ import annotations

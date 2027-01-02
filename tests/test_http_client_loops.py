@@ -99,7 +99,7 @@ def test_pooled_client_is_not_reused_across_event_loops():
 
 
 def test_loopback_forms_that_skip_the_proxy():
-    from tantis.config import _is_loopback, ws_proxy
+    from tantis.config import _is_loopback
 
     # IPv4-mapped IPv6 and a fully qualified "localhost." are this Mac too.
     for host in (
@@ -116,9 +116,6 @@ def test_loopback_forms_that_skip_the_proxy():
         assert _is_loopback(host), host
     for host in ("", None, "localhost.example.com", "10.0.0.1", "::ffff:10.0.0.1", "8.8.8.8", "example.com."):
         assert not _is_loopback(host), host
-    assert ws_proxy("wss://[::ffff:127.0.0.1]:9/v1") is None
-    assert ws_proxy("wss://localhost.:9/v1") is None
-    assert ws_proxy("wss://api.example/v1") is True
 
     # httpx clients follow the same rule: no proxy for these hosts.
     async def check():

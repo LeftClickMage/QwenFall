@@ -47,15 +47,6 @@ import Testing
         #expect(failed.contains("\"error\":\"status 403\"") && !failed.contains("\"html\""))
     }
 
-    @Test func appNeverStartsTheQwenStubOrTheFake() {
-        #expect(LiveProviders.forApp("qwen:qwen3.8-omni-flash-realtime") == LiveProviders.appDefault)
-        #expect(LiveProviders.forApp("dashscope:x") == LiveProviders.appDefault)
-        #expect(LiveProviders.forApp("fake:fixture") == LiveProviders.appDefault)
-        #expect(LiveProviders.forApp(nil) == LiveProviders.appDefault)
-        #expect(LiveProviders.forApp("openai-realtime:gpt-realtime-2.1") == "openai-realtime:gpt-realtime-2.1")
-        #expect(LiveProviders.forApp("gemini-live:gemini-4-live") == "gemini-live:gemini-4-live")
-    }
-
     @Test func readsTheSpeechModelTool() {
         let s = LocalSpeechModel.status(line: "whisper:turbo missing")
         #expect(s?.id == "whisper:turbo" && s?.state == .missing)

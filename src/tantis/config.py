@@ -5,9 +5,9 @@ Lookup order (later wins): defaults, ~/.config/tantis/config.toml,
 working-directory file may not set keys, endpoints or safety settings
 (CWD_CONFIG_UNTRUSTED).
 
-API keys are never stored in config. Config only names the environment
-variable that holds each key, so `secret-run exec --use NAME` style injection
-works without the key touching disk.
+Every model runs on this computer (LOCAL_VENDORS, check_base_url). A local
+server that wants a key gets it from an environment variable: config only
+names that variable, so the key is never written to disk.
 """
 
 from __future__ import annotations
@@ -15,6 +15,7 @@ from __future__ import annotations
 import ipaddress
 import math
 import os
+import re
 import sys
 import tomllib
 from dataclasses import dataclass, field, fields
@@ -22,43 +23,29 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
-# vendor -> env var names tried in order
-DEFAULT_KEY_ENVS: dict[str, list[str]] = {
-    "openai": ["OPENAI_API_KEY"],
-    "anthropic": ["ANTHROPIC_API_KEY", "CLAUDE_API_KEY"],
-    "gemini": ["GEMINI_API_KEY", "GOOGLE_API_KEY"],
-    "openrouter": ["OPENROUTER_API_KEY"],
-    "deepseek": ["DEEPSEEK_API_KEY"],
-    "vercel": ["AI_GATEWAY_API_KEY"],
-    "openai-compatible": ["OPENAI_COMPATIBLE_API_KEY"],
-    "deepgram": ["DEEPGRAM_API_KEY"],
-    "typesafe": ["TYPESAFE_API_KEY"],
-    "dashscope": ["DASHSCOPE_API_KEY"],
-    # Bearer key of a dexter-server started with DEXTER_SERVER_KEY (optional).
-    "dexter": ["TANTIS_DEXTER_KEY"],
-}
-
+# Tantis uses models that run on this computer, and no others. These are the
+# servers it can ask, and where they listen.
+LOCAL_VENDORS = ("ollama", "lmstudio", "vllm", "openai-compatible")
 DEFAULT_BASE_URLS: dict[str, str] = {
-    "openai": "https://api.openai.com/v1",
-    "anthropic": "https://api.anthropic.com/v1",
-    "gemini": "https://generativelanguage.googleapis.com/v1beta",
-    "openrouter": "https://openrouter.ai/api/v1",
-    "deepseek": "https://api.deepseek.com",
-    "vercel": "https://ai-gateway.vercel.sh/v1",
     "ollama": "http://localhost:11434/v1",
     "lmstudio": "http://localhost:1234/v1",
     "vllm": "http://localhost:8000/v1",
     "openai-compatible": "http://localhost:8000/v1",
-    # Local Whisper server for speech-to-text (docs/REFERENCE.md: Voice that stays on your Mac). Loopback only:
-    # audio/stt.py refuses any other host.
+    # Local Whisper server for speech-to-text (docs/REFERENCE.md: Voice that stays on your Mac).
     "whisper-local": "http://127.0.0.1:8178/v1",
+}
+
+# server -> env var names tried in order, for a local server that was started with a key
+DEFAULT_KEY_ENVS: dict[str, list[str]] = {
+    "openai-compatible": ["OPENAI_COMPATIBLE_API_KEY"],
+    # Bearer key of a dexter-server started with DEXTER_SERVER_KEY (optional).
+    "dexter": ["TANTIS_DEXTER_KEY"],
 }
 
 TANTIS_ENVS = {
     "TANTIS_POINTER": "pointer",
     "TANTIS_DEXTER_URL": "dexter_url",
     "TANTIS_POINTER_GUARD_BOX": "pointer_guard_box",
-    "TANTIS_DEXTER_ALLOW_CLEARTEXT": "dexter_allow_cleartext",
 }
 
 CWD_CONFIG = Path("tantis.toml")
@@ -67,9 +54,8 @@ CONFIG_PATHS = [
     CWD_CONFIG,
 ]
 # A config file in the working directory can ride along with a cloned repo.
-# It may not reroute API traffic, screen frames or voice (provider, stt,
-# live_provider, grounder, decider), pick which env vars are
-# read as keys, weaken the safety check, or choose a program to run (codex_bin).
+# It may not reroute screen frames or voice (provider, stt, decider), pick
+# which env vars are read as keys, or weaken the safety check.
 # The user config and an explicit --config path keep full trust; environment
 # variables still apply.
 CWD_CONFIG_UNTRUSTED = frozenset(
@@ -85,18 +71,12 @@ CWD_CONFIG_UNTRUSTED = frozenset(
         "confirmations",
         "pointer",
         "dexter_url",
-        "dexter_allow_cleartext",
-        "codex_bin",
-        # Where the screen and the voice go: a cloned repo must not pick
-        # another company than the one the user chose.
+        # Which model sees the screen and which one hears the voice: the
+        # user's choice, not a cloned repo's.
         "provider",
         "stt",
         "stt_early",
-        # Live mode streams screen frames and the microphone to live_provider,
-        # and sends screen crops to the grounder.
-        "live_provider",
         "live_hears",
-        "grounder",
         # Session logs and run records: a cloned repo must not turn logging on
         # or point it into a folder it controls, where it could be committed.
         "data_dir",
@@ -108,8 +88,8 @@ CWD_CONFIG_UNTRUSTED = frozenset(
         # Per-app notes go into the planner prompt: a user who turned them off
         # keeps them off whatever a cloned repo says.
         "app_notes",
-        # Sent as-is to OpenAI-compatible servers: on a paid endpoint a higher
-        # effort bills more reasoning tokens, so a cloned repo may not raise it.
+        # Sent as-is to OpenAI-compatible servers: a higher effort makes every
+        # answer slower, so a cloned repo may not raise it.
         "reasoning_effort",
         # Sees the screen, like the provider.
         "click_model",
@@ -135,19 +115,13 @@ def _is_loopback(host: str | None) -> bool:
     return ip.is_loopback
 
 
-def ws_proxy(url: str) -> bool | None:
-    """`proxy=` for websockets' connect: None (direct) for a loopback host, so
-    a local server never sends its key and frames through a proxy (as the
-    httpx clients and dexter do); True (the system proxy) otherwise."""
-    return None if _is_loopback(urlsplit(url).hostname) else True
-
-
 def check_base_url(vendor: str, url: str) -> None:
-    """Raise ValueError for a provider URL that would leak keys or screenshots.
+    """Raise ValueError for a model server that is not on this computer.
 
-    Keys and frames go to this URL. Credentials in the URL end up in logs, and
-    cleartext http to another host sends both over the network unencrypted.
-    The error never echoes the URL, which may hold a credential.
+    Screenshots and requests go to this URL, and they never leave the
+    computer. A server on another machine can be reached through an SSH
+    tunnel to a local port. The error never echoes the URL, which may hold a
+    credential.
     """
     try:
         parts = urlsplit(url)
@@ -159,11 +133,10 @@ def check_base_url(vendor: str, url: str) -> None:
         raise ValueError(f"base URL for {vendor!r} must not contain credentials")
     if parts.scheme not in ("http", "https") or not host:
         raise ValueError(f"base URL for {vendor!r} must be an http:// or https:// URL")
-    cleartext_ok = os.environ.get("TANTIS_ALLOW_CLEARTEXT_BASE_URL") == "1"
-    if parts.scheme == "http" and not _is_loopback(host) and not cleartext_ok:
+    if not _is_loopback(host):
         raise ValueError(
-            f"base URL for {vendor!r} uses cleartext http:// to {host!r}, which would send keys and screenshots "
-            "unencrypted; use https://, an SSH tunnel to a local port, or set TANTIS_ALLOW_CLEARTEXT_BASE_URL=1"
+            f"base URL for {vendor!r} points to {host!r}, and Tantis uses models on this computer only: "
+            "use 127.0.0.1 or localhost"
         )
 
 
@@ -177,7 +150,7 @@ DRIVE_MAX_TURNS = 10
 
 @dataclass
 class Config:
-    provider: str = "ollama:qwen3.5:4b"  # local first; online models are a choice
+    provider: str = "ollama:qwen3.5:4b"
     decider: str = "local"
     dry_run: bool = True
 
@@ -228,36 +201,23 @@ class Config:
     # crop, so these are crop-relative): refuse any frame lit outside this box
     # (privacy.check). For benches and tests against one fixture app.
     pointer_guard_box: str = ""
-    # ws:// to a host that is not this Mac is refused unless this is set.
-    dexter_allow_cleartext: bool = False
 
     # voice
-    stt: str = "openai:gpt-4o-mini-transcribe"  # "whisper-local" keeps the audio on this Mac
+    stt: str = "parakeet:v3"  # a speech model on this computer (audio/local_speech.py), or "whisper-local"
     # Spoken language as an ISO 639-1 code ("es", "fr", "pt-BR" -> "pt"); ""
     # = detect. Sent to the transcription call and named in the planner prompt.
     stt_language: str = ""
     partial_every_s: float = 1.0
     # Start transcribing in the pause before push to talk is released (or the
     # VAD closes an utterance), so the transcript is ready sooner
-    # (audio/early.py). "auto": only when speech-to-text stays on this
-    # computer; "on": any vendor (a cloud service may be called twice); "off".
+    # (audio/early.py). "auto": for every speech model, not for scripted
+    # text; "on"; "off".
     stt_early: str = "auto"
 
-    # live mode (docs/REFERENCE.md: Live on this Mac)
-    live_provider: str = "gemini-live:gemini-4-live"
-    # What Live on this computer acts on (live/local.py): "name" = only what
-    # follows Tantis's name, "meant" = also what sounds meant for it,
-    # "all" = everything it hears.
+    # live mode (docs/REFERENCE.md: Live on this Mac): what it acts on
+    # (live/local.py). "name" = only what follows Tantis's name, "meant" =
+    # also what sounds meant for it, "all" = everything it hears.
     live_hears: str = "meant"
-    grounder: str = "gemini-computer-use:gemini-3.5-flash-lite"  # "" = AX only
-    live_silence_ms: int = 300  # end-of-speech silence before the live model answers
-
-    # ChatGPT plan (provider "chatgpt:"): runs the user's own Codex CLI. Off
-    # unless that provider is picked. "" = find a trusted `codex` in the usual
-    # install folders, then absolute PATH folders; else an absolute path. Never
-    # installed or downloaded by Tantis, and never set by ./tantis.toml.
-    codex_bin: str = ""
-    codex_effort: str = "low"  # reasoning effort per planner turn; "" = the model's default
 
     # Ollama: thinking is off by default so thinking models
     # answer with command lines fast. [ollama] think = true keeps it on for
@@ -266,7 +226,7 @@ class Config:
     # OpenAI-compatible servers (openai-compatible, lmstudio, vllm, and
     # ollama with thinking kept on): sent as `reasoning_effort` when set, e.g.
     # "none" to turn thinking off on a server that thinks by default. "" =
-    # not sent. OpenRouter, DeepSeek and Vercel never send it.
+    # not sent.
     reasoning_effort: str = ""
 
     # A small model that finds what the planner wants to click, such as
@@ -492,8 +452,13 @@ def load_config(path: str | Path | None = None, overrides: dict[str, Any] | None
     for env, name in TANTIS_ENVS.items():
         if os.environ.get(env):
             setattr(cfg, name, _coerce(getattr(cfg, name), os.environ[env], env))
+    _models_here(cfg)
     if overrides:
-        _apply(cfg, {k: v for k, v in overrides.items() if v is not None})
+        given = {k: v for k, v in overrides.items() if v is not None}
+        for name in MODEL_SETTINGS:
+            if (spec := given.get(name)) and not setting_runs_here(name, spec):
+                raise ConfigError(f"{name.replace('_', '-')} {spec!r} is not a model on this computer. {ONLY_HERE}")
+        _apply(cfg, given)
     # Path("") is the current directory. Only store notes, tasks or logs
     # there if the user chose it explicitly (e.g. ".").
     if not cfg.data_dir.strip():
@@ -524,8 +489,47 @@ def load_config(path: str | Path | None = None, overrides: dict[str, Any] | None
     return cfg
 
 
+ONLY_HERE = "Tantis uses local models only, for example ollama:qwen3.5:4b."
+# The settings that name a model, and what each falls back to.
+MODEL_SETTINGS = ("provider", "decider", "stt", "click_model", "solver")
+_SPEECH = ("parakeet", "canary", "whisper", "whisper-local", "openai-compatible", "fake")
+_CHECKERS = ("local", "heuristic", "none", "fake", "nemotron")
+
+
+def runs_here(spec: str) -> bool:
+    """Whether "vendor:model" names a model on this computer. Ollama also
+    passes requests on to models in a cloud, by their name ("...-cloud")."""
+    vendor, model = split_spec(spec)
+    return vendor == "fake" or vendor in LOCAL_VENDORS and not re.search(r"[:-]cloud$", model, re.I)
+
+
+def setting_runs_here(name: str, spec: str) -> bool:
+    """The same for one of MODEL_SETTINGS. Empty: not used."""
+    vendor, rest = split_spec(spec)
+    if name == "stt":
+        return vendor in _SPEECH
+    if name == "decider":
+        return runs_here(rest) if vendor == "structured" else vendor in _CHECKERS
+    return all(runs_here(one) for one in spec.split(",") if one.strip())
+
+
+def _models_here(cfg: Config) -> None:
+    """A config file or variable from before, when Tantis could also use a
+    company's models: the default model instead, and a line that says so."""
+    for name in MODEL_SETTINGS:
+        spec = getattr(cfg, name)
+        if spec and not setting_runs_here(name, spec):
+            default = getattr(Config, name)
+            setattr(cfg, name, default)
+            print(
+                f"warning: {name} {spec!r} is not a model on this computer, using {default or 'none'!r}. {ONLY_HERE}",
+                file=sys.stderr,
+                flush=True,
+            )
+
+
 def split_spec(spec: str) -> tuple[str, str]:
-    """ "openrouter:google/gemini-2.5-flash" -> ("openrouter", "google/gemini-2.5-flash")."""
+    """ "ollama:qwen3.5:4b" -> ("ollama", "qwen3.5:4b")."""
     vendor, sep, rest = spec.partition(":")
     if not sep:
         return vendor.strip().lower(), ""

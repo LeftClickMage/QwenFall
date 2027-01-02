@@ -500,7 +500,7 @@ def test_the_click_after_a_look_with_the_pointer_has_its_own_number(monkeypatch)
 
     async def go():
         async with client("drive", drive_consent=True, capabilities=["ax.query"]) as (ws, s):
-            s.confirmations, s.cfg.provider, ran, ids = False, "openrouter:test/planner", [], set()
+            s.confirmations, s.cfg.provider, ran, ids = False, "lmstudio:test/planner", [], set()
             await send(ws, "client.state", frontmost_app="Orion")
             s.ring.push(Frame(b"\xff\xd8jpeg", 1280, 800, s.clock.now()))
             await send(ws, "input.text.append", text="play the summary")

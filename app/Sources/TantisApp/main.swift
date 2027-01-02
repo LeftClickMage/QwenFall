@@ -102,10 +102,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         }
         state.shortcutsChanged = { [weak self] in self?.registerShortcuts() }
         registerShortcuts()
-        // Look for a signed-in Codex CLI up front, so a user on the Demo model
-        // or without a key is offered the ChatGPT plan without opening Settings.
-        if state.modelOffer != nil { state.checkChatGPTPlan() }
         state.connect()
+        SpeechModels.shared.refresh { [weak self] in self?.state.refreshMissing() }  // a speech model that is not downloaded gets a sign
         MicStreamer.warmUp()
         state.refreshMissing()
         SightReader.prepare(store: state.defaults)
@@ -237,7 +235,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         DispatchQueue.main.async { [weak self] in self?.refreshIndicator() }
     }
 
-    /// "Screen → OpenAI" next to the icon while frames stream, with the full
+    /// "Screen → the brain at studio.lan" next to the icon while frames stream, with the full
     /// sentence as tooltip and accessibility label; the bare icon otherwise,
     /// also when nothing leaves this Mac.
     func refreshIndicator() {

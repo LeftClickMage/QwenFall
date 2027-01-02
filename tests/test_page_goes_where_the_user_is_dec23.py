@@ -15,7 +15,7 @@ def sent(monkeypatch, app, task="look this up for me and tell me what it says", 
 
     async def run():
         async with client("drive", platform="macos", drive_consent=True) as (ws, s):
-            s.cfg.provider, s.confirmations = "openrouter:test/planner", False
+            s.cfg.provider, s.confirmations = "lmstudio:test/planner", False
             await send(ws, "client.state", frontmost_app=app)
             await send(ws, "input.text.append", text=task)
             seq = 18

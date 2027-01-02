@@ -12,13 +12,13 @@ Please report privately to the maintainers (open a private security advisory on 
 - **Kill switch.** Esc twice within 1 s stops the run and releases held keys. Real mouse or keyboard input pauses the agent. `--live` refuses to start if the listen-only input tap cannot be installed.
 - **Confirmation for irreversible actions.** Sending a message or email, deleting, purchases and payments, and entering credentials ask first (the user can turn confirmations off). See the Safety section of the README.
 - **Passwords stay out.** Password and secure text field values are never read or sent.
-- **No remote telemetry.** Timing logs are local JSONL files under `runs/`. Nothing is sent anywhere except the model and decision providers you configure.
-- **No keys on disk.** Keys are read from environment variables at call time. Config files only name the variable. Logs record variable names, never values. Provider error messages are reduced to the error text.
+- **No remote telemetry.** Timing logs are local JSONL files under `runs/`. The models run on this computer.
+- **No keys on disk.** A local server that wants a key gets it from an environment variable, read at call time. Config files only name the variable. Logs record variable names, never values. A server's error messages are reduced to the error text.
 - **Pinned dependencies.** Exact versions in `pyproject.toml`.
 
 ## What you should know
 
-- Screenshots of your screen are sent to the model provider you choose, and to the decision provider for risk and verification checks. Use a local server (`ollama:`, `lmstudio:`) if that is not acceptable.
+- Screenshots of your screen go to the model server on this computer (Ollama by default). An address on another computer is refused for every model. Only a brain that you run on another computer and enter in Settings > Brain gets them over the network, after you click Allow.
 - With a browser in front, the model also gets the address of the open page, without its sign-in keys and other parameters. That address is not written to `runs/`.
 - `runs/*.jsonl` contains the prompts, typed text and model output. Keep it private.
 - Exclude apps from capture with `--exclude-app <bundle id>` (for example a password manager).

@@ -8,7 +8,7 @@ The details behind the [README](../README.md): how single features behave, what 
 - [What leaves your computer](#what-leaves-your-computer)
 - [Safety in detail](#safety-in-detail)
 - [Command line](#command-line)
-- [Use any model](#use-any-model)
+- [Models](#models)
 - [Command grammar](#command-grammar)
 - [Use it from other agents (MCP)](#use-it-from-other-agents-mcp)
 
@@ -72,7 +72,7 @@ With an application in front, "replace the old resume with my new one" or "uploa
 
 ## What leaves your computer
 
-Tantis looks at your screen from the moment you press the talk keys, type in its box or turn on Live, while it works for you, and for 10 seconds after. The rest of the time it takes no pictures. While it looks, it streams your screen to the model you pick, like other screen agents. (Private mode follows its one app the whole time it runs.) Before the first frame goes to a company, a warning sign in Settings > Permissions says: "Tantis sends your screen, your voice and the text of the app you are using to <provider>, while it is running." Nothing is sent until you click Allow. While it is connected, the menu bar shows what goes where: "Screen → OpenAI" while it works for you, "Shared with OpenAI when you ask" while idle, and "OpenRouter (Google model)" when a router passes your request on.
+Tantis looks at your screen from the moment you press the talk keys, type in its box or turn on Live, while it works for you, and for 10 seconds after. The rest of the time it takes no pictures. (Private mode follows its one app the whole time it runs.) Every model Tantis uses runs on your Mac, so the pictures, your voice and the text of your apps stay there. This is what the models get:
 
 A document that goes into Google Docs is stored in your Google account.
 
@@ -82,15 +82,17 @@ A document that goes into Google Docs is stored in your Google account.
 | Voice | While you hold the talk shortcut (⌃Space by default), or always while Live is on | Same |
 | Accessibility text | The app being acted on; never password fields | That app only; never password fields |
 
+These do leave your Mac, because they are web pages:
+
 | Who gets it | What | How often |
 |---|---|---|
-| Your model (OpenRouter, OpenAI, Anthropic, Google, DeepSeek) | Newest frame, task, accessibility text, your notes for the app in use | Once per planning turn |
-| Live model (Google by default, or OpenAI) | Voice and screen | While Live is on: about 1 frame a second while you talk. Not used when a speech model on this Mac is selected |
-| DeepSeek, if it is your model, no OpenAI key is saved and no speech model on this Mac is selected | Push-to-talk audio | Per push to talk |
 | Google, or DuckDuckGo when Google does not answer, and the sites of the results | The words of the question that is looked up; no screen, no name, no cookies kept | Per Hidden Lookup |
-| OpenAI, if its key is saved | Push-to-talk audio, unless a speech model on this Mac is selected; the action and frame for the safety check | Per push to talk; per click or typed text |
+| The sites a document or a product list is made from | What a browser sends when it opens a page | Per document |
+| Your search engine, and the sites you ask for | The same | When you ask for them |
 
-The default is a Qwen model in Ollama, which keeps all of it on your Mac; the companies above are used only if you pick one. Settings > Privacy switches between the whole screen and Private mode.
+The brain can also run on another computer of yours: type its address in Settings > Brain. Then your screen, your voice and the text of your apps go to that computer. Nothing is sent until you click Allow on "Tantis sends your screen, your voice and the text of the app you are using to the brain at <name>, while it is running", and the menu bar shows it: "Screen → the brain at <name>".
+
+Settings > Privacy switches between the whole screen and Private mode.
 
 ## Safety in detail
 
@@ -101,7 +103,7 @@ Tantis acts for you and stays out of your way, and you can always stop it:
 - **Esc twice stops everything.** Press it twice within one second; held keys are released. `--live` refuses to start if it cannot listen for this.
 - **Your input wins.** In the CLI and in the app's Drive and Dry-run modes, moving the mouse or typing stops the agent. In Background mode you keep working in other apps while it acts, and Esc twice still stops it. With a gamepad, head pointer or other assistive pointer, set Settings > Safety > Pointer tolerance to Assistive: pointer drift no longer counts as taking over, while a deliberate move, a click or a key still does.
 - **Passwords stay out.** Password and secure field values are never read or sent.
-- **No telemetry.** Timing logs stay on your machine under `runs/`. Frames go only to the model providers you choose; use a local model if that is not acceptable.
+- **No telemetry.** Timing logs stay on your machine under `runs/`.
 - **MCP stays local.** HTTP binds to `127.0.0.1` and requires a bearer token. Anyone with the token can use the same brain and see screen images. Share it only with trusted clients.
 
 ## Command line
@@ -111,30 +113,27 @@ The `tantis` command is in `.venv/bin` after the first start. `tantis doctor` li
 Dry run on your real screen. It prints the commands and the OS events they would cause, and injects nothing:
 
 ```bash
-export OPENROUTER_API_KEY=...       # and OPENAI_API_KEY for the decision model
-tantis run --dry-run --text "search for Jev in the browser" \
-  --provider openrouter:anthropic/claude-haiku-5.5 --decider openai:gpt-6-luna
+tantis run --dry-run --text "search for Jev in the browser"
 ```
 
 When the dry run looks right, go live. Tantis asks you to confirm first. Press **Esc twice** within one second to stop everything; touching the mouse or keyboard pauses the agent.
 
 ```bash
-tantis run --live --text "search for Jev in the browser" \
-  --provider openrouter:anthropic/claude-haiku-5.5 --decider openai:gpt-6-luna
+tantis run --live --text "search for Jev in the browser"
 ```
 
 Talk instead of typing:
 
 ```bash
-tantis run --voice --provider gemini:gemini-3.1-flash-lite           # microphone
-tantis run --voice-file hello.wav --provider gemini:gemini-3.1-flash-lite
-tantis run --voice-file hola.wav --stt whisper-local --stt-language es   # voice stays on this Mac (below)
+tantis run --voice                                                   # microphone
+tantis run --voice-file hello.wav
+tantis run --voice-file hola.wav --stt whisper-local --stt-language es   # with your own Whisper server (below)
 tantis replay runs/                                                  # timing table of the last run
 ```
 
 ### Voice that stays on your Mac
 
-`--stt whisper-local` (in the app: Settings > Voice > "Voice stays on this Mac") turns speech into text on a Whisper server on this Mac. Tantis sends the audio only to a literal loopback address (127.0.0.1 or ::1), never follows a redirect, ignores proxy settings for this call and sends no key. Live then runs on this Mac too (see [Live](#live-on-this-mac)); the Live models of Google and OpenAI are refused, because they are sent the microphone. The text of your request still goes to the model you picked. No model is bundled; install the server once (tested with whisper.cpp v1.9.5, commit `d1be6fde11ac6e0407606b4e42fe72d34add8037`):
+Your voice always does. The speech models that Tantis downloads itself are in the [table below](#models). If you would rather use a Whisper server of your own on this Mac, pick `--stt whisper-local` (in the app: Settings > Voice > "Whisper server on this Mac"). Tantis sends the audio only to a literal loopback address (127.0.0.1 or ::1), never follows a redirect, ignores proxy settings for this call and sends no key. No model is bundled; install the server once (tested with whisper.cpp v1.9.5, commit `d1be6fde11ac6e0407606b4e42fe72d34add8037`):
 
 ```bash
 whisper-server --host 127.0.0.1 --port 8178 --inference-path /v1/audio/transcriptions -l auto -m <model.bin>
@@ -142,7 +141,7 @@ whisper-server --host 127.0.0.1 --port 8178 --inference-path /v1/audio/transcrip
 
 Use a multilingual model (not `.en`) for other languages, and `-l auto` (the server's own default is English). Another port: `TANTIS_WHISPER_LOCAL_BASE_URL=http://127.0.0.1:PORT/v1`. `--stt-language` takes an ISO 639-1 code (`es`, `fr`, `de`, `pt-BR`, `ar`, `hi`, `zh`, `ja`, `ko`, `ru` ...).
 
-Per-app notes are instructions the model follows in one app only. They are sent with a request only while that app is the target app or in front, never for other apps, and they never turn confirmations off. Up to 10 apps, 5 notes each; stored in `~/.tantis/app-notes.json`. In the app: Settings > Privacy > Notes for one app, which lists the apps that are running under the names your Mac gives them (so on a French Mac, Mail is Courrier). Set `app_notes = false` in the config to never send them:
+Per-app notes are instructions the model follows in one app only. The model gets them with a request only while that app is the target app or in front, never for other apps, and they never turn confirmations off. Up to 10 apps, 5 notes each; stored in `~/.tantis/app-notes.json`. In the app: Settings > Privacy > Notes for one app, which lists the apps that are running under the names your Mac gives them (so on a French Mac, Mail is Courrier). Set `app_notes = false` in the config to never use them:
 
 ```bash
 tantis notes add Mail "Sign emails with 'Best, Sam'"
@@ -150,55 +149,56 @@ tantis notes                                                         # list them
 tantis notes remove Mail                                             # or: tantis notes clear
 ```
 
-## Use any model
+## Models
+
+Tantis uses models on your own computer only. In the app, pick one in Settings > Models; on the command line, name it with `--provider`:
 
 | Provider string | Uses |
 |---|---|
-| `openai:<model>` | OpenAI Responses API, streamed |
-| `openai-realtime:<model>` | OpenAI Realtime over WebSocket |
-| `anthropic:<model>` | Anthropic Messages API, streamed |
-| `gemini:<model>` | Google Gemini, streamed |
-| `gemini-live:<model>` | Gemini Live API (audio and frames in) |
-| `gemini-computer-use:<model>` | Gemini Computer Use, actions converted to commands |
-| `openrouter:<model id>` | any model on OpenRouter, e.g. `openrouter:anthropic/claude-haiku-5.5` |
-| `deepseek:<model>` | DeepSeek Chat Completions, streamed with thinking off, e.g. `deepseek:deepseek-flash` (`deepseek-v4-pro` cannot read images) |
-| `ollama:<model>`, `lmstudio:<model>`, `vllm:<model>`, `openai-compatible:<model>` | local or self-hosted servers |
-| `chatgpt:` or `chatgpt:<model>` | your ChatGPT plan, no API key: runs the Codex CLI you installed and signed in with (`codex login`), locked down (no shell, apps, web search or MCP servers, read-only, ephemeral) to one tool that returns command lines. In the app: Settings > Models > Use my ChatGPT plan |
+| `ollama:<model>` | [Ollama](https://ollama.com), the default: `ollama:qwen3.5:4b` |
+| `lmstudio:<model>` | LM Studio |
+| `vllm:<model>` | vLLM |
+| `openai-compatible:<model>` | any other server on this computer that speaks the same protocol (`/v1/chat/completions`) |
+| `fake:demo` | no model: a scripted demo, dry run only |
 
-Decision models (`--decider`): `openai:gpt-6-luna` (OpenAI Decisions API), `structured:<provider string>` (JSON answers from any provider above), `jev` (TypeSafe), `jev:openrouter:typesafe/jev-1.14` (Jev through OpenRouter's Decisions API, same OpenRouter key as the planner), `nemotron` (NVIDIA Nemotron 3.5 Decision 8B on your own vLLM or SGLang server, no key, text only: frames are not sent, the safety gate keeps its offline check as a floor, a malformed or empty reply asks instead of running, and Live mode's `check` tool and MCP `decide` do not work; `TANTIS_NEMOTRON_BASE_URL`, default `http://127.0.0.1:8000/v1`), `local` (offline heuristics, used when no key is set).
+The servers must answer on this computer (`localhost`, `127.0.0.1`); any other address is refused. Another port: `TANTIS_OLLAMA_BASE_URL=http://127.0.0.1:PORT/v1`, and the same with `LMSTUDIO`, `VLLM` and `OPENAI_COMPATIBLE`. A server on another computer of yours works through an SSH tunnel, for example `ssh -L 11500:127.0.0.1:11434 studio`. Models that Ollama runs in its own cloud (their names end in `-cloud`) are refused too.
+
+A config file or a saved setting from before 0.15 may still name a company's model. Tantis then uses the default model instead.
+
+Decision models (`--decider`) check what is risky: `local` (the default: fixed rules, no model), `structured:<provider string>` (JSON answers from any model above), `nemotron` (NVIDIA Nemotron 3.5 Decision 8B on your own vLLM or SGLang server, text only: frames are not sent, the safety gate keeps its offline check as a floor, a malformed or empty reply asks instead of running, and MCP `decide` does not work; `TANTIS_NEMOTRON_BASE_URL`, default `http://127.0.0.1:8000/v1`).
 
 With `run --voice`, Tantis keeps listening if speech-to-text fails or the decision model cannot tell whether you were addressing it. While waiting for the first request, it reports each kind of failure once and points you to `--stt` or `--decider`.
 
 With `run --voice-file`, the decision model checks whether you were addressing Tantis. If the model gives no answer, Tantis skips that utterance and keeps listening. When the file ends without an accepted request, the command exits with code 3 if transcription or a decision failed, or code 1 for silence or background speech alone.
 
-Speech-to-text (`--stt`) for push to talk: `openai:gpt-4o-mini-transcribe` by default, `deepseek:asr`, `gemini:<model>`, or on this computer, with no key (table below). `tantis serve` and the app use `deepseek:asr` by themselves when DeepSeek is the model and no OpenAI key is set.
+Speech-to-text (`--stt`): one of these, `whisper-local` ([above](#voice-that-stays-on-your-mac)) or `openai-compatible:<model>` for another server on this computer.
 
 | Model | Download | Notes |
 |---|---|---|
-| `parakeet:v3` | 670 MB | recommended, 25 European languages |
+| `parakeet:v3` | 670 MB | the default, 25 European languages |
 | `canary:180m-flash` | 580 MB | English, French, German or Spanish, selected with `stt_language` or your system preference |
 | `whisper:small` | 250 MB | 99 languages, weaker on single words |
 | `whisper:turbo` | 1.1 GB | 99 languages, slow on Intel Macs |
 
-In the app, download and pick one in Settings > Voice. From the command line: `tantis speech-model install parakeet:v3`, then `tantis serve --stt parakeet:v3`. The speech engine (ONNX Runtime, about 121 MB) is added by the build when its Python is 3.12 or 3.13. Nothing installs Python packages later: Settings > Voice only downloads the model. While a model here is in use, your voice stays on this Mac, with Live too. Files come from Hugging Face, pinned to a revision and checked by SHA-256; a copy already downloaded by Handy is reused. After that, transcription is offline. Parakeet and Canary are by NVIDIA (CC BY 4.0), Whisper by OpenAI; the ONNX files are by istupakov and onnx-community.
+In the app, download and pick one in Settings > Voice. From the command line: `tantis speech-model install parakeet:v3`, then `tantis serve --stt parakeet:v3`. The speech engine (ONNX Runtime, about 121 MB) is added by the build when its Python is 3.12 or 3.13. Nothing installs Python packages later: Settings > Voice only downloads the model. Files come from Hugging Face, pinned to a revision and checked by SHA-256; a copy already downloaded by Handy is reused. After that, transcription is offline. Parakeet and Canary are by NVIDIA (CC BY 4.0), Whisper by OpenAI; the ONNX files are by istupakov and onnx-community.
 
 To remove a downloaded model, run `tantis speech-model remove <model>`, for example `tantis speech-model remove parakeet:v3`. The command prints `missing` once the model folder is gone.
 
-Keys are read from environment variables (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `DEEPSEEK_API_KEY`, ...) at call time and never written to disk. Use another variable name with `--key-env anthropic=MY_CLAUDE_KEY`. See [`.env.example`](../.env.example).
+If your own server wants a key, put it in `OPENAI_COMPATIBLE_API_KEY`, or name another variable with `--key-env openai-compatible=MY_KEY`. It is read at call time and never written to disk. See [`.env.example`](../.env.example).
 
 #### Live on this Mac
 
-With a speech model on this Mac, the Live switch uses that model and your planner instead of a company's Live model. While the switch is on, Tantis listens without the talk keys: start with "Tantis, ..." or just say the request. Sentences without the name are first shown, as text, to your planner's model, which decides whether they were meant for Tantis; talk that was not is dropped. With the switch off nothing listens, and a task that Live started ends. "Ask before sending, deleting, paying" counts here as everywhere, so keep it on if others can be heard by the microphone.
+The Live switch uses your speech model and your main model. While it is on, Tantis listens without the talk keys: start with "Tantis, ..." or just say the request. Sentences without the name are first shown, as text, to your main model, which decides whether they were meant for Tantis; talk that was not is dropped. With the switch off nothing listens, and a task that Live started ends. "Ask before sending, deleting, paying" counts here as everywhere, so keep it on if others can be heard by the microphone.
 
 #### How much of the GPU a local model uses
 
-With a Local model, problems (maths, code) go to a bigger one, `qwen3.8:27b-nvfp4` or else `qwen3.5:9b`, which thinks first and then leaves memory. Get it with `ollama pull qwen3.5:9b`; without it, your own model answers. Turn it off in Settings > Models, or set `solver` in the config file.
+Problems (maths, code) go to a bigger model, `qwen3.8:27b-nvfp4` or else `qwen3.5:9b`, which thinks first and then leaves memory. Get it with `ollama pull qwen3.5:9b`; without it, your own model answers. Turn it off in Settings > Models, or set `solver` in the config file.
 
 A model in Ollama on this Mac is held to half of the GPU while it works for Tantis (Settings > Models, `gpu_limit` in the config file, or `tantis serve --gpu-limit 75`; 100 turns it off). Tantis pauses the model for moments at a time, so the share is an average over a second or two, and a step takes about twice as long as without a limit. macOS only.
 
 #### Pointer lane
 
-Optional: with `TANTIS_POINTER=dexter` and `TANTIS_DEXTER_URL=ws://host:port/ws` pointing at a running Dexter-1 server, the planner can write `point "Click the \"Apply\" button"` and a small pointer model finds the target. The clicks, scrolls and drags it returns go through the same safety gate and modes. It only sees frames of the one app the client targets. On an M1 Pro (MLX) a step takes about 0.95 s; a 4090-class GPU is built for about 0.13 s. `tantis doctor` checks the connection. The instruction text and the app's frames go to that server: for a remote one use `wss://` or an SSH tunnel and set `DEXTER_SERVER_KEY` (server) and `TANTIS_DEXTER_KEY` (Tantis); `ws://` to another host is refused unless `TANTIS_DEXTER_ALLOW_CLEARTEXT=1`.
+Optional: with `TANTIS_POINTER=dexter` and `TANTIS_DEXTER_URL=ws://127.0.0.1:PORT/ws` pointing at a Dexter-1 server on this computer, the planner can write `point "Click the \"Apply\" button"` and a small pointer model finds the target. The clicks, scrolls and drags it returns go through the same safety gate and modes. It only sees frames of the one app the client targets. On an M1 Pro (MLX) a step takes about 0.95 s; a 4090-class GPU is built for about 0.13 s. `tantis doctor` checks the connection. The instruction text and the app's frames go to that server, so an address on another host is refused; a GPU machine of your own works through an SSH tunnel. If the server runs with `DEXTER_SERVER_KEY`, set the same key in `TANTIS_DEXTER_KEY`.
 
 ## Command grammar
 
@@ -254,7 +254,7 @@ For models that use a 0–1000 grid, Guide scales each point of a pen or marker 
 
 ## Use it from other agents (MCP)
 
-`tantis mcp` serves MCP over stdio. For HTTP, set `TANTIS_MCP_TOKEN` to a random secret generated with `openssl rand -hex 32`, start `tantis mcp --http 127.0.0.1:8766`, and send `Authorization: Bearer <token>` on every request to `http://127.0.0.1:8766/mcp`. Put your provider keys in the environment the server starts in. If a client cannot find `tantis`, use the full path from `command -v tantis`.
+`tantis mcp` serves MCP over stdio. For HTTP, set `TANTIS_MCP_TOKEN` to a random secret generated with `openssl rand -hex 32`, start `tantis mcp --http 127.0.0.1:8766`, and send `Authorization: Bearer <token>` on every request to `http://127.0.0.1:8766/mcp`. If a client cannot find `tantis`, use the full path from `command -v tantis`.
 
 Claude Code:
 

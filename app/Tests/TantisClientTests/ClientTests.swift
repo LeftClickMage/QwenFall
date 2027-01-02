@@ -14,8 +14,7 @@ import Testing
     @Test func sessionsCaptureAndTapByDefaultAndBlankFramesHoldNoPixels() throws {
         let cfg = SessionConfig()
         #expect(cfg.captureEnabled && cfg.inputTap && !cfg.blankFrames && cfg.flyToTargets)
-        #expect(!cfg.speakLive && cfg.speech == nil)  // spoken replies are opt-in
-        #expect(!ClientSession(config: cfg).speakLive)
+        #expect(cfg.speech == nil)  // spoken replies are opt-in
         let jpeg = try #require(ClientSession.grayJPEG(width: 64, height: 40))
         #expect(jpeg.prefix(2) == Data([0xFF, 0xD8]))
         #expect(ClientSession.grayJPEG(width: 0, height: 40) == nil)
@@ -372,16 +371,6 @@ import Testing
         s.inFlight = cmd
         s.finish(cmd, out)
         #expect(logged.contains("cmd c1: Blocked by Slack"))
-    }
-
-    @Test func keychainInsertOnlyWhenMissing() {
-        var inserts = 0
-        func insert() -> OSStatus { inserts += 1; return errSecSuccess }
-        #expect(!KeychainWrite.save(update: { errSecAuthFailed }, insert: insert))
-        #expect(KeychainWrite.save(update: { errSecSuccess }, insert: insert))
-        #expect(inserts == 0)
-        #expect(KeychainWrite.save(update: { errSecItemNotFound }, insert: insert))
-        #expect(inserts == 1)
     }
 
     @MainActor @Test func stopCancelsWaitAndQueue() async throws {

@@ -45,12 +45,12 @@ def test_only_ollamas_model_process_is_paced(command, yes):
     assert is_model_process(command) is yes
 
 
-def test_only_ollama_on_this_mac_is_limited(monkeypatch):
+def test_only_ollama_is_limited(monkeypatch):
     monkeypatch.setattr("sys.platform", "darwin")
     model = "qwen3-vl:8b-instruct"
     assert create(model, Config(), vendor="ollama").gpu.percent == 50
     assert create(model, Config(gpu_limit=100), vendor="ollama").gpu is None
-    assert create(model, Config(base_urls={"ollama": "https://gpu.example.com/v1"}), vendor="ollama").gpu is None
+    assert create(model, Config(), vendor="lmstudio").gpu is None
 
 
 @pytest.mark.parametrize("bad", [0, 4, 101])

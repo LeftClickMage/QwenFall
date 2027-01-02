@@ -8,7 +8,6 @@ from unittest.mock import AsyncMock, patch
 import pytest
 
 from tantis.config import Config
-from tantis.live.agent import LiveAgent
 from tantis.server.session import Session
 
 
@@ -119,22 +118,6 @@ def test_note_added_during_delivery_survives_cancellation():
                 await retry
             assert [row["notes"] for row in take_updates(s)] == [["one"], ["one", "two"]]
             assert s.tasks.notes(task.id) == ["one", "two"]
-
-    asyncio.run(run())
-
-
-def test_live_status_reads_notes_only_for_the_last_eight_in_task_order():
-    async def run():
-        async with session() as s:
-            agent = LiveAgent(s, None, None, None)
-            assert await agent.tool_task() == {"ok": True, "tasks": []}
-            for i in range(12):
-                t = s.tasks.add(str(i))
-                s.tasks.note(str(i), t.id)
-            expected = (await s.call("tasks"))[-8:]
-            with patch.object(s.tasks, "notes", wraps=s.tasks.notes) as notes:
-                assert await agent.tool_task() == {"ok": True, "tasks": expected}
-                assert notes.call_count == len(expected)
 
     asyncio.run(run())
 

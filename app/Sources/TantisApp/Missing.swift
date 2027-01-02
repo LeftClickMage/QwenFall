@@ -38,7 +38,7 @@ struct Missing: Identifiable, Equatable {
         }
     }
 
-    /// In the order of what stops the most. `sendsTo`: companies not allowed yet.
+    /// In the order of what stops the most. `sendsTo`: a brain on another computer that is not allowed yet.
     static func list(grants: Grants, sendsTo: [String], model: String?, speech: Bool, shortcut: String?) -> [Missing] {
         var out: [Missing] = []
         if !grants.screen { out.append(Missing(kind: .screen, title: "Screen Recording", why: "Needed to see your screen. macOS asks to reopen Tantis after you allow it.", fix: "Allow")) }
@@ -67,7 +67,7 @@ struct WarningSign: View {
 extension AppState {
     /// Looks again at what is missing. Cheap, and never asks for anything.
     func refreshMissing() {
-        let speech = !voiceLocal && speechModel.isEmpty && !keyIsSaved("OPENAI_API_KEY")
+        let speech = !speechModel.isEmpty && SpeechModels.shared.state(speechModel) == .missing
         let now = Missing.list(grants: grants(), sendsTo: consent.unaccepted(shownRecipients),
                                model: modelOffer == nil ? localModelProblem : "\(provider) cannot do real work yet.",
                                speech: speech, shortcut: shortcutNote ?? openShortcutNote)
@@ -79,9 +79,13 @@ extension AppState {
     /// most every few seconds, only on this Mac.
     private func checkLocalModel() {
         guard provider == "Local" else { localModelProblem = nil; return }
-        let base = localBaseURL ?? "http://localhost:11434/v1", name = model
-        guard Date().timeIntervalSince(localModelChecked) > 8, let url = URL(string: base),
-              Disclosure.localServer(baseURL: localBaseURL) == nil else { return }
+        let name = model
+        guard let url = URL(string: ollamaURL), Disclosure.isLoopback(host: url.host ?? "") else {
+            let why = "Ollama's address is not on this Mac: \(ollamaURL). Tantis uses models on this Mac only."
+            if localModelProblem != why { localModelProblem = why; refreshMissing() }
+            return
+        }
+        guard Date().timeIntervalSince(localModelChecked) > 8 else { return }
         localModelChecked = Date()
         var request = URLRequest(url: url.appendingPathComponent("models"))
         request.timeoutInterval = 3

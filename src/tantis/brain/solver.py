@@ -10,9 +10,8 @@ from __future__ import annotations
 import asyncio
 import re
 from dataclasses import replace
-from urllib.parse import urlsplit
 
-from ..config import _is_loopback, split_spec
+from ..config import split_spec
 from ..providers import get_provider
 from ..providers._http import client
 from ..providers.base import Message
@@ -112,9 +111,11 @@ async def is_problem(provider, task: str) -> bool:
 
 
 def _ollama_api(cfg) -> str | None:
-    """Ollama's own API on this computer, or None when it runs elsewhere."""
-    url = cfg.base_url("ollama")
-    return url.removesuffix("/v1") + "/api" if _is_loopback(urlsplit(url).hostname) else None
+    """Ollama's own API, or None when its address is set to one that is not this computer."""
+    try:
+        return cfg.base_url("ollama").removesuffix("/v1") + "/api"
+    except ValueError:
+        return None
 
 
 def specs(solver: str) -> list[str]:
