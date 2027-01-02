@@ -1,3 +1,4 @@
+import ApplicationServices
 import Foundation
 import Testing
 @testable import TantisClient
@@ -27,5 +28,11 @@ import Testing
         #expect(number.value == "4" && !number.required && !number.invalid)
         let none = state([NSNull(), NSNull(), NSNull()])
         #expect(none.value == nil && !none.required && !none.invalid)
+    }
+
+    /// An app that is gone answers none of the three: the field is read one by one, and is empty.
+    @Test func aFieldThatDoesNotAnswerIsEmpty() {
+        let state = AXNode(AXUIElementCreateApplication(-1)).fieldState
+        #expect(state.value == nil && !state.required && !state.invalid)
     }
 }

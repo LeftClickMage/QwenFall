@@ -178,7 +178,13 @@ public struct AXNode: CustomStringConvertible {
         var raw: CFArray?
         guard AXUIElementCopyMultipleAttributeValues(element, Self.stateNames as CFArray, AXCopyMultipleAttributeOptions(rawValue: 0), &raw) == .success,
               let v = raw as? [AnyObject], v.count == Self.stateNames.count
-        else { return Self.fieldState([attr(kAXValueAttribute), attr("AXRequired"), attr("AXInvalid")].map { $0 ?? NSNull() }) }
+        else {
+            // Types spelled out: Swift 6.3 (Xcode 26) takes `$0 ?? NSNull()` for an NSNull and stops.
+            return Self.fieldState(Self.stateNames.map { (name: String) -> AnyObject in
+                if let value = attr(name) { return value }
+                return NSNull()
+            })
+        }
         return Self.fieldState(v)
     }
 
