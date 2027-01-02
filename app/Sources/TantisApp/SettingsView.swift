@@ -2,6 +2,20 @@ import TantisClient
 import TantisCore
 import SwiftUI
 
+/// The top edge of a page that scrolls: rows fade out below the title. A mask, and no
+/// colour on top: macOS tints the page with the wallpaper, and a fixed colour shows as a band.
+struct FadedTop: View {
+    static let height: CGFloat = 10
+
+    var body: some View {
+        VStack(spacing: 0) {
+            LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: Self.height)
+            Color.black
+        }
+        .ignoresSafeArea(edges: [.bottom, .horizontal])
+    }
+}
+
 /// Settings: 720 x 520, sidebar + grouped forms.
 struct SettingsView: View {
     enum Pane: String, CaseIterable, Identifiable {
@@ -48,25 +62,28 @@ struct SettingsView: View {
             }
             .navigationSplitViewColumnWidth(190)
         } detail: {
-            Group {
-                switch pane ?? .general {
-                case .general: general
-                case .models: models
-                case .apply: ApplyPage(directory: state.memory.directory, model: applyModel, search: state.applySearch)
-                case .safety: safety
-                case .privacy: privacy
-                case .permissions: permissions
-                case .shortcuts: shortcuts
-                case .voice: voice
-                case .about: about
-                }
-            }
-            .formStyle(.grouped)
-            .toggleStyle(CanopySwitch())
-            .safeAreaInset(edge: .top, spacing: 0) {
+            // The title stands above the page, not on it: rows never scroll through it.
+            VStack(spacing: 0) {
                 Text((pane ?? .general).rawValue).font(T.title).foregroundStyle(P.ink)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 20).padding(.top, 14)
+                    .padding(.horizontal, 20).padding(.top, 14).padding(.bottom, 4)
+                Group {
+                    switch pane ?? .general {
+                    case .general: general
+                    case .models: models
+                    case .apply: ApplyPage(directory: state.memory.directory, model: applyModel, search: state.applySearch)
+                    case .safety: safety
+                    case .privacy: privacy
+                    case .permissions: permissions
+                    case .shortcuts: shortcuts
+                    case .voice: voice
+                    case .about: about
+                    }
+                }
+                .formStyle(.grouped)
+                .scrollContentBackground(.hidden)
+                .toggleStyle(CanopySwitch())
+                .mask { FadedTop() }
             }
         }
         .tint(P.canopy)
@@ -703,7 +720,7 @@ struct SettingsView: View {
                     DropMark(size: 36)
                     VStack(alignment: .leading) {
                         Text("Tantis").font(T.title)
-                        Text("Version \(Tantis.version). Open source, model-agnostic.").font(T.callout).foregroundStyle(P.ink2)
+                        Text("Version \(Tantis.version). Open source. Its models run on this Mac.").font(T.callout).foregroundStyle(P.ink2)
                     }
                 }
             }

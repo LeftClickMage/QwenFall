@@ -69,7 +69,7 @@ private struct ListHost: View {
     steps.count = 28
     try await settle()
     #expect(host.fittingSize.height == 204)
-    let list = try #require(Shots.scrollView(in: host))
+    let list = try #require(Shots.scrollViews(in: host).first)
     let clip = list.contentView
     var offset: CGFloat { clip.bounds.minY }
     #expect(!list.hasVerticalScroller)

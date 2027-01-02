@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tantis"
-version = "0.15.0"
+version = "0.15.1"
 description = "Open-source voice-and-screen computer-use agent for macOS that runs on local models only, with an experimental Windows CLI"
 readme = "README.md"
 license = { text = "MIT" }

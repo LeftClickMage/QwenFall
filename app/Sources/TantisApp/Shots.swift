@@ -38,6 +38,8 @@ enum Shots {
         let png = argv.firstIndex(of: "--png").flatMap { $0 + 1 < argv.count ? argv[$0 + 1] : nil }
         if let i = argv.firstIndex(of: "--steps"), i + 1 < argv.count, let n = Int(argv[i + 1]) { setSteps(n, in: state) }
         if argv.contains("--answer") { state.answer = "Done. The page is open and the form is filled in; check it before you send it." }
+        // --shot settings --pane Privacy: any page of Settings.
+        if let i = argv.firstIndex(of: "--pane"), i + 1 < argv.count { state.settingsPane = SettingsView.Pane(rawValue: argv[i + 1]) }
         let w: NSWindow
         switch name {
         case "popover", "popover-demo", "popover-missing":
@@ -73,14 +75,16 @@ enum Shots {
         default:
             w = AppWindows.make(name, state: state)
         }
-        if let png, let view = w.contentView {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
-                if argv.contains("--scrolled-up"), let list = scrollView(in: view), let rows = list.documentView {
-                    // Halfway back, as if the earlier steps were being read.
-                    list.contentView.scroll(to: NSPoint(x: 0, y: (rows.frame.height - list.contentView.bounds.height) / 2))
-                    list.reflectScrolledClipView(list.contentView)
-                }
+        if argv.contains("--scrolled-up"), let view = w.contentView {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                // The widest one: in Settings the page, not the sidebar.
+                guard let list = scrollViews(in: view).max(by: { $0.frame.width < $1.frame.width }), let rows = list.documentView else { return }
+                // Halfway back, as if the earlier steps were being read.
+                list.contentView.scroll(to: NSPoint(x: 0, y: (rows.frame.height - list.contentView.bounds.height) / 2))
+                list.reflectScrolledClipView(list.contentView)
             }
+        }
+        if let png, let view = w.contentView {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
                 guard let image = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { exit(1) }
                 view.cacheDisplay(in: view.bounds, to: image)
@@ -110,8 +114,8 @@ enum Shots {
         app.run()
     }
 
-    static func scrollView(in view: NSView) -> NSScrollView? {
-        (view as? NSScrollView) ?? view.subviews.lazy.compactMap { scrollView(in: $0) }.first
+    static func scrollViews(in view: NSView) -> [NSScrollView] {
+        ((view as? NSScrollView).map { [$0] } ?? []) + view.subviews.flatMap { scrollViews(in: $0) }
     }
 
     /// The current sample task with `n` steps: all done but the last, which runs.
