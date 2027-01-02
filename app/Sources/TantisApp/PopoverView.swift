@@ -305,7 +305,7 @@ struct PopoverView: View {
                         .accessibilityLabel("Stop task")
                     }
                     .padding(.bottom, 8)
-                    StepList(count: t.steps.count, last: t.steps.last?.id, maxHeight: stepsMaxHeight) {
+                    StepList(count: t.steps.count, maxHeight: stepsMaxHeight) {
                         ForEach(t.steps) { s in
                             stepRow(s, time: ctx.date.timeIntervalSinceReferenceDate)
                                 .id(s.id)

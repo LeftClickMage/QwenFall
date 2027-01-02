@@ -9,18 +9,22 @@ struct StepFollow: Equatable {
     /// the heights of all rows and of the part that shows.
     private(set) var top: CGFloat = 0, content: CGFloat = 0, viewport: CGFloat = 0
 
+    /// The furthest the rows have gone up at this size, and how far down from there is the user's doing.
+    /// The card bounces a little with each new step, which moves the rows by a part of a point.
+    private var furthest: CGFloat = 0
+    static let slack: CGFloat = 4
+
     var hiddenAbove: Bool { top < -0.5 }
     var hiddenBelow: Bool { top + content > viewport + 0.5 }
 
-    /// Takes a new measurement; true when the list should go to its newest step.
-    mutating func measured(top: CGFloat, content: CGFloat, viewport: CGFloat) -> Bool {
+    /// Takes a new measurement.
+    mutating func measured(top: CGFloat, content: CGFloat, viewport: CGFloat) {
         let resized = content != self.content || viewport != self.viewport
         // Rows that move down without a change of size: the user went back.
         // Going to the newest step only ever moves them up.
-        let back = !resized && top > self.top + 0.1
+        furthest = resized ? top : min(furthest, top)
         (self.top, self.content, self.viewport) = (top, content, viewport)
-        if top + content <= viewport + 4 { following = true } else if back { following = false }
-        return resized && following && hiddenBelow
+        if top + content <= viewport + Self.slack { following = true } else if top > furthest + Self.slack { following = false }
     }
 }
 
@@ -39,7 +43,6 @@ struct StepList<Rows: View>: View {
     }
 
     let count: Int
-    let last: String?
     let maxHeight: CGFloat
     @ViewBuilder let rows: () -> Rows
     @ViewState private var follow = StepFollow()
@@ -48,25 +51,24 @@ struct StepList<Rows: View>: View {
 
     var body: some View {
         let height = height
-        ScrollViewReader { proxy in
-            ScrollView(.vertical) {
-                ZStack(alignment: .topLeading) {
-                    Rectangle().fill(P.hairlineStrong).frame(width: 1).padding(.leading, 7.5).padding(.vertical, 8)
-                    VStack(alignment: .leading, spacing: 0, content: rows)
-                }
-                .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("steps")) } action: { frame in
-                    guard follow.measured(top: frame.minY, content: frame.height, viewport: height), let last else { return }
-                    DispatchQueue.main.async { proxy.scrollTo(last, anchor: .bottom) }
-                }
+        ScrollView(.vertical) {
+            ZStack(alignment: .topLeading) {
+                Rectangle().fill(P.hairlineStrong).frame(width: 1).padding(.leading, 7.5).padding(.vertical, 8)
+                VStack(alignment: .leading, spacing: 0, content: rows)
             }
-            .coordinateSpace(.named("steps"))
-            .scrollIndicators(.never)  // `.hidden` still shows one with a mouse connected
-            .scrollBounceBehavior(.basedOnSize)
-            .frame(height: height)
-            .mask { fade }
-            .overlay(alignment: .top) { edge(follow.hiddenAbove) }
-            .overlay(alignment: .bottom) { edge(follow.hiddenBelow) }
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("steps")) } action: { frame in
+                follow.measured(top: frame.minY, content: frame.height, viewport: height)
+            }
         }
+        // The system keeps the newest step in view. A scroll of our own got lost while the card bounces.
+        .defaultScrollAnchor(follow.following ? .bottom : nil)
+        .coordinateSpace(.named("steps"))
+        .scrollIndicators(.never)  // `.hidden` still shows one with a mouse connected
+        .scrollBounceBehavior(.basedOnSize)
+        .frame(height: height)
+        .mask { fade }
+        .overlay(alignment: .top) { edge(follow.hiddenAbove) }
+        .overlay(alignment: .bottom) { edge(follow.hiddenBelow) }
     }
 
     private var solid: Bool { Theme.Accessibility.reduceTransparency || Theme.Accessibility.increaseContrast }
