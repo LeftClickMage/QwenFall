@@ -48,6 +48,8 @@ jobs:
           sw_vers
           swift --version
       - name: swift build and swift test
+        env:
+          TANTIS_TEST_LIMIT: "600"
         run: make ci-swift
 
   # A clean Mac, the way a user starts: one command, then the doctor. CI only:
